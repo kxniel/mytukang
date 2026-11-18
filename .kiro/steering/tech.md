@@ -18,8 +18,10 @@ in STATUS.md under "Decisions locked".
 - Vanilla HTML + CSS + JavaScript (ES modules in the browser).
 - No build step, no framework, no bundler, no npm dependency for the app.
 - Hash routing: `#/home`, `#/search`, `#/orders`, `#/chat`, `#/account`,
-  `#/settings`, `#/worker/<id>`, `#/book/<id>`, `#/booking/<id>` (`#/profile`
-  is an alias of `#/account`).
+  `#/settings`, `#/worker/<id>`, `#/book/<id>`, `#/booking/<id>`,
+  `#/post/<problem>?step=photo|measure|review` (guided posting) and
+  `#/posted/<id>` (`#/profile` is an alias of `#/account`). The post routes
+  highlight the Cari tab.
 - Static files served as-is (GitHub Pages). Use relative paths only,
   because the site is served from a sub-path.
 - Service Worker (`sw.js`) caches the shell for offline use. Bump
@@ -32,7 +34,9 @@ in STATUS.md under "Decisions locked".
   `lib/i18n/en.js` must have identical keys. Seed data holds i18n keys
   (role, skills, badge); translate at render time with `tr(prefix, key)`.
 - Storage: localStorage for small state (role, theme, language), IndexedDB
-  for larger local data. No network calls to any backend.
+  for larger local data. No network calls to any backend. Guided-posting
+  drafts and posts live in localStorage (`postDrafts`, `posts`); the photo is
+  shrunk to a small JPEG first (`lib/photo.js`).
 
 ## Rules
 - Fast on cheap phones and weak signal: small files, no heavy images, no

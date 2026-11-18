@@ -18,6 +18,13 @@ top of Account. Theme (Violet, Navy, High contrast), light/dark, language
 and the Halloween theme are in Account → Settings. All names and numbers
 are fictional.
 
+Guided posting: tap the search bar on Home (or the Cari tab), pick an everyday
+problem (leaking roof, wall painting, clogged drain, broken door and more),
+add a photo, set the size with big buttons, tick each line of the summary and
+publish; the app then shows the matching tukang. The draft is saved on every
+tap, so closing the app loses nothing. Estimates are simulations from example
+prices (spec: `.kiro/specs/guided-posting/`).
+
 Design system: Midnight Violet (`.kiro/steering/design.md`). Fonts (Plus
 Jakarta Sans, Inter; SIL OFL, `fonts/`) and icons (Lucide, ISC,
 `components/icons.LICENSE.txt`) are self-hosted.

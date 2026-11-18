@@ -1,10 +1,11 @@
-// Beranda (hero screen). Primary action: the search bar.
+// Beranda (hero screen). Primary action: the search bar (opens Cari, then the guided posting).
 import { TUKANG } from "../data/tukang.js";
 import { TRADES } from "../data/trades.js";
 import { DEMO_HOMEOWNER } from "../data/account.js";
 import { tukangCard, avatar, ratingLine, priceBadge } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { bat, moon } from "../components/halloween.js";
+import { draftCard } from "../components/problem-grid.js";
 import { getRole } from "../lib/store.js";
 import { getProfileTukang, statsFor } from "../lib/profile.js";
 import { rankNearby } from "../lib/search.js";
@@ -23,6 +24,12 @@ ${icon("search", { size: 20 })}
 <span class="ph" id="q-ph">${t("search.placeholder")}</span>
 </span>
 </form>`;
+
+// Home: tapping the bar opens Cari, which starts with the everyday problems.
+const searchLink = () => `<a class="search" href="#/search" aria-label="${t("search.label")}">
+${icon("search", { size: 20 })}
+<span class="search-text">${t("search.placeholder")}</span>
+</a>`;
 
 export const tradeGrid = (active = "") => `<ul class="trades">${TRADES.map((tr0) => `<li>
 <a href="#/search?trade=${tr0.id}"${tr0.id === active ? ' aria-current="true"' : ""}><span class="trade-ic">${icon(tr0.icon, { filled: false })}</span><span>${t("trade." + tr0.id)}</span></a>
@@ -44,7 +51,8 @@ ${moon(30)}
 <h1>${esc(tf(greetingKey(hour), { name: firstName(DEMO_HOMEOWNER.name) }))}</h1>
 <p class="lead">${t("home.ask")}</p>
 </section>
-${searchForm()}
+${searchLink()}
+${draftCard()}
 <h2>${t("home.tradesTitle")}</h2>
 ${tradeGrid()}
 ${protection()}
