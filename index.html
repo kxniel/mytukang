@@ -1,20 +1,27 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-palette="violet" data-halloween="on">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<script>try{var s=JSON.parse(localStorage.getItem("mytukang:theme"));document.documentElement.dataset.theme=s==="dark"||s==="light"?s:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<script>try{var g=function(k){return JSON.parse(localStorage.getItem("mytukang:"+k))},r=document.documentElement,s=g("theme"),p=g("palette");r.dataset.theme=s==="dark"||s==="light"?s:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";r.dataset.palette=p==="navy"||p==="contrast"?p:"violet";r.dataset.halloween=g("halloween")===false?"off":"on";r.lang=g("lang")==="en"?"en":"id"}catch(e){}</script>
 <meta name="description" content="MyTukang: find a daily tukang. Demo.">
 <title>MyTukang</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230866ff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235B21B6'/%3E%3Cpath d='M8 23V10l8 7 8-7v13' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="top" id="top"><strong class="brand">MyTukang</strong></header>
-<main id="main"><p class="muted">Loading…</p></main>
-<nav id="nav"></nav>
-<noscript><p class="muted" style="padding:16px">Turn on JavaScript to use MyTukang.</p></noscript>
+<header class="top" id="top"><span class="brand"><span class="brand-name">MyTukang</span></span></header>
+<main id="main">
+<div class="loading" role="status">
+<svg class="hw hw-pumpkin bounce" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path class="stem ln" d="M22 11c0-4 1.2-7 4.4-9l2.2 2.2C26.4 5.6 25.8 8 25.8 11z"/><g class="body ln"><ellipse cx="14.5" cy="29" rx="10.5" ry="14"/><ellipse cx="33.5" cy="29" rx="10.5" ry="14"/><ellipse cx="24" cy="29" rx="11" ry="15"/></g><g class="face ln"><path d="M13 22.5l7.5 2.5-6 4.5z"/><path d="M35 22.5l-7.5 2.5 6 4.5z"/><path d="M11.5 32l4.5 1.6 2-1.4 2 3.4 2-2.6 2 3.6 2-3.6 2 2.6 2-3.4 2 1.4 4.5-1.6c-1.6 6.6-6.8 9.6-12.5 9.6S13.1 38.6 11.5 32z"/></g></svg>
+<p class="meta">Loading…</p>
+</div>
+</main>
+<nav id="nav" hidden></nav>
+<noscript><p class="meta" style="padding:16px">Turn on JavaScript to use MyTukang.</p></noscript>
 <script type="module" src="lib/app.js"></script>
 </body>
 </html>

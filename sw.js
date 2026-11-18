@@ -1,12 +1,16 @@
 // Bump CACHE_VERSION whenever any cached file changes.
-const CACHE_VERSION = "v7";
+const CACHE_VERSION = "v8";
 const CACHE = "mytukang-" + CACHE_VERSION;
 const FILES = [
   "./", "index.html", "css/app.css",
-  "lib/app.js", "lib/router.js", "lib/config.js", "lib/format.js", "lib/store.js", "lib/i18n.js", "lib/theme.js", "lib/auth.js", "lib/profile.js", "lib/i18n/id.js", "lib/i18n/en.js",
-  "pages/home.js", "pages/orders.js", "pages/profile.js", "pages/login.js",
-  "components/header.js", "components/bottom-nav.js", "components/tukang-card.js", "components/mode-switch.js", "components/tukang-profile.js", "components/homeowner-profile.js",
-  "data/tukang.js", "data/stores.js", "data/prices.js", "data/holidays.js", "data/account.js", "data/skills.js",
+  "fonts/inter-latin-500-normal.woff2", "fonts/inter-latin-700-normal.woff2", "fonts/plus-jakarta-sans-latin-700-normal.woff2",
+  "lib/app.js", "lib/router.js", "lib/config.js", "lib/format.js", "lib/store.js", "lib/i18n.js", "lib/theme.js", "lib/tokens.js",
+  "lib/contrast.js", "lib/auth.js", "lib/profile.js", "lib/booking.js", "lib/search.js", "lib/i18n/id.js", "lib/i18n/en.js",
+  "pages/home.js", "pages/search.js", "pages/orders.js", "pages/chat.js", "pages/account.js", "pages/settings.js",
+  "pages/worker.js", "pages/book.js", "pages/booking.js", "pages/login.js",
+  "components/header.js", "components/bottom-nav.js", "components/tukang-card.js", "components/tukang-profile.js",
+  "components/homeowner-profile.js", "components/icons.js", "components/lucide.js", "components/halloween.js", "components/sheet.js",
+  "data/tukang.js", "data/stores.js", "data/prices.js", "data/holidays.js", "data/account.js", "data/skills.js", "data/trades.js",
 ];
 
 self.addEventListener("install", (e) => {
@@ -21,6 +25,8 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Cache-first for the static shell. The app has no network data source yet
+// (all data is local), so there is no network-first branch to add.
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
