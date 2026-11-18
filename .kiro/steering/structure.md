@@ -31,5 +31,6 @@ STATUS.md           Done / Next / Decisions locked / Known bugs
 - All UI text lives in `lib/i18n/*.js`, never inline.
 - Pages and components return strings; `lib/router.js` mounts them.
 - New page = new file in `pages/` plus one line in the router table and
-  in `sw.js` cache list. Do not add pages beyond the agreed scope.
+  in `sw.js` cache list. Add new text to BOTH i18n files.
+  Do not add pages beyond the agreed scope.
 - Update STATUS.md at the end of every session.
