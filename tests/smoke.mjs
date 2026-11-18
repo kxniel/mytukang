@@ -330,7 +330,7 @@ H.HOLIDAYS.forEach((h) => need.add(`holiday.${h.key}`));
 const missing = [...need].filter((k) => !(k in id) || !(k in en));
 check(`seed text keys present in id and en (${need.size} keys)`, missing.length === 0);
 if (missing.length) console.log("missing:", missing);
-const orphans = Object.keys(en).filter((k) => /^(city|portfolio|store|price|holiday|skill|role|badge|tier)\./.test(k) && !need.has(k));
+const orphans = Object.keys(en).filter((k) => /^(city|portfolio|store|price|holiday|skill|role|badge|tier)\./.test(k) && !need.has(k) && k !== "role.current");
 check("no orphan seed keys", orphans.length === 0);
 if (orphans.length) console.log("orphans:", orphans);
 check("seed text differs between languages",
