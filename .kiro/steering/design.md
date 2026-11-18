@@ -41,7 +41,8 @@
 - Logo left (34px tall, from the logo SVG files as-is) + ONE profile avatar right (40px). Tapping the avatar opens the Akun drawer. NO hamburger (☰), NO extra icons, NO crowded header. The ONE "DEMO" badge sits next to the logo.
 ## Navigation (exactly 4 tabs, always the same)
 - Beranda (Home) / Cari Tukang (Find Tukang) / Pesanan (Orders) / Chat. Icon + text label on every item. Number badges only for unread messages and active orders.
-- ACTIVE tab must be unmistakable: primary-colour icon + 700 primary label + small tinted pill (56×32) behind the icon + 3px indicator bar under the label. Inactive: muted gray (#4B5563 light / #9CA3AF dark), 500 label, no pill. The nav bar has a soft upward shadow and 24px top corners, never a hard top border.
+- The nav is a FLOATING PILL (owner decision, mockup v3): a solid dark pill (#1A1033; #221544 in dark mode), 999px radius, inset 16px from the sides and floating above the bottom edge with a soft shadow. No translucency. Labels stay on every tab (not icons-only).
+- ACTIVE tab must be unmistakable: filled white icon + 700 white label inside a lighter #5B21B6 capsule (8.98:1). Inactive: grey outline icon + 500 grey label (#9CA3AF on #1A1033 = 7.09:1; #D1D5DB on #221544 in dark mode = 11.32:1). Halloween adds a 2px #F97316 ring on the active capsule. Sticky action bars float above the pill.
 - Akun (Account) and Penghasilan (Earnings) live in the Akun drawer, opened from the header avatar.
 - Tukang Mode flips the nav: Beranda (job feed) / Permintaan (Incoming requests) / Pesanan / Chat.
 ## Language and modes
