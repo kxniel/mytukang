@@ -1,125 +1,117 @@
 # STATUS
 
-Last updated: 2026-11-18 (session P2 "two-roles-profile"; P1 "otp-login" and P0 "foundation" before it)
+Last updated: 2026-11-18 (session "midnight-violet" 1: brief Steps 0–2; before it
+P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
-### P2 two-roles-profile (Feature Spec, Requirements-First: `.kiro/specs/two-roles-profile/`)
-- Profile shows the active role's full profile; the "Cari Tukang / Jadi Tukang" switch is
-  at the top (one tap). No new route; login flow, router, header and design.md unchanged.
-- Tukang profile (`components/tukang-profile.js`): photo (initials placeholder, no image
-  file), name, "Terverifikasi" badge, all skills as chips from the catalog (`data/skills.js`),
-  work area, daily rate, hours, overtime rate, rating, leaderboard rank (`sim`), 5-step role
-  ladder (Mandor / Kepala Tukang / Tukang / Setengah tukang / Kenek), regular kenek team
-  (registered or not, one tap opens a registered member), verification path ("SKK
-  Terverifikasi" / "Berpengalaman Terverifikasi", SKK optional), BPJS Ketenagakerjaan BPU
-  (JKK+JKM) status (self-declared), offline portfolio with photo placeholders and confirmed
-  references (masked fake numbers). A demo profile picker (`sim`) shows any seeded tukang.
-- Homeowner profile (`components/homeowner-profile.js`): name, desa/kecamatan, city, job
-  history, ratings given (average and per job). Seed `DEMO_HOMEOWNER` in `data/account.js`.
-- "Pemula — Terverifikasi" is derived (`lib/profile.js isBeginner`): it disappears on Profile
-  and on Home cards after 3 jobs rated 4★ or more (`BEGINNER` in `lib/config.js`). The
-  beginner card can simulate a ★5 job and reset (both `sim`).
-- Seed: team pair t03 Joko Santoso + t04 Eko Prasetyo (registered) + Wawan Saputra (not
-  registered); Pemula t12 Fajar Nugroho, verified via the experienced path without SKK.
-- `sw.js` cache bumped to `v7`. Smoke test extended to 101 checks. Steering `product.md`
-  and `structure.md` updated for the new data model and files.
-- Verified in headless Chromium at 390px and 320px after a real OTP login: no console
-  messages, no page errors, no failed requests, no horizontal scroll; both themes, both
-  languages.
+### Midnight Violet rebuild, session 1 (`.kiro/specs/midnight-violet/`)
+- Step 0: `.kiro/steering/design.md` rewritten with the Midnight Violet system
+  BEFORE any app code. Verified by reading the file back and grepping: all brief
+  tokens present, zero retired tokens. `tech.md`, `structure.md`, `product.md`
+  updated where they contradicted it (no-web-font rule, routes, files).
+- The uncommitted draft branch `feat/modern-design-refresh` was not present in
+  this sandbox (not local, not on GitHub), so there was nothing to discard.
+  Nothing from it was used.
+- Design system: tokens for Violet / Navy / High contrast × light / dark
+  (`css/app.css`, mirrored in `lib/tokens.js`), measured contrast
+  (`lib/contrast.js`). Plus Jakarta Sans 700 + Inter 500/700 self-hosted in
+  `fonts/` (61 KB, OFL). Lucide v1.75.0 icons self-hosted (`components/lucide.js`,
+  ISC). Weights ≥500, opacity 1, body 17px, h1 22px/700, pill buttons, cards
+  with border + subtle shadow, 480px phone column on desktop.
+- Navigation: 5 items Beranda · Cari · Pesanan · Chat · Akun with filled active
+  icon, pill, primary label and an active-orders badge. `#/profile` now
+  redirects to `#/account`.
+- Settings (`#/settings`, from Akun): theme, display mode, language, Halloween
+  toggle; saved on the device and applied before first paint.
+- Halloween (`components/halloween.js`): pumpkin, ghost, black cat with red
+  eyes, bat, cobweb, moon (dark only), thin black outline, no mascot. Placement
+  per brief 3.4 (header pumpkin, Home bat + moon, empty Pesanan = all six,
+  success pumpkin + peeking ghost, Settings cat, Login pumpkin). Animations:
+  loading bounce (squash and stretch), empty-screen ghost float + tail swish +
+  eye blink, success face lights up, rating stars as pumpkins. The toggle and
+  `prefers-reduced-motion` turn them all off.
+- Hero screens: Home (time-of-day greeting, search bar, 6 core trades, escrow
+  explainer, nearby tukang), Worker profile (`#/worker/<id>`, sticky "Pesan
+  tukang ini"), Booking confirmation (`#/book/<id>`, sticky "Ya, pesan") and
+  the success screen (`#/booking/<id>`).
+- Re-skinned with their logic kept: Login/OTP, Profile → Akun (role switch at
+  the top with a confirmation sheet, logout sheet naming the account).
+- Minimal tab destinations: Cari (words + trade chips), Pesanan (list +
+  Halloween empty state), Chat (empty state, or one row per booking).
+- Grey photo placeholder boxes removed (portfolio shows a photo count).
+- `sw.js` cache `v8` (47 files incl. fonts). 140 KB JS, 24 KB CSS, 248 KB total.
+- Tests: `node tests/smoke.mjs` 114/114; `node --test` 21/21 (13 gate tests +
+  7 property tests, 200 seeded iterations each).
+- Browser QA (headless Chromium, real OTP login): 109 + 192 screen audits at
+  390 and 320px, light/dark, id/en, 3 themes, both roles, Halloween off. Zero
+  console errors, no horizontal scroll, no element outside its card, no text
+  below weight 500, below 12px or below opacity 1. The flows tested were role
+  sheet, settings radios, Halloween toggle, search, booking, logout sheet and
+  opening offline.
 
-### P1 otp-login (Feature Spec, Requirements-First: `.kiro/specs/otp-login/`)
-- Simulated phone + OTP login (`lib/auth.js`, `pages/login.js`). Accepts Indonesian mobile
-  numbers (08…, 62…, +62…). The OTP screen shows "SIMULASI — kode OTP demo: 123456"
-  (English: "SIMULATION — demo OTP code: 123456") and warns never to share the code with
-  anyone, including MyTukang staff. No SMS, WhatsApp or network call; no email or password.
-- Code valid 5 minutes; 5 wrong codes lock entry for 5 minutes. The lock is stored in
-  localStorage, so reload, resend or changing the number does not lift it.
-- Session in localStorage (`mytukang:session`) for 12 months; reopening the app skips OTP.
-  Logout (Profile) clears the session and shows login; local account data is kept.
-- Router gate: with no session every hash shows login, bottom nav hidden; header language
-  and theme toggles still work.
-- One account, two roles: mode switch "Cari Tukang / Jadi Tukang" on Home and Profile;
-  separate per-role reputation on Profile (seeded from `data/account.js`, labelled `sim`).
-- Constants in `lib/config.js` (`AUTH`). New `--danger` status token for both themes.
-  `sw.js` cache bumped to `v6`. Smoke test extended to 65 checks.
-- Verified in headless Chromium at 390px and 320px: no console messages, no page errors,
-  no failed requests, no horizontal scroll; login → new tab → still logged in.
-
-### P0 foundation
-- Quick Spec `foundation` (`.kiro/specs/foundation/`: requirements, design, tasks).
-- Steering: `.kiro/steering/{product,tech,structure,design}.md` (each under 80 lines).
-  design.md has the quality bar, the simulation-label rule and colour tokens for both themes.
-- Repo structure: `pages/`, `components/`, `lib/`, `data/`, `css/`, `tests/`.
-- Seed data: 12 tukang (team pair t03 + helper t04; "Beginner — Verified" beginner t12),
-  3 stores, price list with economy/standard/premium tiers + `updatedAt`, holidays 2026-2027.
-- Seed text is translated: cities, portfolio entries, store names/addresses/categories,
-  price items/units/tiers and holiday names all use i18n keys with Indonesian text in
-  `lib/i18n/id.js` and English text in `lib/i18n/en.js` (122 seed keys, parity tested).
-- App shell: hash router (`#/home`, `#/orders`, `#/profile`), bottom nav, Service Worker
-  offline cache, role switch labelled as a simulation.
-- Light/dark theme (CSS variable tokens, header toggle, saved, no flash) and Bahasa
-  Indonesia / English UI (header toggle, saved).
-- Repo is English only. Leftover Indonesian outside `lib/i18n/id.js` removed: the
-  `index.html` loading and noscript text and the nav labels in design.md are English.
-- `.gitignore` (does not ignore `.kiro`).
-- `tests/smoke.mjs`: Node smoke test with a stubbed DOM (26 checks).
-- Independent 390px verification by the user in a real browser: no console errors, no
-  failed requests, no horizontal scroll, `#/home`, `#/orders` and `#/profile` render, the
-  bottom nav marks the active tab, dark mode and English work and persist in localStorage,
-  and the shell opens offline. This closes Task 6 and Task 12 (no public preview was
-  needed). Repository visibility and GitHub Pages were not changed.
-- Fixed: tukang card skills showed a raw array (for example "['Renovasi total']"). Cause:
-  35 skill entries in each dictionary had been written as stringified arrays. They are now
-  plain text, so cards show "Renovasi total · Struktur · Pengawasan" (id) and
-  "Full renovation · Structure · Supervision" (en). The smoke test now checks dictionary
-  values for array markers and the rendered card text in both languages (it fails on the
-  old dictionaries). Cache version bumped to `v5` so offline users get the fix.
+### Earlier sessions (summary)
+- P2 two-roles-profile: homeowner and tukang profiles, role ladder, kenek team,
+  verification paths (SKK optional), BPJS BPU status, offline portfolio,
+  derived "Pemula — Terverifikasi" label.
+- P1 otp-login: simulated phone + OTP (demo code 123456, 5-minute validity,
+  5 wrong codes lock for 5 minutes), 12-month session, logout.
+- P0 foundation: stack, steering, seed data (12 tukang, stores, prices,
+  holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
-- Check login and both profiles on a physical phone (headless Chromium only so far) and
-  confirm the Service Worker caches the new `v7` files over HTTPS.
-- Profile editing (skills from the catalog, hours, rates, team, BPJS status) and real photo
-  storage in IndexedDB; the tukang role currently shows a seeded demo profile.
-- Confirm the "good rating" threshold for the beginner rule (`BEGINNER.goodRating`, 4★ now).
-- Optional: repeat the real-browser check at 320px (390px is verified).
-- Tukang detail view and search/filter on Home (needs scope approval: not in the shell).
-- IndexedDB layer for orders and the offline portfolio.
-- Screens that show stores, prices, holidays and portfolio (none exist yet; the text is
-  ready in both languages).
-- Decide ticket/escrow/fee/warranty figures, then set them in `lib/config.js`.
+- Reviewer: visual QA on a real 390px phone against the brief (screenshots of
+  this session are in the PR description list). Merge only after that.
+- Steps 3–4 (later sessions, Sonnet 5.5 against these tokens): worker-mode nav
+  (Beranda · Permintaan · Pesanan · Penghasilan · Akun) and its screens; full
+  search (filters, sort, radius), category detail, reviews list, date and slot
+  picker, promo, live tracking, order tabs and detail, cancel/reschedule, chat
+  thread; guided posting, AHSP estimate, work class (core flow gate 25 Nov).
+- Remaining Halloween animations: pull-to-refresh ghost, chat typing ghost,
+  leaderboard crown/bat/ghost, "lost ghost" error and offline screen.
+- Seeded real worker photos (self-hosted, free licence, fixed ratio,
+  `object-fit: cover`). Initials avatars are the default until then.
+- Public-holiday rate as a real figure per tukang (shown as "agreed separately").
+- Move bookings from localStorage to IndexedDB (brief 5.4).
+- Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
-- Stack: vanilla HTML/CSS/JS, ES modules, no build step, no framework, no npm dependency,
-  hash routing, static hosting (GitHub Pages), Service Worker.
-- Fee, ticket, escrow, warranty values live only in `lib/config.js` (currently `null`).
-- Every simulation is labelled on screen with the `sim` label ("SIMULATION" in English).
-- Two themes (light/dark) and two UI languages (id/en) are mandatory for every screen;
-  colours only via CSS variables, text only via `t()`/`tr()`.
-- The repo is 100% English. Only end-user copy in `lib/i18n/id.js` is Indonesian. Proper
-  nouns (people, places, institutions) and "tukang" are allowed.
-- Quality over speed: polished, minimal, Meta-like design (see design.md).
-- Login: phone number + simulated OTP only (no email, no password, no real SMS). Demo code,
-  validity, lock and session length live in `lib/config.js` `AUTH`.
-- Session and OTP lock state live in localStorage (`mytukang:session`, `mytukang:otp`).
-- Reputation is stored per role on the local account; one role never changes the other.
-- P2: the homeowner reputation comes from the account (`reputation.homeowner`); the tukang
-  reputation shown is the shown tukang profile's own rating (`statsFor`), so the page never
-  shows two different tukang scores. `account.reputation.tukang` is kept but not displayed.
-- Role ladder has 5 steps, ordered by skill: foreman > head_builder > builder >
-  semi_skilled > helper (new id `semi_skilled`).
-- SKK is never mandatory; the experienced path verifies a tukang equally.
-- The beginner label is derived, never stored as removed: 3 jobs rated >= 4★ remove it.
+- Stack unchanged: vanilla HTML/CSS/JS, ES modules, no build step, no
+  framework, no npm dependency for the app, hash routing, static hosting.
+- Design source of truth: `.kiro/steering/design.md` (Midnight Violet). Green
+  is never a brand colour. No mascot. Atkinson Hyperlegible rejected.
+- Fonts and icons are self-hosted files in the repo. No CDN.
+- Nav order Beranda · Cari · Pesanan · Chat · Akun; no centre FAB.
+- Role switch lives in Akun with a confirmation sheet (was a one-tap switch on
+  Home and Profile in P2; the brief wins).
+- Theme, display mode and language moved from the header to Settings. The
+  login screen keeps a language button because Settings needs a session.
+- Needs approval: dark Violet button label is `#030712` (7.40:1). The brief's
+  `#111827` on `#A78BFA` measures 6.52:1, which fails gate 6 (≥7:1).
+- Needs approval: Navy and High contrast tints (not in the brief) are
+  `#DBEAFE` / `#172554` and `#E5E7EB` / `#374151`.
+- Needs approval: meta text is 15px where the brief lists both 14 and 15.
+- Needs approval: booking holds 100% of the agreed total as the simulated
+  deposit (`BOOKING.heldPercent`) and defaults to the next working day
+  (no Sunday, no national holiday). The full refund applies if you cancel more
+  than 24 hours before the start.
+- Gate 13 reading: at most one filled button per screen. On Home and Search the
+  search bar is the primary action, so those screens have no filled button.
+- Repo is 100% English; Indonesian only in `lib/i18n/id.js` and proper nouns.
+- Earlier locks still apply: fees/escrow/warranty in `lib/config.js`, `sim`
+  label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
-- Login state is per device and per browser (localStorage); clearing site data logs out.
-  This is expected for the demo.
-- Star "★" glyphs rendered as boxes in the headless test browser (missing font there, not
-  an app bug; it existed before P1, and P2 uses more stars). Check on a real phone.
-- Simulated beginner jobs (`mytukang:demoJobs`) are per browser; clearing site data resets them.
-- 320px has not been checked in a real browser (390px was verified independently by the user).
-- Dark-mode contrast was chosen from tokens, not measured.
-- Holidays marked `approximate: true` (moon-based or 2027) must be checked against the
-  official joint decree (SKB).
-- Fixed this session: raw-array skills on tukang cards (see Done). Users who loaded an
-  earlier build get the fix after the Service Worker updates to cache `v5` (one reload
-  after reconnecting).
+- Worker mode still shows the customer nav. The worker nav is a later session.
+- Chat rows open no thread yet, because the chat thread is a later screen.
+- The booking date cannot be changed yet (no date/slot picker).
+- Brief 5.4 asks for "one HTML file per main screen", but the locked
+  architecture is one module per route in a single `index.html`. It was kept
+  because the brief also forbids changing the file structure without a bug.
+- `index.html` shows an English "Loading…" for a few milliseconds before the
+  modules load, because no dictionary is available before JS runs.
+- Muted text in dark mode is 5.78:1 on surface (AA, not AAA); it is used only
+  for placeholders and small info, as the brief's token table specifies.
+- Only checked in headless Chromium; a physical phone and a throttled 3G
+  check are still open.
+- Login state, bookings and preferences are per browser (localStorage).
+- Holidays marked `approximate: true` must be checked against the official SKB.
