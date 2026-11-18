@@ -1,49 +1,59 @@
-# MyTukang: Product
-
-Mobile-first web app, "Gojek for tukang". Homeowners find daily freelance
-builders. One account, two roles: homeowner and tukang. "Tukang" is the
-Indonesian word for builder/craftsman and is kept as the domain term.
-UI languages: Bahasa Indonesia (default) and English, switchable in
-Settings and saved locally. Display: light and dark mode and 3 themes
-(Violet, Navy, High contrast), also in Settings. Design: design.md.
-Both are required for every feature. This is a DEMO.
-
-## Platform role (must stay true in all copy)
-- MyTukang is a technology company that connects homeowners and tukang.
-- NOT a contractor, NOT an employer, NOT a materials store, NOT a bank.
-- Tukang are independent partners, not employees.
-
-## Demo limits
-- All data is local (IndexedDB / localStorage). No backend.
-- No real payment, no real OTP/SMS, no real KTP (national ID) check.
-- Ticket, escrow, fee and warranty figures are undecided research
-  proposals. Keep them as changeable constants in `lib/config.js`; never
-  write them as final UI text.
-
-## Tukang profile data model
-- Role ladder (high to low): foreman > head builder > builder >
-  semi-skilled builder > helper. Ids: `foreman`, `head_builder`,
-  `builder`, `semi_skilled`, `helper` (`ROLE_LADDER` in `data/tukang.js`).
-- Team list: a tukang may list regular helpers (`team`), each either
-  registered (`{ tukangId }`) or not (`{ name, registered: false }`); a
-  registered helper points back with `teamWith`.
-- Beginner badge: "Beginner — Verified", id `beginner_verified`, for new
-  tukang who passed the check but have no job history yet. Derived, never
-  stored as removed: it disappears after `BEGINNER.graduateJobs` jobs rated
-  at least `BEGINNER.goodRating` (`lib/config.js`, `lib/profile.js`).
-- Verification path, one of (SKK is never mandatory):
-  - `skk`: formal construction skill certificate (SKK).
-  - `experience`: the experienced path, based on references and past work.
-- BPJS BPU status: `active` | `inactive` | `unset` (self-declared in the
-  demo; BPU is the BPJS scheme for non-wage workers).
-- Offline portfolio: work entries (title, date, note) stored locally so
-  they can be viewed without signal. No heavy images.
-- Also: skills (several, from `data/skills.js`), `dailyRate`,
-  `overtimeRate`, `hours`, `city`, `areas`, `rating`, `reviewCount`,
-  confirmed `references`, platform `jobs`.
-- Reputation is separate per role (homeowner vs tukang).
-
-## Reference data (`data/`)
-12 tukang, 3 building stores (information only, MyTukang does not sell
-materials), a price list with economy / standard / premium tiers and
-`updatedAt`, national holidays 2026-2027.
+# Product — MyTukang
+## What MyTukang is
+- MyTukang ("Gojek for tukang", tukang = construction worker) matches homeowners with daily freelance construction workers: good rating, nearby, fair price. Two sides: homeowners and tukang.
+- The platform ONLY facilitates. It is NOT a contractor, NOT an employer, NOT a bank, NOT an insurance company, NOT the police. The demo must never claim otherwise.
+- First city: Kota Bandung (plate D), dense seeding in Babakan Ciparay + neighbouring kecamatan (one cluster), then expanding within plate D.
+## Demo scope (Kiroween 2026, Costume Contest)
+- ONE end-to-end core flow: choose package → guided posting → AHSP estimate + 3-tier materials → automatic work class → find nearest tukang → booking → chat → complete → double-blind review.
+- Differentiators: leaderboard per domicile + escrow simulation.
+- Demo: Perbaikan (Repair) + Finishing first; Renovasi (Renovation) as a second flow if time allows before 25 Nov.
+## Packages (3 — Kaniel's decision)
+- Packages: Renovasi, Finishing, Perbaikan. UI name: "Paket" (Indonesian UI string; English UI: "Package"). Chosen on posting screen 0, before choosing the trade.
+- "Building a house from scratch" is DELETED. If an owner asks for it, direct them to the SBU-licensed partner directory (Phase 2), not a dead end.
+- Renovasi boundary: Three-Question Test (touches a load-bearing structure? adds a floor/second floor? >Rp200 million or >25 workers? — ONE yes = large project, outside MyTukang) + One Room, One Floor Rule (attached to an existing standing house, one room/fence, one floor, non-structural, survey mandatory). Survey fee Rp50.000 (proposal — no data yet), paid by the owner in advance, deducted from the job price if it proceeds. If the survey finds a load-bearing wall, the order is referred and the survey fee is still paid — the app states this BEFORE the survey is ordered.
+## Money (binding numbers — Keputusan Final v1.0)
+- Platform fee: 10% of total team wage (tukang + kenek, kenek = helper); paid by the owner on top of the wage; tukang 0%. Cap Rp500.000 per order. A new owner's first job 0%. Ticket fees charged to the tukang are CANCELLED.
+- Deposit: 25% of total order value; minimum Rp50.000; maximum Rp1.000.000. Orders totalling ≤Rp500.000 = the entire value goes into escrow up front (1 stage).
+- Every stage is fully funded into escrow BEFORE that stage is worked. Cash is NOT the main channel — only an exception, with a written warning in the app (Indonesian UI string: "Pembayaran tunai di luar escrow tidak dilindungi — bila terjadi sengketa, platform tidak bisa membantu menagih.").
+- Payout: T+1 working day to each person's own account (tukang direct, kenek direct, platform fee direct). New tukang: first payout T+2. Card payments: security hold 5 days.
+- Refund: a new transfer from the platform/Payment Partner account to the owner's account. Successful QRIS/VA payments CANNOT be cancelled through the payment system; the initial transaction fee is not returned. Refunds return as money, not platform credit. Maximum 1×24 hours after the cancellation is confirmed.
+- Funds are never held by the platform in its own account — always in the licensed Payment Partner's holding account. `buyer_price` and `seller_payout` are calculated ONCE at booking and recorded — never recalculated at payout. Every money movement has an idempotency key. Money transactions are immutable (append-only adjustments).
+- Payment Partner: Xendit XenPlatform (split payment + sub-account + programmable escrow balances); alternative DOKU. Commercial terms must be confirmed directly with the Xendit team before locking in. Honest note: this is the DESIGN of the real product after Kiroween. The demo is only an escrow SIMULATION — there is no real payment integration.
+## Rate light (traffic light — Kaniel's decision)
+- Green: 80–120% of the median (recommended). Yellow: 70–<80% of the median (permitted discount band). Red: <70% of the median — REJECTED by the system. Premium: >120% of the median — permitted, shown clearly; maximum 200% of the median.
+- Seed median from Suplemen Upah until the cell is filled (≥10 transactions AND ≥5 tukang per cell). The borongan rate light uses the borongan median per m²/unit (not the daily median).
+## Kenek (helper) — booking unit = TEAM
+- The platform pays the kenek DIRECTLY via a per-person sub-escrow — kenek money never passes through the tukang's hands. A penalty on the head tukang does NOT cut the kenek sub-escrow.
+- Kenek wage: 65–85% of the tukang wage; enforced by the system (kenek rates below 65% are rejected). The kenek wage is visible to all parties.
+- The head tukang/borong is FORBIDDEN from taking a cut from the kenek wage. The "Upah saya dipotong" button (Indonesian UI string; English UI: "My wage was cut") on the kenek receipt opens a dispute directly, with the receipt as automatic proof.
+## Borongan (lump-sum contract — G-01–G-20)
+- Two payment systems (Daily/Borongan), chosen by the owner per job/sub-job at the posting screen. Two borongan types: labor-only (owner buys materials) OR full (tukang buys materials, receipts verified).
+- Borongan price from AHSP (volume × unit price per m²/unit) + transport + 10% fee on team wage; per-person and per-component breakdown REQUIRED; no lump borongan price. The borongan deal price is LOCKED at booking; it does not change because the work runs late.
+- Borongan DP 25% (min Rp50.000, max Rp1.000.000). Milestones = stages; each stage fully funded into escrow BEFORE that stage is worked.
+- Material advance: maximum = that stage's material cost; requested with a shopping list; owner approves with 1 tap; auto-approved after 12 hours without a response. Receipts within 24 hours after purchase.
+- Platform-funded material advances are FORBIDDEN — the platform does not lend or front money to buy materials.
+- Borongan delay penalty: 0.5% of the borongan price per calendar day of delay, after a 1-day grace period; cap 5% of the borongan price; deducted from the final milestone payout; only if the delay is the tukang's fault. Extra-day wages when late: Rp0.
+- Runaway tukang (borongan): refund of the unfinished stage portion + materials on site belong to the owner + retention of the abandoned work is lost + 1 strike + account restricted until review.
+## Scope of Work (contract) — blocking gate
+- One document per order with 10 parts (task list, "NOT included" list, materials, team, schedule, price, completion criteria, warranty, change rules). The system generates it automatically from the posting answers + AHSP estimate.
+- The Scope MUST be approved by BOTH parties BEFORE the deposit is paid (blocking gate — the deposit payment button is inactive until both parties approve). The owner answers 3 comprehension questions + a "Minta dijelaskan manusia" button (Indonesian UI string; English UI: "Ask a human to explain").
+- "Done" = checklist complete + same-angle photos + owner confirmation + digital handover. "Done" is NOT the tukang's word alone. No work outside the scope without a formal change order, and no payment for work not in the scope.
+- Multi-talent: a tukang MAY have several skills in their profile (verified per skill). A package is split into sub-jobs per trade, each with its own price. A multi-talented tukang MAY take ALL sub-jobs they master — paid per sub-job. If the tukang lacks a needed skill, they bring a PARTNER TUKANG (a skilled worker in another trade) and become head tukang (responsible) — NOT a kenek.
+## Plate-code geography
+- Operating unit = one vehicle plate code (plat). One plate = one operating region: quota, waitlist, metrics, seeding per plate.
+- First region: plate D (Kota Bandung). Second plate: plate K — core corridor Kudus–Jepara–Pati (≈3.53 million people, BPS/Disdukcapil verified). Jepara = the strongest tukang Kayu (Woodwork) region in Indonesia.
+- Expansion order (first 8 plates): D → K → F → Z → B (split into 4 sub-regions: DKI Jakarta; Bekasi Kota+Kab; Depok; Tangerang Raya) → H → AB → T. After that E, G, R, AA, AD, then East Java. Surabaya metro = L + W combined.
+- A plate is NOT a hard fence for matching — matching uses radius + ETA; jobs in the same plate are prioritised. A vehicle plate MUST NOT be the primary proof of domicile; location truth = kecamatan from KTP + GPS check-in; the plate code is derived by the system from the kecamatan; STNK is optional supporting proof.
+- Quota: maximum 10 active tukang per category per kecamatan. Core cluster seeding: 20–50 tukang, first 2–3 categories. A new plate is not opened before the current plate meets the criteria (quota full + waitlist active + match rate >80% for 2 weeks).
+## Penalties, strikes, warranty, guarantee (humane)
+- Penalty money base = that day's team wage. Tukang lateness grace: 60 minutes. Late 1–2 hours (after grace): 2%. Late 2–4 hours: 5%. Late >4 hours: treated as cancelled — 10% + 1 strike. No-show: 10% + 1 strike. Penalties reduced 50% if the tukang gives notice ≥2 hours before the schedule. Money penalty cap = the deposit held.
+- Owner cancels >48 hours: free, full refund. Cancels 24–48 hours: 50% of 1 day's team wage, maximum Rp100.000, 100% to the team; fee refunded in full. Cancels <24 hours: 1× 1 day's team wage, maximum Rp200.000, 100% to the team; fee refunded in full.
+- Strikes: 3 strikes within 90 days = stop receiving jobs until reviewed. Review SLA 3 working days; the tukang can still work while the appeal is running. Strikes expire after 90 days without a new violation. Recovery: 5 completed jobs without issues removes 1 strike. 1 NIK = 1 tukang account; strikes attach to the identity, not the account.
+- Force majeure (illness, bereavement, disaster) = no penalty and no strike, for the tukang AND the owner.
+- Inspection + auto-release (one timer per scale): Light 24 hours; Medium 48 hours; Heavy 72 hours — starting when the handover is signed. "Cairkan sekarang" (Indonesian UI string; English UI: "Release now") releases funds sooner. Warranty: Light 7 days; Medium 30 days; Heavy 30 days. Warranty retention: 10% of the team wage held during the warranty period.
+- "Jaminan MyTukang" (the MyTukang Guarantee) = exactly 3 things: (1) the deposit is held safely and only released when the work is finished; (2) work that does not match the written agreement is fixed free within 7 days (Light) or 30 days (Medium/Heavy), or the deposit is returned; (3) disputes are decided from evidence within 3 working days (Light/Medium) or 5 working days (Heavy). 8 things are NOT guaranteed (lost items Rp0; damage outside the work max Rp500.000; accidents — BPJS BPU + Dana Darurat; work outside the app; extra work without a change order; tukang always available; material prices; no criminal background check in the demo).
+- Dana Darurat (Emergency Fund): opening balance Rp2.000.000, filled by 5% of every platform fee, maximum claim Rp1.000.000 per incident.
+## Matching and ranking
+- NOT pure FCFS: the owner posts → matching tukang see it in the feed → interested tukang tap "Saya bisa" (Indonesian UI string; English UI: "I can do it") → the owner sees the list and CHOOSES one (Airtasker model). "Saya bisa" limit: 10 per day; 1 slot per package. Maximum tukang per job: 5 (1 "Pilihan terbaik" (Indonesian UI string; English UI: "Best choice") + 1 exploration slot at position 3).
+- Ranking score = 0.30×P(accept) + 0.25×P(complete) + 0.15×Quality (Bayesian) + 0.15×Proximity (ETA) + 0.10×Response + 0.05×FairPrice; capped at 1.0. New tukang starting values: P(accept)=0.5; P(complete)=0.5; Quality=3.5; Response=0.5.
+- Leaderboard per domicile (per kabupaten/kota and per skill): quality 30%, on-time 20%, price honesty 20%, warranty and disputes 15%, response 15%, 90-day window. Only completed and paid jobs count. A new tukang starts at score 50 with the "Tukang Baru" label (Indonesian UI string; English UI: "New Tukang"), not 0.
