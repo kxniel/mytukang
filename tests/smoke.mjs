@@ -31,6 +31,7 @@ const H = await import(at("data/holidays.js"));
 const A = await import(at("lib/auth.js"));
 const { AUTH } = await import(at("lib/config.js"));
 const { readFileSync } = await import("node:fs");
+const T = await import(at("lib/theme.js"));
 
 let ok = true;
 const check = (name, cond) => { console.log(cond ? "OK  " : "FAIL", name); ok = ok && cond; };
@@ -56,13 +57,13 @@ for (const h of ["#/home", "#/profile", ""]) {
 }
 const loginHtml = els.main.innerHTML;
 check("login asks for phone only (no email, no password field)", loginHtml.includes('type="tel"') && !/type="(email|password)"/.test(loginHtml));
-check("login shows sim label and no-SMS note", loginHtml.includes(`<span class="tag">${id.sim}</span> ${id["login.noSms"]}`));
+check("login shows sim label and no-SMS note", loginHtml.includes(`<span class="tag sim">${id.sim}</span> ${id["login.noSms"]}`));
 click("lang");
 check("language toggle works on login (en)", root.lang === "en" && els.main.innerHTML.includes(en["login.title"]));
 click("lang");
-click("theme");
-check("theme toggle works on login (dark)", root.dataset.theme === "dark");
-click("theme");
+T.toggleTheme(); R.render();
+check("dark mode applies on login", root.dataset.theme === "dark");
+T.toggleTheme(); R.render();
 
 // Phone validation
 check("normalizePhone accepts 08, 62, +62 forms",
@@ -124,15 +125,16 @@ location.hash = "#/home"; R.render();
 check("reopened app shows Home with seeded tukang", els.main.innerHTML.includes(TUKANG[0].name) && els.nav.innerHTML.includes('aria-current="page"'));
 
 // One account, two roles
-check("Home shows mode switch Cari Tukang / Jadi Tukang", els.main.innerHTML.includes(id["mode.homeowner"]) && els.main.innerHTML.includes(id["mode.tukang"])
-  && id["mode.homeowner"] === "Cari Tukang" && id["mode.tukang"] === "Jadi Tukang");
 location.hash = "#/profile"; R.render();
+check("old #/profile link opens Akun with the role switch and its confirmation sheet",
+  els.main.innerHTML.includes(`<h1>${id["account.hubTitle"]}</h1>`) && els.main.innerHTML.includes('data-open-sheet="role-sheet"')
+  && els.main.innerHTML.includes(id["roleSwitch.text.tukang"]) && els.main.innerHTML.includes('data-confirm="switch-role"'));
 const prof = els.main.innerHTML;
 // Homeowner reputation comes from the account; tukang reputation from the shown tukang profile (t03, 4.8).
 check("Profile shows phone, logout and both role reputations",
-  prof.includes("+62 812 0000 0000") && prof.includes(id["account.logout"]) && prof.includes("★ 4,8")
+  prof.includes("+62 812 0000 0000") && prof.includes(id["account.logout"]) && prof.includes("<strong>4,8</strong>")
   && prof.includes(`52 ${id["rep.reviews"]}`) && prof.includes(`6 ${id["rep.reviews"]}`)
-  && prof.includes(id["rep.homeowner"]) && prof.includes(id["rep.tukang"]) && prof.includes(`${id["rep.title"]} <span class="tag">${id.sim}</span>`));
+  && prof.includes(id["rep.homeowner"]) && prof.includes(id["rep.tukang"]) && prof.includes(`${id["rep.title"]} <span class="tag sim">${id.sim}</span>`));
 const acc = A.getAccount();
 check("reputation is stored per role", acc.reputation.homeowner.rating !== acc.reputation.tukang.rating && acc.reputation.homeowner !== acc.reputation.tukang);
 
@@ -143,13 +145,15 @@ const { SKILLS } = await import(at("data/skills.js"));
 const { ROLE_LADDER, byId } = await import(at("data/tukang.js"));
 const { DEMO_HOMEOWNER } = await import(at("data/account.js"));
 const { BEGINNER } = await import(at("lib/config.js"));
-const SIM = `<span class="tag">${id.sim}</span>`;
+const SIM = `<span class="tag sim">${id.sim}</span>`;
 const count = (s, sub) => s.split(sub).length - 1;
 const beginnerTag = (dict) => `<span class="tag">${dict["badge.beginner_verified"]}</span>`;
 
 // Req 6: one tap. The switch is the first control on Profile, a plain button per role.
-check("Profile starts with the one-tap role switch", prof.indexOf('data-role="tukang"') > -1
-  && prof.indexOf('data-role="tukang"') < prof.indexOf(DEMO_HOMEOWNER.name));
+check("Akun starts with the role switch", prof.indexOf('data-open-sheet="role-sheet"') > -1
+  && prof.indexOf('data-open-sheet="role-sheet"') < prof.indexOf(DEMO_HOMEOWNER.name));
+check("logout asks for confirmation naming the account",
+  prof.includes('data-open-sheet="logout-sheet"') && prof.includes(id["logout.text"].replace("{phone}", "+62 812 0000 0000")));
 
 // Req 1 (homeowner): name, desa/kecamatan, job history, ratings given
 check("homeowner profile: name, desa and kecamatan",
@@ -157,7 +161,7 @@ check("homeowner profile: name, desa and kecamatan",
 check("homeowner profile: job history with tukang names and sim label",
   prof.includes(`${id["hp.jobsTitle"]} ${SIM}`) && DEMO_HOMEOWNER.jobs.every((j) => prof.includes(byId(j.tukangId).name)));
 check("homeowner profile: ratings given (average ★ 4,7 of 6) with sim label",
-  prof.includes(`${id["hp.ratingsTitle"]} ${SIM}`) && prof.includes("<strong>★ 4,7</strong>") && count(prof, 'class="stars"') === 6);
+  prof.includes(`${id["hp.ratingsTitle"]} ${SIM}`) && prof.includes("<strong>4,7</strong>") && count(prof, 'class="stars"') === 6);
 check("homeowner profile hides tukang-only parts", !prof.includes(id["tp.teamTitle"]) && !prof.includes('data-action="pick-tukang"'));
 
 // Switch role (what the tap does), then the tukang profile
@@ -174,18 +178,18 @@ check("every tukang has 2+ skills, all from the catalog", TUKANG.every((x) => x.
 check("tukang profile: work area, daily rate, hours, overtime rate",
   tp.includes("Jakarta Timur, Bekasi") && tp.includes("Rp300.000") && tp.includes("08.00–17.00") && tp.includes("Rp45.000") && tp.includes(id["card.perHour"]));
 check("tukang profile: rating and leaderboard rank (sim)",
-  tp.includes("★ 4,8") && tp.includes(`${id["tp.rank"]} ${SIM}`) && tp.includes("#3 dari 11"));
+  tp.includes("<strong>4,8</strong>") && tp.includes(`${id["tp.rank"]} ${SIM}`) && tp.includes("#3 dari 11"));
 // Req 4
 check("role ladder has 5 steps, current one marked",
   ROLE_LADDER.length === 5 && ["Mandor", "Kepala Tukang", "Tukang", "Setengah tukang"].every((r) => tp.includes(r)) && tp.includes("Kenek")
   && count(tp, 'aria-current="step"') === 1 && tp.includes(`aria-current="step"><strong>${id["role.builder"]}</strong>`));
 check("team list: Eko registered, Wawan not registered",
-  tp.includes("<strong>Eko Prasetyo</strong>") && tp.includes(id["tp.registered"]) && tp.includes("<strong>Wawan Saputra</strong>")
+  tp.includes("<h3>Eko Prasetyo</h3>") && tp.includes(id["tp.registered"]) && tp.includes("<h3>Wawan Saputra</h3>")
   && tp.includes(id["tp.notRegistered"]) && tp.includes('data-open-tukang="t04"'));
 check("verification path 'Berpengalaman Terverifikasi' (sim)", tp.includes(`${id["tp.verifyTitle"]} ${SIM}`) && tp.includes("<strong>Berpengalaman Terverifikasi</strong>"));
 check("BPJS Ketenagakerjaan BPU (JKK+JKM) status", tp.includes("BPJS Ketenagakerjaan BPU (JKK+JKM)") && tp.includes(`<strong>${id["bpjs.active"]}</strong>`));
 check("offline portfolio: past work photos and confirmed references",
-  tp.includes(id["tp.offline"]) && count(tp, 'class="photo"') === 5 && tp.includes(id["portfolio.title.t03-2"])
+  tp.includes(id["tp.offline"]) && tp.includes("3 foto") && tp.includes("2 foto") && !tp.includes('class="photo"') && tp.includes(id["portfolio.title.t03-2"])
   && tp.includes(`${id["tp.refsTitle"]} ${SIM}`) && tp.includes("0812 •••• 1301") && !tp.includes("0812-0000-1301") && tp.includes(id["tp.confirmed"]));
 check("demo profile picker is labelled sim and lists all 12", tp.includes(`${id["tp.pickerLabel"]} ${SIM}`) && count(tp, "<option ") === 12);
 check("team lead is not a beginner", !tp.includes(beginnerTag(id)) && !tp.includes(id["tp.beginnerTitle"]));
@@ -222,14 +226,14 @@ PR.addDemoJob("t12", 5);
 R.render(); tp = els.main.innerHTML;
 check("3rd good job removes the label on Profile", !PR.isBeginner(fajar) && !tp.includes(beginnerTag(id)) && tp.includes(id["tp.beginnerDone"].replace("{badge}", id["badge.beginner_verified"]).replaceAll('"', "&quot;"))
   && !tp.includes('data-action="sim-job"'));
-check("tukang rating and rank now come from the jobs", tp.includes("★ 4,3") && !tp.includes(id["tp.unranked"]));
+check("tukang rating and rank now come from the jobs", tp.includes("<strong>4,3</strong>") && !tp.includes(id["tp.unranked"]));
 const { tukangCard } = await import(at("components/tukang-card.js"));
-check("label also gone from the tukang card (Home)", !tukangCard(fajar).includes(beginnerTag(id)) && tukangCard(fajar).includes("★ 4,3 (4)"));
+check("label also gone from the tukang card (Home)", !tukangCard(fajar).includes(beginnerTag(id)) && tukangCard(fajar).includes('<strong>4,3</strong> <span class="meta">(4)</span>'));
 // Req 3: the tukang side changed, the homeowner side did not
 check("tukang jobs never change homeowner reputation", JSON.stringify(A.getAccount().reputation.homeowner) === homeBefore);
 ST.setRole("homeowner"); location.hash = "#/profile"; R.render();
 check("homeowner view after switching back: homeowner ★ 4,8 (6), tukang side from t12 ★ 4,3 (4)",
-  els.main.innerHTML.includes(`6 ${id["rep.reviews"]}`) && els.main.innerHTML.includes("★ 4,3") && els.main.innerHTML.includes(`4 ${id["rep.reviews"]}`));
+  els.main.innerHTML.includes(`6 ${id["rep.reviews"]}`) && els.main.innerHTML.includes("<strong>4,3</strong>") && els.main.innerHTML.includes(`4 ${id["rep.reviews"]}`));
 PR.resetDemoJobs("t12");
 check("reset brings the beginner label back (Profile data and card)", PR.isBeginner(fajar) && tukangCard(fajar).includes(beginnerTag(id)));
 
@@ -251,7 +255,7 @@ check("no Indonesian honorifics or UI words in seed data",
 location.hash = "#/profile"; R.render();
 
 // Routes
-for (const h of ["#/home", "#/orders", "#/profile", "#/zzz", ""]) {
+for (const h of ["#/home", "#/search", "#/search?trade=tiling", "#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/profile", "#/zzz", ""]) {
   location.hash = h; R.render();
   check(`route ${h || "(empty)"}`, els.main.innerHTML.length > 50 && els.nav.innerHTML.includes('aria-current="page"'));
 }
@@ -259,29 +263,31 @@ for (const h of ["#/home", "#/orders", "#/profile", "#/zzz", ""]) {
 // Theme and language
 location.hash = "#/home"; R.render();
 check("default theme light", root.dataset.theme === "light");
-click("theme");
+T.toggleTheme(); R.render();
 check("toggle -> dark, saved", root.dataset.theme === "dark" && store["mytukang:theme"] === '"dark"');
-click("theme");
+T.toggleTheme(); R.render();
 check("toggle -> light", root.dataset.theme === "light");
 // Tukang card skills: clean joined text, no raw-array markers, in both languages.
 const skillsText = (dict, t) => t.skills.slice(0, 3).map((k) => dict[`skill.${k}`]).join(" · ");
 const cardSkillsCheck = (lang, dict) => {
   const html = els.main.innerHTML;
-  const shown = TUKANG.slice(0, 4);
+  const shown = rankNearby(TUKANG, DEMO_HOMEOWNER.city).slice(0, 5);
   const expected = shown.map((t) => skillsText(dict, t));
-  check(`card skills (${lang}) are joined with " · "`, expected.every((e) => e.includes(" · ") && html.includes(`<p class="small">${e}</p>`)));
+  check(`card skills (${lang}) are joined with " · "`, expected.every((e) => e.includes(" · ") && html.includes(`<p class="skills">${e}</p>`)));
   check(`card skills (${lang}) have no raw-array markers`, !/\['|\["|\[object|undefined/.test(html));
 };
+const { rankNearby } = await import(at("lib/search.js"));
 check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.home"]) && els.main.innerHTML.includes(id["role.foreman"]));
 cardSkillsCheck("id", id);
 click("lang");
 check("toggle -> en, saved", root.lang === "en" && store["mytukang:lang"] === '"en"' && els.nav.innerHTML.includes("Home")
-  && els.main.innerHTML.includes("Find a daily tukang") && els.main.innerHTML.includes("Foreman") && els.main.innerHTML.includes("Tiling"));
+  && els.main.innerHTML.includes(en["home.ask"]) && els.main.innerHTML.includes("Foreman") && els.main.innerHTML.includes("Tiling"));
 check("home en shows English city", els.main.innerHTML.includes("Bekasi") && !els.main.innerHTML.includes(id["city.east_jakarta"]));
 cardSkillsCheck("en", en);
-for (const h of ["#/orders", "#/profile"]) {
+for (const h of ["#/orders", "#/account", "#/settings", "#/search", "#/chat", "#/worker/t03", "#/book/t03"]) {
   location.hash = h; R.render();
-  check(`route ${h} in English has no Indonesian copy`, !els.main.innerHTML.includes(id["orders.emptyTitle"]) && !els.main.innerHTML.includes(id["profile.roleTitle"]));
+  check(`route ${h} in English has no Indonesian copy`, !els.main.innerHTML.includes(id["orders.emptyTitle"]) && !els.main.innerHTML.includes(id["roleCard.current"])
+    && !els.main.innerHTML.includes(id["settings.halloweenText"]) && !els.main.innerHTML.includes(id["home.protectText"]) && !els.main.innerHTML.includes(id["book.ruleScope"]));
 }
 click("lang");
 check("toggle -> id", root.lang === "id");
@@ -324,7 +330,7 @@ H.HOLIDAYS.forEach((h) => need.add(`holiday.${h.key}`));
 const missing = [...need].filter((k) => !(k in id) || !(k in en));
 check(`seed text keys present in id and en (${need.size} keys)`, missing.length === 0);
 if (missing.length) console.log("missing:", missing);
-const orphans = Object.keys(en).filter((k) => /^(city|portfolio|store|price|holiday|skill|role|badge|tier)\./.test(k) && !need.has(k));
+const orphans = Object.keys(en).filter((k) => /^(city|portfolio|store|price|holiday|skill|role|badge|tier)\./.test(k) && !need.has(k) && k !== "role.current");
 check("no orphan seed keys", orphans.length === 0);
 if (orphans.length) console.log("orphans:", orphans);
 check("seed text differs between languages",

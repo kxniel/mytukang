@@ -3,8 +3,9 @@
 Mobile-first web app, "Gojek for tukang". Homeowners find daily freelance
 builders. One account, two roles: homeowner and tukang. "Tukang" is the
 Indonesian word for builder/craftsman and is kept as the domain term.
-UI languages: Bahasa Indonesia (default) and English, switchable in the
-header and saved locally. Display: light and dark mode, also switchable.
+UI languages: Bahasa Indonesia (default) and English, switchable in
+Settings and saved locally. Display: light and dark mode and 3 themes
+(Violet, Navy, High contrast), also in Settings. Design: design.md.
 Both are required for every feature. This is a DEMO.
 
 ## Platform role (must stay true in all copy)

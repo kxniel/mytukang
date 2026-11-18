@@ -4,10 +4,10 @@ import { AUTH } from "../lib/config.js";
 import { esc } from "../lib/format.js";
 import { t } from "../lib/i18n.js";
 import { getOtp, requestOtp, resendOtp, cancelOtp, verifyOtp, formatPhone } from "../lib/auth.js";
+import { icon } from "../components/icons.js";
+import { pumpkin } from "../components/halloween.js";
 
 export const titleKey = "login.title";
-
-const SHIELD = "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM12 8v5M12 16v.5";
 
 // 299000 ms -> "4:59"
 const clock = (ms) => {
@@ -16,38 +16,40 @@ const clock = (ms) => {
 };
 const fill = (key, values) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, v), t(key));
 
-const phoneStep = () => `<section class="intro">
+const phoneStep = () => `<section class="login-hero">
+${pumpkin(40, { cls: "corner-pumpkin" })}
 <h1>${t("login.title")}</h1>
-<p class="muted">${t("login.sub")}</p>
+<p class="lead">${t("login.sub")}</p>
 </section>
 <form class="card" id="phone-form" novalidate>
 <label class="field" for="phone">${t("login.phoneLabel")}</label>
 <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national"
  placeholder="${t("login.phonePlaceholder")}" aria-describedby="phone-hint phone-error" required>
-<p class="muted small hint" id="phone-hint">${t("login.phoneHint")}</p>
+<p class="meta hint" id="phone-hint">${t("login.phoneHint")}</p>
 <p class="error" id="phone-error" role="alert"></p>
 <button class="btn block" type="submit">${t("login.send")}</button>
 </form>
-<p class="note"><span class="tag">${t("sim")}</span> ${t("login.noSms")}<br>${t("login.noPassword")}</p>`;
+<p class="note"><span class="tag sim">${t("sim")}</span> ${t("login.noSms")}<br>${t("login.noPassword")}</p>`;
 
 const otpStep = (o, now) => {
   const locked = Boolean(o.lockedUntil);
   const off = locked ? " disabled" : "";
-  return `<section class="intro">
+  return `<section class="login-hero">
+${pumpkin(40, { cls: "corner-pumpkin" })}
 <h1>${t("otp.title")}</h1>
-<p class="muted">${t("otp.sub")} <strong class="nowrap">${esc(formatPhone(o.phone))}</strong></p>
+<p class="lead">${t("otp.sub")} <strong class="nowrap">${esc(formatPhone(o.phone))}</strong></p>
 </section>
 <p class="card sim-line"><strong>${t("sim")} — ${t("otp.demoCode")}: <span class="nowrap">${esc(AUTH.demoOtpCode)}</span></strong>
-<span class="muted small">${t("login.noSms")}</span></p>
+<span class="meta">${t("login.noSms")}</span></p>
 <div class="card warn" role="note">
-<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SHIELD}"/></svg>
+${icon("shield-check")}
 <p><strong>${t("otp.warning")}</strong></p>
 </div>
 <form class="card" id="otp-form" novalidate>
 <label class="field" for="otp">${t("otp.label")}</label>
 <input class="input code" id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
  autocomplete="one-time-code" aria-describedby="otp-timer otp-error"${off}>
-<p class="muted small hint" id="otp-timer">${locked ? "" : timerText(o, now)}</p>
+<p class="meta hint" id="otp-timer">${locked ? "" : timerText(o, now)}</p>
 <p class="error" id="otp-error" role="alert">${locked ? fill("otp.locked", { time: clock(o.lockedUntil - now) }) : ""}</p>
 <button class="btn block" type="submit"${off}>${t("otp.submit")}</button>
 <div class="row actions">

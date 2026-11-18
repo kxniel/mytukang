@@ -4,8 +4,11 @@ import { byId } from "../data/tukang.js";
 import { esc, decimal, formatDate } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 import { initials } from "./tukang-card.js";
+import { icon } from "./icons.js";
+import { ratingIcons } from "./halloween.js";
 
-const sim = () => `<span class="tag">${t("sim")}</span>`;
+const sim = () => `<span class="tag sim">${t("sim")}</span>`;
+const stars = (k) => Array.from({ length: 5 }, (_, i) => icon("star", { size: 18, filled: i < k, cls: i < k ? "star" : "star off" })).join("");
 const days = (n) => (n === 1 ? t("hp.day") : tf("hp.days", { n }));
 const nameOf = (id) => byId(id)?.name ?? "—";
 
@@ -19,8 +22,8 @@ export const homeownerProfile = (h = DEMO_HOMEOWNER) => {
 <div class="body">
 <h2>${esc(h.name)}</h2>
 <p class="tags"><span class="tag">${t("hp.roleTag")}</span></p>
-<p class="muted small">${esc(tf("hp.place", { village: h.village, district: h.district }))}</p>
-<p class="muted small">${esc(tr("city", h.city))}</p>
+<p class="meta">${esc(tf("hp.place", { village: h.village, district: h.district }))}</p>
+<p class="meta">${esc(tr("city", h.city))}</p>
 </div>
 </div>
 </div>
@@ -28,19 +31,19 @@ export const homeownerProfile = (h = DEMO_HOMEOWNER) => {
 <h2>${t("hp.jobsTitle")} ${sim()}</h2>
 ${jobs.length ? `<ul class="list">${jobs.map((j) => `<li>
 <div class="avatar sm" aria-hidden="true">${esc(initials(nameOf(j.tukangId)))}</div>
-<div class="body"><p><strong>${esc(tr("skill", j.skill))}</strong></p>
-<p class="small muted">${esc(nameOf(j.tukangId))} · ${esc(formatDate(j.date))} · ${esc(days(j.days))}</p></div>
-<span class="small muted nowrap">${t("hp.done")}</span>
-</li>`).join("")}</ul>` : `<p class="muted">${t("hp.jobsEmpty")}</p>`}
+<div class="body"><h3>${esc(tr("skill", j.skill))}</h3>
+<p class="meta">${esc(nameOf(j.tukangId))} · ${esc(formatDate(j.date))} · ${esc(days(j.days))}</p></div>
+<span class="tag ok">${icon("circle-check", { size: 16 })}${t("hp.done")}</span>
+</li>`).join("")}</ul>` : `<p class="meta">${t("hp.jobsEmpty")}</p>`}
 </div>
 <div class="card">
 <h2>${t("hp.ratingsTitle")} ${sim()}</h2>
-${rated.length ? `<p><strong>★ ${decimal(avg)}</strong> <span class="muted small">${esc(tf("hp.ratingsSummary", { n: rated.length }))}</span></p>
+${rated.length ? `<p class="rating">${icon("star", { size: 18, filled: true, cls: "star" })}<strong>${decimal(avg)}</strong> <span class="meta">${esc(tf("hp.ratingsSummary", { n: rated.length }))}</span></p>
 <ul class="list">${rated.map((j) => `<li>
-<div class="body"><p>${esc(nameOf(j.tukangId))}</p>
-<p class="small muted">${esc(tr("skill", j.skill))} · ${esc(formatDate(j.date))}</p></div>
-<span class="stars" aria-label="${esc(tf("hp.starsAria", { n: j.ratingGiven }))}">${"★".repeat(j.ratingGiven)}<span class="off">${"★".repeat(5 - j.ratingGiven)}</span></span>
+<div class="body"><h3>${esc(nameOf(j.tukangId))}</h3>
+<p class="meta">${esc(tr("skill", j.skill))} · ${esc(formatDate(j.date))}</p></div>
+<span class="stars" role="img" aria-label="${esc(tf("hp.starsAria", { n: j.ratingGiven }))}">${ratingIcons(j.ratingGiven, stars)}</span>
 </li>`).join("")}</ul>
-<p class="small muted">${t("hp.ratingsNote")}</p>` : `<p class="muted">${t("hp.ratingsEmpty")}</p>`}
+<p class="meta">${t("hp.ratingsNote")}</p>` : `<p class="meta">${t("hp.ratingsEmpty")}</p>`}
 </div>`;
 };

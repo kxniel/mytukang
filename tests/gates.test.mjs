@@ -1,0 +1,258 @@
+// Objective gates from the rebuild brief section 7 that a script can check
+// (gates 14 and 15 need a real browser and are run separately).
+// Run: node --test
+import { store, els, root, at } from "./stub-dom.mjs";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const walk = (dir) => readdirSync(dir).flatMap((f) => {
+  const p = join(dir, f);
+  if (f === ".git" || f === "node_modules") return [];
+  return statSync(p).isDirectory() ? walk(p) : [p];
+});
+const FILES = walk(ROOT);
+const CODE = FILES.filter((f) => /\.(css|js|mjs|html)$/.test(f));
+const read = (p) => readFileSync(join(ROOT, p), "utf8");
+const CSS = read("css/app.css");
+
+const R = await import(at("lib/router.js"));
+const T = await import(at("lib/theme.js"));
+const I = await import(at("lib/i18n.js"));
+const A = await import(at("lib/auth.js"));
+const ST = await import(at("lib/store.js"));
+const BK = await import(at("lib/booking.js"));
+const { contrast } = await import(at("lib/contrast.js"));
+const { SHARED, PALETTE, PALETTES, MODES } = await import(at("lib/tokens.js"));
+const { NAV_ITEMS } = await import(at("components/bottom-nav.js"));
+const { TUKANG } = await import(at("data/tukang.js"));
+const { default: id } = await import(at("lib/i18n/id.js"));
+const { default: en } = await import(at("lib/i18n/en.js"));
+
+const ROUTES = ["#/home", "#/search", "#/search?trade=tiling", "#/search?q=zzzz", "#/orders", "#/chat", "#/account",
+  "#/settings", "#/worker/t03", "#/book/t03"];
+const html = () => els.main.innerHTML;
+const page = (hash) => { location.hash = hash; R.render(); return { main: els.main.innerHTML, top: els.top.innerHTML, nav: els.nav.innerHTML }; };
+const login = () => { A.requestOtp("0812 0000 0000"); A.verifyOtp("123456"); };
+R.start();
+
+// Retired palette, split so this file does not contain the literal values itself.
+const RETIRED = [["08", "66ff"], ["18", "77F2"], ["f0", "f2f5"], ["1c", "1e21"], ["65", "676b"], ["da", "dde1"]].map((p) => "#" + p.join(""));
+
+test("Gate 1: no retired palette token anywhere in CSS, JS or HTML", () => {
+  const hits = CODE.flatMap((f) => RETIRED.filter((tok) => readFileSync(f, "utf8").toLowerCase().includes(tok.toLowerCase()))
+    .map((tok) => `${relative(ROOT, f)}: ${tok}`));
+  assert.deepEqual(hits, []);
+  const steering = read(".kiro/steering/design.md").toLowerCase();
+  assert.ok(RETIRED.every((tok) => !steering.includes(tok.toLowerCase())), "design.md still has a retired token");
+});
+
+test("Gate 2: filled buttons use the primary token only", () => {
+  const btn = /\.btn\{([^}]*)\}/.exec(CSS)[1];
+  assert.match(btn, /background:var\(--primary\)/);
+  assert.match(btn, /color:var\(--on-primary\)/);
+  const rules = [...CSS.matchAll(/([^{}]*\.btn[^{}]*)\{([^}]*)\}/g)];
+  assert.ok(rules.length > 3);
+  for (const [, sel, body] of rules) assert.ok(!/#[0-9a-f]{3,6}\b/i.test(body), `literal colour in ${sel.trim()}`);
+  for (const f of CODE.filter((f) => /\.(js|html)$/.test(f))) assert.ok(!/class="btn[^"]*"[^>]*style=/.test(readFileSync(f, "utf8")), relative(ROOT, f));
+});
+
+test("Gate 3: five-item bottom nav in the locked order, icon + label each", () => {
+  login();
+  assert.deepEqual(NAV_ITEMS.map((i) => i.id), ["home", "search", "orders", "chat", "account"]);
+  assert.deepEqual(NAV_ITEMS.map((i) => id["nav." + i.id]), ["Beranda", "Cari", "Pesanan", "Chat", "Akun"]);
+  assert.deepEqual(NAV_ITEMS.map((i) => en["nav." + i.id]), ["Home", "Search", "Orders", "Chat", "Account"]);
+  assert.deepEqual(NAV_ITEMS.map((i) => i.icon), ["house", "search", "clipboard-list", "message-circle", "user"]);
+  const { nav } = page("#/home");
+  const items = nav.split("<a ").slice(1);
+  assert.equal(items.length, 5);
+  items.forEach((it) => assert.ok(it.includes("<svg") && /<span class="label">[^<]+<\/span>/.test(it)));
+  assert.equal((nav.match(/aria-current="page"/g) || []).length, 1);
+  for (const bad of ["Obrolan", "Peringkat", "Profil<"]) assert.ok(!nav.includes(bad), bad);
+});
+
+test("Gate 4: no thin or faded text", () => {
+  for (const f of CODE) {
+    const s = readFileSync(f, "utf8");
+    assert.ok(!/font-weight\s*:\s*(100|200|300|400|normal|lighter)\b/i.test(s), `${relative(ROOT, f)} thin weight`);
+    assert.ok(!/font\s*:\s*(100|200|300|400|normal)\s/i.test(s), `${relative(ROOT, f)} thin font shorthand`);
+    assert.ok(!/opacity\s*:\s*0?\.\d|opacity\s*:\s*0\s*[;}]/i.test(s), `${relative(ROOT, f)} faded opacity`);
+  }
+});
+
+test("Gate 5: type sizes (body 17px, h1 22px/700, nothing below 12px)", () => {
+  assert.match(CSS, /body\{[^}]*font:500 17px\/1\.5/);
+  assert.match(CSS, /h1\{font-size:22px/);
+  assert.match(CSS, /h1,h2,h3\{font-family:var\(--font-head\);font-weight:700/);
+  const sizes = [...CSS.matchAll(/font-size:(\d+(?:\.\d+)?)px/g), ...CSS.matchAll(/font:\d{3} (\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
+  assert.ok(sizes.length > 20);
+  assert.ok(sizes.every((n) => n >= 12), `too small: ${sizes.filter((n) => n < 12)}`);
+  assert.ok(!/font-size:\s*\d*\.?\d+(em|rem)/.test(CSS), "relative sizes would hide the real px value");
+});
+
+test("Gate 6: contrast of button labels and body text in 3 themes x 2 modes (measured)", () => {
+  const rows = [];
+  for (const p of PALETTES) for (const m of MODES) {
+    const { primary, onPrimary, tint } = PALETTE[p][m];
+    const c = contrast(primary, onPrimary);
+    rows.push(`${p}/${m} button ${c.toFixed(2)}`);
+    assert.ok(c >= 7, `${p} ${m} button ${c.toFixed(2)}`);
+    assert.ok(contrast(primary, tint) >= 4.5, `${p} ${m} primary on tint`);
+  }
+  for (const m of MODES) {
+    const s = SHARED[m];
+    for (const [fg, bg] of [["text", "surface"], ["text", "bg"], ["text2", "surface"], ["text2", "bg"]]) {
+      const c = contrast(s[fg], s[bg]);
+      rows.push(`${m} ${fg}/${bg} ${c.toFixed(2)}`);
+      assert.ok(c >= 7, `${m} ${fg} on ${bg} ${c.toFixed(2)}`);
+    }
+    assert.ok(contrast(s.muted, s.surface) >= 4.5 && contrast(s.muted, s.bg) >= 4.5, `${m} muted`);
+    assert.ok(contrast(s.accent, s.onAccent) >= 4.5, "amber + ink");
+    for (const k of ["success", "warning", "danger"]) assert.ok(contrast(s[k], s.surface) >= 4.5, `${m} ${k}`);
+  }
+  console.log(rows.join("\n"));
+  // CSS and tokens.js must agree.
+  const block = (sel) => {
+    const i = CSS.indexOf(sel + "{");
+    assert.ok(i >= 0, sel);
+    return CSS.slice(i, CSS.indexOf("}", i));
+  };
+  const L = block(":root"), D = block(':root[data-theme="dark"]');
+  for (const [k, v] of Object.entries(PALETTE.violet.light)) assert.ok(L.includes(v), `light violet ${k}`);
+  for (const [k, v] of Object.entries(PALETTE.violet.dark)) assert.ok(D.includes(v), `dark violet ${k}`);
+  for (const k of ["surface", "bg", "text", "muted", "border", "success", "warning", "danger", "accent"]) {
+    assert.ok(L.includes(SHARED.light[k]), `light ${k}`);
+    if (k !== "accent") assert.ok(D.includes(SHARED.dark[k]), `dark ${k}`);
+  }
+  for (const p of ["navy", "contrast"]) {
+    assert.ok(block(`:root[data-palette="${p}"]`).includes(PALETTE[p].light.primary));
+    assert.ok(block(`:root[data-theme="dark"][data-palette="${p}"]`).includes(PALETTE[p].dark.primary));
+  }
+});
+
+test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/components", () => {
+  assert.deepEqual(Object.keys(id).sort(), Object.keys(en).sort());
+  // Text between tags in templates, with ${...} expressions removed, must be empty.
+  const files = [...FILES.filter((f) => /[/\\](pages|components)[/\\][^/\\]+\.js$/.test(f))].filter((f) => !f.endsWith("lucide.js"));
+  for (const f of files) {
+    const src = readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, "");
+    let s = src;
+    for (let i = 0; i < 8; i++) s = s.replace(/\{[^{}]*\}/g, "");
+    s = s.replace(/\$/g, "");
+    s = (s.match(/`[^`]*`/g) || []).join("\n"); // template literals only
+    const texts = [...s.matchAll(/>([^<>`]*[A-Za-z]{2,}[^<>`]*)</g)].map((m) => m[1].trim()).filter((x) => x && !/^[\s—·–,:()]*$/.test(x));
+    assert.deepEqual(texts, [], relative(ROOT, f));
+  }
+  login();
+  BK.saveBooking(BK.makeBooking(TUKANG[2], { now: Date.UTC(2026, 10, 18, 3) }));
+  const bid = BK.getBookings()[0].id;
+  const idOnly = Object.entries(id).filter(([k, v]) => v !== en[k] && v.length > 6 && !/^(city|portfolio|store|price|holiday)\./.test(k)).map(([, v]) => v);
+  const enOnly = Object.entries(en).filter(([k, v]) => v !== id[k] && v.length > 6 && !/^(city|portfolio|store|price|holiday)\./.test(k)).map(([, v]) => v);
+  for (const lang of ["id", "en"]) {
+    I.setLang(lang);
+    const other = lang === "id" ? enOnly : idOnly;
+    for (const h of [...ROUTES, "#/booking/" + bid]) {
+      const { main, nav } = page(h);
+      const leak = other.filter((v) => !/[{}]/.test(v) && (main.includes(v) || nav.includes(v)));
+      assert.deepEqual(leak, [], `${lang} ${h}`);
+    }
+  }
+  I.setLang("id");
+  delete store["mytukang:bookings"];
+});
+
+test("Gate 8: initials avatars on tonal containers, no grey placeholders", () => {
+  login();
+  assert.match(CSS, /\.avatar\{[^}]*background:var\(--primary-tint\)/);
+  for (const h of ROUTES) {
+    const { main } = page(h);
+    assert.ok(!main.includes('class="photo"') && !/<img\b/.test(main), h);
+  }
+  assert.match(page("#/worker/t03").main, /<span class="avatar lg" aria-hidden="true">JS<\/span>/);
+});
+
+test("Gate 9: Halloween toggle removes every Halloween element and restores them", () => {
+  login();
+  T.setTheme("dark");
+  T.setHalloween(true);
+  assert.equal(root.dataset.halloween, "on");
+  const home = page("#/home");
+  assert.ok(home.top.includes("hw-pumpkin") && home.main.includes("hw-bat") && home.main.includes("hw-moon"));
+  const empty = page("#/orders").main;
+  for (const d of ["hw-pumpkin", "hw-ghost", "hw-cat", "hw-bat", "hw-web", "hw-moon"]) assert.ok(empty.includes(d), d);
+  assert.ok(page("#/settings").main.includes("hw-peek-cat"));
+  T.setHalloween(false);
+  assert.equal(root.dataset.halloween, "off");
+  for (const h of ROUTES) {
+    const { main, top } = page(h);
+    assert.ok(!/class="hw[ -]/.test(main + top), h);
+  }
+  A.logout();
+  assert.ok(!/class="hw[ -]/.test(page("#/home").main));
+  login();
+  T.setHalloween(true);
+  assert.ok(page("#/orders").main.includes("hw-stage"));
+  assert.match(CSS, /\[data-halloween="off"\] \.hw,\[data-halloween="off"\] \.hw-stage\{display:none!important\}/);
+  assert.match(CSS, /@media \(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation:none!important/);
+  assert.match(read("index.html"), /dataset\.halloween=g\("halloween"\)===false\?"off":"on"/);
+  T.setTheme("light");
+});
+
+test("Gate 10: no mascot file or reference in code", () => {
+  assert.deepEqual(FILES.filter((f) => /mascot/i.test(relative(ROOT, f))), []);
+  assert.deepEqual(CODE.filter((f) => !f.endsWith("gates.test.mjs") && /mascot/i.test(readFileSync(f, "utf8"))).map((f) => relative(ROOT, f)), []);
+});
+
+test("Gate 11: amber discipline", () => {
+  const BRIGHT = new RegExp("#" + "F59E" + "0B", "gi");
+  const bright = CODE.filter((f) => readFileSync(f, "utf8").match(BRIGHT)).map((f) => relative(ROOT, f)).sort();
+  assert.deepEqual(bright, ["css/app.css", "lib/tokens.js"]);
+  assert.equal((CSS.match(BRIGHT) || []).length, 1, "only the --pumpkin token");
+  const pumpkinUses = [...CSS.matchAll(/([^{}]+)\{[^}]*var\(--pumpkin\)[^}]*\}/g)].map((m) => m[1].trim());
+  assert.ok(pumpkinUses.length && pumpkinUses.every((s) => s.includes("hw-pumpkin")), pumpkinUses.join(" | "));
+  const accentBg = [...CSS.matchAll(/([^{}]+)\{[^}]*background:var\(--accent\)[^}]*\}/g)].map((m) => m[1].trim());
+  assert.deepEqual(accentBg, [".price-badge"]);
+  assert.match(CSS, /\.price-badge\{[^}]*color:var\(--on-accent\)/);
+  assert.ok(!/\.btn[^{]*\{[^}]*var\(--accent\)/.test(CSS), "no amber button");
+});
+
+test("Gate 12: SIMULASI label on every simulation screen", () => {
+  A.logout();
+  A.requestOtp("0812 0000 0000");
+  R.render();
+  assert.ok(html().includes("SIMULASI — kode OTP demo: <span"));
+  A.cancelOtp();
+  R.render();
+  assert.ok(html().includes('<span class="tag sim">SIMULASI</span>'));
+  login();
+  const book = page("#/book/t03").main;
+  assert.ok(book.includes('<span class="tag sim">SIMULASI</span>') && book.includes(id["escrow.notReal"]));
+  assert.ok(page("#/worker/t03").main.includes('<span class="tag sim">SIMULASI</span>'));
+  assert.ok(page("#/home").main.includes('<span class="tag sim">SIMULASI</span>'));
+});
+
+test("Gate 13: at most one filled button per screen; exactly one where a button is the main action", () => {
+  login();
+  const filled = (s) => {
+    const noSheets = s.replace(/<div class="sheet-wrap"[\s\S]*?<\/button>\n<\/div>\n<\/div>/g, "");
+    return (noSheets.match(/class="btn(?: block)?"/g) || []).length;
+  };
+  const counts = {};
+  for (const h of [...ROUTES]) counts[h] = filled(page(h).main);
+  console.log(JSON.stringify(counts));
+  for (const [h, n] of Object.entries(counts)) assert.ok(n <= 1, `${h}: ${n}`);
+  for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz"]) assert.equal(counts[h], 1, h);
+  // Home and search results: the search bar is the primary action.
+  for (const h of ["#/home", "#/search"]) assert.ok(page(h).main.includes('class="search"'), h);
+  A.logout();
+  R.render();
+  assert.equal(filled(html()), 1, "login");
+});
+
+test("Gate 16 (part): every JS file is valid ES syntax", async () => {
+  const { execFileSync } = await import("node:child_process");
+  for (const f of CODE.filter((f) => /\.(js|mjs)$/.test(f))) execFileSync(process.execPath, ["--check", f]);
+});
