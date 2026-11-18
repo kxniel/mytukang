@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="MyTukang app icon">
+  <title>MyTukang — Concept A “Atap M” app icon</title>
+  <!-- Rounded-square violet tile (iOS ~22% corner radius). -->
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="#5B21B6"/>
+  <!-- Symbol: bold “M” in white — house posts + roof gable + checkmark.
+       Small-size cut: M silhouette only, no inner detail. -->
+  <path d="M 64 196 L 64 68 L 116 152 L 192 68 L 192 196"
+        fill="none" stroke="#FFFFFF" stroke-width="28"
+        stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
