@@ -7,7 +7,7 @@ Last updated: 2026-11-18 (session P0 "foundation")
 - Steering: `.kiro/steering/{product,tech,structure,design}.md` (each under 80 lines).
   design.md has the quality bar, the "SIMULASI" rule and colour tokens for both themes.
 - Repo structure: `pages/`, `components/`, `lib/`, `data/`, `css/`.
-- Seed data: 12 tukang (team pair t03 + helper t04; "Pemula — Terverifikasi" beginner t12),
+- Seed data: 12 tukang (team pair t03 + helper t04; "Beginner — Verified" beginner t12),
   3 stores, price list with economy/standard/premium tiers + `updatedAt`, holidays 2026-2027.
 - App shell: hash router (`#/home`, `#/orders`, `#/profile`), bottom nav, Service Worker
   offline cache, role switch labelled SIMULASI.
