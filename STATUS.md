@@ -173,3 +173,9 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
   check are still open.
 - Login state, bookings and preferences are per browser (localStorage).
 - Holidays marked `approximate: true` must be checked against the official SKB.
+
+## Step 0 — Steering rewrite v1.3 (2026-11-18)
+- Done: rewrote .kiro/steering/ (product.md, design.md, structure.md, tech.md) from Keputusan Final v1.0 (skill v1.3); archived .kiro/specs/guided-posting/ to .kiro/specs/archive/guided-posting-v1/ (superseded note on requirements.md).
+- PR: https://github.com/kxniel/mytukang/pull/6 — steering verified by Admin: pending.
+- Next: P3-revisi — only after Admin verifies the Step 0 steering PR.
+- Decisions locked: Keputusan Final v1.0 + skill v1.3.
