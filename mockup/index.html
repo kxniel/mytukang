@@ -41,7 +41,7 @@ th{font-weight:700}
 .phone{position:relative;width:390px;max-width:100%;height:800px;margin:0 auto;background:#fff;border:3px solid #111;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(23,17,43,.18)}
 .phone.dark{background:var(--dark);color:#fff;border-color:#2A2145}
 .demo{position:absolute;top:10px;right:12px;z-index:30;background:var(--gold);color:#111;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
-.p-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px;position:relative;z-index:5}
+.p-head{display:flex;justify-content:space-between;align-items:center;padding:40px 16px 8px;position:relative;z-index:5}
 .p-head img{height:34px;width:auto;max-width:200px}
 .avatar{width:44px;height:44px;border-radius:50%;background:var(--v);color:#fff;border:3px solid #fff;font-size:17px;font-weight:700;cursor:pointer;flex:none}
 .dark .avatar{border-color:var(--dark);background:var(--vd);color:#111}
@@ -101,7 +101,7 @@ th{font-weight:700}
 .hw-cat{width:64px;height:64px;bottom:120px;right:-6px}
 .hw-ghost{width:56px;height:64px;top:8px;right:64px}
 .hw-pumpkin{width:80px;height:80px}
-.hw-moon{width:64px;height:64px;top:60px;right:16px}
+.hw-moon{width:64px;height:64px;top:96px;right:16px}
 .check li{font-size:17px;padding:8px 0;list-style:none}
 .check li::before{content:"✓ ";color:var(--ok);font-weight:700}
 .note{font-size:15px;color:var(--mut);margin-top:12px}
@@ -134,7 +134,7 @@ th{font-weight:700}
 <div class="grid4">
 <div class="card"><b>Light</b><img src="assets/mytukang-logo-light.svg" alt="MyTukang logo light"></div>
 <div class="card logo-dark"><b style="color:#fff">Dark</b><img src="assets/mytukang-logo-dark.svg" alt="MyTukang logo dark"></div>
-<div class="card"><b>Halloween — small bat</b><img src="assets/mytukang-logo-halloween.svg" alt="MyTukang logo Halloween"></div>
+<div class="card logo-dark"><b style="color:#fff">Halloween — small bat</b><img src="assets/mytukang-logo-halloween.svg" alt="MyTukang logo Halloween"></div>
 <div class="card"><b>App icon</b><div class="iconsizes"><img src="assets/mytukang-icon.svg" alt="MyTukang app icon 96px" width="96" height="96"><img src="assets/mytukang-icon.svg" alt="MyTukang app icon 48px" width="48" height="48"><img src="assets/mytukang-icon.svg" alt="MyTukang app icon 32px" width="32" height="32"><img src="assets/mytukang-icon.svg" alt="MyTukang app icon 16px" width="16" height="16"></div><p class="meta">96 / 48 / 32 / 16 px</p></div>
 </div>
 </section>
@@ -168,7 +168,7 @@ th{font-weight:700}
 <div class="card"><svg width="64" height="64"><use href="#hw-cat"/></svg><b>Cat — red eyes</b><span>Behind card edge</span></div>
 <div class="card"><svg width="56" height="64"><use href="#hw-ghost"/></svg><b>Ghost</b><span>By Chat header</span></div>
 <div class="card"><svg width="80" height="80"><use href="#hw-pumpkin"/></svg><b>Pumpkin</b><span>Login screen</span></div>
-<div class="card"><svg width="64" height="64"><use href="#hw-moon"/></svg><b>Moon</b><span>Dark header, top-right</span></div>
+<div class="card"><svg width="64" height="64" viewBox="0 0 80 80"><path d="M54 6A30 30 0 1 0 54 74A24 24 0 1 1 54 6Z" fill="#FACC15"/></svg><b>Moon</b><span>Dark header, top-right</span></div>
 </div>
 </section>
 <section id="phones">
@@ -223,7 +223,7 @@ th{font-weight:700}
 <div class="tier on" data-p="Rp3.100.000"><p class="name">Standar ★</p><p class="price">Rp3.100.000</p><p class="meta">Paling dipilih</p></div>
 <div class="tier" data-p="Rp4.200.000"><p class="name">Premium</p><p class="price">Rp4.200.000</p><p class="meta">Bahan premium</p></div>
 <p class="meta" style="margin-top:12px">Kelas Beban: <b>Sedang — SYSTEM</b> 🔒</p>
-<div class="lock"><p class="meta">Harga Terkunci</p><p class="price" id="locked" style="font-size:22px">Rp3.100.000</p></div>
+<p class="meta" style="margin-top:12px">Sistem:</p><div class="row"><button class="pill on sys">Harian</button><button class="pill sys">Borongan</button></div><div class="lock"><p class="meta">Harga Terkunci</p><p class="price" id="locked" style="font-size:22px">Rp3.100.000</p></div>
 <button class="btn">Posting Sekarang</button></div>
 <nav class="p-nav"><button class="tn"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn on"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
 <div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><div class="row2"><span>Mode Tukang</span><b>Off</b></div><button class="btn" data-close>Tutup</button></div></div>
@@ -233,8 +233,8 @@ th{font-weight:700}
 <div class="p-head"><img src="assets/mytukang-logo-light.svg" alt="MyTukang"><button class="avatar">R</button></div>
 <div class="p-body"><h2>Cari Tukang</h2><p class="meta">Dipilih <b class="picked-count">0/5</b> · Maks 5</p>
 <div class="job"><svg class="hw hw-web"><use href="#hw-web"/></svg><p class="name">Budi Santoso</p><p><span class="stars">★ 4.9</span> <span class="band g">95%</span></p><p class="price">Rp133.000 / hari</p><button class="pick">Saya bisa</button></div>
-<div class="job"><p class="name">Agus Wijaya</p><p><span class="stars">★ 4.7</span> <span class="band y">78%</span></p><p class="price">Rp112.000 / hari</p><button class="pick">Saya bisa</button></div>
-<div class="job"><p class="name">Joko Prasetyo</p><p><span class="stars">★ 4.5</span> <span class="band r">65% · Diblokir</span></p><p class="price">Rp98.000 / hari</p></div>
+<div class="job"><p class="name">Agus Wijaya</p><p><span class="stars">★ 4.7</span> <span class="band y">78%</span></p><p class="price">Rp109.200 / hari</p><button class="pick">Saya bisa</button></div>
+<div class="job"><p class="name">Joko Prasetyo</p><p><span class="stars">★ 4.5</span> <span class="band r">65% · Diblokir</span></p><p class="price">Rp91.000 / hari</p></div>
 <div class="job"><p class="name">Dewi Lestari ★ Premium</p><p><span class="stars">★ 5.0</span> <span class="band p">150%</span></p><p class="price">Rp210.000 / hari</p><button class="pick">Saya bisa</button></div></div>
 <nav class="p-nav"><button class="tn"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn on"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
 <div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><button class="btn" data-close>Tutup</button></div></div>
