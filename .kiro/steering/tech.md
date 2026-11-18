@@ -3,10 +3,19 @@
 Do not change this without a bug that proves it wrong. Record any change
 in STATUS.md under "Decisions locked".
 
+## Language rule (absolute)
+- The whole repo is English only: code, comments, file and variable
+  names, steering, specs, STATUS.md, README, commit messages, PR titles
+  and descriptions.
+- The only Indonesian text allowed is end-user UI copy in
+  `lib/i18n/id.js` (and Indonesian proper names in seed data).
+- The app stays bilingual for end users (Bahasa Indonesia + English).
+- "tukang" is the one allowed loanword (domain term, product name).
+
 ## Stack
 - Vanilla HTML + CSS + JavaScript (ES modules in the browser).
 - No build step, no framework, no bundler, no npm dependency for the app.
-- Hash routing: `#/beranda`, `#/pesanan`, `#/profil`.
+- Hash routing: `#/home`, `#/orders`, `#/profile`.
 - Static files served as-is (GitHub Pages). Use relative paths only,
   because the site is served from a sub-path.
 - Service Worker (`sw.js`) caches the shell for offline use. Bump
@@ -15,10 +24,10 @@ in STATUS.md under "Decisions locked".
   variables only. A tiny inline script in `index.html` sets the theme
   before first paint (no flash).
 - i18n: `lib/i18n.js` with `t(key)`; dictionaries in `lib/i18n/id.js` and
-  `lib/i18n/en.js` must have identical keys. Seed data stays in
-  Indonesian; translate it at render time with `tr(prefix, value)`.
-- Storage: localStorage for small state (role, session), IndexedDB for
-  larger local data. No network calls to any backend.
+  `lib/i18n/en.js` must have identical keys. Seed data holds i18n keys
+  (role, skills, badge); translate at render time with `tr(prefix, key)`.
+- Storage: localStorage for small state (role, theme, language), IndexedDB
+  for larger local data. No network calls to any backend.
 
 ## Rules
 - Fast on cheap phones and weak signal: small files, no web fonts, no
@@ -36,4 +45,4 @@ in STATUS.md under "Decisions locked".
 
 ## Git
 - Commit `.kiro/` (it is submission evidence). `.gitignore` must not list it.
-- Work on a branch, open a pull request.
+- Work on a branch, open a pull request. English commit messages.

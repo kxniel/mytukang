@@ -16,8 +16,8 @@ one done very well.
 - Do not ship template-looking screens. If it looks generic, redo it.
 
 ## Rules
-- Every simulation is labelled "SIMULASI" on screen (key `sim`; its
-  English text is "SIMULATION"). This covers any
+- Every simulation is labelled "SIMULASI" on screen (i18n key `sim`;
+  the English UI shows "SIMULATION"). This covers any
   demo payment, escrow, OTP, verification, ticket or fee flow. No
   exceptions.
 - Mobile-first. Design for 390px width, then allow wider.
@@ -47,7 +47,8 @@ one done very well.
   `prefers-reduced-motion`.
 - Touch targets at least 44px high. Body text at least 16px.
 - Respect safe areas (`env(safe-area-inset-bottom)`) for the bottom nav.
-- Bottom navigation on every page: Beranda, Pesanan, Profil. Active tab
+- Bottom navigation on every page: Home, Orders, Profile (Beranda,
+  Pesanan, Profil in Indonesian). Active tab
   uses the accent colour and `aria-current="page"`.
 - Cards: white, 12px radius, 1px border, no shadows.
 - Accessible: visible focus, contrast AA, real buttons and links.
@@ -56,9 +57,12 @@ one done very well.
 - Two languages are REQUIRED: Bahasa Indonesia (default) and English.
   Every UI string goes through `t()` and exists in both files. Never
   write UI text inline in a page or component.
-- Bahasa Indonesia: plain and short. Friendly "Anda" form.
-- Say "mitra tukang" (independent partner), never "karyawan".
+- Indonesian copy: plain and short, friendly "Anda" form. Say "mitra
+  tukang" (independent partner), never "karyawan" (employee). English
+  copy says "independent partner", never "employee".
+- This section is about the app UI. Repo files themselves are English
+  only (see tech.md).
 - Never promise outcomes MyTukang does not control. MyTukang is a
   platform, not a contractor, employer, materials store or bank.
-- Undecided figures are not shown as final. Use "SIMULASI" and read the
-  value from `lib/config.js`.
+- Undecided figures are not shown as final. Mark them as a simulation
+  and read the value from `lib/config.js`.

@@ -1,7 +1,7 @@
 import { getRole, setRole } from "../lib/store.js";
 import { t } from "../lib/i18n.js";
 
-export const titleKey = "nav.profil";
+export const titleKey = "nav.profile";
 
 export const render = () => {
   const role = getRole();
@@ -11,7 +11,7 @@ export const render = () => {
 <div class="card">
 <h2>${t("profile.roleTitle")} <span class="tag">${t("sim")}</span></h2>
 <p class="muted">${t("profile.roleText")}</p>
-<div class="seg">${btn("pemilik", "profile.roleOwner")}${btn("tukang", "profile.roleTukang")}</div>
+<div class="seg">${btn("homeowner", "profile.roleHomeowner")}${btn("tukang", "profile.roleTukang")}</div>
 </div>
 <div class="card">
 <h2>${t("profile.aboutTitle")}</h2>

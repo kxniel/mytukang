@@ -3,7 +3,7 @@ import { tukangCard } from "../components/tukang-card.js";
 import { getRole } from "../lib/store.js";
 import { t } from "../lib/i18n.js";
 
-export const titleKey = "nav.beranda";
+export const titleKey = "nav.home";
 
 export const render = () => {
   const tukang = getRole() === "tukang";
