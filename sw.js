@@ -1,12 +1,12 @@
 // Bump CACHE_VERSION whenever any cached file changes.
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const CACHE = "mytukang-" + CACHE_VERSION;
 const FILES = [
   "./", "index.html", "css/app.css",
   "lib/app.js", "lib/router.js", "lib/config.js", "lib/format.js", "lib/store.js", "lib/i18n.js", "lib/theme.js", "lib/i18n/id.js", "lib/i18n/en.js",
-  "pages/beranda.js", "pages/pesanan.js", "pages/profil.js",
+  "pages/home.js", "pages/orders.js", "pages/profile.js",
   "components/header.js", "components/bottom-nav.js", "components/tukang-card.js",
-  "data/tukang.js", "data/toko.js", "data/harga.js", "data/libur.js",
+  "data/tukang.js", "data/stores.js", "data/prices.js", "data/holidays.js",
 ];
 
 self.addEventListener("install", (e) => {
