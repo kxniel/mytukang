@@ -9,8 +9,10 @@ pages/              One module per route, exports render(route): string
   home.js search.js orders.js chat.js account.js settings.js
   worker.js (worker profile) book.js (booking confirmation)
   booking.js (booking confirmed)  login.js (gate, not a route)
+  post.js (guided posting: photo, measure, review)  posted.js (published + matches)
 components/         Reusable view helpers, return HTML strings
   header.js  bottom-nav.js (5 items)  tukang-card.js  sheet.js
+  problem-grid.js (everyday-problem choices + draft card)  post-art.js (example pictures)
   icons.js + lucide.js (Lucide icons)  halloween.js (6 details)
   tukang-profile.js  homeowner-profile.js   Profile per role
 lib/                Logic, no page markup
@@ -20,6 +22,9 @@ lib/                Logic, no page markup
   profile.js        Two-role profile logic (beginner rule, rank, team)
   booking.js        Booking + simulated escrow (pure quote, next work day)
   search.js         Search, trade filter, nearby ranking (pure)
+  estimate.js       Guided-posting estimate: size, scale, duration, materials, wage (pure)
+  posting.js        Guided-posting drafts (auto-saved), publish, matching tukang
+  photo.js          Shrinks the work-area photo for localStorage (browser only)
   tokens.js         Design tokens mirror; contrast.js  WCAG contrast
   store.js          localStorage / IndexedDB helpers
   config.js         Changeable constants (fees, ticket, escrow, warranty)
@@ -28,9 +33,9 @@ lib/                Logic, no page markup
   i18n/id.js en.js  Translation dictionaries (same keys in both)
   theme.js          mode, palette, Halloween prefs; sets data-* on <html>
 data/               Local seed data (ES modules)
-  tukang.js  skills.js  trades.js  account.js  stores.js  prices.js  holidays.js
+  tukang.js  skills.js  trades.js  problems.js  account.js  stores.js  prices.js  holidays.js
 .kiro/steering/     product, tech, structure, design
-.kiro/specs/        Specs (foundation, otp-login, two-roles-profile, midnight-violet)
+.kiro/specs/        Specs (foundation, otp-login, two-roles-profile, midnight-violet, guided-posting)
 tests/smoke.mjs     Node smoke test (stubbed DOM): node tests/smoke.mjs
 tests/*.test.mjs    node --test: design gates + property tests
 STATUS.md           Done / Next / Decisions locked / Known bugs

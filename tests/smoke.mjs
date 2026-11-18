@@ -32,6 +32,8 @@ const A = await import(at("lib/auth.js"));
 const { AUTH } = await import(at("lib/config.js"));
 const { readFileSync } = await import("node:fs");
 const T = await import(at("lib/theme.js"));
+const { hasIcon } = await import(at("components/icons.js"));
+const { formatDate } = await import(at("lib/format.js"));
 
 let ok = true;
 const check = (name, cond) => { console.log(cond ? "OK  " : "FAIL", name); ok = ok && cond; };
@@ -336,5 +338,97 @@ if (orphans.length) console.log("orphans:", orphans);
 check("seed text differs between languages",
   ["store.name.s01", "holiday.new_year", "price.item.p01", "portfolio.title.t01-1"].every((k) => id[k] !== en[k]));
 for (const k of ["store.name.s01", "holiday.independence", "price.item.p06", "portfolio.title.t03-1"]) console.log(`  ${k}: ${id[k]} | ${en[k]}`);
+
+// ---- guided-posting ---------------------------------------------------------
+const PO = await import(at("lib/posting.js"));
+const ES = await import(at("lib/estimate.js"));
+const { PROBLEMS } = await import(at("data/problems.js"));
+const go = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+A.requestOtp(PHONE); A.verifyOtp(AUTH.demoOtpCode); ST.setRole("homeowner");
+delete store["mytukang:postDrafts"]; delete store["mytukang:posts"];
+check("8 everyday problems, each with a Lucide icon and catalog skills",
+  PROBLEMS.length === 8 && PROBLEMS.every((p) => hasIcon(p.icon) && p.skills.every((k) => CATALOG.includes(k))));
+check("every problem has a matching seeded tukang", PROBLEMS.every((p) => PO.matchTukang(p).length >= 1));
+check("every problem materials exist in the price list", PROBLEMS.every((p) => p.materials.every((m) => P.PRICES.some((x) => x.id === m.price))));
+const postKeys = ["post.title", "post.ask", "post.saved", "posted.title", "posted.more", ...PROBLEMS.flatMap((p) => [
+  `post.problem.${p.id}`, `post.qty.${p.id}`,
+  ...(p.fields.includes("size") ? [`post.sizeLabel.${p.id}`] : []),
+  ...(p.fields.includes("points") ? [`post.pointsLabel.${p.id}`, `post.points.${p.id}.one`, `post.points.${p.id}.other`, `post.art.points.${p.id}`] : []),
+])];
+check(`post copy exists in id and en (${postKeys.length} keys checked)`, postKeys.every((k) => k in id && k in en));
+
+// Req 1: Home search bar and Cari open the problem choices
+let h = go("#/home");
+check("Home search bar opens Cari", h.includes('<a class="search" href="#/search"'));
+h = go("#/search");
+check("Cari shows 8 big problem choices and the name of each", count(h, 'class="choice"') === 8 && PROBLEMS.every((p) => h.includes(`href="#/post/${p.id}"`) && h.includes(id[`post.problem.${p.id}`])));
+check("choices include roof, painting, drain and door", ["leaking_roof", "wall_painting", "clogged_drain", "broken_door"].every((k) => h.includes(id["post.problem." + k])));
+check("Cari keeps the search bar and trade chips; a query still shows plain results",
+  h.includes("data-search") && !go("#/search?q=cat").includes('class="choice"') && go("#/search?trade=tiling").includes("trade=tiling"));
+check("Cari has no draft card before any draft", !go("#/search").includes("draft-card"));
+
+// Req 2: photo, then measurements, with example pictures
+h = go("#/post/wall_painting");
+check("choosing a problem starts at the photo step and saves a draft at once", h.includes("data-photo") && PO.getDraft("wall_painting").step === "photo");
+check("photo step has an example picture and one primary button", h.includes('class="art"') && count(h, 'class="btn"') === 1);
+h = go("#/post/wall_painting?step=measure");
+check("painting asks rooms, size and floors, each with an example picture", count(h, 'class="card field"') === 3 && count(h, 'class="art"') === 3 && h.includes(id["post.field.rooms"]) && h.includes(id["post.field.floors"]));
+check("drain asks points and floors only (no length x width)", (() => { const d = go("#/post/clogged_drain?step=photo"); const m = go("#/post/clogged_drain?step=measure"); return d && count(m, 'class="card field"') === 2 && m.includes(id["post.pointsLabel.clogged_drain"]) && !m.includes(id["post.field.length"]); })());
+
+// Req 3: checkable summary
+PO.setAnswers("wall_painting", { rooms: 3, length: 4, width: 5 });
+h = go("#/post/wall_painting?step=review");
+const labelsId = ["jobType", "size", "scale", "duration", "materials", "wage", "total"].map((k) => id["post.sum." + k]);
+check("summary has the 7 lines: job type, size, scale, duration, materials, wage range, total", count(h, 'class="sumrow"') === 7 && labelsId.every((l) => h.includes(`<span class="k">${l}</span>`)));
+check("summary is labelled SIMULASI with the price date and says it is not a quote", h.includes(`${id["post.summaryTitle"]} ${SIM}`) && h.includes(formatDate("2026-10-15", "id")) && h.includes(id["post.simNote"].split(": ")[1]));
+const est = ES.estimate(PROBLEMS.find((p) => p.id === "wall_painting"), { rooms: 3, length: 4, width: 5 });
+check("summary shows the computed total, wage range and 3 x 4 x 5 walls = 162 m2",
+  est.units === 162 && h.includes(`Rp${est.totalMid.toLocaleString("id-ID")}`) && est.totalLow <= est.totalMid && est.totalMid <= est.totalHigh);
+check("nothing is ticked and Publish is refused until every line is ticked", count(h, " checked>") === 0 && PO.publish("wall_painting") === null && PO.getPosts().length === 0);
+PO.setChecked("wall_painting", "jobType", true); PO.setChecked("wall_painting", "size", true); PO.setChecked("wall_painting", "scale", true);
+check("ticks are saved and 4 lines remain", PO.unchecked(PO.getDraft("wall_painting")).length === 4);
+PO.setAnswers("wall_painting", { rooms: 2 });
+check("changing a measurement clears the dependent ticks", PO.unchecked(PO.getDraft("wall_painting")).length === 6 && PO.getDraft("wall_painting").checked.jobType === true);
+
+// Req 4: the draft survives closing the app (fresh module instances read the same storage)
+PO.setAnswers("wall_painting", { rooms: 4 }); PO.setStep("wall_painting", "review");
+const PO2 = await import(at("lib/posting.js") + "?reopen");
+check("reopened app reads the same draft: answers and step", PO2.getDraft("wall_painting").answers.rooms === 4 && PO2.getDraft("wall_painting").step === "review");
+h = go("#/home");
+check("Home and Cari show 'continue your job' with the step", h.includes("draft-card") && h.includes(id["post.draftText"].replace("{job}", id["post.problem.wall_painting"]).replace("{n}", "4").replace("{total}", "4").split(".")[0]) && go("#/search").includes("draft-card"));
+h = go("#/post/wall_painting");
+check("opening the problem resumes at the saved step", h.includes("data-publish-error"));
+check("a second problem keeps the first draft (one draft per problem)", (go("#/post/broken_door"), ["wall_painting", "clogged_drain", "broken_door"].every((k) => PO.draftProblems().includes(k))));
+store["mytukang:postDrafts"] = JSON.stringify({ broken_door: { step: "zz", answers: { points: "x" }, photo: "http://x", checked: { total: 1 } }, nope: {} });
+check("a corrupt stored draft is repaired, not thrown", (() => { const d = PO.getDraft("broken_door"); return d.step === "photo" && d.photo === null && d.answers.points === 1 && !PO.getDraft("nope"); })());
+check("photo only accepts image data URLs", PO.setPhoto("broken_door", "javascript:alert(1)") && PO.getDraft("broken_door").photo === null
+  && PO.setPhoto("broken_door", "data:image/jpeg;base64,AAAA") && PO.getDraft("broken_door").photo === "data:image/jpeg;base64,AAAA");
+PO.clearDraft("broken_door");
+
+// Req 8: publish and show matching tukang
+for (const k of PO.SUMMARY_ITEMS) PO.setChecked("wall_painting", k, true);
+const post = PO.publish("wall_painting");
+check("publishing saves the post with an estimate snapshot and deletes the draft", post && PO.getPost(post.id).estimate.totalMid > 0 && PO.getDraft("wall_painting") === null && post.status === "open");
+h = go("#/posted/" + post.id);
+const matched = PO.matchTukang(PROBLEMS.find((p) => p.id === "wall_painting"));
+check("success screen lists the matching painters, linked to the worker profile",
+  matched.length === 2 && matched.every((x) => h.includes(`href="#/worker/${x.id}?post=${post.id}"`) && h.includes(x.name)) && h.includes("hw-ghost") && h.includes("hw-pumpkin"));
+check("success screen links to the existing search with the skill word", h.includes(`href="#/search?q=${encodeURIComponent(id["skill.painting"])}"`));
+h = go(`#/worker/t07?post=${post.id}`);
+check("worker profile opened from the matches goes back to them", h.includes(`href="#/posted/${post.id}"`) && h.includes(id["worker.backToMatches"]));
+check("worker profile without ?post= still goes Home", go("#/worker/t07").includes('class="link back" href="#/home"'));
+check("unknown job and unknown problem show an empty state with one action",
+  go("#/posted/zzz").includes(id["posted.missingTitle"]) && go("#/post/zzz").includes(id["post.notFoundTitle"]));
+check("post routes keep the Cari tab active and the 5-item nav", (go("#/post/leaking_roof"), els.nav.innerHTML.includes('href="#/search" aria-current="page"') && count(els.nav.innerHTML, "<a ") === 5));
+
+// English
+click("lang");
+h = go("#/search");
+check("Cari in English", PROBLEMS.every((p) => h.includes(en[`post.problem.${p.id}`])) && !h.includes(id["post.ask"]));
+go("#/post/leaking_roof?step=review");
+check("summary in English, 2.5 style numbers", els.main.innerHTML.includes(en["post.sum.wage"]) && !els.main.innerHTML.includes(id["post.sum.wage"]) && els.main.innerHTML.includes("4 × 3 m"));
+click("lang");
+check("guided-posting files are cached offline", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return ["lib/estimate.js", "lib/posting.js", "lib/photo.js", "pages/post.js", "pages/posted.js", "components/problem-grid.js", "components/post-art.js", "data/problems.js"].every((f) => sw.includes(`"${f}"`)); })());
 
 process.exit(ok ? 0 : 1);

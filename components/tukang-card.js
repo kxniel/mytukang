@@ -20,9 +20,10 @@ export const priceBadge = (amount, unitKey = "card.perDay") =>
 
 export const verifiedTag = () => `<span class="tag ok">${icon("badge-check", { size: 16 })}${t("tp.verified")}</span>`;
 
-export const tukangCard = (x) => {
+// href: where the card opens (default: the worker profile).
+export const tukangCardAt = (x, href = "#/worker/" + x.id) => {
   const s = statsFor(x);
-  return `<a class="card tukang" href="#/worker/${esc(x.id)}">
+  return `<a class="card tukang" href="${esc(href)}">
 ${avatar(x.name)}
 <div class="body">
 <h3>${esc(x.name)}</h3>
@@ -33,3 +34,5 @@ ${avatar(x.name)}
 </div>
 </a>`;
 };
+
+export const tukangCard = (x) => tukangCardAt(x);

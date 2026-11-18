@@ -6,6 +6,7 @@ import { DEMO_HOMEOWNER } from "../data/account.js";
 import { tukangCard } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { searchForm, mountSearch } from "./home.js";
+import { problemGrid, draftCard } from "../components/problem-grid.js";
 import { searchTukang, rankNearby, tradesOf } from "../lib/search.js";
 import { esc } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
@@ -26,7 +27,13 @@ export const render = (route = { query: {} }) => {
   const trade = tradeById(route.query?.trade)?.id || "";
   const found = rankNearby(searchTukang(TUKANG, { query: q, trade }, textOf), DEMO_HOMEOWNER.city);
   const what = q ? `“${q}”` : trade ? t("trade." + trade) : "";
+  // No words and no trade: start with the everyday problems (guided posting).
+  const guide = q || trade ? "" : `<p class="lead">${t("post.ask")}</p>
+${draftCard()}
+${problemGrid()}
+<h2>${t("post.orSearch")}</h2>`;
   return `<h1>${t("search.title")}</h1>
+${guide}
 ${searchForm(q)}
 <nav class="chips-row" aria-label="${t("search.tradesLabel")}">
 ${chip("", t("search.all"), !trade)}${TRADES.map((x) => chip(x.id, t("trade." + x.id), x.id === trade)).join("")}
