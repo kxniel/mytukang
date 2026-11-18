@@ -35,6 +35,11 @@ const ki = Object.keys(id);
 check(`i18n keys equal (${ki.length}/${Object.keys(en).length})`, ki.length === Object.keys(en).length && ki.every((k) => k in en));
 check("no empty strings", [...Object.values(id), ...Object.values(en)].every((v) => v.trim()));
 
+// No dictionary value may look like a stringified array or object.
+const badValue = (v) => /\[|\]|\[object|undefined/.test(v);
+check("no dictionary value looks like a raw array or object",
+  [...Object.values(id), ...Object.values(en)].every((v) => !badValue(v)));
+
 // Routes
 R.start();
 for (const h of ["#/home", "#/orders", "#/profile", "#/zzz", ""]) {
@@ -49,11 +54,22 @@ click("theme");
 check("toggle -> dark, saved", root.dataset.theme === "dark" && store["mytukang:theme"] === '"dark"');
 click("theme");
 check("toggle -> light", root.dataset.theme === "light");
+// Tukang card skills: clean joined text, no raw-array markers, in both languages.
+const skillsText = (dict, t) => t.skills.slice(0, 3).map((k) => dict[`skill.${k}`]).join(" · ");
+const cardSkillsCheck = (lang, dict) => {
+  const html = els.main.innerHTML;
+  const shown = TUKANG.slice(0, 4);
+  const expected = shown.map((t) => skillsText(dict, t));
+  check(`card skills (${lang}) are joined with " · "`, expected.every((e) => e.includes(" · ") && html.includes(`<p class="small">${e}</p>`)));
+  check(`card skills (${lang}) have no raw-array markers`, !/\['|\["|\[object|undefined/.test(html));
+};
 check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.home"]) && els.main.innerHTML.includes(id["role.foreman"]));
+cardSkillsCheck("id", id);
 click("lang");
 check("toggle -> en, saved", root.lang === "en" && store["mytukang:lang"] === '"en"' && els.nav.innerHTML.includes("Home")
   && els.main.innerHTML.includes("Find a daily tukang") && els.main.innerHTML.includes("Foreman") && els.main.innerHTML.includes("Tiling"));
 check("home en shows English city", els.main.innerHTML.includes("Bekasi") && !els.main.innerHTML.includes(id["city.east_jakarta"]));
+cardSkillsCheck("en", en);
 for (const h of ["#/orders", "#/profile"]) {
   location.hash = h; R.render();
   check(`route ${h} in English has no Indonesian copy`, !els.main.innerHTML.includes(id["orders.emptyTitle"]) && !els.main.innerHTML.includes(id["profile.roleTitle"]));
