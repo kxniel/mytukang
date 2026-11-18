@@ -49,14 +49,14 @@ click("theme");
 check("toggle -> dark, saved", root.dataset.theme === "dark" && store["mytukang:theme"] === '"dark"');
 click("theme");
 check("toggle -> light", root.dataset.theme === "light");
-check("default language id", root.lang === "id" && els.nav.innerHTML.includes("Beranda") && els.main.innerHTML.includes("Mandor"));
+check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.home"]) && els.main.innerHTML.includes(id["role.foreman"]));
 click("lang");
 check("toggle -> en, saved", root.lang === "en" && store["mytukang:lang"] === '"en"' && els.nav.innerHTML.includes("Home")
   && els.main.innerHTML.includes("Find a daily tukang") && els.main.innerHTML.includes("Foreman") && els.main.innerHTML.includes("Tiling"));
-check("home en shows English city", els.main.innerHTML.includes("Bekasi") && !els.main.innerHTML.includes("Jakarta Timur"));
+check("home en shows English city", els.main.innerHTML.includes("Bekasi") && !els.main.innerHTML.includes(id["city.east_jakarta"]));
 for (const h of ["#/orders", "#/profile"]) {
   location.hash = h; R.render();
-  check(`route ${h} in English has no Indonesian copy`, !/Belum|Peran akun/.test(els.main.innerHTML));
+  check(`route ${h} in English has no Indonesian copy`, !els.main.innerHTML.includes(id["orders.emptyTitle"]) && !els.main.innerHTML.includes(id["profile.roleTitle"]));
 }
 click("lang");
 check("toggle -> id", root.lang === "id");
