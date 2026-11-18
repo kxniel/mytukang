@@ -1,8 +1,32 @@
 # STATUS
 
-Last updated: 2026-11-18 (session P1 "otp-login"; P0 "foundation" before it)
+Last updated: 2026-11-18 (session P2 "two-roles-profile"; P1 "otp-login" and P0 "foundation" before it)
 
 ## Done
+### P2 two-roles-profile (Feature Spec, Requirements-First: `.kiro/specs/two-roles-profile/`)
+- Profile shows the active role's full profile; the "Cari Tukang / Jadi Tukang" switch is
+  at the top (one tap). No new route; login flow, router, header and design.md unchanged.
+- Tukang profile (`components/tukang-profile.js`): photo (initials placeholder, no image
+  file), name, "Terverifikasi" badge, all skills as chips from the catalog (`data/skills.js`),
+  work area, daily rate, hours, overtime rate, rating, leaderboard rank (`sim`), 5-step role
+  ladder (Mandor / Kepala Tukang / Tukang / Setengah tukang / Kenek), regular kenek team
+  (registered or not, one tap opens a registered member), verification path ("SKK
+  Terverifikasi" / "Berpengalaman Terverifikasi", SKK optional), BPJS Ketenagakerjaan BPU
+  (JKK+JKM) status (self-declared), offline portfolio with photo placeholders and confirmed
+  references (masked fake numbers). A demo profile picker (`sim`) shows any seeded tukang.
+- Homeowner profile (`components/homeowner-profile.js`): name, desa/kecamatan, city, job
+  history, ratings given (average and per job). Seed `DEMO_HOMEOWNER` in `data/account.js`.
+- "Pemula — Terverifikasi" is derived (`lib/profile.js isBeginner`): it disappears on Profile
+  and on Home cards after 3 jobs rated 4★ or more (`BEGINNER` in `lib/config.js`). The
+  beginner card can simulate a ★5 job and reset (both `sim`).
+- Seed: team pair t03 Joko Santoso + t04 Eko Prasetyo (registered) + Wawan Saputra (not
+  registered); Pemula t12 Fajar Nugroho, verified via the experienced path without SKK.
+- `sw.js` cache bumped to `v7`. Smoke test extended to 101 checks. Steering `product.md`
+  and `structure.md` updated for the new data model and files.
+- Verified in headless Chromium at 390px and 320px after a real OTP login: no console
+  messages, no page errors, no failed requests, no horizontal scroll; both themes, both
+  languages.
+
 ### P1 otp-login (Feature Spec, Requirements-First: `.kiro/specs/otp-login/`)
 - Simulated phone + OTP login (`lib/auth.js`, `pages/login.js`). Accepts Indonesian mobile
   numbers (08…, 62…, +62…). The OTP screen shows "SIMULASI — kode OTP demo: 123456"
@@ -52,8 +76,11 @@ Last updated: 2026-11-18 (session P1 "otp-login"; P0 "foundation" before it)
   old dictionaries). Cache version bumped to `v5` so offline users get the fix.
 
 ## Next
-- Check the login flow on a physical phone (headless Chromium only so far) and confirm the
-  Service Worker caches the new `v6` files over HTTPS.
+- Check login and both profiles on a physical phone (headless Chromium only so far) and
+  confirm the Service Worker caches the new `v7` files over HTTPS.
+- Profile editing (skills from the catalog, hours, rates, team, BPJS status) and real photo
+  storage in IndexedDB; the tukang role currently shows a seeded demo profile.
+- Confirm the "good rating" threshold for the beginner rule (`BEGINNER.goodRating`, 4★ now).
 - Optional: repeat the real-browser check at 320px (390px is verified).
 - Tukang detail view and search/filter on Home (needs scope approval: not in the shell).
 - IndexedDB layer for orders and the offline portfolio.
@@ -75,12 +102,20 @@ Last updated: 2026-11-18 (session P1 "otp-login"; P0 "foundation" before it)
   validity, lock and session length live in `lib/config.js` `AUTH`.
 - Session and OTP lock state live in localStorage (`mytukang:session`, `mytukang:otp`).
 - Reputation is stored per role on the local account; one role never changes the other.
+- P2: the homeowner reputation comes from the account (`reputation.homeowner`); the tukang
+  reputation shown is the shown tukang profile's own rating (`statsFor`), so the page never
+  shows two different tukang scores. `account.reputation.tukang` is kept but not displayed.
+- Role ladder has 5 steps, ordered by skill: foreman > head_builder > builder >
+  semi_skilled > helper (new id `semi_skilled`).
+- SKK is never mandatory; the experienced path verifies a tukang equally.
+- The beginner label is derived, never stored as removed: 3 jobs rated >= 4★ remove it.
 
 ## Known bugs
 - Login state is per device and per browser (localStorage); clearing site data logs out.
   This is expected for the demo.
 - Star "★" glyphs rendered as boxes in the headless test browser (missing font there, not
-  an app bug; it existed before P1). Check on a real phone.
+  an app bug; it existed before P1, and P2 uses more stars). Check on a real phone.
+- Simulated beginner jobs (`mytukang:demoJobs`) are per browser; clearing site data resets them.
 - 320px has not been checked in a real browser (390px was verified independently by the user).
 - Dark-mode contrast was chosen from tokens, not measured.
 - Holidays marked `approximate: true` (moon-based or 2027) must be checked against the
