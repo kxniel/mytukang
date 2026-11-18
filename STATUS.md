@@ -1,8 +1,27 @@
 # STATUS
 
-Last updated: 2026-11-18 (session P0 "foundation")
+Last updated: 2026-11-18 (session P1 "otp-login"; P0 "foundation" before it)
 
 ## Done
+### P1 otp-login (Feature Spec, Requirements-First: `.kiro/specs/otp-login/`)
+- Simulated phone + OTP login (`lib/auth.js`, `pages/login.js`). Accepts Indonesian mobile
+  numbers (08…, 62…, +62…). The OTP screen shows "SIMULASI — kode OTP demo: 123456"
+  (English: "SIMULATION — demo OTP code: 123456") and warns never to share the code with
+  anyone, including MyTukang staff. No SMS, WhatsApp or network call; no email or password.
+- Code valid 5 minutes; 5 wrong codes lock entry for 5 minutes. The lock is stored in
+  localStorage, so reload, resend or changing the number does not lift it.
+- Session in localStorage (`mytukang:session`) for 12 months; reopening the app skips OTP.
+  Logout (Profile) clears the session and shows login; local account data is kept.
+- Router gate: with no session every hash shows login, bottom nav hidden; header language
+  and theme toggles still work.
+- One account, two roles: mode switch "Cari Tukang / Jadi Tukang" on Home and Profile;
+  separate per-role reputation on Profile (seeded from `data/account.js`, labelled `sim`).
+- Constants in `lib/config.js` (`AUTH`). New `--danger` status token for both themes.
+  `sw.js` cache bumped to `v6`. Smoke test extended to 65 checks.
+- Verified in headless Chromium at 390px and 320px: no console messages, no page errors,
+  no failed requests, no horizontal scroll; login → new tab → still logged in.
+
+### P0 foundation
 - Quick Spec `foundation` (`.kiro/specs/foundation/`: requirements, design, tasks).
 - Steering: `.kiro/steering/{product,tech,structure,design}.md` (each under 80 lines).
   design.md has the quality bar, the simulation-label rule and colour tokens for both themes.
@@ -33,6 +52,8 @@ Last updated: 2026-11-18 (session P0 "foundation")
   old dictionaries). Cache version bumped to `v5` so offline users get the fix.
 
 ## Next
+- Check the login flow on a physical phone (headless Chromium only so far) and confirm the
+  Service Worker caches the new `v6` files over HTTPS.
 - Optional: repeat the real-browser check at 320px (390px is verified).
 - Tukang detail view and search/filter on Home (needs scope approval: not in the shell).
 - IndexedDB layer for orders and the offline portfolio.
@@ -50,8 +71,16 @@ Last updated: 2026-11-18 (session P0 "foundation")
 - The repo is 100% English. Only end-user copy in `lib/i18n/id.js` is Indonesian. Proper
   nouns (people, places, institutions) and "tukang" are allowed.
 - Quality over speed: polished, minimal, Meta-like design (see design.md).
+- Login: phone number + simulated OTP only (no email, no password, no real SMS). Demo code,
+  validity, lock and session length live in `lib/config.js` `AUTH`.
+- Session and OTP lock state live in localStorage (`mytukang:session`, `mytukang:otp`).
+- Reputation is stored per role on the local account; one role never changes the other.
 
 ## Known bugs
+- Login state is per device and per browser (localStorage); clearing site data logs out.
+  This is expected for the demo.
+- Star "★" glyphs rendered as boxes in the headless test browser (missing font there, not
+  an app bug; it existed before P1). Check on a real phone.
 - 320px has not been checked in a real browser (390px was verified independently by the user).
 - Dark-mode contrast was chosen from tokens, not measured.
 - Holidays marked `approximate: true` (moon-based or 2027) must be checked against the

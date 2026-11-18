@@ -11,4 +11,5 @@ See `.kiro/steering/` for product, tech, structure and design rules and
 
 MyTukang is a technology company connecting homeowners and tukang. It is
 not a contractor, employer, materials store or bank. Demo only: no real
-payment, OTP or ID verification.
+payment, OTP or ID verification. Login is simulated: enter any Indonesian
+mobile number, then the demo code shown on screen (no SMS is sent).

@@ -1,10 +1,13 @@
 // Node smoke test with a stubbed DOM. Run: node tests/smoke.mjs
 // Not part of the app (no build step, no dependency). It checks routes,
-// theme and language toggles, dictionary parity and seed data coverage.
+// theme and language toggles, dictionary parity, seed data coverage and the
+// simulated OTP login (gate, lock, expiry, 12-month session, reopen, logout).
 const store = {};
-globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+globalThis.localStorage = {
+  getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; },
+};
 const mk = () => ({
-  innerHTML: "", listeners: {}, setAttribute() {}, querySelectorAll: () => [],
+  innerHTML: "", listeners: {}, setAttribute() {}, querySelectorAll: () => [], querySelector: () => null,
   addEventListener(type, fn) { this.listeners[type] = fn; },
 });
 const els = { main: mk(), nav: mk(), top: mk() };
@@ -25,6 +28,9 @@ const { TUKANG } = await import(at("data/tukang.js"));
 const S = await import(at("data/stores.js"));
 const P = await import(at("data/prices.js"));
 const H = await import(at("data/holidays.js"));
+const A = await import(at("lib/auth.js"));
+const { AUTH } = await import(at("lib/config.js"));
+const { readFileSync } = await import("node:fs");
 
 let ok = true;
 const check = (name, cond) => { console.log(cond ? "OK  " : "FAIL", name); ok = ok && cond; };
@@ -40,8 +46,95 @@ const badValue = (v) => /\[|\]|\[object|undefined/.test(v);
 check("no dictionary value looks like a raw array or object",
   [...Object.values(id), ...Object.values(en)].every((v) => !badValue(v)));
 
-// Routes
+// Login gate (logged out)
+const MIN = 60 * 1000;
+const PHONE = "0812 0000 0000"; // fake demo number
 R.start();
+for (const h of ["#/home", "#/profile", ""]) {
+  location.hash = h; R.render();
+  check(`logged out ${h || "(empty)"} shows login, no nav`, els.main.innerHTML.includes(id["login.title"]) && els.nav.innerHTML === "");
+}
+const loginHtml = els.main.innerHTML;
+check("login asks for phone only (no email, no password field)", loginHtml.includes('type="tel"') && !/type="(email|password)"/.test(loginHtml));
+check("login shows sim label and no-SMS note", loginHtml.includes(`<span class="tag">${id.sim}</span> ${id["login.noSms"]}`));
+click("lang");
+check("language toggle works on login (en)", root.lang === "en" && els.main.innerHTML.includes(en["login.title"]));
+click("lang");
+click("theme");
+check("theme toggle works on login (dark)", root.dataset.theme === "dark");
+click("theme");
+
+// Phone validation
+check("normalizePhone accepts 08, 62, +62 forms",
+  A.normalizePhone("0812-0000-0000") === "+6281200000000" && A.normalizePhone("62 812 0000 0000") === "+6281200000000"
+  && A.normalizePhone("+6281200000000") === "+6281200000000");
+check("normalizePhone rejects non-Indonesian or short numbers",
+  [null, "", "12345", "0212345678", "+1 555 0100", "0812", "abc"].every((v) => A.normalizePhone(v) === null));
+check("invalid phone does not start OTP", !A.requestOtp("12345").ok && A.getOtp() === null);
+
+// Req 1: OTP screen with the exact simulation line
+const t0 = Date.now();
+check("valid phone starts OTP", A.requestOtp(PHONE, t0).ok);
+R.render();
+const otpHtml = els.main.innerHTML;
+const simLine = `${id.sim} — ${id["otp.demoCode"]}: <span class="nowrap">${AUTH.demoOtpCode}</span>`;
+check("OTP screen shows 'SIMULASI — kode OTP demo: 123456'",
+  otpHtml.includes(simLine) && `${id.sim} — ${id["otp.demoCode"]}: ${AUTH.demoOtpCode}` === "SIMULASI — kode OTP demo: 123456");
+check("OTP screen has 6-digit numeric input", otpHtml.includes('maxlength="6"') && otpHtml.includes('autocomplete="one-time-code"') && otpHtml.includes('inputmode="numeric"'));
+check("OTP screen warns never to share the code, including staff", otpHtml.includes(id["otp.warning"]) && /staf/.test(id["otp.warning"]) && /staff/.test(en["otp.warning"]));
+click("lang");
+check("OTP screen in English", els.main.innerHTML.includes(`${en.sim} — ${en["otp.demoCode"]}: `) && els.main.innerHTML.includes(en["otp.warning"]));
+click("lang");
+check("no network or SMS call in login code",
+  ["lib/auth.js", "pages/login.js"].every((f) => !/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|wa\.me|sms:/.test(readFileSync(new URL("../" + f, import.meta.url), "utf8"))));
+
+// Req 2: 5-minute validity
+check("format error does not count", A.verifyOtp("12", t0).error === "format" && A.getOtp(t0).attempts === 0);
+check("correct code after 5 minutes is expired", A.verifyOtp(AUTH.demoOtpCode, t0 + 5 * MIN + 1).error === "expired" && !A.isLoggedIn());
+
+// Req 5: 5 wrong codes lock entry for 5 minutes
+A.requestOtp(PHONE, t0);
+const wrong = [1, 2, 3, 4].map((i) => A.verifyOtp("000000", t0 + i));
+check("wrong codes 1-4 report attempts left 4..1", wrong.map((r) => r.attemptsLeft).join() === "4,3,2,1");
+const fifth = A.verifyOtp("000000", t0 + 5);
+check("5th wrong code locks for 5 minutes", fifth.error === "locked" && fifth.lockedUntil === t0 + 5 + 5 * MIN);
+check("correct code is refused while locked", A.verifyOtp(AUTH.demoOtpCode, t0 + 4 * MIN).error === "locked" && !A.isLoggedIn());
+check("resend is refused while locked", A.resendOtp(t0 + MIN) === false);
+A.cancelOtp(t0 + MIN); A.requestOtp("0812 0000 0001", t0 + MIN);
+check("changing number does not lift the lock", A.verifyOtp(AUTH.demoOtpCode, t0 + 2 * MIN).error === "locked");
+R.render();
+check("locked OTP screen disables input and shows lock text", els.main.innerHTML.includes('autocomplete="one-time-code" aria-describedby="otp-timer otp-error" disabled')
+  && els.main.innerHTML.includes(id["otp.locked"].split("{")[0]));
+check("lock ends after 5 minutes and attempts reset", !A.isLocked(t0 + 5 + 5 * MIN) && A.getOtp(t0 + 5 + 5 * MIN).attempts === 0);
+
+// Req 2: correct code within 5 minutes logs in for 12 months
+A.cancelOtp(); A.requestOtp(PHONE);
+const now = Date.now();
+check("correct code within 5 minutes logs in", A.verifyOtp(AUTH.demoOtpCode, now + 4 * MIN).ok && A.isLoggedIn());
+const sess = JSON.parse(store["mytukang:session"]);
+const twelve = new Date(sess.createdAt); twelve.setMonth(twelve.getMonth() + 12);
+check("session stored in localStorage for 12 months", sess.phone === "+6281200000000" && sess.expiresAt === twelve.getTime());
+check("still logged in after 11 months", A.isLoggedIn(sess.createdAt + 335 * 24 * 60 * MIN));
+check("OTP challenge cleared after login", !("mytukang:otp" in store));
+
+// Req 3: close and reopen (fresh module instances read the same localStorage)
+const A2 = await import(at("lib/auth.js") + "?reopen");
+check("reopened app is still logged in without OTP", A2.isLoggedIn() && A2.getAccount().phone === "+6281200000000");
+location.hash = "#/home"; R.render();
+check("reopened app shows Home with seeded tukang", els.main.innerHTML.includes(TUKANG[0].name) && els.nav.innerHTML.includes('aria-current="page"'));
+
+// One account, two roles
+check("Home shows mode switch Cari Tukang / Jadi Tukang", els.main.innerHTML.includes(id["mode.homeowner"]) && els.main.innerHTML.includes(id["mode.tukang"])
+  && id["mode.homeowner"] === "Cari Tukang" && id["mode.tukang"] === "Jadi Tukang");
+location.hash = "#/profile"; R.render();
+const prof = els.main.innerHTML;
+check("Profile shows phone, logout and both role reputations",
+  prof.includes("+62 812 0000 0000") && prof.includes(id["account.logout"]) && prof.includes("★ 4,8") && prof.includes("★ 4,6")
+  && prof.includes(id["rep.homeowner"]) && prof.includes(id["rep.tukang"]) && prof.includes(`${id["rep.title"]} <span class="tag">${id.sim}</span>`));
+const acc = A.getAccount();
+check("reputation is stored per role", acc.reputation.homeowner.rating !== acc.reputation.tukang.rating && acc.reputation.homeowner !== acc.reputation.tukang);
+
+// Routes
 for (const h of ["#/home", "#/orders", "#/profile", "#/zzz", ""]) {
   location.hash = h; R.render();
   check(`route ${h || "(empty)"}`, els.main.innerHTML.length > 50 && els.nav.innerHTML.includes('aria-current="page"'));
@@ -76,6 +169,14 @@ for (const h of ["#/orders", "#/profile"]) {
 }
 click("lang");
 check("toggle -> id", root.lang === "id");
+
+// Req 4: logout clears the session and shows login
+A.logout();
+location.hash = "#/profile"; R.render();
+check("logout clears session and shows login", !("mytukang:session" in store) && els.main.innerHTML.includes(id["login.title"]) && els.nav.innerHTML === "");
+check("logout keeps the local account data", JSON.parse(store["mytukang:accounts"])["+6281200000000"].reputation.tukang.rating === 4.6);
+A.requestOtp(PHONE); A.verifyOtp(AUTH.demoOtpCode);
+check("session expires after 12 months", A.isLoggedIn() && !A.isLoggedIn(Date.now() + 13 * 31 * 24 * 60 * MIN) && !("mytukang:session" in store));
 
 // Seed data
 check("12 tukang, 1 beginner, 1 team pair",
