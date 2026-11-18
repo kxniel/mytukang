@@ -179,3 +179,8 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 - PR: https://github.com/kxniel/mytukang/pull/6 — steering verified by Admin: pending.
 - Next: P3-revisi — only after Admin verifies the Step 0 steering PR.
 - Decisions locked: Keputusan Final v1.0 + skill v1.3.
+
+## Mockup redesign v2 (2026-11-18, branch `mockup/redesign-v2`)
+- Done: `mockup/index.html` rebuilt (10 screens at 390px, pilot Beranda + Cari Tukang first) on the v2 design system: tinted cards + soft shadow without borders, new bottom nav, avatar-only header, one ID/EN toggle, sticky action bars, Halloween as a theme variant with 8 function-tied animations. `.kiro/steering/design.md` extended with the v2 rules (spacing, radius, elevation, type, component recipes, final Halloween plan, verification loop). No app code changed.
+- Known gap: the sandbox had no external network, so the 5 reference screenshots, 4 Unsplash photos, 4 Illust Center PNGs and the SVG Repo crescent moon were NOT downloaded. Paths are wired (see `mockup/README.md` → Assets); drop the files in and they show without code changes. Only `cat-redeye.svg` (verbatim from the brief) is present.
+- Next: add the missing assets and references, re-screenshot and compare against the references, then get Kaniel's sign-off before porting to the app.
