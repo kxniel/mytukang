@@ -20,24 +20,22 @@ Both are required for every feature. This is a DEMO.
   write them as final UI text.
 
 ## Tukang profile data model
-- Role ladder (high to low): Mandor (foreman) > Kepala Tukang (head
-  builder) > Tukang (builder) > Kenek/Laden (helper). Ids: `foreman`,
-  `head_builder`, `builder`, `helper`.
+- Role ladder (high to low): foreman > head builder > builder >
+  helper/laborer. Ids: `foreman`, `head_builder`, `builder`, `helper`.
 - Team list: a tukang may list regular helpers (`team`); a helper points
   back with `teamWith`.
-- Beginner badge: "Pemula — Terverifikasi" (en: "Beginner — Verified"),
-  id `beginner_verified`, for new tukang who passed the check but have no
-  job history yet.
+- Beginner badge: "Beginner — Verified", id `beginner_verified`, for new
+  tukang who passed the check but have no job history yet.
 - Verification path, one of:
-  - `skk`: formal skill certificate (Sertifikat Kompetensi Kerja).
-  - `experience` ("Berpengalaman"): references and past work.
+  - `skk`: formal construction skill certificate (SKK).
+  - `experience`: the experienced path, based on references and past work.
 - BPJS BPU status: `active` | `inactive` | `unset` (self-declared in the
-  demo; BPU = Bukan Penerima Upah, non-wage worker scheme).
+  demo; BPU is the BPJS scheme for non-wage workers).
 - Offline portfolio: work entries (title, date, note) stored locally so
   they can be viewed without signal. No heavy images.
 - Also: skills, daily rate (`dailyRate`), `city`, `rating`, `reviewCount`.
 
 ## Reference data (`data/`)
 12 tukang, 3 building stores (information only, MyTukang does not sell
-materials), a price list with economy / standard / premium tiers (Hemat /
-Standar / Premium) and `updatedAt`, national holidays 2026-2027.
+materials), a price list with economy / standard / premium tiers and
+`updatedAt`, national holidays 2026-2027.

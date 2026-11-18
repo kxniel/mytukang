@@ -6,7 +6,7 @@ MyTukang demo.
 ## Requirements
 1. The repo has `pages/`, `components/`, `lib/`, `data/`, and `css/`.
 2. `data/` holds: 12 tukang (skills, rates, city, ratings; one tukang
-   with a regular helper team pair; one "Pemula — Terverifikasi"
+   with a regular helper team pair; one "Beginner — Verified"
    beginner), 3 building stores, a price list with economy/standard/
    premium tiers and `updatedAt`, and holidays 2026-2027.
 3. Steering files `product.md`, `tech.md`, `structure.md`, `design.md`

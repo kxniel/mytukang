@@ -19,4 +19,4 @@
 - i18n: `lib/i18n.js` (`t`, `tr`) with `lib/i18n/id.js` and `en.js`.
   Seed data stores keys (role, skills, badge) translated at render time.
 - Pages: Home (intro and top tukang list from seed data), Orders (empty
-  state), Profile (role switch labelled SIMULASI, platform notice).
+  state), Profile (role switch labelled as a simulation, platform notice).

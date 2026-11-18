@@ -1,6 +1,7 @@
 // Demo building stores. Information only: MyTukang does not sell materials.
+// Text comes from i18n keys: store.name.<id>, store.address.<id>, store.category.<key>, city.<key>.
 export const STORES = [
-  { id: "s01", name: "Maju Jaya Building Store", city: "Bekasi", address: "Jl. Raya Contoh No. 10", hours: "07:00–17:00", categories: ["Cement", "Brick", "Sand"] },
-  { id: "s02", name: "Sumber Makmur Building Store", city: "Depok", address: "Jl. Contoh Baru No. 25", hours: "07:30–17:00", categories: ["Tiles", "Paint", "Pipes"] },
-  { id: "s03", name: "Sentosa Building Depot", city: "East Jakarta", address: "Jl. Demo Raya No. 3", hours: "08:00–18:00", categories: ["Steel", "Light steel", "Timber"] },
+  { id: "s01", city: "bekasi", hours: "07:00–17:00", categories: ["cement", "brick", "sand"] },
+  { id: "s02", city: "depok", hours: "07:30–17:00", categories: ["tiles", "paint", "pipes"] },
+  { id: "s03", city: "east_jakarta", hours: "08:00–18:00", categories: ["steel", "light_steel", "timber"] },
 ];
