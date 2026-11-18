@@ -249,17 +249,22 @@ body.hw-on .sheet{background:#0E0A1C}
 .dark.onphoto.scrolled .logo-d,body.hw-on .onphoto.scrolled .logo-d{display:block!important}
 .hero{position:relative;margin:0 calc(var(--s4)*-1);height:300px;border-radius:0 0 32px 32px;overflow:hidden;background:linear-gradient(135deg,#4C2E8F,#5B21B6);color:#FFFFFF}
 .hero>img:not(.hw){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,16,.45) 0%,rgba(6,5,16,0) 28%,rgba(6,5,16,.15) 48%,rgba(6,5,16,.88) 100%)}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,16,.78) 0%,rgba(6,5,16,.42) 22%,rgba(6,5,16,0) 40%,rgba(6,5,16,.15) 52%,rgba(6,5,16,.88) 100%)}
 .hero .ht{position:absolute;left:var(--s4);right:var(--s4);bottom:44px;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3)}
 .hero h2{font-family:var(--font-h);font-size:26px;line-height:1.2;font-weight:700;max-width:260px}
 .hero .btn{width:auto;padding:0 var(--s5);height:48px}
 .search.ovl{position:relative;z-index:3;margin-top:-28px;margin-left:var(--s1);margin-right:var(--s1)}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);height:84px;border-radius:var(--r-card-lg);background:var(--surface2);color:var(--p);box-shadow:var(--sh2)}
-.tile .i{width:32px;height:32px;stroke-width:1.75}
-.tile span{font-size:15px;font-weight:700;color:var(--ink)}
-.tile.on{background:var(--p);color:var(--on-p)}
-.tile.on span{color:var(--on-p)}
+/* Category grid copied from ref 02: 2 columns of white tiles, icon over label, selected = ring + check badge */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3)}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);height:84px;border-radius:var(--r-card-lg);background:var(--surface2);color:var(--p);box-shadow:var(--sh2);transition:box-shadow .15s}
+.tile .tic{display:grid;place-items:center;color:var(--p)}
+.tile .tic .i{width:36px;height:36px;stroke-width:1.5}
+.tile>span:last-child{font-size:15px;font-weight:700;color:var(--ink)}
+.tile.on{box-shadow:0 0 0 2px var(--p),var(--sh2)}
+
+.tile .tck{position:absolute;top:var(--s2);right:var(--s2);width:24px;height:24px;border-radius:50%;background:var(--p);color:var(--on-p);display:none;place-items:center}
+.tile.on .tck{display:grid}
+.dark .tile,body.hw-on .tile{background:var(--surface)}
 .rec{display:flex;overflow:hidden;border-radius:var(--r-card-lg);background:var(--surface2);box-shadow:var(--sh2);position:relative}
 .rec+.rec{margin-top:var(--s3)}
 .rec .ph{width:120px;min-height:120px;flex:none;border-radius:0}
@@ -280,11 +285,33 @@ body.hw-on .sheet{background:#0E0A1C}
 .plate{position:relative;z-index:1;margin:-44px var(--s3) 0;background:var(--surface2);border-radius:var(--r-card);padding:var(--s3) var(--s4);box-shadow:var(--sh2);display:flex;flex-direction:column;gap:var(--s1)}
 .plate .between+.between{margin-top:var(--s2)}
 .plate .price{font-size:17px}
+.rec .by{font-size:15px;font-weight:700;color:var(--p)}
+/* Ref 04 worker cards, 2-up: photo on a tinted block, white plate overlapping its bottom */
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5) var(--s3);margin-top:var(--s5)}
+.wgrid .wk+.wk{margin-top:0}
+.wgrid .wk-ph{height:176px;border-radius:var(--r-card-lg)}
+.wgrid .wk-ph.noimg{height:176px;place-items:start center;padding-top:28px}
+.wgrid .wk-ph .ini{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);box-shadow:0 0 0 4px rgba(255,255,255,.25);font-size:28px}
+.wgrid .plate{margin:-48px var(--s2) 0;padding:var(--s3);gap:2px}
+.wgrid .plate .t2{font-size:15px}
+.wgrid .plate .vf{width:16px;height:16px}
+.wgrid .plate .price{font-size:15px}
+.wgrid .plate .tonal{width:100%;margin-top:var(--s2)}
+.wgrid .plate .band{align-self:flex-start;margin-top:var(--s1)}
+.jobctx{display:flex;align-items:center;gap:var(--s3);position:relative}
+.jobctx .ph{width:64px;height:64px;border-radius:var(--r-card);flex:none;box-shadow:var(--sh2)}
 
 
+.onb{position:relative;z-index:2;margin:-56px calc(var(--s4)*-1) 0;padding:var(--s5) var(--s4) 0;background:var(--bg);border-radius:32px 32px 0 0;text-align:center}
+body.hw-on .onb{background:#0B0716}
+.onb .dots{display:flex;justify-content:center;gap:6px;margin-bottom:var(--s4)}
+.onb .dots i{width:8px;height:8px;border-radius:4px;background:var(--tint)}
+.onb .dots i.on{width:28px;background:var(--p)}
 /* ---------- FEAT-002: photo-led remaining screens ---------- */
 .phone.onphoto:not(.scrolled) .hd .langbtn{background:rgba(255,255,255,.22);color:#FFFFFF}
 .phone.onphoto:not(.scrolled) .demo{box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.phone.onphoto:not(.scrolled) .brand{background:rgba(6,5,16,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:4px 6px 4px 8px;border-radius:var(--r-pill)}
+.phone.onphoto:not(.scrolled) .brand img{height:30px}
 .hero.sm{height:236px}
 .hero.tall{height:350px}
 .hero.flat{margin:0;flex:none;height:228px}
@@ -338,9 +365,9 @@ body.hw-on .brandtxt{display:none}
 .hw-catw img{width:100%;height:100%;display:block;filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .hw-catw .eye{position:absolute;left:70.5%;top:16.9%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle,rgba(239,68,68,.9) 0%,rgba(239,68,68,.35) 45%,transparent 70%);opacity:0}
 .searching .hw-catw .eye{animation:eye 1s ease-in-out infinite}
-.hw-bat{width:56px;height:56px;object-fit:contain}
+.hw-bat{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 0 2px rgba(253,186,116,.9)) drop-shadow(0 0 10px rgba(249,115,22,.75))}
 .hw-bat.fly{animation:fly 1.6s ease-in-out 1}
-.hw-web{width:48px;height:48px;object-fit:contain;top:-6px;left:-6px;transform-origin:0 0}
+.hw-web{width:48px;height:48px;object-fit:contain;top:-6px;left:-6px;transform-origin:0 0;filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 4px rgba(253,186,116,.55))}
 .hw-web.sway{animation:sway 1.4s ease-out 1}
 .hw-moon{width:48px;height:48px;object-fit:contain;border-radius:50%;animation:halo 3.2s ease-in-out infinite}
 @keyframes flicker{0%,100%{filter:drop-shadow(0 0 6px rgba(249,115,22,.55))}30%{filter:drop-shadow(0 0 14px rgba(249,115,22,.9)) brightness(1.06)}55%{filter:drop-shadow(0 0 8px rgba(249,115,22,.6)) brightness(.96)}75%{filter:drop-shadow(0 0 12px rgba(249,115,22,.8))}}
@@ -423,7 +450,7 @@ body.hw-on .brandtxt{display:none}
         <div class="shade"></div>
         <img class="hw hw-pumpkin" style="top:104px;right:16px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')">
         <div class="ht">
-          <h2 data-en="Best tukang for your home">Tukang terbaik untuk rumahmu</h2>
+          <div><h2 data-en="Hi Rina, something broken?">Halo Rina, ada yang rusak?</h2><p class="sub row" style="gap:4px;margin-top:4px"><svg class="i s16"><use href="#i-map-pin"/></svg><span>Babakan Ciparay, Bandung</span></p></div>
           <button class="btn"><svg class="i s20"><use href="#i-plus"/></svg><span data-en="Post a job">Posting Paket</span></button>
         </div>
       </div>
@@ -432,12 +459,12 @@ body.hw-on .brandtxt{display:none}
       <div>
         <div class="sect-h"><h3 class="t1" data-en="Categories">Kategori</h3><span class="link" data-en="View all">Lihat semua</span></div>
         <div class="tiles">
-          <button class="tile on"><svg class="i"><use href="#i-paint-roller"/></svg><span data-en="Paint">Cat</span></button>
-          <button class="tile"><svg class="i"><use href="#i-grid-2x2"/></svg><span data-en="Tiles">Keramik</span></button>
-          <button class="tile"><svg class="i"><use href="#i-brick-wall"/></svg><span data-en="Masonry">Batu</span></button>
-          <button class="tile"><svg class="i"><use href="#i-hammer"/></svg><span data-en="Wood">Kayu</span></button>
-          <button class="tile"><svg class="i"><use href="#i-panel-top"/></svg><span data-en="Ceiling">Plafon</span></button>
-          <button class="tile"><svg class="i"><use href="#i-wrench"/></svg><span data-en="Handyman">Serabutan</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-paint-roller"/></svg></span><span data-en="Paint">Cat</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-grid-2x2"/></svg></span><span data-en="Tiles">Keramik</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-brick-wall"/></svg></span><span data-en="Masonry">Batu</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-hammer"/></svg></span><span data-en="Wood">Kayu</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-panel-top"/></svg></span><span data-en="Ceiling">Plafon</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-wrench"/></svg></span><span data-en="Handyman">Serabutan</span></button>
         </div>
       </div>
 
@@ -445,15 +472,15 @@ body.hw-on .brandtxt{display:none}
         <div class="sect-h"><h3 class="t1" data-en="Recommended">Rekomendasi</h3><span class="link" data-en="View all">Lihat semua</span></div>
         <div class="rec"><img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
           <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"></div>
-          <div class="bd"><p class="t2 ell" data-en="Bedroom Wall Paint">Cat Dinding Kamar</p><p class="meta ell"><span data-en="By">Oleh</span> Budi Santoso</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b>4,9</b></span><p class="price">Rp133.000<span class="meta" data-en="/day">/hari</span></p></div>
+          <div class="bd"><p class="t2 ell" data-en="Bedroom Wall Paint">Cat Dinding Kamar</p><p class="by ell"><span data-en="By">Oleh</span> Budi Santoso</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b data-en="4.9">4,9</b></span><p class="price">Rp133.000<span class="meta" data-en="/day">/hari</span></p></div>
         </div>
         <div class="rec">
           <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"></div>
-          <div class="bd"><p class="t2 ell" data-en="Kitchen Renovation">Renovasi Dapur</p><p class="meta ell"><span data-en="By">Oleh</span> Agus Wijaya</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b>4,7</b></span><p class="price">Rp109.200<span class="meta" data-en="/day">/hari</span></p></div>
+          <div class="bd"><p class="t2 ell" data-en="Kitchen Renovation">Renovasi Dapur</p><p class="by ell"><span data-en="By">Oleh</span> Agus Wijaya</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b data-en="4.7">4,7</b></span><p class="price">Rp109.200<span class="meta" data-en="/day">/hari</span></p></div>
         </div>
         <div class="rec">
           <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-3.jpg" alt="" onerror="this.remove()"></div>
-          <div class="bd"><p class="t2 ell" data-en="Living Room Renovation">Renovasi Ruang Tamu</p><p class="meta ell"><span data-en="By">Oleh</span> Dewi Lestari</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b>5,0</b></span><p class="price">Rp210.000<span class="meta" data-en="/day">/hari</span></p></div>
+          <div class="bd"><p class="t2 ell" data-en="Living Room Renovation">Renovasi Ruang Tamu</p><p class="by ell"><span data-en="By">Oleh</span> Dewi Lestari</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b data-en="5.0">5,0</b></span><p class="price">Rp210.000<span class="meta" data-en="/day">/hari</span></p></div>
         </div>
       </div>
     </div>
@@ -468,10 +495,10 @@ body.hw-on .brandtxt{display:none}
       <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
     </div>
     <div class="scr stack">
-      <div style="position:relative">
-        <h2 class="t1" data-en="Find Tukang">Cari Tukang</h2>
-        <p class="meta" data-en="Repaint bedroom · 3 days">Cat ulang kamar · 3 hari</p>
-        <span class="hw hw-catw" style="right:0;top:-8px"><img src="assets/halloween/cat-redeye.svg" alt="" onerror="this.parentNode.classList.add('missing')"><i class="eye"></i></span>
+      <div class="jobctx">
+        <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"></div>
+        <div class="grow"><h2 class="t1" data-en="Find Tukang">Cari Tukang</h2><p class="meta ell" data-en="Repaint bedroom · 3 days">Cat ulang kamar · 3 hari</p></div>
+        <span class="hw hw-catw" style="position:relative;flex:none"><img src="assets/halloween/cat-redeye.svg" alt="" onerror="this.parentNode.classList.add('missing')"><i class="eye"></i></span>
       </div>
       <div class="chips js-filters" style="margin-top:-4px">
         <button class="chip on" data-en="Nearest">Terdekat</button>
@@ -482,52 +509,62 @@ body.hw-on .brandtxt{display:none}
 
       <div>
         <div class="sect-h"><h3 class="t2"><span data-en="5 said “I can”">5 bilang “Saya bisa”</span></h3><span class="chip xs"><span data-en="Max 5">Maks 5</span></span></div>
-        <div class="skels"><div class="sk" style="height:212px"></div><div class="sk" style="height:96px;margin-top:12px"></div></div>
+        <div class="skels"><div class="sk" style="height:240px"></div><div class="wgrid"><div class="sk" style="height:250px"></div><div class="sk" style="height:250px"></div></div></div>
         <div class="results">
           <div class="wk js-tk">
-            <img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')"><div class="wk-ph"><img src="assets/photos/tukang-1.jpg" alt="Budi Santoso" onerror="this.remove()"><span class="chip xs on best"><svg class="i s16"><use href="#i-sparkles"/></svg><span data-en="Best choice">Pilihan terbaik</span></span></div>
+            <img class="hw hw-web" style="z-index:3" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')"><div class="wk-ph" style="height:232px"><img src="assets/photos/tukang-1.jpg" alt="Budi Santoso" onerror="this.remove()"><span class="chip xs on best"><svg class="i s16"><use href="#i-sparkles"/></svg><span data-en="Best choice">Pilihan terbaik</span></span></div>
             <div class="plate">
               <p class="t2 row" style="gap:4px"><span class="ell">Budi Santoso</span><svg class="i vf"><use href="#i-badge-check"/></svg></p>
               <p class="meta ell" data-en="Paint &amp; Electrical">Cat &amp; Listrik</p>
-              <div class="between"><span class="stars"><svg class="star"><use href="#i-star"/></svg><b>4,9</b><span class="meta" style="margin-left:4px">(128) · 1,2 km</span></span><p class="price">Rp133.000<span class="meta" data-en="/day">/hari</span></p></div>
+              <div class="between"><span class="stars"><svg class="star"><use href="#i-star"/></svg><b data-en="4.9">4,9</b><span class="meta" style="margin-left:4px"><span data-en="(128) · 1.2 km">(128) · 1,2 km</span></span></span><p class="price">Rp133.000<span class="meta" data-en="/day">/hari</span></p></div>
               <div class="between"><span class="band g"><span data-en="Fair · 95%">Wajar · 95%</span></span><button class="tonal js-pick" data-en="Choose">Pilih</button></div>
             </div>
           </div>
+          <div class="wgrid">
           <div class="wk js-tk">
-            <div class="wk-ph"><img src="assets/photos/tukang-2.jpg" alt="Dewi Lestari" onerror="this.remove()"></div>
+            <div class="wk-ph"><img src="assets/photos/tukang-2.jpg" alt="Dewi Lestari" style="object-position:80% 20%" onerror="this.remove()"></div>
             <div class="plate">
               <p class="t2 row" style="gap:4px"><span class="ell">Dewi Lestari</span><svg class="i vf"><use href="#i-badge-check"/></svg></p>
               <p class="meta ell" data-en="Wood &amp; Ceiling">Kayu &amp; Plafon</p>
-              <div class="between"><span class="stars"><svg class="star"><use href="#i-star"/></svg><b>5,0</b><span class="meta" style="margin-left:4px">(211) · 2,4 km</span></span><p class="price">Rp210.000<span class="meta" data-en="/day">/hari</span></p></div>
-              <div class="between"><span class="band p"><span data-en="Premium · 150%">Premium · 150%</span></span><button class="tonal js-pick" data-en="Choose">Pilih</button></div>
+              <span class="stars"><svg class="star"><use href="#i-star"/></svg><b data-en="5.0">5,0</b><span class="meta" style="margin-left:4px">(211)</span></span>
+              <p class="price">Rp210.000<span class="meta" data-en="/day">/hari</span></p>
+              <span class="band p"><span data-en="Premium · 150%">Premium · 150%</span></span>
+              <button class="tonal js-pick" data-en="Choose">Pilih</button>
             </div>
           </div>
           <div class="wk js-tk">
-            <div class="wk-ph noimg g3">AW</div>
+            <div class="wk-ph noimg g3"><span class="ini">AW</span></div>
             <div class="plate">
               <p class="t2 row" style="gap:4px"><span class="ell">Agus Wijaya</span></p>
               <p class="meta ell" data-en="Paint Expert">Ahli Cat</p>
-              <div class="between"><span class="stars"><svg class="star"><use href="#i-star"/></svg><b>4,7</b><span class="meta" style="margin-left:4px">(64) · 3,1 km</span></span><p class="price">Rp109.200<span class="meta" data-en="/day">/hari</span></p></div>
-              <div class="between"><span class="band y"><span data-en="Discount · 78%">Diskon · 78%</span></span><button class="tonal js-pick" data-en="Choose">Pilih</button></div>
+              <span class="stars"><svg class="star"><use href="#i-star"/></svg><b data-en="4.7">4,7</b><span class="meta" style="margin-left:4px">(64)</span></span>
+              <p class="price">Rp109.200<span class="meta" data-en="/day">/hari</span></p>
+              <span class="band y"><span data-en="Discount · 78%">Diskon · 78%</span></span>
+              <button class="tonal js-pick" data-en="Choose">Pilih</button>
             </div>
           </div>
           <div class="wk js-tk">
-            <div class="wk-ph noimg g5">RH</div>
+            <div class="wk-ph noimg g5"><span class="ini">RH</span></div>
             <div class="plate">
               <p class="t2 row" style="gap:4px"><span class="ell">Rudi Hartono</span></p>
               <p class="meta ell" data-en="Handyman">Serabutan</p>
-              <div class="between"><span class="stars"><svg class="star"><use href="#i-star"/></svg><b>3,5</b><span class="meta" style="margin-left:4px"><span data-en="New Tukang">Tukang Baru</span></span></span><p class="price">Rp140.000<span class="meta" data-en="/day">/hari</span></p></div>
-              <div class="between"><span class="band g"><span data-en="Fair · 100%">Wajar · 100%</span></span><button class="tonal js-pick" data-en="Choose">Pilih</button></div>
+              <span class="stars"><svg class="star"><use href="#i-star"/></svg><b data-en="3.5">3,5</b><span class="meta" style="margin-left:4px"><span data-en="New">Baru</span></span></span>
+              <p class="price">Rp140.000<span class="meta" data-en="/day">/hari</span></p>
+              <span class="band g"><span data-en="Fair · 100%">Wajar · 100%</span></span>
+              <button class="tonal js-pick" data-en="Choose">Pilih</button>
             </div>
           </div>
           <div class="wk js-tk">
-            <div class="wk-ph noimg g2">JP</div>
+            <div class="wk-ph noimg g2"><span class="ini">JP</span></div>
             <div class="plate">
               <p class="t2 row" style="gap:4px"><span class="ell">Joko Prasetyo</span></p>
               <p class="meta ell" data-en="Wall Paint">Cat Dinding</p>
-              <div class="between"><span class="stars"><svg class="star"><use href="#i-star"/></svg><b>4,5</b><span class="meta" style="margin-left:4px">(40) · 4,0 km</span></span><p class="price">Rp91.000<span class="meta" data-en="/day">/hari</span></p></div>
-              <div class="between"><span class="band r"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Below 70% · Blocked">Di bawah 70% · Diblokir</span></span><button class="tonal" disabled data-en="Blocked">Diblokir</button></div>
+              <span class="stars"><svg class="star"><use href="#i-star"/></svg><b data-en="4.5">4,5</b><span class="meta" style="margin-left:4px">(40)</span></span>
+              <p class="price">Rp91.000<span class="meta" data-en="/day">/hari</span></p>
+              <span class="band r"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="65% · Blocked">65% · Diblokir</span></span>
+              <button class="tonal" disabled data-en="Blocked">Diblokir</button>
             </div>
+          </div>
           </div>
         </div>
       </div>
@@ -552,14 +589,15 @@ body.hw-on .brandtxt{display:none}
       <button class="langbtn js-lang" aria-label="Bahasa / Language"><svg class="i"><use href="#i-languages"/></svg><span class="js-lang-label">ID</span></button>
     </div>
     <div class="scr stack">
-      <div class="hero tall">
+      <div class="hero tall" style="height:380px;border-radius:0">
         <img src="assets/photos/tukang-2.jpg" alt="" onerror="this.remove()">
         <div class="shade"></div>
         <img class="hw hw-pumpkin" style="bottom:20px;right:16px;width:80px;height:80px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')">
       </div>
-      <div>
-        <h2 class="big" data-en="Trusted tukang, fair price">Tukang terpercaya, harga wajar</h2>
-        <p class="meta" style="margin-top:8px" data-en="Sign in with your phone number. Locked price, safe deposit.">Masuk dengan nomor HP. Harga terkunci, deposit aman.</p>
+      <div class="onb">
+        <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+        <h2 class="big" data-en="Best tukang for your home">Tukang terbaik untuk rumahmu</h2>
+        <p class="meta" style="margin-top:8px" data-en="Verified tukang, locked price">Tukang terverifikasi, harga terkunci</p>
       </div>
       <div class="list">
         <div class="field"><b>+62</b><span>812-3456-7890</span></div>
@@ -588,19 +626,19 @@ body.hw-on .brandtxt{display:none}
         <h2 class="t1" style="margin-top:16px" data-en="Choose a package">Pilih Paket</h2>
       </div>
       <div class="js-radio">
-        <button class="pk js-opt"><img src="assets/photos/job-3.jpg" alt="" onerror="this.remove()"><div class="shade"></div><span class="sel"><svg class="i s20"><use href="#i-check"/></svg></span><div class="tx"><p class="t2">Renovasi</p><p class="meta" data-en="One room · Survey" style="color:#FFFFFF">Satu ruang · Survei</p></div></button>
+        <button class="pk js-opt"><img src="assets/photos/job-3.jpg" alt="" onerror="this.remove()"><div class="shade"></div><span class="sel"><svg class="i s20"><use href="#i-check"/></svg></span><div class="tx"><p class="t2" data-en="Renovation">Renovasi</p><p class="meta" data-en="One room · Survey" style="color:#FFFFFF">Satu ruang · Survei</p></div></button>
         <button class="pk js-opt"><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"><div class="shade"></div><span class="sel"><svg class="i s20"><use href="#i-check"/></svg></span><div class="tx"><p class="t2">Finishing</p><p class="meta" data-en="Paint · Tiles" style="color:#FFFFFF">Cat · Keramik</p></div></button>
-        <button class="pk js-opt on"><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"><div class="shade"></div><span class="sel"><svg class="i s20"><use href="#i-check"/></svg></span><div class="tx"><p class="t2">Perbaikan</p><p class="meta" data-en="Quick · Small" style="color:#FFFFFF">Cepat · Kecil</p></div></button>
+        <button class="pk js-opt on"><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"><div class="shade"></div><span class="sel"><svg class="i s20"><use href="#i-check"/></svg></span><div class="tx"><p class="t2" data-en="Repair">Perbaikan</p><p class="meta" data-en="Quick · Small" style="color:#FFFFFF">Cepat · Kecil</p></div></button>
       </div>
       <div>
         <h3 class="t2" style="margin-bottom:12px" data-en="Trade">Bidang</h3>
         <div class="tiles js-radio">
-          <button class="tile js-opt on"><svg class="i"><use href="#i-paint-roller"/></svg><span data-en="Paint">Cat</span></button>
-          <button class="tile js-opt"><svg class="i"><use href="#i-grid-2x2"/></svg><span data-en="Tiles">Keramik</span></button>
-          <button class="tile js-opt"><svg class="i"><use href="#i-brick-wall"/></svg><span data-en="Masonry">Batu</span></button>
-          <button class="tile js-opt"><svg class="i"><use href="#i-hammer"/></svg><span data-en="Wood">Kayu</span></button>
-          <button class="tile js-opt"><svg class="i"><use href="#i-panel-top"/></svg><span data-en="Ceiling">Plafon</span></button>
-          <button class="tile js-opt"><svg class="i"><use href="#i-wrench"/></svg><span data-en="Handyman">Serabutan</span></button>
+          <button class="tile js-opt on"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-paint-roller"/></svg></span><span data-en="Paint">Cat</span></button>
+          <button class="tile js-opt"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-grid-2x2"/></svg></span><span data-en="Tiles">Keramik</span></button>
+          <button class="tile js-opt"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-brick-wall"/></svg></span><span data-en="Masonry">Batu</span></button>
+          <button class="tile js-opt"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-hammer"/></svg></span><span data-en="Wood">Kayu</span></button>
+          <button class="tile js-opt"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-panel-top"/></svg></span><span data-en="Ceiling">Plafon</span></button>
+          <button class="tile js-opt"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-wrench"/></svg></span><span data-en="Handyman">Serabutan</span></button>
         </div>
       </div>
       <div class="cta"><button class="btn" data-en="Continue">Lanjut</button></div>
@@ -624,17 +662,17 @@ body.hw-on .brandtxt{display:none}
       <div>
         <h3 class="t2" style="margin-bottom:12px" data-en="Materials (AHSP)">Bahan (AHSP)</h3>
         <div class="row" style="gap:8px;align-items:stretch">
-          <button class="tier js-tier" data-p="2400000"><span class="t2" data-en="Economy">Hemat</span><span class="price">Rp2,4 jt</span></button>
-          <button class="tier js-tier on" data-p="3100000"><span class="t2">Standar</span><span class="price">Rp3,1 jt</span></button>
-          <button class="tier js-tier" data-p="4200000"><span class="t2">Premium</span><span class="price">Rp4,2 jt</span></button>
+          <button class="tier js-tier" data-p="2400000"><span class="t2" data-en="Economy">Hemat</span><span class="price" data-en="Rp2.4M">Rp2,4 jt</span></button>
+          <button class="tier js-tier on" data-p="3100000"><span class="t2" data-en="Standard">Standar</span><span class="price" data-en="Rp3.1M">Rp3,1 jt</span></button>
+          <button class="tier js-tier" data-p="4200000"><span class="t2">Premium</span><span class="price" data-en="Rp4.2M">Rp4,2 jt</span></button>
         </div>
       </div>
       <div class="card">
         <div class="kv"><span class="meta" data-en="Work class">Kelas kerja</span><span class="chip xs"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Medium · System">Sedang · Sistem</span></span></div>
-        <div class="kv"><span class="meta" data-en="Payment">Pembayaran</span><div class="seg js-sys" style="width:200px"><button class="on" data-en="Daily">Harian</button><button>Borongan</button></div></div>
+        <div class="kv"><span class="meta" data-en="Payment">Pembayaran</span><div class="seg js-sys" style="width:200px"><button class="on" data-en="Daily">Harian</button><button data-en="Fixed price">Borongan</button></div></div>
       </div>
       <div class="card raised lg24" style="background:linear-gradient(135deg,var(--surface),var(--tint))">
-        <div class="between"><span class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Locked price">Harga terkunci</span></span><span class="chip xs on">SIMULASI</span></div>
+        <div class="between"><span class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Locked price">Harga terkunci</span></span><span class="chip xs on" data-en="SIMULATION">SIMULASI</span></div>
         <p class="t1 js-locked" style="margin-top:4px">Rp3.100.000</p>
         <div class="kv" style="margin-top:8px"><span class="meta" data-en="Deposit 25%">Deposit 25%</span><span class="price js-dep">Rp775.000</span></div>
         <div class="kv"><span class="meta" data-en="Platform fee">Biaya platform</span><span class="price" data-en="Rp0 · first job">Rp0 · job pertama</span></div>
@@ -661,7 +699,6 @@ body.hw-on .brandtxt{display:none}
       <div class="hero sm">
         <img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()">
         <div class="shade"></div>
-        <img class="hw hw-web" style="top:44px;left:0;z-index:6" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
         <div class="ht low"><span class="chip xs on">#1042</span><h2 data-en="Kitchen renovation">Renovasi Dapur</h2><p class="sub"><span data-en="Standard · 3 days">Standar · 3 hari</span> · Rp3.100.000</p></div>
         <span class="av s56" style="position:absolute;right:16px;bottom:28px;box-shadow:0 0 0 3px #FFFFFF">BS<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()"></span>
       </div>
@@ -673,7 +710,7 @@ body.hw-on .brandtxt{display:none}
         <div class="steps js-steps"><div class="done"><i></i><span>Scope</span></div><div><i></i><span>Deposit</span></div><div><i></i><span data-en="Work">Kerja</span></div><div><i></i><span data-en="Done">Selesai</span></div></div>
       </div>
       <div class="card">
-        <div class="between" style="margin-bottom:8px"><h3 class="t2">Scope of Work</h3><span class="band g"><svg class="i s16"><use href="#i-check"/></svg><span data-en="Approved 2/2">Disetujui 2/2</span></span></div>
+        <img class="hw hw-web" style="top:-16px;left:-16px" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')"><div class="between" style="margin-bottom:8px"><h3 class="t2">Scope of Work</h3><span class="band g"><svg class="i s16"><use href="#i-check"/></svg><span data-en="Approved 2/2">Disetujui 2/2</span></span></div>
         <div class="chk"><span class="ok"><svg class="i s16"><use href="#i-check"/></svg></span><span data-en="Remove old tiles">Bongkar keramik lama</span></div>
         <div class="chk"><span class="ok"><svg class="i s16"><use href="#i-check"/></svg></span><span data-en="Lay new tiles">Pasang keramik baru</span></div>
         <div class="chk"><span class="no"><svg class="i s16"><use href="#i-x"/></svg></span><span data-en="Not included: plumbing">Tidak termasuk: pipa</span></div>
@@ -686,13 +723,13 @@ body.hw-on .brandtxt{display:none}
         </div>
       </div>
       <div class="card raised lg24" style="background:linear-gradient(135deg,var(--surface),var(--tint))">
-        <div class="between"><span class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-shield-check"/></svg>Escrow</span><span class="chip xs on">SIMULASI</span></div>
+        <div class="between"><span class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-shield-check"/></svg>Escrow</span><span class="chip xs on" data-en="SIMULATION">SIMULASI</span></div>
         <div class="between" style="margin-top:4px"><p class="t2" data-en="Deposit 25%">Deposit 25%</p><p class="t1">Rp775.000</p></div>
         <p class="meta" style="font-size:12px;font-weight:700" data-en="SIMULATION — not a real bank escrow">SIMULASI — bukan escrow bank sungguhan</p>
       </div>
-      <div class="cta"><div><p class="meta" style="font-size:12px;font-weight:700">SIMULASI</p><p class="price">Rp775.000</p></div><button class="btn js-pay" data-en="Pay deposit">Bayar Deposit</button></div>
+      <div class="cta"><div><p class="meta" style="font-size:12px;font-weight:700" data-en="SIMULATION">SIMULASI</p><p class="price">Rp775.000</p></div><button class="btn js-pay" data-en="Pay deposit">Bayar Deposit</button></div>
     </div>
-    <div class="toast js-toast"><span class="ok"><svg class="i s20"><use href="#i-check"/></svg></span><div class="grow"><p class="t2" style="font-size:15px" data-en="Deposit held">Deposit diamankan</p><p class="meta" style="font-size:12px;font-weight:700">SIMULASI · Rp775.000</p></div><img class="hw hw-pumpkin js-grin" style="position:relative;width:56px;height:56px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')"></div>
+    <div class="toast js-toast"><span class="ok"><svg class="i s20"><use href="#i-check"/></svg></span><div class="grow"><p class="t2" style="font-size:15px" data-en="Deposit held">Deposit diamankan</p><p class="meta" style="font-size:12px;font-weight:700" data-en="SIMULATION · Rp775.000">SIMULASI · Rp775.000</p></div><img class="hw hw-pumpkin js-grin" style="position:relative;width:56px;height:56px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')"></div>
   </article></div>
 
   <!-- 7 · Chat BETA -->
@@ -797,12 +834,12 @@ body.hw-on .brandtxt{display:none}
       <div>
         <div class="sect-h"><h3 class="t1" data-en="Categories">Kategori</h3><span class="link" data-en="View all">Lihat semua</span></div>
         <div class="tiles">
-          <button class="tile on"><svg class="i"><use href="#i-paint-roller"/></svg><span data-en="Paint">Cat</span></button>
-          <button class="tile"><svg class="i"><use href="#i-grid-2x2"/></svg><span data-en="Tiles">Keramik</span></button>
-          <button class="tile"><svg class="i"><use href="#i-brick-wall"/></svg><span data-en="Masonry">Batu</span></button>
-          <button class="tile"><svg class="i"><use href="#i-hammer"/></svg><span data-en="Wood">Kayu</span></button>
-          <button class="tile"><svg class="i"><use href="#i-panel-top"/></svg><span data-en="Ceiling">Plafon</span></button>
-          <button class="tile"><svg class="i"><use href="#i-wrench"/></svg><span data-en="Handyman">Serabutan</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-paint-roller"/></svg></span><span data-en="Paint">Cat</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-grid-2x2"/></svg></span><span data-en="Tiles">Keramik</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-brick-wall"/></svg></span><span data-en="Masonry">Batu</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-hammer"/></svg></span><span data-en="Wood">Kayu</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-panel-top"/></svg></span><span data-en="Ceiling">Plafon</span></button>
+          <button class="tile"><span class="tck"><svg class="i s16"><use href="#i-check"/></svg></span><span class="tic"><svg class="i"><use href="#i-wrench"/></svg></span><span data-en="Handyman">Serabutan</span></button>
         </div>
       </div>
 
@@ -810,15 +847,15 @@ body.hw-on .brandtxt{display:none}
         <div class="sect-h"><h3 class="t1" data-en="Recommended">Rekomendasi</h3><span class="link" data-en="View all">Lihat semua</span></div>
         <div class="rec"><img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
           <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"></div>
-          <div class="bd"><p class="t2 ell" data-en="Bedroom Wall Paint">Cat Dinding Kamar</p><p class="meta ell"><span data-en="By">Oleh</span> Budi Santoso</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b>4,9</b></span><p class="price">Rp133.000<span class="meta" data-en="/day">/hari</span></p></div>
+          <div class="bd"><p class="t2 ell" data-en="Bedroom Wall Paint">Cat Dinding Kamar</p><p class="by ell"><span data-en="By">Oleh</span> Budi Santoso</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b data-en="4.9">4,9</b></span><p class="price">Rp133.000<span class="meta" data-en="/day">/hari</span></p></div>
         </div>
         <div class="rec">
           <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"></div>
-          <div class="bd"><p class="t2 ell" data-en="Kitchen Renovation">Renovasi Dapur</p><p class="meta ell"><span data-en="By">Oleh</span> Agus Wijaya</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b>4,7</b></span><p class="price">Rp109.200<span class="meta" data-en="/day">/hari</span></p></div>
+          <div class="bd"><p class="t2 ell" data-en="Kitchen Renovation">Renovasi Dapur</p><p class="by ell"><span data-en="By">Oleh</span> Agus Wijaya</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b data-en="4.7">4,7</b></span><p class="price">Rp109.200<span class="meta" data-en="/day">/hari</span></p></div>
         </div>
         <div class="rec">
           <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-3.jpg" alt="" onerror="this.remove()"></div>
-          <div class="bd"><p class="t2 ell" data-en="Living Room Renovation">Renovasi Ruang Tamu</p><p class="meta ell"><span data-en="By">Oleh</span> Dewi Lestari</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b>5,0</b></span><p class="price">Rp210.000<span class="meta" data-en="/day">/hari</span></p></div>
+          <div class="bd"><p class="t2 ell" data-en="Living Room Renovation">Renovasi Ruang Tamu</p><p class="by ell"><span data-en="By">Oleh</span> Dewi Lestari</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b data-en="5.0">5,0</b></span><p class="price">Rp210.000<span class="meta" data-en="/day">/hari</span></p></div>
         </div>
       </div>
     </div>
