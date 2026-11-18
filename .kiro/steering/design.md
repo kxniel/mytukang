@@ -2,38 +2,75 @@
 ## Brand: Midnight Violet
 - Primary (light mode): #5B21B6 (white text, contrast 8.98:1, AAA). Primary (dark mode): #A78BFA. Dark background: #060510 (near-black, FOMO-style) with lavender accent. Green is REJECTED as primary (copies Gojek/Grab/Tokopedia).
 - Violet is the brand. Violet is used ONLY for primary buttons and small accents — NEVER for paragraphs or long text.
+- Target feel: MODERN and PREMIUM, on the level of Gojek / Grab / Airbnb. Flat white cards with gray borders, crowded headers, and tiny decorations are REJECTED as "old-fashioned" (owner review of mockup PR #7).
 ## Themes (user chooses)
 - 3 curated themes × light/dark = 6 combinations. Default: Violet. Location: Profile → Settings → Theme. Choice is saved on the device and applies to all screens.
 - Violet (default): light #5B21B6 / dark #A78BFA. Navy (clearest): light #1E3A5F (11.50:1) / dark #93C5FD. High Contrast (simplest): light #111827 button with white text / dark #F9FAFB button with black text (~16:1).
-- Functional amber #D97706: small accents only, with DARK text on top (5.31:1). NEVER a background or a large button. Decorative amber #F59E0B: only the small pumpkin icon. NEVER white text on amber (2.15:1, FAILS).
-- Halloween touches (pumpkin, purple badges) stay in all themes — they are Halloween identity, not brand colour.
-## Bold and solid (FIXED rule)
+- Functional amber #D97706: tiny functional accents only (rating stars, DEMO badge), with DARK text on top (5.31:1). NEVER a background or a large button. NEVER white text on amber (2.15:1, FAILS).
+- Halloween is a separate theme VARIANT on top of any theme (see "Halloween" below), toggled in Profile.
+## Bold and solid (FIXED rule — hierarchy from size and colour)
 - Headings, buttons, prices, names: weight 700. Body: minimum weight 500 — NEVER 300/400. Meta: minimum 500. "Solid" = opacity 100%, full colour, never transparent, never faded.
-- Sizes: headings 22px, body 17px, meta 15px, minimum 12px (timestamps and small labels only). Line height 1.5–1.6.
-- Fonts: Plus Jakarta Sans (headings) + Inter (body). Atkinson Hyperlegible is REJECTED (not modern).
+- Hierarchy comes from SIZE and COLOUR, never from thin or faded text.
+- Type scale: screen title 22px/700; card title 17px/700; body 17px/500; price 17px/700; meta 15px/500; minimum 12px (timestamps, nav labels, small badges only). Line height 1.3 for titles, 1.5 for body.
+- Meta colour no lighter than #4B5563 (light) / #9CA3AF (dark).
+- Fonts: Plus Jakarta Sans (headings, buttons, prices) + Inter (body), falling back to the system sans-serif. Atkinson Hyperlegible is REJECTED (not modern).
+## Spacing and radius
+- Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 px only. Card padding 16 or 24. Gap between sections 24. Gap between list rows 12. Screen side padding 16.
+- Radius scale: cards 16–20px; chips and pills 999px; buttons 12px; small elements (thumbnails inside cards, segmented items) 8px. NEVER 0 or 2px on a card.
+- Touch target minimum 48×48 dp, minimum 8 dp between targets. Icons 24px (16–20px inline). Content max width 480px, centred.
+## Elevation (no borders on cards)
+- Light: cards use a TINTED surface #F5F0FF on a white #FFFFFF background PLUS a soft shadow 0 4px 16px rgba(91,33,182,0.08). NO border. Raised cards (the one main card per screen, sticky bars, the search bar): 0 8px 24px rgba(91,33,182,0.12).
+- Dark: background #060510, card surface #1A1033, raised surface #221544, shadow 0 4px 16px rgba(0,0,0,0.4). NO border.
+- Selected state = 2px primary ring (box-shadow) + raised shadow, not a border colour swap.
 ## Colours (light mode, Violet default)
-- Primary #5B21B6; tint #EDE9FE; success #1B7A3D; warning #B45309; danger #B3261E; surface #FFFFFF; background #F6F7F9; text #111827 (16.1:1 AAA); secondary text #374151; muted text #4B5563 (min weight 500); border #E5E7EB.
-- Dark mode: primary #A78BFA; tint #2E1065; success #4CAF7D; warning #E8A33D; danger #F28B82; surface #1F2937; background #060510; text #F9FAFB; secondary text #D1D5DB; muted text #9CA3AF; border #374151.
-- Card: 12px radius, shadow 0 1px 3px rgba(16,24,40,0.08) (light) / rgba(0,0,0,0.4) (dark). Buttons and pills: 999px radius. Icons: 24px. Touch target: minimum 48×48 dp. Grid: 4 dp and 8 dp. Content max width 480px, centred.
+- Primary #5B21B6; chip tint #EDE9FE with #5B21B6 text; card surface #F5F0FF; background #FFFFFF; text #111827 (16.1:1 AAA); secondary text #374151; muted text #4B5563 (min weight 500).
+- Status tints (pill with dark text, never colour alone): success #DCFCE7 / #14532D; warning #FEF3C7 / #78350F; danger #FEE2E2 / #7F1D1D.
+- Dark mode: primary #A78BFA (dark text #111827 on it); chip #2A1B4E with #A78BFA text; surface #1A1033; background #060510; text #F9FAFB; secondary text #D1D5DB; muted text #9CA3AF. Status tints: success #0F2E1C / #86EFAC; warning #3A2A06 / #FCD34D; danger #3B1111 / #FCA5A5.
 - Main text contrast minimum 7:1 (AAA) in both modes — check and record the result, do not assume it.
 - Red is used ONLY for problems. Green ONLY for success/match. Never red and green side by side without a text label (colour-blind users cannot tell them apart from colour alone).
+## Component recipes
+- Card: tinted surface + soft shadow + 16px radius + 16px padding, NO border. Main/hero card: 20px radius + 24px padding + raised shadow, optional gradient from surface to chip tint.
+- Chip: pill 999px, 36px tall (24px for small badges), #EDE9FE background + #5B21B6 text (light) / #2A1B4E + #A78BFA (dark). Active chip = solid primary with white text.
+- Primary button: solid #5B21B6, white text, 12px radius, 48px tall, 17px/700. Maximum ONE per screen. Secondary actions use a tonal button (chip tint background, primary text, 12px radius, 40px tall).
+- Sticky action bar: when the screen's primary action is below the fold, pin it to the bottom above the nav (raised surface, amount on the left, primary button on the right — Airbnb "Reserve" pattern).
+- Tukang list row: avatar 48px round + name 700 (+ verified badge) + meta 15px/500 (rating, review count, distance) + price 700 right-aligned with "/hari" under it + rate-band pill + ONE clear action (tonal "Pilih").
+- Search bar: 56px pill, raised surface, leading search icon, trailing round primary button.
+- Category grid: 3 columns, 56px rounded-square icon tile (18px radius, card surface + soft shadow) with a 15px/700 label under it — no card around the tile. Selected tile = solid primary.
+- Empty state: centred card, one large illustration/icon, a 2–3 word title, one short meta line.
+## Header
+- Logo left (34px tall, from the logo SVG files as-is) + ONE profile avatar right (40px). Tapping the avatar opens the Akun drawer. NO hamburger (☰), NO extra icons, NO crowded header. The ONE "DEMO" badge sits next to the logo.
 ## Navigation (exactly 4 tabs, always the same)
-- Beranda (Home) / Cari Tukang (Find Tukang) / Pesanan (Orders) / Chat. Icon + text label on every item. Active item uses the primary colour. Number badges only for unread messages and active orders. Akun (Account) moves into the drawer (☰ at the top). Penghasilan (Earnings) moves into the drawer.
+- Beranda (Home) / Cari Tukang (Find Tukang) / Pesanan (Orders) / Chat. Icon + text label on every item. Number badges only for unread messages and active orders.
+- ACTIVE tab must be unmistakable: primary-colour icon + 700 primary label + small tinted pill (56×32) behind the icon + 3px indicator bar under the label. Inactive: muted gray (#4B5563 light / #9CA3AF dark), 500 label, no pill. The nav bar has a soft upward shadow and 24px top corners, never a hard top border.
+- Akun (Account) and Penghasilan (Earnings) live in the Akun drawer, opened from the header avatar.
 - Tukang Mode flips the nav: Beranda (job feed) / Permintaan (Incoming requests) / Pesanan / Chat.
 ## Language and modes
-- The app is bilingual: Indonesian + English. The language selector is on the login/signup screen AND in Settings, before the user enters. The choice is saved on the device and applies to all screens. ALL UI text must exist in both languages — labels, buttons, error messages, status, placeholders, notifications. English mode = 100% English, with no Indonesian text leaking in. Untranslated text is a blocking bug.
-- The app MUST have light mode and dark mode. The toggle is in Settings and applies to all screens and all themes.
+- The app is bilingual: Indonesian + English. The language control is ONE toggle button (shows "ID" or "EN" and switches on tap) — NOT two separate pills. It is on the login screen AND in the Akun drawer/Settings. The choice is saved on the device and applies to all screens. ALL UI text must exist in both languages — labels, buttons, error messages, status, placeholders, notifications. English mode = 100% English, with no Indonesian text leaking in. Untranslated text is a blocking bug.
+- The app MUST have light mode and dark mode. The toggle is in the Akun drawer/Settings and applies to all screens and all themes.
+## Imagery and copy
+- Visual-first, minimal text: labels 2–3 words. No paragraphs on cards.
+- Use REAL photos for tukang avatars and job photos (free licence, e.g. Unsplash), downloaded and self-hosted — never hotlinked. Until a photo exists, use a gradient avatar with initials and a tinted placeholder tile with a Lucide icon.
+- UI icons: Lucide only (ISC licence, self-hosted). NEVER hand-draw an icon in SVG.
 ## Screens (24, one main action per screen)
-- 1 Login (phone number; language selector; two doors: "Masuk sebagai pengguna baru" (Indonesian UI string; English UI: "Enter as a new user") / "Coba mode Beta" (Indonesian UI string; English UI: "Try Beta mode") with sample data + demo account Rina). 2 OTP (SIMULASI label, demo code 123456, 5-minute countdown). 3 Beranda (owner mode). 4 Posting screen 0 — Choose Package. 5 Posting — Choose trade (6 cards: Batu, Kayu, Cat, Keramik, Plafon, Serabutan). 6 Posting — Choose job (everyday language + icons; 3 out-of-scope problems redirected). 7 Posting — Type, photo, rooms, size. 8 Posting — Condition, materials, design. 9 Posting — Payment method, team, schedule, access. 10 Posting summary (12 lines to check; up/down-package rules). 11 Estimate detail (3 tiers + rate light). 12 Tukang list (maximum 5). 13 Tukang profile (plate label, rate light). 14 Booking confirmation (Scope of Work; deposit button inactive until both parties approve the scope). 15 Chat (BETA). 16 Active orders. 17 Complete and handover. 18 Double-blind review. 19 Leaderboard. 20 Owner profile. 21 Tukang profile (tukang mode). 22 Tukang Mode home — job feed ("Pekerjaan di dekatmu" (Indonesian UI string; English UI: "Jobs near you")). 23 Permintaan (incoming requests). 24 Penghasilan (drawer; monthly calendar).
+- 1 Login (phone number; language toggle; two doors: "Masuk sebagai pengguna baru" (Indonesian UI string; English UI: "Enter as a new user") / "Coba mode Beta" (Indonesian UI string; English UI: "Try Beta mode") with sample data + demo account Rina). 2 OTP (SIMULASI label, demo code 123456, 5-minute countdown). 3 Beranda (owner mode). 4 Posting screen 0 — Choose Package. 5 Posting — Choose trade (6 cards: Batu, Kayu, Cat, Keramik, Plafon, Serabutan). 6 Posting — Choose job (everyday language + icons; 3 out-of-scope problems redirected). 7 Posting — Type, photo, rooms, size. 8 Posting — Condition, materials, design. 9 Posting — Payment method, team, schedule, access. 10 Posting summary (12 lines to check; up/down-package rules). 11 Estimate detail (3 tiers + rate light). 12 Tukang list (maximum 5). 13 Tukang profile (plate label, rate light). 14 Booking confirmation (Scope of Work; deposit button inactive until both parties approve the scope). 15 Chat (BETA). 16 Active orders. 17 Complete and handover. 18 Double-blind review. 19 Leaderboard. 20 Owner profile. 21 Tukang profile (tukang mode). 22 Tukang Mode home — job feed ("Pekerjaan di dekatmu" (Indonesian UI string; English UI: "Jobs near you")). 23 Permintaan (incoming requests). 24 Penghasilan (drawer; monthly calendar).
 ## DEMO and SIMULASI markers
 - "DEMO": sample data uses ONE "DEMO" marker per screen (a small badge in the header). NOT a label on every card. Tukang cards, job cards, and price cards do NOT carry their own "SIMULASI"/"sample data" labels.
 - "SIMULASI": every simulation screen (OTP, escrow, KTP verification, payment) carries a visible "SIMULASI" label. Escrow is labelled "SIMULASI — bukan escrow bank sungguhan" (Indonesian UI string; English UI: "SIMULATION — not a real bank escrow"). OTP is labelled "SIMULASI — kode OTP demo: 123456" (Indonesian UI string; English UI: "SIMULATION — demo OTP code: 123456").
-## Halloween (Costume Contest — small details, no mascot)
-- NO mascot character. Halloween appears as 6 small details, all toggleable from Profile: (1) scary carved pumpkin (slanted asymmetric triangle eyes + 7 fangs, candlelight glow from inside); (2) small murky ghost; (3) black cat with GLOWING RED eyes; (4) small bat; (5) thin cobweb; (6) full moon. All details use THIN black outlines. Mood: horror/murky, not cute.
-- "Peeking" pattern: details are SMALL, cling to icons/cards, and PEEK — never cover content. Ghost peeks from behind the top edge of a card (only eyes + head visible). Black cat peeks from the bottom edge (only ears + red eyes visible). Bat hangs upside down from the top edge of a card.
-- Placement: header (all screens): small pumpkin next to the MyTukang name only. Empty screen: all 6 details together (the only screen where all 6 appear). Success screen: small pumpkin + small ghost. Leaderboard: cobweb in the top corner + purple Halloween badges for the top 3. Settings (Halloween toggle): small black cat next to the toggle. Login: small pumpkin in the corner. Outside the empty screen, only 1–2 small details per screen.
-- 8 function-tied animations: (1) loading: carved pumpkin bounces with squash-and-stretch; (2) pull-to-refresh: small ghost rises, then floats away on release; (3) empty-screen waiting: ghost floats slowly, cat tail moves, red cat eyes blink; (4) success: pumpkin face LIGHTS UP; (5) chat typing: typing indicator is a small ghost, not three dots; (6) leaderboard: 1st place pumpkin crown, 2nd bat, 3rd ghost; (7) rating: rating stars are small pumpkins; (8) error: "lost" ghost on no internet/failure.
-- Rules: all details SMALL and subtle, never on buttons, prices, or warnings. Never change functional colours (red problem, green match) into Halloween colours. Animations are smooth and short, and die with the Halloween toggle.
-- "Malam Berhantu" (full horror theme) is a PROPOSAL, not a decision. Do NOT build it. Halloween visuals MUST be shown to Kaniel first before entering the app.
+## Halloween (Costume Contest — FINAL plan, theme variant, no mascot)
+- Halloween is a THEME VARIANT, not tiny icons on the normal theme. When Halloween is ON: darker, murkier background (near-black #0B0716 with violet and pumpkin-orange fog gradients), dark surfaces, pumpkin-orange accent #F97316 used sparingly alongside violet (e.g. the active-nav indicator), and the 6 icons LARGE (40–80px) and clearly visible. Toggle in Profile / Akun drawer turns it off. NO mascot.
+- The 6 icons are professional assets ONLY, stored in `assets/halloween/` and referenced locally. NEVER hand-draw a replacement:
+  1. Pumpkin (orange jack-o-lantern) — `pumpkin-colored.png` — Illust Center, Colored (rdesign_17800).
+  2. Ghost (white, red tongue) — `ghost-colored.png` — Illust Center, Colored (rdesign_17811).
+  3. Black cat (sitting silhouette, glowing red eye) — `cat-redeye.svg` — SVG Repo "Sitting Cat" + red-eye group, copied verbatim.
+  4. Bat (dark, large, filled) — `bat-filled.png` — Illust Center, No Outline (rdesign_17801).
+  5. Cobweb (thin black web) — `cobweb-colored.png` — Illust Center, Colored (rdesign_17793).
+  6. Gold crescent moon — `moon-crescent-gold.svg` — SVG Repo "Moon Waxing Crescent" (370363) with fill #000000 changed to #FACC15.
+- Placement — one home per icon: Pumpkin: Beranda header + Login/splash, 64–80px. Ghost: Chat (peeking from behind the composer) + empty states, 48–64px. Black cat: Cari Tukang (corner next to the title) + Akun drawer, 48–64px, on a soft warm glow so the silhouette reads on dark. Bat: header of Beranda and Pesanan, 48–64px. Cobweb: top-left corner of the main card on Beranda / Pesanan / Cari Tukang, 40–56px. Gold crescent moon: dark-mode header + Login, 40–56px.
+- 8 animations, each tied to a function: (1) pumpkin candle flicker (Beranda, continuous, subtle); (2) pumpkin grin flash (booking/order or deposit confirmed); (3) ghost float (empty state); (4) ghost peek (new chat message arrives); (5) cat eye pulse (Cari Tukang searching/loading); (6) bat fly (bottom-nav tab switch); (7) moon halo pulse (dark mode on); (8) cobweb sway (card/screen load). Subtle and short; never block reading or buttons; all disabled under `prefers-reduced-motion: reduce` and when Halloween is off.
+- Rules: NEVER put a Halloween icon on (or overlapping) a button, a price, or a warning. Never change functional colours (red problem, green match) into Halloween colours.
+- The Halloween logo variant (`mytukang-logo-halloween.svg`) is ONLY for the splash/login and Devpost — never the launcher icon.
 ## Accessibility (numbers to meet)
-- Main text contrast minimum 7:1 (AAA); large text minimum 3:1. Touch target minimum 48×48 dp, minimum 8 dp between targets. All images and functional icons have alt text or a label. Keyboard focus is clearly visible (2px primary-colour outline). Every action can be completed with the keyboard alone. Error messages use text, not colour alone. Text never smaller than 12px; main body minimum 17px. Font weight never below 500; opacity never below 100%.
+- Main text contrast minimum 7:1 (AAA); large text minimum 3:1. Touch target minimum 48×48 dp, minimum 8 dp between targets. All images and functional icons have alt text or a label; decorative Halloween images use empty alt. Keyboard focus is clearly visible (2px primary-colour outline). Every action can be completed with the keyboard alone. Error messages use text, not colour alone. Text never smaller than 12px; main body minimum 17px. Font weight never below 500; opacity never below 100%.
+## Verification loop (every design change)
+- Screenshot every changed screen at 390px wide (light, dark, Halloween on). Compare against the reference screenshots in `mockup/references/` on spacing, card depth, radius, shadow, type scale, colour use and bottom nav. List what still differs and fix it before showing the screen. Never present a screen that was not screenshot-checked.
+- Measurable checks: no horizontal overflow at 390px; no card with a border; no visible text under 12px or under weight 500; one primary button per screen; one DEMO badge per screen; no Halloween icon over a button, price or warning.
