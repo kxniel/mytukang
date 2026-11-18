@@ -7,10 +7,13 @@ css/app.css         All styles (one small file), CSS variable tokens
 pages/              One module per route, exports render(): string
   home.js  orders.js  profile.js
 components/         Reusable view helpers, return HTML strings
-  header.js  bottom-nav.js  tukang-card.js
+  header.js  bottom-nav.js  tukang-card.js  mode-switch.js
+  tukang-profile.js  homeowner-profile.js   Profile per role
 lib/                Logic, no page markup
   app.js            Entry: registers SW, starts router
   router.js         Hash router, header and nav mounting
+  auth.js           Simulated phone + OTP login, session
+  profile.js        Two-role profile logic (beginner rule, rank, team)
   store.js          localStorage / IndexedDB helpers
   config.js         Changeable constants (fees, ticket, escrow, warranty)
   format.js         esc(), rupiah(), decimal(), formatDate()
@@ -18,9 +21,9 @@ lib/                Logic, no page markup
   i18n/id.js en.js  Translation dictionaries (same keys in both)
   theme.js          getTheme/toggleTheme, sets data-theme
 data/               Local seed data (ES modules)
-  tukang.js  stores.js  prices.js  holidays.js
+  tukang.js  skills.js  account.js  stores.js  prices.js  holidays.js
 .kiro/steering/     product, tech, structure, design
-.kiro/specs/        Specs (foundation)
+.kiro/specs/        Specs (foundation, otp-login, two-roles-profile)
 tests/smoke.mjs     Node smoke test (stubbed DOM): node tests/smoke.mjs
 STATUS.md           Done / Next / Decisions locked / Known bugs
 ```
