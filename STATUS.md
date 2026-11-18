@@ -1,9 +1,46 @@
 # STATUS
 
-Last updated: 2026-11-18 (session "midnight-violet" 1: brief Steps 0–2; before it
+Last updated: 2026-11-18 (spec "guided-posting"; before it session "midnight-violet" 1,
 P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Guided posting (`.kiro/specs/guided-posting/`)
+- Tap the Home search bar, the Cari tab or any "Cari tukang" button: Cari opens
+  with 8 everyday problems as big icon choices (leaking roof, wall needs
+  painting, clogged drain, broken door, cracked wall, broken tiles, damaged
+  ceiling, power not working; Indonesian copy in `lib/i18n/id.js`).
+  Home's search bar is now a link bar; typed search stays on Cari
+  below the choices and works as before.
+- Steps (`#/post/<problem>?step=photo|measure|review`): photo of the work area
+  (optional, shrunk to a 640px JPEG on the device), then only the measurements
+  that matter for the problem (rooms, length x width or height, floors, number
+  of points) as steppers, quick picks and 3 big floor buttons, each with an
+  example picture and caption, and a live quantity line.
+- Checkable summary: 7 tick lines (job type, size, scale estimate, duration,
+  materials, wage range, total), `SIMULASI` tag, price date, "not a quote".
+  Publish stays enabled and shows an inline error until every line is ticked.
+  Changing a measurement clears the ticks of the lines that depend on it.
+- Auto-save: every tap writes the draft (answers, ticks, photo, step). One draft
+  per problem. Home and Cari show "Continue your job"; the problem opens at the
+  saved step. A draft is deleted only after a confirmation sheet. Corrupt stored
+  drafts are repaired on read.
+- Publish: `#/posted/<id>` with pumpkin + ghost, the job summary and the
+  matching tukang (by skill, nearest first) linked to the existing worker
+  profile (`?post=` makes its back link return to the matches) and one button to
+  the existing search for the same skill.
+- Estimate (`lib/estimate.js`, pure): quantity, scale, crew, working days,
+  materials from the seed price list (3 tiers), wage range from the matching
+  seed tukang rates plus helpers, total low/mid/high. All demo constants live in
+  `lib/config.js` (`POSTING`) and `data/problems.js`.
+- No change to login, the design system or the 5-item nav. Two routes added
+  (`post`, `posted`), both under the Cari tab. 14 Lucide icons added.
+- `sw.js` cache `v9`. Tests: smoke 149/149; `node --test` 25/25.
+- Browser QA (headless Chromium, real OTP login, real file upload): 222 checks
+  at 390 and 320px, id and en, light and dark, Halloween off, Violet and Navy:
+  zero console messages, no horizontal scroll, text weight >= 500 and opacity 1,
+  body text 17px, tap targets >= 48px, one filled button per screen, draft
+  restored in a freshly opened page.
+
 ### Midnight Violet rebuild, session 1 (`.kiro/specs/midnight-violet/`)
 - Step 0: `.kiro/steering/design.md` rewritten with the Midnight Violet system
   BEFORE any app code. Verified by reading the file back and grepping: all brief
@@ -65,7 +102,10 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
   (Beranda · Permintaan · Pesanan · Penghasilan · Akun) and its screens; full
   search (filters, sort, radius), category detail, reviews list, date and slot
   picker, promo, live tracking, order tabs and detail, cancel/reschedule, chat
-  thread; guided posting, AHSP estimate, work class (core flow gate 25 Nov).
+  thread; AHSP estimate and work class (core flow gate 25 Nov).
+- Guided posting follow-ups: send a published job to tukang as a request and
+  quotes, list published jobs in Pesanan, edit or cancel a published job,
+  start a booking from a post with its days and skill, photos in IndexedDB.
 - Remaining Halloween animations: pull-to-refresh ghost, chat typing ghost,
   leaderboard crown/bat/ghost, "lost ghost" error and offline screen.
 - Seeded real worker photos (self-hosted, free licence, fixed ratio,
@@ -75,6 +115,13 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- Guided posting: one draft per problem in `mytukang:postDrafts`, posts in
+  `mytukang:posts`; the photo is a 640px JPEG data URL in localStorage (IndexedDB
+  later). The summary needs every line ticked; the Publish button is never
+  styled disabled (faded text is forbidden), it shows an inline error instead.
+- Needs approval: guided-posting demo figures (productivity per day, scale
+  limits 1 and 5 person-days, crew 1/2/3, +15% per extra floor, 3 m wall height)
+  are proposals in `lib/config.js` and `data/problems.js`.
 - Stack unchanged: vanilla HTML/CSS/JS, ES modules, no build step, no
   framework, no npm dependency for the app, hash routing, static hosting.
 - Design source of truth: `.kiro/steering/design.md` (Midnight Violet). Green
@@ -101,6 +148,17 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
   label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
+- Published jobs are only reachable right after publishing (`#/posted/<id>`);
+  they are not listed in Pesanan yet.
+- Guided-posting estimates use simple demo productivity figures, not AHSP; the
+  price list has no timber, door hardware or gypsum board, so those problems
+  show "some materials are not in the example price list".
+- Home's search bar no longer takes typing (it opens Cari). Typed search is one
+  tap away on Cari.
+- Pressing Back from the success screen opens a new empty draft of that problem
+  at the photo step, because the finished draft was deleted.
+- The photo was tested with a generated JPEG; the real phone camera and gallery
+  picker are not checked.
 - Worker mode still shows the customer nav. The worker nav is a later session.
 - Chat rows open no thread yet, because the chat thread is a later screen.
 - The booking date cannot be changed yet (no date/slot picker).

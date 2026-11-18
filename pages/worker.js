@@ -5,6 +5,7 @@ import { avatar, ratingLine, priceBadge, verifiedTag } from "../components/tukan
 import { icon } from "../components/icons.js";
 import { isBeginner, isVerified, statsFor, leaderboardRank } from "../lib/profile.js";
 import { mainTrade } from "../lib/search.js";
+import { getPost } from "../lib/posting.js";
 import { esc, rupiah, formatDate, formatTime } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
@@ -34,7 +35,9 @@ export const render = (route = {}) => {
   const trade = mainTrade(x);
   const works = x.portfolio || [];
   const refs = (x.references || []).filter((r) => r.confirmed).length;
-  return `${backLink("#/home")}
+  // Opened from the matches of a published job: Back returns to them.
+  const post = route.query?.post && getPost(route.query.post);
+  return `${post ? backLink("#/posted/" + esc(post.id), "worker.backToMatches") : backLink("#/home")}
 <section class="card hero">
 <div class="phead">
 ${avatar(x.name, "lg")}

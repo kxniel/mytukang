@@ -33,7 +33,8 @@ const { default: id } = await import(at("lib/i18n/id.js"));
 const { default: en } = await import(at("lib/i18n/en.js"));
 
 const ROUTES = ["#/home", "#/search", "#/search?trade=tiling", "#/search?q=zzzz", "#/orders", "#/chat", "#/account",
-  "#/settings", "#/worker/t03", "#/book/t03"];
+  "#/settings", "#/worker/t03", "#/book/t03",
+  "#/post/leaking_roof?step=photo", "#/post/leaking_roof?step=measure", "#/post/wall_painting?step=measure", "#/post/leaking_roof?step=review"];
 const html = () => els.main.innerHTML;
 const page = (hash) => { location.hash = hash; R.render(); return { main: els.main.innerHTML, top: els.top.innerHTML, nav: els.nav.innerHTML }; };
 const login = () => { A.requestOtp("0812 0000 0000"); A.verifyOtp("123456"); };
@@ -232,6 +233,9 @@ test("Gate 12: SIMULASI label on every simulation screen", () => {
   assert.ok(book.includes('<span class="tag sim">SIMULASI</span>') && book.includes(id["escrow.notReal"]));
   assert.ok(page("#/worker/t03").main.includes('<span class="tag sim">SIMULASI</span>'));
   assert.ok(page("#/home").main.includes('<span class="tag sim">SIMULASI</span>'));
+  assert.ok(page("#/post/leaking_roof?step=review").main.includes('<span class="tag sim">SIMULASI</span>'), "summary estimate");
+  const mine = ST.get("postDrafts");
+  assert.ok(mine && mine.leaking_roof);
 });
 
 test("Gate 13: at most one filled button per screen; exactly one where a button is the main action", () => {
@@ -244,7 +248,9 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   for (const h of [...ROUTES]) counts[h] = filled(page(h).main);
   console.log(JSON.stringify(counts));
   for (const [h, n] of Object.entries(counts)) assert.ok(n <= 1, `${h}: ${n}`);
-  for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz"]) assert.equal(counts[h], 1, h);
+  for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz",
+    "#/post/leaking_roof?step=photo", "#/post/leaking_roof?step=measure", "#/post/leaking_roof?step=review"]) assert.equal(counts[h], 1, h);
+  assert.equal(counts["#/search"], 0, "Cari shows the problem choices and the search bar, no filled button");
   // Home and search results: the search bar is the primary action.
   for (const h of ["#/home", "#/search"]) assert.ok(page(h).main.includes('class="search"'), h);
   A.logout();
