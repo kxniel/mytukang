@@ -1,3 +1,5 @@
+Superseded by the P3 revision (Package screen 0 + Daily/Borongan choice + redirect of 3 out-of-scope problems). Do not use as a build source.
+
 # Guided Posting: Requirements (Feature Spec, Requirements-First)
 
 Goal: a homeowner describes a job without typing. They pick an everyday
