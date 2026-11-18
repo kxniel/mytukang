@@ -1,5 +1,5 @@
 // Bump CACHE_VERSION whenever any cached file changes.
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const CACHE = "mytukang-" + CACHE_VERSION;
 const FILES = [
   "./", "index.html", "css/app.css",
