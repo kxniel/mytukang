@@ -16,13 +16,31 @@ one done very well.
 - Do not ship template-looking screens. If it looks generic, redo it.
 
 ## Rules
-- Every simulation is labelled "SIMULASI" on screen. This covers any
+- Every simulation is labelled "SIMULASI" on screen (key `sim`; its
+  English text is "SIMULATION"). This covers any
   demo payment, escrow, OTP, verification, ticket or fee flow. No
   exceptions.
 - Mobile-first. Design for 390px width, then allow wider.
-- Colours: one accent (blue `#0866ff`), white surface, light grey
-  background `#f0f2f5`, dark text `#1c1e21`, muted text `#65676b`.
-  Status colours only when needed.
+- Two themes are REQUIRED: light and dark. A toggle in the app header
+  saves the choice in localStorage (`mytukang:theme`); with no saved
+  choice, follow `prefers-color-scheme`. Never hard-code a colour in
+  components: use the CSS variables below. Check every screen in both.
+- Colour tokens (CSS variables on `:root` and `:root[data-theme="dark"]`):
+
+  | Token | Light | Dark |
+  |---|---|---|
+  | `--accent` (text, icons) | `#0866ff` | `#4599ff` |
+  | `--accent-bg` (fills) | `#0866ff` | `#2374e1` |
+  | `--on-accent` | `#ffffff` | `#ffffff` |
+  | `--accent-soft` (tags) | `#e7f0ff` | `#263951` |
+  | `--bg` | `#f0f2f5` | `#18191a` |
+  | `--surface` | `#ffffff` | `#242526` |
+  | `--text` | `#1c1e21` | `#e4e6eb` |
+  | `--muted` | `#65676b` | `#b0b3b8` |
+  | `--line` | `#dadde1` | `#3e4042` |
+
+- Status colours only when needed, and define them for both themes.
+- The app header shows two buttons: language (ID/EN) and theme.
 - System font stack only. No web fonts.
 - No heavy images. Use text, simple inline SVG or CSS shapes.
 - No decorative animation. Instant state changes. Respect
@@ -35,7 +53,10 @@ one done very well.
 - Accessible: visible focus, contrast AA, real buttons and links.
 
 ## Copy
-- Bahasa Indonesia, plain and short. Friendly "Anda" form.
+- Two languages are REQUIRED: Bahasa Indonesia (default) and English.
+  Every UI string goes through `t()` and exists in both files. Never
+  write UI text inline in a page or component.
+- Bahasa Indonesia: plain and short. Friendly "Anda" form.
 - Say "mitra tukang" (independent partner), never "karyawan".
 - Never promise outcomes MyTukang does not control. MyTukang is a
   platform, not a contractor, employer, materials store or bank.

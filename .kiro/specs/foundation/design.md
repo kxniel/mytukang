@@ -14,3 +14,8 @@
 - Data modules are plain ES module exports; `Object.freeze` not required.
 - Pages: Beranda (search intro and top tukang list from seed data),
   Pesanan (empty state), Profil (role switch SIMULASI, platform notice).
+- Theme: `lib/theme.js` + CSS variables; inline script in `index.html`
+  avoids a flash. Header (`components/header.js`) has language and theme
+  buttons; one click listener in `lib/router.js` handles both and rerenders.
+- i18n: `lib/i18n.js` (`t`, `tr`) with `lib/i18n/id.js` and `en.js`.
+  Seed-data strings (peran, keahlian, label) are translated at render time.

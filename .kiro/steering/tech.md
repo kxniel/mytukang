@@ -11,6 +11,12 @@ in STATUS.md under "Decisions locked".
   because the site is served from a sub-path.
 - Service Worker (`sw.js`) caches the shell for offline use. Bump
   `CACHE_VERSION` when cached files change.
+- Theme: `lib/theme.js` sets `data-theme` on `<html>`; colours are CSS
+  variables only. A tiny inline script in `index.html` sets the theme
+  before first paint (no flash).
+- i18n: `lib/i18n.js` with `t(key)`; dictionaries in `lib/i18n/id.js` and
+  `lib/i18n/en.js` must have identical keys. Seed data stays in
+  Indonesian; translate it at render time with `tr(prefix, value)`.
 - Storage: localStorage for small state (role, session), IndexedDB for
   larger local data. No network calls to any backend.
 
@@ -25,6 +31,7 @@ in STATUS.md under "Decisions locked".
 ## Checks
 - `node --check <file>` on every changed `.js` file.
 - Open at 390px width, console must show no errors.
+- Test both themes and both languages. Keys in id.js and en.js must match.
 - Local server for testing: `python3 -m http.server`.
 
 ## Git
