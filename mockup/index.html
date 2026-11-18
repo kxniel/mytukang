@@ -3,325 +3,998 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MyTukang — Design Mockup</title>
+<title>MyTukang — Design Mockup v2</title>
 <style>
-:root{--v:#5B21B6;--vd:#A78BFA;--bg:#F6F3FF;--dark:#060510;--ink:#17112B;--mut:#4B4560;--line:#E4DEF5;--ok:#16A34A;--warn:#D97706;--bad:#DC2626;--gold:#FACC15}
-*{box-sizing:border-box;margin:0;padding:0;font-weight:500;opacity:1}
+/* ---------- Tokens (Midnight Violet, design system v2) ---------- */
+:root{
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --r-card:16px;--r-card-lg:20px;--r-btn:12px;--r-sm:8px;--r-pill:999px;
+  --font-h:'Plus Jakarta Sans',Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-b:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --orange:#F97316;--amber:#D97706;--gold:#FACC15;
+}
+.phone{
+  --bg:#FFFFFF;--surface:#F5F0FF;--surface2:#FFFFFF;--ink:#111827;--ink2:#374151;--mut:#4B5563;
+  --p:#5B21B6;--on-p:#FFFFFF;--tint:#EDE9FE;--tint-ink:#5B21B6;
+  --sh:0 4px 16px rgba(91,33,182,.08);--sh2:0 8px 24px rgba(91,33,182,.12);
+  --nav:#FFFFFF;--nav-sh:0 -4px 16px rgba(91,33,182,.08);
+  --ok-bg:#DCFCE7;--ok-ink:#14532D;--warn-bg:#FEF3C7;--warn-ink:#78350F;--bad-bg:#FEE2E2;--bad-ink:#7F1D1D;
+  --ph1:#EDE9FE;--ph2:#C4B5FD;--accent:var(--p);
+}
+.phone.dark,body.hw-on .phone{
+  --bg:#060510;--surface:#1A1033;--surface2:#221544;--ink:#F9FAFB;--ink2:#D1D5DB;--mut:#9CA3AF;
+  --p:#A78BFA;--on-p:#111827;--tint:#2A1B4E;--tint-ink:#A78BFA;
+  --sh:0 4px 16px rgba(0,0,0,.4);--sh2:0 8px 24px rgba(0,0,0,.5);
+  --nav:#100A22;--nav-sh:0 -4px 16px rgba(0,0,0,.4);
+  --ok-bg:#0F2E1C;--ok-ink:#86EFAC;--warn-bg:#3A2A06;--warn-ink:#FCD34D;--bad-bg:#3B1111;--bad-ink:#FCA5A5;
+  --ph1:#2A1B4E;--ph2:#4C2E8F;
+}
+body.hw-on .phone{--bg:#0B0716;--accent:var(--orange);--nav:#0E0A1C}
+
+/* ---------- Showcase page ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
 html,body{overflow-x:hidden}
-body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:17px;color:var(--ink);background:var(--bg)}
-h1,h2,h3,.price,.name,button,.tn span{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;font-weight:700}
-h1{font-size:32px}h2{font-size:22px}
-p,li,span,small{font-weight:500}
-.meta{font-size:15px}
-.wrap{max-width:1280px;margin:0 auto;padding:16px}
-.show{background:var(--v);color:#fff;border-radius:20px;padding:28px 24px}
-.show p{color:#fff;font-size:17px}
-.badge{display:inline-block;background:var(--gold);color:#111;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}
-.chiprow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.chiprow a{background:#fff;color:var(--v);border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;text-decoration:none}
-section{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px}
-.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
-.card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}
-.card img{max-width:100%;height:auto;display:block}
-.logo-dark{background:var(--dark);border-radius:16px;padding:16px}
-.swatches{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
-.sw{border-radius:12px;padding:14px;min-width:150px;color:#fff;font-weight:700}
-.sw small{display:block;font-weight:500;font-size:15px}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:17px}
-td,th{border-bottom:1px solid var(--line);padding:10px 6px;text-align:left;font-weight:500}
-th{font-weight:700}
-.iconsizes{display:flex;align-items:flex-end;gap:20px;margin-top:12px;flex-wrap:wrap}
-.hwlegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:16px}
-.hwlegend .card{text-align:center}
-.hwlegend b{display:block;font-size:17px;margin-top:8px}
-.hwlegend span{font-size:15px}
-.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(390px,100%),1fr));gap:24px;margin-top:16px}
-.pcap{font-weight:700;font-size:17px;margin-bottom:8px}
-.pcap span{color:var(--v)}
-.phone{position:relative;width:390px;max-width:100%;height:800px;margin:0 auto;background:#fff;border:3px solid #111;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(23,17,43,.18)}
-.phone.dark{background:var(--dark);color:#fff;border-color:#2A2145}
-.demo{position:absolute;top:10px;right:12px;z-index:30;background:var(--gold);color:#111;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
-.p-head{display:flex;justify-content:space-between;align-items:center;padding:40px 16px 8px;position:relative;z-index:5}
-.p-head img{height:34px;width:auto;max-width:200px}
-.avatar{width:44px;height:44px;border-radius:50%;background:var(--v);color:#fff;border:3px solid #fff;font-size:17px;font-weight:700;cursor:pointer;flex:none}
-.dark .avatar{border-color:var(--dark);background:var(--vd);color:#111}
-.p-body{flex:1;padding:6px 16px 12px;overflow:hidden;position:relative}
-.p-body h2{font-size:22px;margin:6px 0}
-.p-body p{font-size:17px}
-.search{background:#F1EDFB;border-radius:999px;padding:12px 16px;font-size:17px;color:var(--mut);margin:10px 0}
-.dark .search{background:#1B1533;color:#D9D2F5}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.pill{border:2px solid var(--v);color:var(--v);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:700;background:#fff;cursor:pointer}
-.pill.on{background:var(--v);color:#fff}
-.job{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;position:relative;background:#fff}
-.dark .job{background:#14102A;border-color:#2A2145}
-.job .name{font-size:17px;font-weight:700}
-.price{font-size:17px;font-weight:700;color:var(--v)}
-.dark .price{color:var(--vd)}
-.stars{color:#D97706;font-weight:700;font-size:15px}
-.band{display:inline-block;border-radius:999px;padding:3px 10px;font-size:15px;font-weight:700;color:#fff}
-.g{background:var(--ok)}.y{background:var(--warn)}.r{background:var(--bad)}.p{background:var(--v)}
-.btn{display:block;width:100%;text-align:center;background:var(--v);color:#fff;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:700;cursor:pointer;margin-top:14px}
-.btn.ghost{background:#fff;color:var(--v);border:2px solid var(--v)}
-.dark .btn.ghost{background:transparent;color:var(--vd);border-color:var(--vd)}
-.pick{border:2px solid var(--v);color:var(--v);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
-.pick.picked{background:var(--v);color:#fff}
-.p-nav{display:flex;border-top:2px solid var(--line);background:#fff;padding:8px 4px 10px}
-.dark .p-nav{background:#100B24;border-color:#2A2145}
-.tn{flex:1;background:none;border:0;cursor:pointer;color:#8A849E;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500}
-.tn span{font-size:12px;font-weight:500}
-.tn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2}
-.tn.on{color:var(--v)}
-.dark .tn.on{color:var(--vd)}
-.tn.on span{font-weight:700;color:var(--v)}
-.dark .tn.on span{color:var(--vd)}
-.tn.on svg{fill:currentColor;stroke:currentColor}
-.tn .dot{width:6px;height:6px;border-radius:50%;background:transparent}
-.tn.on .dot{background:var(--v)}
-.dark .tn.on .dot{background:var(--vd)}
-.otp{display:flex;gap:8px;margin:12px 0}
-.otp b{flex:1;text-align:center;border:2px solid var(--v);border-radius:12px;padding:12px 0;font-size:22px;font-weight:700}
-.lang{display:flex;gap:8px;justify-content:flex-end}
-.lang button{border:2px solid var(--v);background:#fff;color:var(--v);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:700;cursor:pointer}
-.lang button.on{background:var(--v);color:#fff}
-.tier{border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;cursor:pointer}
-.tier.on{border-color:var(--v);background:#F6F3FF}
-.lock{background:#FFF7D6;border:2px dashed var(--warn);border-radius:14px;padding:12px;margin-top:12px;text-align:center}
-.bubble{max-width:85%;border-radius:16px;padding:10px 12px;font-size:17px;margin-top:10px}
-.bubble.me{background:var(--v);color:#fff;margin-left:auto}
-.bubble.them{background:#F1EDFB;color:var(--ink)}
-.drawer{position:absolute;inset:0;background:rgba(6,5,16,.55);z-index:20;display:none}
-.drawer.open{display:block}
-.sheet{position:absolute;right:0;top:0;bottom:0;width:280px;background:#fff;color:var(--ink);padding:20px 16px}
-.dark .sheet{background:#14102A;color:#fff}
-.sheet .row2{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
-.hw{position:absolute;z-index:4;pointer-events:none}
-.hw-bat{width:72px;height:48px;top:64px;right:70px}
-.hw-web{width:80px;height:80px;top:0;right:0}
-.hw-cat{width:64px;height:64px;bottom:120px;right:-6px}
-.hw-ghost{width:56px;height:64px;top:8px;right:64px}
-.hw-pumpkin{width:80px;height:80px}
-.hw-moon{width:64px;height:64px;top:96px;right:16px}
-.check li{font-size:17px;padding:8px 0;list-style:none}
-.check li::before{content:"✓ ";color:var(--ok);font-weight:700}
-.note{font-size:15px;color:var(--mut);margin-top:12px}
-@media(max-width:420px){.wrap{padding:8px}section{padding:16px}.phone{height:780px}}
+body{font-family:var(--font-b);font-weight:500;font-size:17px;line-height:1.5;color:#111827;background:#F7F5FC}
+b,strong,h1,h2,h3,button{font-weight:700}
+h1,h2,h3{font-family:var(--font-h)}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:2px solid #5B21B6;outline-offset:2px}
+.page{max-width:1320px;margin:0 auto;padding:var(--s5) var(--s4) 64px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s4);background:#FFFFFF;border-radius:var(--r-card-lg);padding:var(--s5);box-shadow:0 8px 24px rgba(91,33,182,.12)}
+.top h1{font-size:28px;line-height:1.2}
+.top p{color:#4B5563;font-size:15px;margin-top:var(--s1)}
+.controls{display:flex;gap:var(--s3);flex-wrap:wrap}
+.ctl{display:inline-flex;align-items:center;gap:var(--s2);height:48px;padding:0 var(--s4);border-radius:var(--r-btn);background:#EDE9FE;color:#5B21B6;font-size:15px}
+.ctl .i{width:20px;height:20px}
+.ctl[aria-pressed="true"]{background:#1A1033;color:#FDBA74}
+.sec{margin-top:var(--s6)}
+.sec>h2{font-size:22px}
+.sec>p{color:#4B5563;font-size:15px;margin-top:var(--s1);max-width:760px}
+.phones{display:flex;flex-wrap:wrap;gap:var(--s6) var(--s5);margin-top:var(--s5)}
+.cap{font-family:var(--font-h);font-weight:700;font-size:15px;color:#374151;margin-bottom:var(--s2)}
+.cap span{color:#5B21B6}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--s4);margin-top:var(--s5)}
+.lg{background:#FFFFFF;border-radius:var(--r-card);padding:var(--s4);box-shadow:0 4px 16px rgba(91,33,182,.08);display:flex;flex-direction:column;gap:var(--s2)}
+.lg .art{height:96px;border-radius:var(--r-sm);background:linear-gradient(160deg,#1A1033,#0B0716);display:grid;place-items:center;overflow:hidden}
+.lg .art img{max-width:80px;max-height:80px}
+.lg .art.light{background:#F5F0FF}
+.lg .st{font-size:12px;font-weight:700;border-radius:var(--r-pill);padding:2px 10px;align-self:flex-start;background:#DCFCE7;color:#14532D}
+.lg.miss .st{background:#FEF3C7;color:#78350F}
+.lg.miss .art::after{content:"File missing";color:#FDBA74;font-size:15px;font-weight:700}
+.lg.miss .art img{display:none}
+.lg.miss .art.light::after{color:#78350F}
+.lg small{font-size:15px;color:#4B5563}
+.tok{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4);margin-top:var(--s5)}
+.tok .lg b{font-size:17px}
+.sw{display:flex;gap:var(--s2);flex-wrap:wrap}
+.sw i{width:40px;height:40px;border-radius:var(--r-sm);display:block;box-shadow:0 4px 16px rgba(91,33,182,.08)}
+.checks{margin-top:var(--s4);display:grid;gap:var(--s3)}
+.checks li{list-style:none;background:#FFFFFF;border-radius:var(--r-card);padding:var(--s3) var(--s4);box-shadow:0 4px 16px rgba(91,33,182,.08);font-size:15px;color:#374151}
+.checks li b{color:#111827}
+
+/* ---------- Phone frame ---------- */
+.phone{position:relative;width:390px;max-width:100%;height:844px;border-radius:44px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;box-shadow:0 0 0 10px #15102A,0 24px 48px rgba(23,17,43,.28);margin:10px}
+body.hw-on .phone{background:radial-gradient(120% 60% at 100% 0%,rgba(249,115,22,.16),transparent 60%),radial-gradient(90% 50% at 0% 10%,rgba(91,33,182,.35),transparent 65%),radial-gradient(100% 50% at 50% 100%,rgba(42,27,78,.6),transparent 70%),#0B0716}
+.sb{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:15px;font-weight:700;position:relative;z-index:6}
+.sb span{font-size:12px}
+.hd{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s4);position:relative;z-index:6}
+.brand{display:flex;align-items:center;gap:var(--s2)}
+.brand img{height:34px;width:auto;display:block}
+.logo-d,.logo-h{display:none!important}
+.dark .logo-l,body.hw-on .logo-l{display:none!important}
+.dark .logo-d,body.hw-on .logo-d{display:block!important}
+.demo{font-size:12px;font-weight:700;line-height:1;background:var(--amber);color:#111827;border-radius:var(--r-pill);padding:4px 8px}
+.me{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 4px 12px rgba(91,33,182,.25)}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--s2) var(--s4) var(--s5);position:relative;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.stack>*+*{margin-top:var(--s5)}
+
+/* ---------- Type ---------- */
+.t1{font-family:var(--font-h);font-size:22px;font-weight:700;line-height:1.3}
+.t2{font-family:var(--font-h);font-size:17px;font-weight:700;line-height:1.35}
+.body{font-size:17px;font-weight:500}
+.meta{font-size:15px;font-weight:500;color:var(--mut)}
+.sm{font-size:12px;font-weight:700}
+.price{font-family:var(--font-h);font-size:17px;font-weight:700;color:var(--ink)}
+.row{display:flex;align-items:center;gap:var(--s3)}
+.between{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.grow{flex:1;min-width:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Icons ---------- */
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.i.s16{width:16px;height:16px}.i.s20{width:20px;height:20px}.i.s28{width:28px;height:28px}
+.star{width:16px;height:16px;fill:var(--amber);stroke:var(--amber);stroke-width:2;flex:none}
+
+/* ---------- Components ---------- */
+.card{background:var(--surface);border-radius:var(--r-card);padding:var(--s4);box-shadow:var(--sh);position:relative}
+.card.raised{box-shadow:var(--sh2)}
+.card.lg24{padding:var(--s5);border-radius:var(--r-card-lg)}
+.card.flush{padding:0;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:var(--s1);height:36px;padding:0 14px;border-radius:var(--r-pill);background:var(--tint);color:var(--tint-ink);font-size:15px;font-weight:700;white-space:nowrap;flex:none}
+.chip.on{background:var(--p);color:var(--on-p)}
+.chip.xs{height:24px;padding:0 10px;font-size:12px}
+.chips{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--s4)*-1);padding:var(--s1) var(--s4)}
+.chips::-webkit-scrollbar{display:none}
+.band{display:inline-flex;align-items:center;gap:var(--s1);height:24px;padding:0 10px;border-radius:var(--r-pill);font-size:12px;font-weight:700;white-space:nowrap}
+.band.g{background:var(--ok-bg);color:var(--ok-ink)}
+.band.y{background:var(--warn-bg);color:var(--warn-ink)}
+.band.r{background:var(--bad-bg);color:var(--bad-ink)}
+.band.p{background:var(--tint);color:var(--tint-ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;height:48px;border-radius:var(--r-btn);background:var(--p);color:var(--on-p);font-family:var(--font-h);font-size:17px;font-weight:700;box-shadow:0 8px 20px rgba(91,33,182,.28)}
+.btn:disabled{background:var(--tint);color:var(--mut);box-shadow:none;cursor:not-allowed}
+.tonal{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);height:40px;padding:0 var(--s4);border-radius:var(--r-btn);background:var(--tint);color:var(--tint-ink);font-size:15px;font-weight:700;white-space:nowrap}
+.tonal.on{background:var(--p);color:var(--on-p)}
+.tonal:disabled{opacity:1;color:var(--mut);cursor:not-allowed}
+.ibtn{width:48px;height:48px;border-radius:var(--r-btn);display:grid;place-items:center;background:var(--p);color:var(--on-p);flex:none}
+.av{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;flex:none;overflow:hidden;color:#FFFFFF;font-family:var(--font-h);font-weight:700;font-size:17px;background:linear-gradient(135deg,#7C3AED,#5B21B6)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av.a2{background:linear-gradient(135deg,#4338CA,#312E81)}
+.av.a3{background:linear-gradient(135deg,#0F766E,#134E4A)}
+.av.a4{background:linear-gradient(135deg,#9333EA,#6B21A8)}
+.av.a5{background:linear-gradient(135deg,#475569,#1E293B)}
+.av.s40{width:40px;height:40px;font-size:15px}
+.av.s56{width:56px;height:56px;font-size:20px}
+.av.s64{width:64px;height:64px;font-size:22px}
+.vf{color:var(--p);width:18px;height:18px}
+.ph{position:relative;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--ph1),var(--ph2));color:var(--p)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .i{width:40px;height:40px;stroke-width:1.75}
+.sect-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:var(--s3)}
+.link{font-size:15px;font-weight:700;color:var(--p)}
+.search{display:flex;align-items:center;gap:var(--s3);height:56px;padding:0 var(--s2) 0 var(--s4);border-radius:var(--r-pill);background:var(--surface2);box-shadow:var(--sh2);color:var(--ink)}
+.search .ph-t{flex:1;font-size:17px;color:var(--mut);font-weight:500}
+.search .go{width:40px;height:40px;border-radius:50%;background:var(--p);color:var(--on-p);display:grid;place-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}
+.cat{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s1) 0;border-radius:var(--r-card)}
+.cat .ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--surface);color:var(--tint-ink);box-shadow:var(--sh);transition:box-shadow .15s}
+.cat.on .ic{background:var(--p);color:var(--on-p);box-shadow:var(--sh2)}
+.cat span{font-size:15px;font-weight:700;color:var(--ink)}
+.grid3.cats{grid-template-columns:repeat(3,1fr);gap:var(--s4) var(--s2)}
+.hscroll{display:flex;gap:var(--s3);overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--s4)*-1);padding:var(--s1) var(--s4) var(--s4)}
+.hscroll::-webkit-scrollbar{display:none}
+.pro{flex:none;width:168px}
+.pro .ph{height:120px}
+.pro .bd{padding:var(--s3)}
+.progress{height:8px;border-radius:var(--r-pill);background:var(--tint);overflow:hidden}
+.progress i{display:block;height:100%;border-radius:inherit;background:var(--p)}
+.list>*+*{margin-top:var(--s3)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:var(--s2) 0}
+.kv+.kv{box-shadow:0 -1px 0 var(--tint)}
+.seg{display:flex;padding:var(--s1);gap:var(--s1);border-radius:var(--r-btn);background:var(--tint)}
+.seg button{flex:1;height:40px;border-radius:var(--r-sm);font-size:15px;color:var(--tint-ink)}
+.seg button.on{background:var(--surface2);color:var(--ink);box-shadow:var(--sh)}
+.tier{flex:1;text-align:left;border-radius:var(--r-card);padding:var(--s3);background:var(--surface);box-shadow:var(--sh);display:flex;flex-direction:column;gap:var(--s1);min-width:0}
+.tier.on{box-shadow:0 0 0 2px var(--p),var(--sh2)}
+.tier .t2{font-size:15px}
+.tier .price{font-size:15px}
+.steps{display:flex;gap:var(--s2)}
+.steps div{flex:1;display:flex;flex-direction:column;gap:var(--s1)}
+.steps i{height:4px;border-radius:var(--r-pill);background:var(--tint)}
+.steps .done i{background:var(--p)}
+.steps span{font-size:12px;font-weight:700;color:var(--mut)}
+.steps .done span{color:var(--ink)}
+.chk{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) 0}
+.chk .ok{width:24px;height:24px;border-radius:50%;background:var(--p);color:var(--on-p);display:grid;place-items:center;flex:none}
+.chk .no{width:24px;height:24px;border-radius:50%;background:var(--bad-bg);color:var(--bad-ink);display:grid;place-items:center;flex:none}
+.otp{display:flex;gap:var(--s2)}
+.otp b{flex:1;height:52px;border-radius:var(--r-btn);background:var(--surface);box-shadow:var(--sh);display:grid;place-items:center;font-family:var(--font-h);font-size:22px}
+.field{display:flex;align-items:center;gap:var(--s3);height:56px;border-radius:var(--r-btn);background:var(--surface);box-shadow:var(--sh);padding:0 var(--s4)}
+.field b{color:var(--ink)}
+.field span{color:var(--mut)}
+.bubble{max-width:78%;padding:var(--s3) var(--s4);border-radius:20px;font-size:17px;line-height:1.4}
+.bubble.them{background:var(--surface);box-shadow:var(--sh);border-bottom-left-radius:6px}
+.bubble.mine{background:var(--p);color:var(--on-p);margin-left:auto;border-bottom-right-radius:6px}
+.bubble time{display:block;font-size:12px;font-weight:700;margin-top:var(--s1);color:var(--mut)}
+.bubble.mine time{color:inherit}
+.composer{flex:none;display:flex;gap:var(--s2);align-items:center;padding:var(--s3) var(--s4);background:var(--bg);position:relative;z-index:3}
+.composer .field{flex:1;height:48px;border-radius:var(--r-pill)}
+.sys{align-self:center;display:flex;align-items:center;gap:var(--s2);font-size:12px;font-weight:700;color:var(--tint-ink);background:var(--tint);border-radius:var(--r-pill);padding:6px 12px}
+.cta{position:sticky;bottom:calc(var(--s5)*-1);margin:var(--s5) calc(var(--s4)*-1) calc(var(--s5)*-1);padding:var(--s3) var(--s4) var(--s4);background:var(--bg);box-shadow:0 -8px 16px -8px rgba(91,33,182,.12);z-index:7;display:flex;align-items:center;gap:var(--s3)}
+body.hw-on .cta{background:#0E0A1C}
+.cta .btn{flex:1}
+.toast{position:absolute;left:var(--s4);right:var(--s4);bottom:104px;z-index:15;display:flex;align-items:center;gap:var(--s3);background:var(--surface2);color:var(--ink);border-radius:var(--r-card);padding:var(--s3) var(--s4);box-shadow:var(--sh2);transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}
+.toast.show{transform:none;opacity:1}
+.toast .ok{width:32px;height:32px;border-radius:50%;background:var(--ok-bg);color:var(--ok-ink);display:grid;place-items:center;flex:none}
+.sk{border-radius:var(--r-card);background:linear-gradient(90deg,var(--surface) 0%,var(--tint) 50%,var(--surface) 100%);background-size:200% 100%;animation:sk 1.1s linear infinite;height:96px}
+@keyframes sk{to{background-position:-200% 0}}
+.searching .results{display:none}
+.skels{display:none}
+.searching .skels{display:block}
+
+/* ---------- Bottom nav ---------- */
+.nav{flex:none;display:flex;background:var(--nav);box-shadow:var(--nav-sh);padding:var(--s1) var(--s2) 20px;position:relative;z-index:8;border-radius:24px 24px 0 0}
+.phone::after{content:"";position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:5px;background:var(--ink);z-index:30;pointer-events:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding-top:var(--s2);position:relative;color:var(--mut)}
+.tab .pill{position:relative;width:56px;height:32px;border-radius:var(--r-pill);display:grid;place-items:center;transition:background .2s}
+.tab span{font-size:12px;font-weight:500;line-height:1.2}
+.tab::after{content:"";width:20px;height:3px;border-radius:3px;background:transparent}
+.tab.on{color:var(--p)}
+.tab.on::after{background:var(--accent)}
+.tab.on .pill{background:var(--tint)}
+.tab.on span{font-weight:700}
+.tab .dotn{position:absolute;top:0;right:8px;min-width:18px;height:18px;border-radius:var(--r-pill);background:var(--p);color:var(--on-p);font-size:12px;font-weight:700;line-height:18px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--nav)}
+
+/* ---------- Drawer ---------- */
+.drawer{position:absolute;inset:0;z-index:20;background:rgba(6,5,16,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:316px;background:var(--bg);color:var(--ink);padding:56px var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s4);transform:translateX(24px);transition:transform .2s;box-shadow:-8px 0 24px rgba(0,0,0,.18);border-radius:24px 0 0 24px;overflow:hidden}
+body.hw-on .sheet{background:#0E0A1C}
+.drawer.open .sheet{transform:none}
+.sheet .x{position:absolute;top:var(--s3);right:var(--s3);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.set{display:flex;align-items:center;gap:var(--s3);min-height:52px}
+.set .ic{width:40px;height:40px;border-radius:var(--r-btn);display:grid;place-items:center;background:var(--tint);color:var(--tint-ink);flex:none}
+.set>span{flex:1;font-size:17px;font-weight:500}
+.sw2{width:52px;height:32px;border-radius:var(--r-pill);background:#9CA3AF;position:relative;flex:none;transition:background .2s}
+.sw2::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#FFFFFF;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw2[aria-checked="true"]{background:var(--p)}
+.sw2[aria-checked="true"]::after{transform:translateX(20px)}
+.langbtn{display:inline-flex;align-items:center;gap:var(--s2);height:40px;padding:0 14px;border-radius:var(--r-pill);background:var(--tint);color:var(--tint-ink);font-size:15px;font-weight:700}
+.langbtn .i{width:18px;height:18px}
+
+/* ---------- Halloween theme variant ---------- */
+.hw{position:absolute;display:none;pointer-events:none;user-select:none;z-index:5}
+body.hw-on .hw{display:block}
+.hw.missing{display:none!important}
+body.hw-on .brandtxt{display:none}
+.hw-pumpkin{width:72px;height:72px;object-fit:contain;animation:flicker 2.6s ease-in-out infinite}
+.hw-pumpkin.grin{animation:grin .9s ease-out 1}
+.hw-ghost{width:56px;height:56px;object-fit:contain}
+.hw-ghost.float{animation:float 3s ease-in-out infinite alternate}
+.hw-ghost.peek{transform:translateY(64px)}
+.hw-ghost.peek.go{animation:peek 2.4s ease-in-out 1}
+.hw-catw{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 50% 55%,rgba(250,204,21,.55) 0%,rgba(249,115,22,.35) 45%,transparent 70%)}
+.hw-catw img{width:100%;height:100%;display:block;filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.hw-catw .eye{position:absolute;left:70.5%;top:16.9%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle,rgba(239,68,68,.9) 0%,rgba(239,68,68,.35) 45%,transparent 70%);opacity:0}
+.searching .hw-catw .eye{animation:eye 1s ease-in-out infinite}
+.hw-bat{width:56px;height:56px;object-fit:contain}
+.hw-bat.fly{animation:fly 1.6s ease-in-out 1}
+.hw-web{width:48px;height:48px;object-fit:contain;top:-6px;left:-6px;transform-origin:0 0}
+.hw-web.sway{animation:sway 1.4s ease-out 1}
+.hw-moon{width:48px;height:48px;object-fit:contain;border-radius:50%;animation:halo 3.2s ease-in-out infinite}
+@keyframes flicker{0%,100%{filter:drop-shadow(0 0 6px rgba(249,115,22,.55))}30%{filter:drop-shadow(0 0 14px rgba(249,115,22,.9)) brightness(1.06)}55%{filter:drop-shadow(0 0 8px rgba(249,115,22,.6)) brightness(.96)}75%{filter:drop-shadow(0 0 12px rgba(249,115,22,.8))}}
+@keyframes grin{0%{transform:scale(1)}30%{transform:scale(1.18);filter:brightness(1.6) drop-shadow(0 0 22px rgba(250,204,21,.95))}100%{transform:scale(1);filter:drop-shadow(0 0 6px rgba(249,115,22,.55))}}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+@keyframes peek{0%{transform:translateY(64px)}25%,70%{transform:translateY(10px)}100%{transform:translateY(64px)}}
+@keyframes eye{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes fly{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-170px,-10px) scale(.85)}100%{transform:translate(-340px,6px) scale(.7);opacity:0}}
+@keyframes sway{0%{transform:rotate(-8deg)}40%{transform:rotate(5deg)}70%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@keyframes halo{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0),0 0 12px rgba(250,204,21,.35)}50%{box-shadow:0 0 0 10px rgba(250,204,21,.08),0 0 28px rgba(250,204,21,.6)}}
+@media (prefers-reduced-motion:reduce){.hw,.hw *,.sk{animation:none!important}.toast,.drawer,.sheet{transition:none}}
+@media (max-width:440px){.page{padding:var(--s3) var(--s2) 48px}.phone{margin:10px 0}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="hw-bat" viewBox="0 0 80 48"><path d="M6 26 Q18 6 32 20 L40 10 L48 20 Q62 6 74 26 Q62 30 56 24 Q50 36 40 28 Q30 36 24 24 Q18 30 6 26 Z" fill="#1A1033"/><circle cx="34" cy="22" r="2.5" fill="#EF4444"/><circle cx="46" cy="22" r="2.5" fill="#EF4444"/></symbol>
-<symbol id="hw-web" viewBox="0 0 80 80"><g stroke="#CBD5E1" stroke-width="2" fill="none"><path d="M80 0H0M80 0L0 28M80 0L0 58M80 0L28 80M80 0L58 80M80 0V80"/><path d="M80 16Q62 16 66 34Q50 30 46 46Q30 42 26 58Q14 54 10 70"/></g></symbol>
-<symbol id="hw-cat" viewBox="0 0 80 80"><polygon points="20,30 26,6 38,26" fill="#111"/><polygon points="42,26 54,6 60,30" fill="#111"/><ellipse cx="40" cy="50" rx="24" ry="20" fill="#111"/><ellipse cx="31" cy="48" rx="4" ry="6" fill="#EF4444"/><ellipse cx="49" cy="48" rx="4" ry="6" fill="#EF4444"/></symbol>
-<symbol id="hw-ghost" viewBox="0 0 80 80"><path d="M40 6C24 6 16 20 16 36V66L24 58L32 66L40 58L48 66L56 58L64 66V36C64 20 56 6 40 6Z" fill="#fff" stroke="#CBD5E1" stroke-width="2"/><circle cx="31" cy="34" r="5" fill="#111"/><circle cx="49" cy="34" r="5" fill="#111"/><ellipse cx="40" cy="46" rx="5" ry="7" fill="#111"/></symbol>
-<symbol id="hw-pumpkin" viewBox="0 0 80 80"><rect x="36" y="4" width="8" height="14" rx="3" fill="#7C2D12"/><ellipse cx="40" cy="48" rx="32" ry="26" fill="#F97316"/><path d="M28 26Q24 48 28 70M52 26Q56 48 52 70M40 22V74" stroke="#EA580C" stroke-width="3" fill="none"/><polygon points="28,40 34,48 24,48" fill="#111"/><polygon points="52,40 58,48 48,48" fill="#111"/><path d="M26 56L32 62L38 56L44 62L50 56L54 60L54 64L26 64Z" fill="#111"/></symbol>
-<symbol id="hw-moon" viewBox="0 0 80 80"><path d="M54 6A30 30 0 1 0 54 74A24 24 0 1 1 54 6Z" fill="#FACC15"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11L12 4L20 11V20H14V14H10V20H4Z"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16L20 20"/></symbol>
-<symbol id="i-order" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 9H15M9 13H15"/></symbol>
-<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5H20V15H12L8 19V15H4Z"/></symbol>
+<!-- Lucide icons v1.75.0 (ISC licence, see assets/icons/LICENSE-lucide.txt), copied from components/lucide.js -->
+<symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-brick-wall" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 9v6"/><path d="M16 15v6"/><path d="M16 3v6"/><path d="M3 15h18"/><path d="M3 9h18"/><path d="M8 15v6"/><path d="M8 3v6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+<symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></symbol>
+<symbol id="i-grid-2x2" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></symbol>
+<symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+<symbol id="i-paint-roller" viewBox="0 0 24 24"><rect width="16" height="6" x="2" y="2" rx="2"/><path d="M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="4" height="6" x="8" y="16" rx="1"/></symbol>
+<symbol id="i-panel-top" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></symbol>
 </defs></svg>
-<div class="wrap">
-<header class="show">
-<h1>MyTukang — Design Mockup</h1>
-<p>Midnight Violet · Plus Jakarta Sans + Inter · Bilingual ID / EN · SIMULASI — no real money, no real numbers.</p>
-<p style="margin-top:8px"><span class="badge">DEMO</span> <span class="badge" style="background:#fff;color:#5B21B6">Kiro · Opus 5.5</span></p>
-<div class="chiprow"><a href="#logo">Logo</a><a href="#tokens">Tokens</a><a href="#halloween">Halloween</a><a href="#phones">10 Screens</a><a href="#check">Self-Check</a></div>
+
+<div class="page">
+<header class="top">
+  <div>
+    <h1>MyTukang — Design Mockup v2</h1>
+    <p>Midnight Violet · tinted cards + soft shadow · Plus Jakarta Sans + Inter · offline, no external requests</p>
+  </div>
+  <div class="controls">
+    <button class="ctl" id="hwToggle" aria-pressed="false"><svg class="i"><use href="#i-moon"/></svg><span>Halloween: OFF</span></button>
+    <button class="ctl js-lang" aria-label="Switch language"><svg class="i"><use href="#i-languages"/></svg><span class="js-lang-label">ID</span></button>
+  </div>
 </header>
-<section id="logo">
-<h2>Logo — Concept A “Atap M”</h2>
-<p>Logo files used as-is. No redraw.</p>
-<div class="grid4">
-<div class="card"><b>Light</b><img src="assets/mytukang-logo-light.svg" alt="MyTukang logo light"></div>
-<div class="card logo-dark"><b style="color:#fff">Dark</b><img src="assets/mytukang-logo-dark.svg" alt="MyTukang logo dark"></div>
-<div class="card logo-dark"><b style="color:#fff">Halloween — small bat</b><img src="assets/mytukang-logo-halloween.svg" alt="MyTukang logo Halloween"></div>
-<div class="card"><b>App icon</b><div class="iconsizes"><img src="assets/mytukang-icon.svg" alt="MyTukang app icon 96px" width="96" height="96"><img src="assets/mytukang-icon.svg" alt="MyTukang app icon 48px" width="48" height="48"><img src="assets/mytukang-icon.svg" alt="MyTukang app icon 32px" width="32" height="32"><img src="assets/mytukang-icon.svg" alt="MyTukang app icon 16px" width="16" height="16"></div><p class="meta">96 / 48 / 32 / 16 px</p></div>
-</div>
+
+<!-- ================= PILOT ================= -->
+<section class="sec" id="pilot">
+  <h2>Pilot — Beranda + Cari Tukang</h2>
+  <p>Tap the bottom-nav tabs, the avatar (opens Akun), a filter chip (re-runs the search), and “Pilih”.</p>
+  <div class="phones">
+
+  <!-- 2 · Beranda homeowner -->
+  <div><p class="cap">2 · <span>Beranda</span> — homeowner</p>
+  <article class="phone" data-nav="owner" data-active="0" data-user="rina">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+      <img class="hw hw-bat" style="top:6px;right:120px" src="assets/halloween/bat-filled.png" alt="" onerror="this.classList.add('missing')">
+    </div>
+    <div class="scr stack">
+      <div class="between" style="position:relative">
+        <div><h2 class="t1" data-en="Hi, Rina">Halo, Rina</h2><p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg><span>Babakan Ciparay, Bandung</span></p></div>
+        <img class="hw hw-pumpkin" style="position:relative;display:none" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')">
+      </div>
+      <div class="search" role="search"><svg class="i"><use href="#i-search"/></svg><span class="ph-t" data-en="Paint, tiles, ceiling…">Cat, keramik, plafon…</span><span class="go"><svg class="i s20"><use href="#i-chevron-right"/></svg></span></div>
+
+      <div class="card raised lg24" style="background:linear-gradient(135deg,var(--surface) 0%,var(--tint) 100%)">
+        <img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
+        <div class="row" style="align-items:flex-start">
+          <div class="grow">
+            <h3 class="t2" data-en="Something broken?">Ada yang rusak?</h3>
+            <p class="meta" data-en="Fair price, locked">Harga wajar, terkunci</p>
+          </div>
+          <span class="chip xs on"><svg class="i s16"><use href="#i-shield-check"/></svg><span>Escrow</span></span>
+        </div>
+        <button class="btn" style="margin-top:16px"><svg class="i s20"><use href="#i-plus"/></svg><span data-en="Post a job">Posting Paket</span></button>
+      </div>
+
+      <div>
+        <div class="sect-h"><h3 class="t2" data-en="What needs fixing?">Mau perbaiki apa?</h3></div>
+        <div class="grid3 cats">
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-paint-roller"/></svg></span><span data-en="Paint">Cat</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-grid-2x2"/></svg></span><span data-en="Tiles">Keramik</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-brick-wall"/></svg></span><span data-en="Masonry">Batu</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-hammer"/></svg></span><span data-en="Wood">Kayu</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-panel-top"/></svg></span><span data-en="Ceiling">Plafon</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-wrench"/></svg></span><span data-en="Handyman">Serabutan</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sect-h"><h3 class="t2" data-en="Active order">Pesanan aktif</h3><span class="link" data-en="All">Semua</span></div>
+        <div class="card row">
+          <div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-grid-2x2"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"></div>
+          <div class="grow">
+            <p class="t2 ell" data-en="Kitchen renovation">Renovasi Dapur</p>
+            <p class="meta ell" data-en="Budi · Awaiting deposit">Budi · Menunggu deposit</p>
+            <div class="progress" style="margin-top:8px"><i style="width:35%"></i></div>
+          </div>
+          <svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg>
+        </div>
+      </div>
+
+      <div>
+        <div class="sect-h"><h3 class="t2" data-en="Top tukang nearby">Tukang terbaik dekatmu</h3><span class="link" data-en="See all">Lihat</span></div>
+        <div class="hscroll">
+          <div class="card flush pro">
+            <div class="ph"><span class="av s64">BS</span><img src="assets/photos/tukang-1.jpg" alt="Budi Santoso" onerror="this.remove()"></div>
+            <div class="bd"><p class="t2 ell">Budi Santoso</p><p class="meta row" style="gap:4px"><svg class="star"><use href="#i-star"/></svg>4,9 · 1,2 km</p><p class="price" style="margin-top:4px">Rp133.000<span class="meta" data-en="/day">/hari</span></p></div>
+          </div>
+          <div class="card flush pro">
+            <div class="ph"><span class="av s64 a2">DL</span><img src="assets/photos/tukang-2.jpg" alt="Dewi Lestari" onerror="this.remove()"></div>
+            <div class="bd"><p class="t2 ell">Dewi Lestari</p><p class="meta row" style="gap:4px"><svg class="star"><use href="#i-star"/></svg>5,0 · 2,4 km</p><p class="price" style="margin-top:4px">Rp210.000<span class="meta" data-en="/day">/hari</span></p></div>
+          </div>
+          <div class="card flush pro">
+            <div class="ph"><span class="av s64 a3">AW</span></div>
+            <div class="bd"><p class="t2 ell">Agus Wijaya</p><p class="meta row" style="gap:4px"><svg class="star"><use href="#i-star"/></svg>4,7 · 3,1 km</p><p class="price" style="margin-top:4px">Rp109.200<span class="meta" data-en="/day">/hari</span></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article></div>
+
+  <!-- 5 · Cari Tukang -->
+  <div><p class="cap">5 · <span>Cari Tukang</span> — max 5 per job · rate bands</p>
+  <article class="phone js-search" data-nav="owner" data-active="1" data-user="rina">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+    </div>
+    <div class="scr stack">
+      <div style="position:relative">
+        <h2 class="t1" data-en="Find Tukang">Cari Tukang</h2>
+        <p class="meta" data-en="Repaint bedroom · 3 days">Cat ulang kamar · 3 hari</p>
+        <span class="hw hw-catw" style="right:0;top:-8px"><img src="assets/halloween/cat-redeye.svg" alt="" onerror="this.parentNode.classList.add('missing')"><i class="eye"></i></span>
+      </div>
+      <div>
+      <div class="search" role="search"><svg class="i"><use href="#i-search"/></svg><span class="ph-t" data-en="Name or skill">Nama atau keahlian</span><span class="go"><svg class="i s20"><use href="#i-sparkles"/></svg></span></div>
+      <div class="chips js-filters" style="margin-top:12px">
+        <button class="chip on" data-en="Nearest">Terdekat</button>
+        <button class="chip" data-en="Rating 4.5+">Rating 4,5+</button>
+        <button class="chip" data-en="Fair price">Harga wajar</button>
+        <button class="chip" data-en="Tomorrow">Besok</button>
+      </div>
+      </div>
+
+      <div>
+        <div class="sect-h"><h3 class="t2"><span data-en="5 said “I can”">5 bilang “Saya bisa”</span></h3><span class="chip xs"><span data-en="Max 5">Maks 5</span></span></div>
+        <div class="skels list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+        <div class="results list">
+          <!-- Best choice (main card) -->
+          <div class="card raised js-tk">
+            <img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
+            <span class="chip xs on" style="position:absolute;top:-10px;right:16px"><svg class="i s16"><use href="#i-sparkles"/></svg><span data-en="Best choice">Pilihan terbaik</span></span>
+            <div class="row">
+              <span class="av">BS<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()"></span>
+              <div class="grow"><p class="t2 row" style="gap:4px"><span class="ell">Budi Santoso</span><svg class="i vf"><use href="#i-badge-check"/></svg></p><p class="meta row" style="gap:4px"><svg class="star"><use href="#i-star"/></svg>4,9 (128) · 1,2 km</p></div>
+              <div style="text-align:right"><p class="price">Rp133.000</p><p class="meta" data-en="/day">/hari</p></div>
+            </div>
+            <div class="between" style="margin-top:12px"><span class="band g"><span data-en="Fair · 95%">Wajar · 95%</span></span><button class="tonal js-pick" data-en="Choose">Pilih</button></div>
+          </div>
+          <div class="card js-tk">
+            <div class="row">
+              <span class="av a3">AW</span>
+              <div class="grow"><p class="t2 ell">Agus Wijaya</p><p class="meta row" style="gap:4px"><svg class="star"><use href="#i-star"/></svg>4,7 (64) · 3,1 km</p></div>
+              <div style="text-align:right"><p class="price">Rp109.200</p><p class="meta" data-en="/day">/hari</p></div>
+            </div>
+            <div class="between" style="margin-top:12px"><span class="band y"><span data-en="Discount · 78%">Diskon · 78%</span></span><button class="tonal js-pick" data-en="Choose">Pilih</button></div>
+          </div>
+          <div class="card js-tk">
+            <div class="row">
+              <span class="av a5">RH</span>
+              <div class="grow"><p class="t2 ell">Rudi Hartono</p><p class="meta row" style="gap:4px"><svg class="star"><use href="#i-star"/></svg><span data-en="3.5 · New Tukang">3,5 · Tukang Baru</span></p></div>
+              <div style="text-align:right"><p class="price">Rp140.000</p><p class="meta" data-en="/day">/hari</p></div>
+            </div>
+            <div class="between" style="margin-top:12px"><span class="band g"><span data-en="Fair · 100%">Wajar · 100%</span></span><button class="tonal js-pick" data-en="Choose">Pilih</button></div>
+          </div>
+          <div class="card js-tk">
+            <div class="row">
+              <span class="av a2">DL<img src="assets/photos/tukang-2.jpg" alt="" onerror="this.remove()"></span>
+              <div class="grow"><p class="t2 row" style="gap:4px"><span class="ell">Dewi Lestari</span><svg class="i vf"><use href="#i-badge-check"/></svg></p><p class="meta row" style="gap:4px"><svg class="star"><use href="#i-star"/></svg>5,0 (211) · 2,4 km</p></div>
+              <div style="text-align:right"><p class="price">Rp210.000</p><p class="meta" data-en="/day">/hari</p></div>
+            </div>
+            <div class="between" style="margin-top:12px"><span class="band p"><span data-en="Premium · 150%">Premium · 150%</span></span><button class="tonal js-pick" data-en="Choose">Pilih</button></div>
+          </div>
+          <div class="card">
+            <div class="row">
+              <span class="av a5">JP</span>
+              <div class="grow"><p class="t2 ell">Joko Prasetyo</p><p class="meta row" style="gap:4px"><svg class="star"><use href="#i-star"/></svg>4,5 (40) · 4,0 km</p></div>
+              <div style="text-align:right"><p class="price">Rp91.000</p><p class="meta" data-en="/day">/hari</p></div>
+            </div>
+            <div class="between" style="margin-top:12px"><span class="band r"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Below 70% · Blocked">Di bawah 70% · Diblokir</span></span><button class="tonal" disabled data-en="Blocked">Diblokir</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article></div>
+  </div>
 </section>
-<section id="tokens">
-<h2>Design Tokens</h2>
-<div class="swatches">
-<div class="sw" style="background:#5B21B6">Midnight Violet — Light<small>#5B21B6</small></div>
-<div class="sw" style="background:#A78BFA;color:#111">Midnight Violet — Dark<small>#A78BFA</small></div>
-<div class="sw" style="background:#060510">Dark BG<small>#060510</small></div>
-<div class="sw" style="background:#16A34A">Green 80–120%<small>Fair rate</small></div>
-<div class="sw" style="background:#D97706">Yellow 70–80%<small>Low rate</small></div>
-<div class="sw" style="background:#DC2626">Red &lt;70%<small>Blocked</small></div>
-</div>
-<table><tr><th>Token</th><th>Value</th></tr>
-<tr><td>Headings</td><td>Plus Jakarta Sans · 700 · 22px</td></tr>
-<tr><td>Body</td><td>Inter · 500 min · 17px</td></tr>
-<tr><td>Meta</td><td>500 · 15px · min 12px</td></tr>
-<tr><td>Tabs</td><td>Beranda / Cari Tukang / Pesanan / Chat</td></tr>
-<tr><td>Median wage</td><td>Rp140.000 / day</td></tr>
-<tr><td>Deposit (escrow)</td><td>25% · SIMULASI</td></tr>
-<tr><td>Fee</td><td>10% · cap Rp500.000</td></tr>
-<tr><td>Traffic light</td><td>Green 80–120% · Yellow 70–80% · Red &lt;70% blocked · Premium &gt;120% max 200%</td></tr></table>
-<p class="note">Type rule: headings / buttons / prices / names 700. Body minimum 500 — never 300 / 400. Opacity 100% on all text.</p>
+
+<!-- ================= REMAINING SCREENS ================= -->
+<section class="sec" id="screens">
+  <h2>Remaining screens</h2>
+  <p>Same tokens and recipes as the pilot. Tap an AHSP tier (locked price + deposit update), Harian/Borongan, “Bayar Deposit”, send a chat message, and “Saya bisa” on the tukang feed (fills one of 5 slots per job).</p>
+  <div class="phones">
+
+  <!-- 1 · Login -->
+  <div><p class="cap">1 · <span>Login</span> — ID/EN · OTP SIMULASI</p>
+  <article class="phone" data-user="rina">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd" style="justify-content:flex-end">
+      <img class="hw hw-moon" style="left:16px;top:4px" src="assets/halloween/moon-crescent-gold.svg" alt="" onerror="this.classList.add('missing')">
+      <span class="demo" style="margin-right:auto;margin-left:0" data-hwhide>DEMO</span>
+      <button class="langbtn js-lang" aria-label="Bahasa / Language"><svg class="i"><use href="#i-languages"/></svg><span class="js-lang-label">ID</span></button>
+    </div>
+    <div class="scr stack" style="display:flex;flex-direction:column">
+      <div style="text-align:center;padding-top:8px;position:relative">
+        <img class="hw hw-pumpkin" style="position:relative;margin:0 auto 8px;width:80px;height:80px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')">
+        <div class="js-nohw-ic" style="width:112px;height:112px;margin:0 auto 16px;border-radius:32px;display:grid;place-items:center;background:radial-gradient(circle,var(--tint) 0%,transparent 70%)"><img src="assets/mytukang-icon.svg" alt="MyTukang" width="80" height="80" style="border-radius:20px;box-shadow:0 12px 28px rgba(91,33,182,.35)"></div>
+        <img class="logo-hw" src="assets/mytukang-logo-halloween.svg" alt="MyTukang Halloween" style="height:48px;margin:0 auto;display:none">
+        <p class="t2 brandtxt" style="color:var(--p)">MyTukang</p><h2 class="t1" style="margin-top:4px" data-en="Trusted tukang, fair price">Tukang terpercaya, harga wajar</h2>
+      </div>
+      <div class="list">
+        <div class="field"><b>+62</b><span>812-3456-7890</span></div>
+        <p class="sys" style="align-self:flex-start"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="SIMULATION — demo OTP code: 123456">SIMULASI — kode OTP demo: 123456</span></p>
+        <div class="otp"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b></div>
+        <button class="btn" data-en="Sign in">Masuk</button>
+      </div>
+      <div class="grid3" style="grid-template-columns:1fr 1fr;margin-top:auto">
+        <button class="card" style="text-align:left"><span class="ic" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink)"><svg class="i"><use href="#i-user"/></svg></span><p class="t2" style="margin-top:8px" data-en="New user">Pengguna baru</p><p class="meta" data-en="Start fresh">Mulai dari nol</p></button>
+        <button class="card" style="text-align:left"><span class="ic" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink)"><svg class="i"><use href="#i-sparkles"/></svg></span><p class="t2" style="margin-top:8px" data-en="Try Beta">Coba Beta</p><p class="meta" data-en="Demo · Rina">Demo · Rina</p></button>
+      </div>
+    </div>
+  </article></div>
+
+  <!-- 3 · Posting Paket -->
+  <div><p class="cap">3 · <span>Posting Paket</span> — package first</p>
+  <article class="phone" data-nav="owner" data-active="0" data-user="rina">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+    </div>
+    <div class="scr stack">
+      <div>
+        <div class="steps"><div class="done"><i></i><span data-en="Package">Paket</span></div><div><i></i><span data-en="Trade">Bidang</span></div><div><i></i><span data-en="Details">Detail</span></div><div><i></i><span data-en="Summary">Ringkasan</span></div></div>
+        <h2 class="t1" style="margin-top:16px" data-en="Choose a package">Pilih Paket</h2>
+      </div>
+      <div class="list js-radio">
+        <button class="card row js-opt" style="width:100%;text-align:left"><div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-house"/></svg></div><div class="grow"><p class="t2">Renovasi</p><p class="meta" data-en="One room · Survey">Satu ruang · Survei</p></div><svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg></button>
+        <button class="card row js-opt" style="width:100%;text-align:left"><div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"></div><div class="grow"><p class="t2">Finishing</p><p class="meta" data-en="Paint · Tiles">Cat · Keramik</p></div><svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg></button>
+        <button class="card row js-opt raised" style="width:100%;text-align:left;box-shadow:0 0 0 2px var(--p),var(--sh2)"><div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-wrench"/></svg></div><div class="grow"><p class="t2">Perbaikan</p><p class="meta" data-en="Quick · Small">Cepat · Kecil</p></div><span class="chk"><span class="ok"><svg class="i s16"><use href="#i-check"/></svg></span></span></button>
+      </div>
+      <div>
+        <h3 class="t2" style="margin-bottom:12px" data-en="Trade">Bidang</h3>
+        <div class="grid3 cats js-radio">
+          <button class="cat js-opt on"><span class="ic"><svg class="i"><use href="#i-paint-roller"/></svg></span><span data-en="Paint">Cat</span></button>
+          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-grid-2x2"/></svg></span><span data-en="Tiles">Keramik</span></button>
+          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-brick-wall"/></svg></span><span data-en="Masonry">Batu</span></button>
+          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-hammer"/></svg></span><span data-en="Wood">Kayu</span></button>
+          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-panel-top"/></svg></span><span data-en="Ceiling">Plafon</span></button>
+          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-wrench"/></svg></span><span data-en="Handyman">Serabutan</span></button>
+        </div>
+      </div>
+      <div class="cta"><button class="btn" data-en="Continue">Lanjut</button></div>
+    </div>
+  </article></div>
+
+  <!-- 4 · Posting Summary -->
+  <div><p class="cap">4 · <span>Ringkasan Posting</span> — AHSP 3 tiers · locked price</p>
+  <article class="phone js-summary" data-nav="owner" data-active="0" data-user="rina">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+    </div>
+    <div class="scr stack">
+      <div>
+        <h2 class="t1" data-en="Summary">Ringkasan</h2>
+        <p class="meta" data-en="Repaint bedroom · 24 m²">Cat ulang kamar · 24 m²</p>
+      </div>
+      <div>
+        <h3 class="t2" style="margin-bottom:12px" data-en="Materials (AHSP)">Bahan (AHSP)</h3>
+        <div class="row" style="gap:8px;align-items:stretch">
+          <button class="tier js-tier" data-p="2400000"><span class="t2" data-en="Economy">Hemat</span><span class="price">Rp2,4 jt</span></button>
+          <button class="tier js-tier on" data-p="3100000"><span class="t2">Standar</span><span class="price">Rp3,1 jt</span></button>
+          <button class="tier js-tier" data-p="4200000"><span class="t2">Premium</span><span class="price">Rp4,2 jt</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kv"><span class="meta" data-en="Work class">Kelas kerja</span><span class="chip xs"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Medium · System">Sedang · Sistem</span></span></div>
+        <div class="kv"><span class="meta" data-en="Payment">Pembayaran</span><div class="seg js-sys" style="width:200px"><button class="on" data-en="Daily">Harian</button><button>Borongan</button></div></div>
+      </div>
+      <div class="card raised lg24" style="background:linear-gradient(135deg,var(--surface),var(--tint))">
+        <div class="between"><span class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Locked price">Harga terkunci</span></span><span class="chip xs on">SIMULASI</span></div>
+        <p class="t1 js-locked" style="margin-top:4px">Rp3.100.000</p>
+        <div class="kv" style="margin-top:8px"><span class="meta" data-en="Deposit 25%">Deposit 25%</span><span class="price js-dep">Rp775.000</span></div>
+        <div class="kv"><span class="meta" data-en="Platform fee">Biaya platform</span><span class="price" data-en="Rp0 · first job">Rp0 · job pertama</span></div>
+        <div class="js-borongan" hidden>
+          <div class="kv"><span class="meta" data-en="Late penalty">Denda telat</span><span class="price" data-en="0.5%/day · max 5%">0,5%/hari · maks 5%</span></div>
+          <div class="kv"><span class="meta" data-en="Material advance">Uang muka bahan</span><span class="price" data-en="Auto 12 h">Otomatis 12 jam</span></div>
+        </div>
+        <p class="meta" style="margin-top:4px;font-size:12px;font-weight:700" data-en="Deposit min Rp50.000 · max Rp1.000.000 · fee 10%, max Rp500.000">Deposit min Rp50.000 · maks Rp1.000.000 · fee 10%, maks Rp500.000</p>
+      </div>
+      <div class="cta"><div><p class="meta" style="font-size:12px;font-weight:700" data-en="Locked">Terkunci</p><p class="price js-locked2">Rp3.100.000</p></div><button class="btn" data-en="Post now">Posting Sekarang</button></div>
+    </div>
+  </article></div>
+
+  <!-- 6 · Pesanan -->
+  <div><p class="cap">6 · <span>Pesanan</span> — Scope of Work gate · escrow SIMULASI</p>
+  <article class="phone js-order" data-nav="owner" data-active="2" data-user="rina">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+      <img class="hw hw-bat" style="top:4px;right:110px" src="assets/halloween/bat-filled.png" alt="" onerror="this.classList.add('missing')">
+    </div>
+    <div class="scr stack">
+      <div class="between">
+        <h2 class="t1" data-en="Orders">Pesanan</h2>
+        <div class="seg" style="width:184px"><button class="on" data-en="Active">Aktif</button><button data-en="Done">Selesai</button></div>
+      </div>
+      <div class="card flush raised">
+        <img class="hw hw-web" style="top:-6px;left:-6px;z-index:6" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
+        <div class="ph" style="height:96px"><svg class="i"><use href="#i-grid-2x2"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"><span class="chip xs on" style="position:absolute;top:12px;right:12px">#1042</span></div>
+        <div style="padding:16px">
+          <div class="between"><div><p class="t2" data-en="Kitchen renovation">Renovasi Dapur</p><p class="meta" data-en="Standard · 3 days">Standar · 3 hari</p></div><p class="price">Rp3.100.000</p></div>
+          <div class="steps js-steps" style="margin-top:16px"><div class="done"><i></i><span>Scope</span></div><div><i></i><span>Deposit</span></div><div><i></i><span data-en="Work">Kerja</span></div><div><i></i><span data-en="Done">Selesai</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="between" style="margin-bottom:8px"><h3 class="t2">Scope of Work</h3><span class="band g"><svg class="i s16"><use href="#i-check"/></svg><span data-en="Approved 2/2">Disetujui 2/2</span></span></div>
+        <div class="chk"><span class="ok"><svg class="i s16"><use href="#i-check"/></svg></span><span data-en="Remove old tiles">Bongkar keramik lama</span></div>
+        <div class="chk"><span class="ok"><svg class="i s16"><use href="#i-check"/></svg></span><span data-en="Lay new tiles">Pasang keramik baru</span></div>
+        <div class="chk"><span class="no"><svg class="i s16"><use href="#i-x"/></svg></span><span data-en="Not included: plumbing">Tidak termasuk: pipa</span></div>
+      </div>
+      <div class="card">
+        <h3 class="t2" style="margin-bottom:8px" data-en="Team">Tim</h3>
+        <div class="list">
+          <div class="row"><span class="av s40">BS<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()"></span><div class="grow"><p class="t2" style="font-size:15px">Budi · Tukang</p><p class="meta">100%</p></div><p class="price">Rp140.000</p></div>
+          <div class="row"><span class="av s40 a3">AS</span><div class="grow"><p class="t2" style="font-size:15px">Asep · Kenek</p><p class="meta" data-en="70% · range 65–85%">70% · batas 65–85%</p></div><p class="price">Rp98.000</p></div>
+        </div>
+      </div>
+      <div class="card raised lg24" style="background:linear-gradient(135deg,var(--surface),var(--tint))">
+        <div class="between"><span class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-shield-check"/></svg>Escrow</span><span class="chip xs on">SIMULASI</span></div>
+        <div class="between" style="margin-top:4px"><p class="t2" data-en="Deposit 25%">Deposit 25%</p><p class="t1">Rp775.000</p></div>
+        <p class="meta" style="font-size:12px;font-weight:700" data-en="SIMULATION — not a real bank escrow">SIMULASI — bukan escrow bank sungguhan</p>
+      </div>
+      <div class="cta"><div><p class="meta" style="font-size:12px;font-weight:700">SIMULASI</p><p class="price">Rp775.000</p></div><button class="btn js-pay" data-en="Pay deposit">Bayar Deposit</button></div>
+    </div>
+    <div class="toast js-toast"><span class="ok"><svg class="i s20"><use href="#i-check"/></svg></span><div class="grow"><p class="t2" style="font-size:15px" data-en="Deposit held">Deposit diamankan</p><p class="meta" style="font-size:12px;font-weight:700">SIMULASI · Rp775.000</p></div><img class="hw hw-pumpkin js-grin" style="position:relative;width:56px;height:56px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')"></div>
+  </article></div>
+
+  <!-- 7 · Chat BETA -->
+  <div><p class="cap">7 · <span>Chat BETA</span> — numbers hidden until deposit</p>
+  <article class="phone js-chat" data-nav="owner" data-active="3" data-user="rina">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+    </div>
+    <div style="padding:0 16px 12px;flex:none">
+      <div class="card row">
+        <span class="av">BS<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()"></span>
+        <div class="grow"><p class="t2 row" style="gap:6px">Budi Santoso <span class="chip xs">BETA</span></p><p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Number hidden">Nomor tersembunyi</span></p></div>
+      </div>
+    </div>
+    <div class="scr js-thread" style="display:flex;flex-direction:column;gap:12px;padding-top:4px">
+      <span class="sys"><svg class="i s16"><use href="#i-shield-check"/></svg><span data-en="Number shows after deposit">Nomor tampil setelah deposit</span></span>
+      <div class="bubble them"><span data-en="Ready, Ma’am. Starting Monday.">Siap, Bu. Senin mulai.</span><time>09.12</time></div>
+      <div class="bubble mine"><span data-en="OK. Bringing your own tools?">Oke. Bawa alat sendiri?</span><time>09.14</time></div>
+      <div class="bubble them"><span data-en="Yes, complete.">Ya, lengkap.</span><time>09.15</time></div>
+    </div>
+    <div class="composer">
+      <img class="hw hw-ghost peek js-ghost" style="right:76px;top:-50px;z-index:-1" src="assets/halloween/ghost-colored.png" alt="" onerror="this.classList.add('missing')">
+      <div class="field"><span data-en="Write a message…">Tulis pesan…</span></div>
+      <button class="ibtn js-send" aria-label="Kirim"><svg class="i"><use href="#i-send"/></svg></button>
+    </div>
+  </article></div>
+
+  <!-- 8 · Beranda tukang -->
+  <div><p class="cap">8 · <span>Beranda Tukang</span> — job feed · “Saya bisa”</p>
+  <article class="phone" data-nav="tukang" data-active="0" data-user="budi">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me js-me" aria-label="Akun">B<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()"></button>
+    </div>
+    <div class="scr stack js-feed">
+      <div class="between">
+        <div><h2 class="t1" data-en="Jobs near you">Pekerjaan di dekatmu</h2><p class="meta" data-en="Tukang mode · 5 km">Mode Tukang · 5 km</p></div>
+      </div>
+      <div class="card row">
+        <span class="ic" style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink);flex:none"><svg class="i"><use href="#i-zap"/></svg></span>
+        <div class="grow"><p class="t2" data-en="“I can” today">“Saya bisa” hari ini</p><div class="progress" style="margin-top:8px"><i class="js-daybar" style="width:30%"></i></div></div>
+        <p class="price js-day">3/10</p>
+      </div>
+      <div class="list">
+        <div class="card flush js-job" data-slots="3">
+          <div class="ph" style="height:96px"><svg class="i"><use href="#i-grid-2x2"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"><span class="chip xs on" style="position:absolute;top:12px;left:12px" data-en="Medium">Sedang</span></div>
+          <div style="padding:16px">
+            <div class="between"><p class="t2" data-en="Kitchen renovation">Renovasi Dapur</p><p class="price">Rp3.100.000</p></div>
+            <p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg>2 km · <span data-en="3 days">3 hari</span> · <span class="js-slots">3/5</span> tukang</p>
+            <button class="tonal js-can" style="width:100%;margin-top:12px" data-en="I can do it">Saya bisa</button>
+          </div>
+        </div>
+        <div class="card flush js-job" data-slots="2">
+          <div class="ph" style="height:96px"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"><span class="chip xs on" style="position:absolute;top:12px;left:12px" data-en="Medium">Sedang</span></div>
+          <div style="padding:16px">
+            <div class="between"><p class="t2" data-en="Repaint bedroom">Cat ulang kamar</p><p class="price">Rp1.400.000</p></div>
+            <p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg>4 km · <span data-en="2 days">2 hari</span> · <span class="js-slots">2/5</span> tukang</p>
+            <button class="tonal js-can" style="width:100%;margin-top:12px" data-en="I can do it">Saya bisa</button>
+          </div>
+        </div>
+        <div class="card flush js-job" data-slots="5">
+          <div class="ph" style="height:96px"><svg class="i"><use href="#i-droplets"/></svg><span class="chip xs on" style="position:absolute;top:12px;left:12px" data-en="Light">Ringan</span></div>
+          <div style="padding:16px">
+            <div class="between"><p class="t2" data-en="Fix leaking roof">Perbaiki atap bocor</p><p class="price">Rp700.000</p></div>
+            <p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg>1 km · <span data-en="1 day">1 hari</span> · <span class="js-slots">5/5</span> tukang</p>
+            <button class="tonal js-can" style="width:100%;margin-top:12px" disabled data-en="Full · 5/5">Penuh · 5/5</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="text-align:center;padding:24px 16px;position:relative">
+        <img class="hw hw-ghost float" style="position:relative;margin:0 auto 8px;width:64px;height:64px" src="assets/halloween/ghost-colored.png" alt="" onerror="this.classList.add('missing')">
+        <span class="ic js-nohw-ic" style="width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink);margin:0 auto 8px"><svg class="i s28"><use href="#i-bell"/></svg></span>
+        <p class="t2" data-en="No requests yet">Belum ada permintaan</p>
+        <p class="meta" data-en="We’ll notify you">Kami kabari kamu</p>
+      </div>
+    </div>
+  </article></div>
+
+  <!-- 9 · Beranda dark -->
+  <div><p class="cap">9 · <span>Beranda Dark</span> — #060510 · #1A1033 surface</p>
+  <article class="phone dark" data-nav="owner" data-active="0" data-user="rina">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <img class="hw hw-moon" style="top:4px;right:72px" src="assets/halloween/moon-crescent-gold.svg" alt="" onerror="this.classList.add('missing')">
+      <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+    </div>
+    <div class="scr stack">
+      <div><h2 class="t1" data-en="Good evening, Rina">Selamat malam, Rina</h2><p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg><span>Babakan Ciparay, Bandung</span></p></div>
+      <div class="search" role="search"><svg class="i"><use href="#i-search"/></svg><span class="ph-t" data-en="Paint, tiles, ceiling…">Cat, keramik, plafon…</span><span class="go"><svg class="i s20"><use href="#i-chevron-right"/></svg></span></div>
+      <div class="card raised lg24" style="background:linear-gradient(135deg,var(--surface) 0%,var(--tint) 100%)">
+        <img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
+        <div class="row" style="align-items:flex-start"><div class="grow"><h3 class="t2" data-en="Something broken?">Ada yang rusak?</h3><p class="meta" data-en="Fair price, locked">Harga wajar, terkunci</p></div><span class="chip xs on"><svg class="i s16"><use href="#i-shield-check"/></svg><span>Escrow</span></span></div>
+        <button class="btn" style="margin-top:16px"><svg class="i s20"><use href="#i-plus"/></svg><span data-en="Post a job">Posting Paket</span></button>
+      </div>
+      <div>
+        <div class="sect-h"><h3 class="t2" data-en="What needs fixing?">Mau perbaiki apa?</h3></div>
+        <div class="grid3 cats">
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-paint-roller"/></svg></span><span data-en="Paint">Cat</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-grid-2x2"/></svg></span><span data-en="Tiles">Keramik</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-brick-wall"/></svg></span><span data-en="Masonry">Batu</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-hammer"/></svg></span><span data-en="Wood">Kayu</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-panel-top"/></svg></span><span data-en="Ceiling">Plafon</span></button>
+          <button class="cat"><span class="ic"><svg class="i"><use href="#i-wrench"/></svg></span><span data-en="Handyman">Serabutan</span></button>
+        </div>
+      </div>
+      <div>
+        <div class="sect-h"><h3 class="t2" data-en="Active order">Pesanan aktif</h3><span class="link" data-en="All">Semua</span></div>
+        <div class="card row">
+          <div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-grid-2x2"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"></div>
+          <div class="grow"><p class="t2 ell" data-en="Kitchen renovation">Renovasi Dapur</p><p class="meta ell" data-en="Budi · Awaiting deposit">Budi · Menunggu deposit</p><div class="progress" style="margin-top:8px"><i style="width:35%"></i></div></div>
+          <svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg>
+        </div>
+      </div>
+    </div>
+  </article></div>
+
+  <!-- 10 · Akun drawer -->
+  <div><p class="cap">10 · <span>Akun</span> — drawer from the avatar</p>
+  <article class="phone" data-nav="owner" data-active="0" data-user="rina" data-open-drawer>
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+    </div>
+    <div class="scr stack">
+      <div><h2 class="t1" data-en="Hi, Rina">Halo, Rina</h2><p class="meta">Babakan Ciparay, Bandung</p></div>
+      <div class="search"><svg class="i"><use href="#i-search"/></svg><span class="ph-t" data-en="Paint, tiles, ceiling…">Cat, keramik, plafon…</span></div>
+      <div class="card raised lg24" style="background:linear-gradient(135deg,var(--surface) 0%,var(--tint) 100%)"><h3 class="t2" data-en="Something broken?">Ada yang rusak?</h3><p class="meta" data-en="Fair price, locked">Harga wajar, terkunci</p><button class="btn" style="margin-top:16px" data-en="Post a job">Posting Paket</button></div>
+    </div>
+  </article></div>
+  </div>
 </section>
-<section id="halloween">
-<h2>Halloween — 6 Icons, Deliberate Places</h2>
-<p>Each icon 48–80px, recognizable at a glance. Not random, not tiny.</p>
-<div class="hwlegend">
-<div class="card"><svg width="72" height="48"><use href="#hw-bat"/></svg><b>Bat</b><span>Above Beranda header</span></div>
-<div class="card"><svg width="80" height="80"><use href="#hw-web"/></svg><b>Cobweb</b><span>Top-right card corner</span></div>
-<div class="card"><svg width="64" height="64"><use href="#hw-cat"/></svg><b>Cat — red eyes</b><span>Behind card edge</span></div>
-<div class="card"><svg width="56" height="64"><use href="#hw-ghost"/></svg><b>Ghost</b><span>By Chat header</span></div>
-<div class="card"><svg width="80" height="80"><use href="#hw-pumpkin"/></svg><b>Pumpkin</b><span>Login screen</span></div>
-<div class="card"><svg width="64" height="64" viewBox="0 0 80 80"><path d="M54 6A30 30 0 1 0 54 74A24 24 0 1 1 54 6Z" fill="#FACC15"/></svg><b>Moon</b><span>Dark header, top-right</span></div>
-</div>
+
+<!-- ================= HALLOWEEN ================= -->
+<section class="sec" id="halloween">
+  <h2>Halloween theme variant — 6 professional assets</h2>
+  <p>Halloween ON darkens the whole app (murky violet/orange fog, pumpkin-orange nav indicator) and shows each icon in one home at 48–80 px. Never on buttons, prices, or warnings. Turn it off from the Akun drawer. Each card below reads its file from <code>assets/halloween/</code>; a card marked “File missing” means the download was blocked and the file still has to be added.</p>
+  <div class="legend">
+    <div class="lg"><div class="art"><img src="assets/halloween/pumpkin-colored.png" alt="Pumpkin" onerror="this.closest('.lg').classList.add('miss')"></div><b>Pumpkin</b><small>Beranda header + Login · flicker, grin on deposit</small><span class="st">pumpkin-colored.png</span></div>
+    <div class="lg"><div class="art"><img src="assets/halloween/ghost-colored.png" alt="Ghost" onerror="this.closest('.lg').classList.add('miss')"></div><b>Ghost</b><small>Chat peek + empty states · float, peek</small><span class="st">ghost-colored.png</span></div>
+    <div class="lg"><div class="art light"><img src="assets/halloween/cat-redeye.svg" alt="Black cat with red eye" onerror="this.closest('.lg').classList.add('miss')"></div><b>Black cat</b><small>Cari Tukang corner + Akun · eye pulse while searching</small><span class="st">cat-redeye.svg</span></div>
+    <div class="lg"><div class="art"><img src="assets/halloween/bat-filled.png" alt="Bat" onerror="this.closest('.lg').classList.add('miss')"></div><b>Bat</b><small>Header, Beranda + Pesanan · flies on tab switch</small><span class="st">bat-filled.png</span></div>
+    <div class="lg"><div class="art light"><img src="assets/halloween/cobweb-colored.png" alt="Cobweb" onerror="this.closest('.lg').classList.add('miss')"></div><b>Cobweb</b><small>Main card top-left · sways on load</small><span class="st">cobweb-colored.png</span></div>
+    <div class="lg"><div class="art"><img src="assets/halloween/moon-crescent-gold.svg" alt="Gold crescent moon" onerror="this.closest('.lg').classList.add('miss')"></div><b>Gold crescent moon</b><small>Dark header + Login · halo pulse</small><span class="st">moon-crescent-gold.svg</span></div>
+  </div>
+  <div class="tok">
+    <div class="lg"><b>Logo — light</b><div class="art light"><img src="assets/mytukang-logo-light.svg" alt="MyTukang logo light" style="max-width:160px"></div></div>
+    <div class="lg"><b>Logo — dark</b><div class="art"><img src="assets/mytukang-logo-dark.svg" alt="MyTukang logo dark" style="max-width:160px"></div></div>
+    <div class="lg"><b>Logo — Halloween</b><div class="art"><img src="assets/mytukang-logo-halloween.svg" alt="MyTukang logo Halloween" style="max-width:160px"></div><small>Splash + Devpost only, never the launcher icon</small></div>
+    <div class="lg"><b>Launcher icon</b><div class="art light" style="gap:12px;display:flex;justify-content:center;align-items:center"><img src="assets/mytukang-icon.svg" alt="App icon 64px" width="64" height="64"><img src="assets/mytukang-icon.svg" alt="App icon 32px" width="32" height="32"><img src="assets/mytukang-icon.svg" alt="App icon 16px" width="16" height="16"></div></div>
+  </div>
 </section>
-<section id="phones">
-<h2>10 Phone Screens — 390px</h2>
-<p>Tap the bottom nav: active tab turns violet + bold + dot. Tap the avatar: Akun drawer opens. Tap “Saya bisa”: max 5 tukang / job.</p>
-<div class="phones">
-<div><p class="pcap">1 · <span>Login</span> — ID / EN · OTP SIMULASI</p>
-<article class="phone"><span class="demo">DEMO</span>
-<div class="p-body" style="text-align:center;padding-top:28px">
-<div class="lang"><button class="on">ID</button><button>EN</button></div>
-<svg class="hw-pumpkin" style="margin:18px auto 4px;display:block" width="80" height="80"><use href="#hw-pumpkin"/></svg>
-<img src="assets/mytukang-logo-light.svg" alt="MyTukang" style="height:44px;margin:6px auto">
-<h2>Selamat Datang</h2><p class="meta">Welcome · Masuk / Sign in</p>
-<div class="search" style="text-align:left">📱 08xx-xxxx-xxxx</div>
-<button class="btn">Pengguna Baru</button>
-<button class="btn ghost">Demo Rina — Beta</button>
-<p class="meta" style="margin-top:14px">OTP SIMULASI</p>
-<div class="otp"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b></div>
-<button class="btn">Masuk</button>
-</div></article></div>
-<div><p class="pcap">2 · <span>Beranda</span> — Homeowner · Light</p>
-<article class="phone"><span class="demo">DEMO</span>
-<svg class="hw hw-bat"><use href="#hw-bat"/></svg>
-<div class="p-head"><img src="assets/mytukang-logo-light.svg" alt="MyTukang"><button class="avatar" aria-label="Akun">R</button></div>
-<div class="p-body"><h2>Halo, Rina 👋</h2><p class="meta">Jakarta · Pagi / Morning</p>
-<div class="search">🔍 Cari tukang…</div>
-<div class="row"><button class="pill on">Renovasi</button><button class="pill">Finishing</button><button class="pill">Perbaikan</button></div>
-<div class="job"><p class="name">Budi Santoso</p><p><span class="stars">★ 4.9</span> <span class="meta">· 128 job</span></p><p class="price">Rp140.000 / hari</p><p class="meta">Tukang Bangunan · 2 km</p></div>
-<div class="job"><p class="name">Siti Rahma</p><p><span class="stars">★ 4.8</span> <span class="meta">· 96 job</span></p><p class="price">Rp140.000 / hari</p><p class="meta">Cat &amp; Finishing · 3 km</p></div>
-<button class="btn">+ Posting Paket</button></div>
-<nav class="p-nav"><button class="tn on"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
-<div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><div class="row2"><span>Mode Tukang</span><b>Off</b></div><div class="row2"><span>Bahasa</span><b>ID / EN</b></div><div class="row2"><span>Notifikasi</span><b>On</b></div><button class="btn ghost">Keluar</button><button class="btn" data-close>Tutup</button></div></div>
-</article></div>
-<div><p class="pcap">3 · <span>Posting Paket</span> — 3 Kategori</p>
-<article class="phone"><span class="demo">DEMO</span>
-<div class="p-head"><img src="assets/mytukang-logo-light.svg" alt="MyTukang"><button class="avatar">R</button></div>
-<div class="p-body"><h2>Posting Paket</h2><p class="meta">New job · Pilih kategori</p>
-<div class="tier cat on"><p class="name">🏠 Renovasi</p><p class="meta">Rumah · Besar</p></div>
-<div class="tier cat"><p class="name">🎨 Finishing</p><p class="meta">Cat · Detail</p></div>
-<div class="tier cat"><p class="name">🔧 Perbaikan</p><p class="meta">Cepat · Kecil</p></div>
-<div class="search">📍 Jakarta Selatan</div>
-<div class="search">📐 Luas · 24 m²</div>
-<button class="btn">Lanjut → Estimasi</button></div>
-<nav class="p-nav"><button class="tn"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn on"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
-<div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><div class="row2"><span>Mode Tukang</span><b>Off</b></div><div class="row2"><span>Bahasa</span><b>ID / EN</b></div><button class="btn" data-close>Tutup</button></div></div>
-</article></div>
-<div><p class="pcap">4 · <span>Ringkasan Posting</span> — AHSP · Harga Terkunci</p>
-<article class="phone"><span class="demo">DEMO</span>
-<div class="p-head"><img src="assets/mytukang-logo-light.svg" alt="MyTukang"><button class="avatar">R</button></div>
-<div class="p-body"><h2>Ringkasan</h2><p class="meta">AHSP estimate · 3 tiers</p>
-<div class="tier" data-p="Rp2.400.000"><p class="name">Hemat</p><p class="price">Rp2.400.000</p><p class="meta">Bahan standar</p></div>
-<div class="tier on" data-p="Rp3.100.000"><p class="name">Standar ★</p><p class="price">Rp3.100.000</p><p class="meta">Paling dipilih</p></div>
-<div class="tier" data-p="Rp4.200.000"><p class="name">Premium</p><p class="price">Rp4.200.000</p><p class="meta">Bahan premium</p></div>
-<p class="meta" style="margin-top:12px">Kelas Beban: <b>Sedang — SYSTEM</b> 🔒</p>
-<p class="meta" style="margin-top:12px">Sistem:</p><div class="row"><button class="pill on sys">Harian</button><button class="pill sys">Borongan</button></div><div class="lock"><p class="meta">Harga Terkunci</p><p class="price" id="locked" style="font-size:22px">Rp3.100.000</p></div>
-<button class="btn">Posting Sekarang</button></div>
-<nav class="p-nav"><button class="tn"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn on"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
-<div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><div class="row2"><span>Mode Tukang</span><b>Off</b></div><button class="btn" data-close>Tutup</button></div></div>
-</article></div>
-<div><p class="pcap">5 · <span>Cari Tukang</span> — Bayesian · Traffic Light</p>
-<article class="phone"><span class="demo">DEMO</span>
-<div class="p-head"><img src="assets/mytukang-logo-light.svg" alt="MyTukang"><button class="avatar">R</button></div>
-<div class="p-body"><h2>Cari Tukang</h2><p class="meta">Dipilih <b class="picked-count">0/5</b> · Maks 5</p>
-<div class="job"><svg class="hw hw-web"><use href="#hw-web"/></svg><p class="name">Budi Santoso</p><p><span class="stars">★ 4.9</span> <span class="band g">95%</span></p><p class="price">Rp133.000 / hari</p><button class="pick">Saya bisa</button></div>
-<div class="job"><p class="name">Agus Wijaya</p><p><span class="stars">★ 4.7</span> <span class="band y">78%</span></p><p class="price">Rp109.200 / hari</p><button class="pick">Saya bisa</button></div>
-<div class="job"><p class="name">Joko Prasetyo</p><p><span class="stars">★ 4.5</span> <span class="band r">65% · Diblokir</span></p><p class="price">Rp91.000 / hari</p></div>
-<div class="job"><p class="name">Dewi Lestari ★ Premium</p><p><span class="stars">★ 5.0</span> <span class="band p">150%</span></p><p class="price">Rp210.000 / hari</p><button class="pick">Saya bisa</button></div></div>
-<nav class="p-nav"><button class="tn"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn on"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
-<div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><button class="btn" data-close>Tutup</button></div></div>
-</article></div>
-<div><p class="pcap">6 · <span>Pesanan</span> — Scope of Work · Escrow SIMULASI</p>
-<article class="phone"><span class="demo">DEMO</span>
-<div class="p-head"><img src="assets/mytukang-logo-light.svg" alt="MyTukang"><button class="avatar">R</button></div>
-<div class="p-body"><h2>Pesanan #1042</h2><p class="meta">Renovasi Dapur · Budi</p>
-<p class="name" style="margin-top:10px">Scope of Work</p>
-<p>✓ Bongkar keramik lama</p><p>✓ Pasang keramik baru</p><p>✓ Finishing + bersih</p>
-<div class="lock"><p class="meta">Escrow — SIMULASI</p><p class="price" style="font-size:22px">Deposit 25% · Rp775.000</p><p class="meta">Total Rp3.100.000 · Fee 10%</p></div>
-<p style="margin-top:12px">● Deposit ✓ &nbsp;○ Kerja &nbsp;○ Selesai</p>
-<button class="btn">Bayar Deposit — SIMULASI</button></div>
-<nav class="p-nav"><button class="tn"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn on"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
-<div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><button class="btn" data-close>Tutup</button></div></div>
-</article></div>
-<div><p class="pcap">7 · <span>Chat BETA</span> — In-App · Nomor Tersembunyi</p>
-<article class="phone"><span class="demo">DEMO</span>
-<div class="p-head"><img src="assets/mytukang-logo-light.svg" alt="MyTukang"><button class="avatar">R</button></div>
-<div class="p-body"><div style="position:relative"><svg class="hw hw-ghost"><use href="#hw-ghost"/></svg><h2>Chat — BETA 👻</h2></div><p class="meta">Budi Santoso · In-app only</p>
-<div class="bubble them">Siap, Bu. Senin mulai.</div>
-<div class="bubble me">OK. Bawa alat sendiri?</div>
-<div class="bubble them">Ya, lengkap. 👍</div>
-<p class="meta" style="margin-top:14px">🔒 Nomor tersembunyi</p><p class="meta">Tampil setelah deposit dibayar.</p>
-<div class="search">Tulis pesan…</div></div>
-<nav class="p-nav"><button class="tn"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn on"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
-<div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><button class="btn" data-close>Tutup</button></div></div>
-</article></div>
-<div><p class="pcap">8 · <span>Beranda Tukang</span> — Job Feed</p>
-<article class="phone"><span class="demo">DEMO</span>
-<div class="p-head"><img src="assets/mytukang-logo-light.svg" alt="MyTukang"><button class="avatar">B</button></div>
-<div class="p-body"><h2>Pekerjaan di dekatmu</h2><p class="meta">Mode Tukang · 5 km</p>
-<div class="job"><p class="name">Renovasi Dapur</p><p class="price">Rp3.100.000 · 3 hari</p><p class="meta">📍 2 km · Sedang</p><button class="pick">Saya bisa</button></div>
-<div class="job"><p class="name">Cat Ulang Rumah</p><p class="price">Rp1.400.000 · 2 hari</p><p class="meta">📍 4 km · Ringan</p><button class="pick">Saya bisa</button></div>
-<div class="job"><p class="name">Perbaiki Atap Bocor</p><p class="price">Rp700.000 · 1 hari</p><p class="meta">📍 1 km · Ringan</p><button class="pick">Saya bisa</button></div></div>
-<nav class="p-nav"><button class="tn on"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
-<div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Budi — Tukang</p><div class="row2"><span>Mode Tukang</span><b>On</b></div><button class="btn" data-close>Tutup</button></div></div>
-</article></div>
-<div><p class="pcap">9 · <span>Beranda Dark</span> — #060510</p>
-<article class="phone dark"><span class="demo">DEMO</span>
-<svg class="hw hw-moon"><use href="#hw-moon"/></svg>
-<div class="p-head"><img src="assets/mytukang-logo-dark.svg" alt="MyTukang"><button class="avatar">R</button></div>
-<div class="p-body"><h2>Halo, Rina 🌙</h2><p class="meta">Jakarta · Malam / Night</p>
-<div class="search">🔍 Cari tukang…</div>
-<div class="row"><button class="pill on">Renovasi</button><button class="pill">Finishing</button><button class="pill">Perbaikan</button></div>
-<div class="job"><p class="name">Budi Santoso</p><p><span class="stars">★ 4.9</span> <span class="meta">· 128 job</span></p><p class="price">Rp140.000 / hari</p></div>
-<div class="job"><p class="name">Siti Rahma</p><p><span class="stars">★ 4.8</span> <span class="meta">· 96 job</span></p><p class="price">Rp140.000 / hari</p></div>
-<button class="btn">+ Posting Paket</button></div>
-<nav class="p-nav"><button class="tn on"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
-<div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><button class="btn" data-close>Tutup</button></div></div>
-</article></div>
-<div><p class="pcap">10 · <span>Akun</span> — Drawer dari Avatar</p>
-<article class="phone"><span class="demo">DEMO</span>
-<div class="p-head"><img src="assets/mytukang-logo-light.svg" alt="MyTukang"><button class="avatar">R</button></div>
-<div class="p-body"><h2>Akun</h2><p class="meta">Tap avatar → drawer ini</p>
-<div class="job" style="text-align:center"><p style="font-size:44px">👩</p><p class="name">Rina Wijaya</p><p class="meta">Homeowner · Jakarta</p><p><span class="stars">★ 4.9</span> <span class="meta">· 12 pesanan</span></p></div>
-<svg class="hw hw-cat"><use href="#hw-cat"/></svg>
-<div class="job"><div style="display:flex;justify-content:space-between;padding:8px 0"><span>Mode Tukang</span><b>Off</b></div><div style="display:flex;justify-content:space-between;padding:8px 0"><span>Bahasa / Language</span><b>ID / EN</b></div><div style="display:flex;justify-content:space-between;padding:8px 0"><span>Mode Gelap</span><b>Off</b></div><div style="display:flex;justify-content:space-between;padding:8px 0"><span>Notifikasi</span><b>On</b></div></div>
-<button class="btn ghost">Keluar</button></div>
-<nav class="p-nav"><button class="tn"><svg><use href="#i-home"/></svg><span>Beranda</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-search"/></svg><span>Cari Tukang</span><i class="dot"></i></button><button class="tn"><svg><use href="#i-order"/></svg><span>Pesanan</span><i class="dot"></i></button><button class="tn on"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="dot"></i></button></nav>
-<div class="drawer"><div class="sheet"><h2>Akun</h2><p class="name" style="margin-top:10px">Rina — Homeowner</p><button class="btn" data-close>Tutup</button></div></div>
-</article></div>
-</div>
+
+<!-- ================= TOKENS ================= -->
+<section class="sec" id="tokens">
+  <h2>Design system v2</h2>
+  <div class="tok">
+    <div class="lg"><b>Colour</b><div class="sw"><i style="background:#5B21B6"></i><i style="background:#A78BFA"></i><i style="background:#060510"></i><i style="background:#1A1033"></i><i style="background:#F5F0FF"></i><i style="background:#EDE9FE"></i><i style="background:#F97316"></i><i style="background:#D97706"></i></div><small>Primary #5B21B6 / #A78BFA · bg #060510 · surface #F5F0FF / #1A1033 · chip #EDE9FE / #2A1B4E · Halloween #F97316 · amber #D97706</small></div>
+    <div class="lg"><b>Elevation</b><small>Card: tint + 0 4px 16px rgba(91,33,182,.08), no border. Raised: 0 8px 24px rgba(91,33,182,.12). Dark: 0 4px 16px rgba(0,0,0,.4).</small></div>
+    <div class="lg"><b>Radius · spacing</b><small>Cards 16–20 · buttons 12 · chips 999 · small 8. Spacing 4 / 8 / 12 / 16 / 24 / 32. Card padding 16 or 24, section gap 24, list gap 12.</small></div>
+    <div class="lg"><b>Type</b><small>Title 22/700 · card title 17/700 · body 17/500 · price 17/700 · meta 15/500 (#4B5563 / #9CA3AF) · minimum 12. Opacity 100%.</small></div>
+    <div class="lg"><b>Money rules shown</b><small>Deposit 25% (min Rp50.000, max Rp1.000.000) · fee 10% of team wage, cap Rp500.000, first job 0% · bands Green 80–120%, Yellow 70–&lt;80%, Red &lt;70% blocked, Premium &gt;120% max 200% · borongan penalty 0.5%/day cap 5% · material advance auto-approve 12 h · kenek 65–85%.</small></div>
+  </div>
 </section>
-<section id="check">
-<h2>Self-Check — Before PR</h2>
-<ul class="check">
-<li>No horizontal overflow at 390px — phones max-width 100%, grid minmax(min(390px,100%),1fr).</li>
-<li>All text bold + solid — headings/buttons/prices/names 700, body min 500, opacity 100%.</li>
-<li>6 Halloween icons recognizable — bat, cobweb, cat, ghost, pumpkin, moon, each in a deliberate place.</li>
-<li>Header = logo left + ONE avatar right only — no hamburger menu.</li>
-<li>Bottom nav FOMO — active violet filled icon + bold violet label + dot; inactive gray outline.</li>
-<li>One DEMO marker per screen. All escrow / payment labeled SIMULASI.</li>
-<li>App screens (P3-revisi, P4) NOT built here — mockup only.</li>
-</ul>
-<p class="note">Open mockup/index.html directly in a browser — offline, no backend, no external requests. Logo SVGs live in mockup/assets/ and are used as-is.</p>
+
+<section class="sec" id="check">
+  <h2>Self-check</h2>
+  <ul class="checks">
+    <li><b>No overflow at 390 px.</b> Every phone is 390 × 844; horizontal lists scroll inside the phone.</li>
+    <li><b>Cards:</b> tinted surface + soft violet shadow, 16/20 px radius, no borders anywhere in the phones.</li>
+    <li><b>Bottom nav:</b> 4 tabs with icon + label; active = violet icon + 700 label + tinted pill + 3 px indicator (orange in Halloween).</li>
+    <li><b>Header:</b> logo left + one avatar right; avatar opens the Akun drawer. One DEMO marker per screen.</li>
+    <li><b>Language:</b> one ID/EN toggle button switches every phone.</li>
+    <li><b>Icons:</b> Lucide (ISC, self-hosted) for UI; Halloween uses only the six listed asset files.</li>
+  </ul>
 </section>
 </div>
+
+<!-- Akun drawer template, cloned into every phone -->
+<template id="drawer-tpl">
+  <div class="drawer" role="dialog" aria-label="Akun">
+    <div class="sheet">
+      <button class="x js-close" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
+      <div class="row">
+        <span class="av s64 a4 js-dav">R</span>
+        <div class="grow"><p class="t2 js-dname">Rina Wijaya</p><p class="meta js-drole" data-en="Homeowner · Bandung">Pemilik rumah · Bandung</p></div>
+      </div>
+      <div class="card" style="padding:8px 16px">
+        <div class="set"><span class="ic"><svg class="i s20"><use href="#i-hammer"/></svg></span><span data-en="Tukang mode">Mode Tukang</span><button class="sw2 js-sw-tukang" role="switch" aria-checked="false" aria-label="Mode Tukang"></button></div>
+        <div class="set"><span class="ic"><svg class="i s20"><use href="#i-languages"/></svg></span><span data-en="Language">Bahasa</span><button class="langbtn js-lang"><span class="js-lang-label">ID</span></button></div>
+        <div class="set"><span class="ic"><svg class="i s20"><use href="#i-moon"/></svg></span><span data-en="Dark mode">Mode gelap</span><button class="sw2 js-sw-dark" role="switch" aria-checked="false" aria-label="Mode gelap"></button></div>
+        <div class="set"><span class="ic"><svg class="i s20"><use href="#i-sparkles"/></svg></span><span>Halloween</span><button class="sw2 js-sw-hw" role="switch" aria-checked="false" aria-label="Halloween"></button></div>
+      </div>
+      <div class="card" style="padding:8px 16px">
+        <div class="set"><span class="ic"><svg class="i s20"><use href="#i-wallet"/></svg></span><span data-en="Earnings">Penghasilan</span><svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg></div>
+        <div class="set"><span class="ic"><svg class="i s20"><use href="#i-settings"/></svg></span><span data-en="Settings">Pengaturan</span><svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <button class="set" style="width:100%;text-align:left"><span class="ic" style="background:var(--bad-bg);color:var(--bad-ink)"><svg class="i s20"><use href="#i-log-out"/></svg></span><span data-en="Sign out">Keluar</span></button>
+      <span class="hw hw-catw" style="right:20px;bottom:20px;width:64px;height:64px"><img src="assets/halloween/cat-redeye.svg" alt="" onerror="this.parentNode.classList.add('missing')"><i class="eye"></i></span>
+    </div>
+  </div>
+</template>
+
 <script>
-document.querySelectorAll('.p-nav').forEach(function(nav){nav.addEventListener('click',function(e){var b=e.target.closest('.tn');if(!b)return;nav.querySelectorAll('.tn').forEach(function(x){x.classList.remove('on')});b.classList.add('on')})});
-document.querySelectorAll('.avatar').forEach(function(a){a.addEventListener('click',function(){var d=a.closest('.phone').querySelector('.drawer');if(d)d.classList.add('open')})});
-document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){b.closest('.drawer').classList.remove('open')})});
-document.querySelectorAll('.drawer').forEach(function(d){d.addEventListener('click',function(e){if(e.target===d)d.classList.remove('open')})});
-document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){b.parentElement.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')})});
-document.querySelectorAll('.pick').forEach(function(b){b.addEventListener('click',function(){var ph=b.closest('.phone');var n=ph.querySelectorAll('.pick.picked').length;if(!b.classList.contains('picked')&&n>=5)return;b.classList.toggle('picked');b.textContent=b.classList.contains('picked')?'✓ Dipilih':'Saya bisa';var c=ph.querySelector('.picked-count');if(c)c.textContent=ph.querySelectorAll('.pick.picked').length+'/5'})});
-document.querySelectorAll('.tier[data-p]').forEach(function(t){t.addEventListener('click',function(){var ph=t.closest('.phone');ph.querySelectorAll('.tier[data-p]').forEach(function(x){x.classList.remove('on')});t.classList.add('on');var l=ph.querySelector('#locked');if(l)l.textContent=t.getAttribute('data-p')})});
-document.querySelectorAll('.cat').forEach(function(t){t.addEventListener('click',function(){var ph=t.closest('.phone');ph.querySelectorAll('.cat').forEach(function(x){x.classList.remove('on')});t.classList.add('on')})});
+(function(){
+  'use strict';
+  var NAV = {
+    owner:[['house','Beranda','Home'],['search','Cari Tukang','Find Tukang'],['clipboard-list','Pesanan','Orders',1],['message-circle','Chat','Chat',2]],
+    tukang:[['house','Beranda','Home'],['bell','Permintaan','Requests'],['clipboard-list','Pesanan','Orders',1],['message-circle','Chat','Chat',2]]
+  };
+  var USERS = {rina:{i:'R',n:'Rina Wijaya',id:'Pemilik rumah · Bandung',en:'Homeowner · Bandung',c:'a4'},budi:{i:'B',n:'Budi Santoso',id:'Tukang · Plat D · Kota Bandung',en:'Tukang · Plate D · Kota Bandung',c:'',img:'assets/photos/tukang-1.jpg'}};
+  var lang = 'id';
+  var rp = function(n){return 'Rp'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');};
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phones = Array.prototype.slice.call(document.querySelectorAll('.phone'));
+
+  function once(el, cls, ms){ if(!el||reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function(){el.classList.remove(cls);}, ms); }
+
+  // Bottom nav
+  phones.forEach(function(ph){
+    var mode = ph.getAttribute('data-nav'); if(!mode) return;
+    var act = +ph.getAttribute('data-active');
+    var nav = document.createElement('nav'); nav.className = 'nav'; nav.setAttribute('aria-label','Navigasi');
+    NAV[mode].forEach(function(t, k){
+      var b = document.createElement('button'); b.className = 'tab' + (k===act?' on':'');
+      if(k===act) b.setAttribute('aria-current','page');
+      b.innerHTML = '<span class="pill"><svg class="i"><use href="#i-'+t[0]+'"/></svg>' + (t[3]?'<b class="dotn">'+t[3]+'</b>':'') + '</span><span data-en="'+t[2]+'">'+t[1]+'</span>';
+      nav.appendChild(b);
+    });
+    nav.addEventListener('click', function(e){
+      var b = e.target.closest('.tab'); if(!b || b.classList.contains('on')) return;
+      nav.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on'); x.removeAttribute('aria-current');});
+      b.classList.add('on'); b.setAttribute('aria-current','page');
+      if(document.body.classList.contains('hw-on')) ph.querySelectorAll('.hw-bat').forEach(function(bat){ once(bat,'fly',1700); });
+    });
+    ph.appendChild(nav);
+  });
+
+  // Akun drawer (one template, cloned per phone)
+  var tpl = document.getElementById('drawer-tpl');
+  phones.forEach(function(ph){
+    var me = ph.querySelector('.js-me'); if(!me) return;
+    var d = tpl.content.firstElementChild.cloneNode(true);
+    var u = USERS[ph.getAttribute('data-user')] || USERS.rina;
+    var av = d.querySelector('.js-dav'); av.textContent = u.i; av.className = 'av s64 js-dav ' + u.c;
+    if(u.img){ var im = document.createElement('img'); im.src = u.img; im.alt = ''; im.onerror = function(){ im.remove(); }; av.appendChild(im); }
+    d.querySelector('.js-dname').textContent = u.n;
+    var role = d.querySelector('.js-drole'); role.textContent = u.id; role.setAttribute('data-en', u.en);
+    if(ph.getAttribute('data-user')==='budi') d.querySelector('.js-sw-tukang').setAttribute('aria-checked','true');
+    if(ph.classList.contains('dark')) d.querySelector('.js-sw-dark').setAttribute('aria-checked','true');
+    ph.appendChild(d);
+    me.addEventListener('click', function(){ d.classList.add('open'); });
+    d.addEventListener('click', function(e){ if(e.target===d || e.target.closest('.js-close')) d.classList.remove('open'); });
+    d.querySelector('.js-sw-tukang').addEventListener('click', function(){ this.setAttribute('aria-checked', this.getAttribute('aria-checked')==='true'?'false':'true'); });
+    d.querySelector('.js-sw-dark').addEventListener('click', function(){ var on = this.getAttribute('aria-checked')!=='true'; this.setAttribute('aria-checked', on); ph.classList.toggle('dark', on); });
+    if(ph.hasAttribute('data-open-drawer')) d.classList.add('open');
+  });
+
+  // Halloween (one state for the whole mockup)
+  var hwBtn = document.getElementById('hwToggle');
+  function setHw(on){
+    document.body.classList.toggle('hw-on', on);
+    hwBtn.setAttribute('aria-pressed', on); hwBtn.querySelector('span').textContent = 'Halloween: ' + (on?'ON':'OFF');
+    document.querySelectorAll('.js-sw-hw').forEach(function(s){ s.setAttribute('aria-checked', on); });
+    document.querySelectorAll('.logo-hw').forEach(function(l){ l.style.display = on?'block':'none'; });
+    document.querySelectorAll('.js-nohw-ic').forEach(function(l){ var art = l.parentNode.querySelector('.hw:not(.missing), .logo-hw'); l.style.display = (on && art) ? 'none' : 'grid'; });
+    if(on) document.querySelectorAll('.hw-web').forEach(function(w){ once(w,'sway',1500); });
+    document.querySelectorAll('.js-search').forEach(runSearch);
+  }
+  hwBtn.addEventListener('click', function(){ setHw(!document.body.classList.contains('hw-on')); });
+  document.addEventListener('click', function(e){ var s = e.target.closest('.js-sw-hw'); if(s) setHw(s.getAttribute('aria-checked')!=='true'); });
+
+  // Language: ONE toggle button, applies to every phone
+  function setLang(l){
+    lang = l; document.documentElement.lang = l;
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if(el.dataset.id === undefined) el.dataset.id = el.textContent;
+      el.textContent = l==='en' ? el.dataset.en : el.dataset.id;
+    });
+    document.querySelectorAll('.js-lang-label').forEach(function(s){ s.textContent = l.toUpperCase(); });
+  }
+  document.addEventListener('click', function(e){ if(e.target.closest('.js-lang')) setLang(lang==='id'?'en':'id'); });
+
+  // Cari Tukang: searching state (skeleton + cat eye pulse), choose one tukang
+  function runSearch(ph){ ph.classList.add('searching'); clearTimeout(ph._t); ph._t = setTimeout(function(){ ph.classList.remove('searching'); }, reduce?0:1400); }
+  document.querySelectorAll('.js-search').forEach(function(ph){
+    runSearch(ph);
+    ph.querySelector('.js-filters').addEventListener('click', function(e){
+      var c = e.target.closest('.chip'); if(!c) return;
+      this.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');}); c.classList.add('on'); runSearch(ph);
+    });
+    ph.querySelectorAll('.js-pick').forEach(function(b){
+      b.addEventListener('click', function(){
+        var was = b.classList.contains('on');
+        ph.querySelectorAll('.js-pick').forEach(function(x){ x.classList.remove('on'); x.textContent = lang==='en'?'Choose':'Pilih'; x.dataset.id='Pilih'; x.dataset.en='Choose'; });
+        if(!was){ b.classList.add('on'); b.dataset.id='✓ Dipilih'; b.dataset.en='✓ Chosen'; b.textContent = lang==='en'?b.dataset.en:b.dataset.id; }
+      });
+    });
+  });
+
+  // Generic single-choice groups
+  document.querySelectorAll('.js-radio').forEach(function(g){
+    g.addEventListener('click', function(e){
+      var o = e.target.closest('.js-opt'); if(!o) return;
+      g.querySelectorAll('.js-opt').forEach(function(x){ x.classList.remove('on'); if(x.classList.contains('card')) x.style.boxShadow=''; });
+      o.classList.add('on'); if(o.classList.contains('card')) o.style.boxShadow = '0 0 0 2px var(--p),var(--sh2)';
+    });
+  });
+
+  // Posting summary: AHSP tier -> locked price + deposit (25%, min 50k, max 1M); Harian/Borongan
+  document.querySelectorAll('.js-summary').forEach(function(ph){
+    ph.querySelectorAll('.js-tier').forEach(function(t){
+      t.addEventListener('click', function(){
+        ph.querySelectorAll('.js-tier').forEach(function(x){x.classList.remove('on');}); t.classList.add('on');
+        var p = +t.getAttribute('data-p'); var dep = Math.min(1000000, Math.max(50000, p*0.25));
+        ph.querySelector('.js-locked').textContent = rp(p); ph.querySelector('.js-locked2').textContent = rp(p);
+        ph.querySelector('.js-dep').textContent = rp(dep) + (p*0.25>1000000 ? (lang==='en'?' (max)':' (maks)') : '');
+      });
+    });
+    var seg = ph.querySelector('.js-sys');
+    seg.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
+      ph.querySelector('.js-borongan').hidden = b !== seg.lastElementChild;
+    });
+  });
+
+  // Pesanan: pay deposit (SIMULASI) -> toast + pumpkin grin
+  document.querySelectorAll('.js-order').forEach(function(ph){
+    var pay = ph.querySelector('.js-pay');
+    pay.addEventListener('click', function(){
+      pay.disabled = true; pay.dataset.id = '✓ Deposit dibayar'; pay.dataset.en = '✓ Deposit paid'; pay.textContent = lang==='en'?pay.dataset.en:pay.dataset.id;
+      ph.querySelectorAll('.js-steps > div')[1].classList.add('done');
+      var t = ph.querySelector('.js-toast'); t.classList.add('show');
+      if(document.body.classList.contains('hw-on')) once(ph.querySelector('.js-grin'),'grin',1000);
+      setTimeout(function(){ t.classList.remove('show'); }, 2600);
+    });
+  });
+
+  // Chat: send -> reply arrives, ghost peeks
+  document.querySelectorAll('.js-chat').forEach(function(ph){
+    var th = ph.querySelector('.js-thread');
+    function add(cls, id, en){
+      var b = document.createElement('div'); b.className = 'bubble ' + cls;
+      b.innerHTML = '<span data-en="'+en+'">'+(lang==='en'?en:id)+'</span><time>09.2'+th.children.length+'</time>';
+      b.firstChild.dataset.id = id; th.appendChild(b); th.scrollTop = th.scrollHeight;
+    }
+    ph.querySelector('.js-send').addEventListener('click', function(){
+      add('mine','Sampai Senin, Pak.','See you Monday.');
+      setTimeout(function(){
+        add('them','Siap, Bu!','Will do, Ma’am!');
+        if(document.body.classList.contains('hw-on')) once(ph.querySelector('.js-ghost'),'go',2500);
+      }, 900);
+    });
+  });
+
+  // Tukang feed: "Saya bisa" fills one of 5 slots per job; 10 per day
+  document.querySelectorAll('.js-feed').forEach(function(feed){
+    var day = 3;
+    feed.querySelectorAll('.js-job').forEach(function(job){
+      var b = job.querySelector('.js-can'); if(b.disabled) return;
+      b.addEventListener('click', function(){
+        var s = +job.getAttribute('data-slots');
+        if(b.classList.contains('on')){ s--; day--; b.classList.remove('on'); b.dataset.id='Saya bisa'; b.dataset.en='I can do it'; }
+        else { if(s>=5 || day>=10) return; s++; day++; b.classList.add('on'); b.dataset.id='✓ Terkirim'; b.dataset.en='✓ Sent'; }
+        b.textContent = lang==='en'?b.dataset.en:b.dataset.id;
+        job.setAttribute('data-slots', s); job.querySelector('.js-slots').textContent = s + '/5';
+        feed.querySelector('.js-day').textContent = day + '/10'; feed.querySelector('.js-daybar').style.width = (day*10) + '%';
+      });
+    });
+  });
+})();
 </script>
 </body>
 </html>
