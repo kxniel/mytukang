@@ -8,7 +8,9 @@ in STATUS.md under "Decisions locked".
   names, steering, specs, STATUS.md, README, commit messages, PR titles
   and descriptions.
 - The only Indonesian text allowed is end-user UI copy in
-  `lib/i18n/id.js` (and Indonesian proper names in seed data).
+  `lib/i18n/id.js`. Proper nouns (people, places, institutions such as
+  SKK, BPJS, SKB) and the language name "Bahasa Indonesia" are not
+  translated. Seed data holds i18n keys, not Indonesian text.
 - The app stays bilingual for end users (Bahasa Indonesia + English).
 - "tukang" is the one allowed loanword (domain term, product name).
 
@@ -38,7 +40,8 @@ in STATUS.md under "Decisions locked".
 - Never add real payment, SMS/OTP sending or KTP verification.
 
 ## Checks
-- `node --check <file>` on every changed `.js` file.
+- `node --check <file>` on every changed `.js`/`.mjs` file.
+- `node tests/smoke.mjs` (stubbed DOM; routes, toggles, key parity).
 - Open at 390px width, console must show no errors.
 - Test both themes and both languages. Keys in id.js and en.js must match.
 - Local server for testing: `python3 -m http.server`.

@@ -21,6 +21,7 @@ data/               Local seed data (ES modules)
   tukang.js  stores.js  prices.js  holidays.js
 .kiro/steering/     product, tech, structure, design
 .kiro/specs/        Specs (foundation)
+tests/smoke.mjs     Node smoke test (stubbed DOM): node tests/smoke.mjs
 STATUS.md           Done / Next / Decisions locked / Known bugs
 ```
 
