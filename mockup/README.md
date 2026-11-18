@@ -42,13 +42,13 @@ Median Rp140.000/day. Rate bands: Green 80–120% (95% = Rp133.000, 100% = Rp140
 | `assets/mytukang-*.svg` | Concept A logo (unchanged) | present |
 | `assets/icons/LICENSE-lucide.txt` | Lucide v1.75.0, ISC (icons inlined from `components/lucide.js`) | present |
 | `assets/halloween/cat-redeye.svg` | SVG Repo “Sitting Cat” + red eye, verbatim from the brief | present |
-| `assets/halloween/pumpkin-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17800.png | **missing — download blocked** |
-| `assets/halloween/ghost-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17811.png | **missing — download blocked** |
-| `assets/halloween/bat-filled.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17801.png | **missing — download blocked** |
-| `assets/halloween/cobweb-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17793.png | **missing — download blocked** |
-| `assets/halloween/moon-crescent-gold.svg` | https://www.svgrepo.com/show/370363/moon-waxing-crescent.svg, fill #000000 → #FACC15 | **missing — download blocked** |
-| `assets/photos/tukang-1.jpg`, `tukang-2.jpg` | Unsplash worker portraits (square, ≤100 KB) | **missing — download blocked** |
-| `assets/photos/job-1.jpg` (painting), `job-2.jpg` (tiling/kitchen) | Unsplash home-repair photos (≤100 KB) | **missing — download blocked** |
+| `assets/halloween/pumpkin-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17800.png | present |
+| `assets/halloween/ghost-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17811.png | present |
+| `assets/halloween/bat-filled.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17801.png | present |
+| `assets/halloween/cobweb-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17793.png | present |
+| `assets/halloween/moon-crescent-gold.svg` | https://www.svgrepo.com/show/370363/moon-waxing-crescent.svg, fill #000000 → #FACC15 | present |
+| `assets/photos/tukang-1.jpg`, `tukang-2.jpg` | Unsplash worker portraits (square, ≤100 KB) | present |
+| `assets/photos/job-1.jpg` (painting), `job-2.jpg` (tiling/kitchen) | Unsplash home-repair photos (≤100 KB) | present |
 
 The build sandbox had no external network, so the files marked missing could not be downloaded. The mockup already references them by these exact paths: drop a file in and it appears with no code change. Until then, avatars show initials on a gradient, job photos show a tinted tile with a Lucide icon, and a missing Halloween icon is hidden (the Halloween legend on the page marks it “File missing”). The browser console logs one “file not found” line per missing file; that is expected.
 
