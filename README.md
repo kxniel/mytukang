@@ -13,3 +13,5 @@ MyTukang is a technology company connecting homeowners and tukang. It is
 not a contractor, employer, materials store or bank. Demo only: no real
 payment, OTP or ID verification. Login is simulated: enter any Indonesian
 mobile number, then the demo code shown on screen (no SMS is sent).
+One account has two roles: switch between the homeowner and tukang
+profile with one tap on Profile. All names and numbers are fictional.
