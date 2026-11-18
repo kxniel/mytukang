@@ -281,6 +281,48 @@ body.hw-on .sheet{background:#0E0A1C}
 .plate .between+.between{margin-top:var(--s2)}
 .plate .price{font-size:17px}
 
+
+/* ---------- FEAT-002: photo-led remaining screens ---------- */
+.phone.onphoto:not(.scrolled) .hd .langbtn{background:rgba(255,255,255,.22);color:#FFFFFF}
+.phone.onphoto:not(.scrolled) .demo{box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.hero.sm{height:236px}
+.hero.tall{height:350px}
+.hero.flat{margin:0;flex:none;height:228px}
+.hero .ht.low{bottom:28px}
+.hero .sub{font-size:15px;font-weight:500;color:#FFFFFF}
+.hero .tag{position:absolute;top:104px;left:var(--s4);z-index:2}
+.big{font-family:var(--font-h);font-size:28px;line-height:1.2;font-weight:700}
+.btn.arrow{justify-content:space-between;padding:0 6px 0 var(--s5);height:56px;border-radius:var(--r-pill)}
+.btn.arrow .go{width:44px;height:44px;border-radius:50%;background:var(--on-p);color:var(--p);display:grid;place-items:center}
+.glass{display:flex;align-items:center;gap:var(--s3);width:100%;padding:var(--s3) var(--s4);border-radius:var(--r-card);background:rgba(255,255,255,.2);color:#FFFFFF;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.glass .progress{background:rgba(255,255,255,.3);margin-top:var(--s2)}
+.glass .progress i{background:#FFFFFF}
+.glass .price{color:#FFFFFF}
+.pk{position:relative;display:block;width:100%;height:124px;border-radius:var(--r-card-lg);overflow:hidden;text-align:left;color:#FFFFFF;box-shadow:var(--sh2);background:linear-gradient(135deg,#4C2E8F,#5B21B6)}
+.pk+.pk{margin-top:var(--s3)}
+.pk>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pk .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,5,16,.82) 0%,rgba(6,5,16,.35) 60%,rgba(6,5,16,.05) 100%)}
+.pk .tx{position:absolute;left:var(--s4);bottom:var(--s3);right:64px}
+.pk .tx p{color:#FFFFFF}
+.pk .sel{display:none;position:absolute;top:var(--s3);right:var(--s3);width:32px;height:32px;border-radius:50%;background:var(--p);color:var(--on-p);place-items:center}
+.pk.on{box-shadow:0 0 0 3px var(--p),var(--sh2)}
+.pk.on .sel{display:grid}
+.jobc{border-radius:var(--r-card-lg);overflow:hidden;background:var(--surface2);box-shadow:var(--sh2)}
+.jobc .ph{height:184px;border-radius:0}
+.jobc .ph.noimg{height:132px}
+.jobc .ph .i.big{width:56px;height:56px}
+.jobc .lv{position:absolute;top:var(--s3);left:var(--s3);z-index:2}
+.jobc .pr{position:absolute;right:var(--s3);bottom:var(--s3);z-index:2;background:rgba(6,5,16,.78);color:#FFFFFF;border-radius:var(--r-pill);padding:4px 12px;font-family:var(--font-h);font-weight:700;font-size:15px}
+.jobc .bd{padding:var(--s3) var(--s4) var(--s4)}
+.jobc .tonal{width:100%;margin-top:var(--s3)}
+.sheet .cover{position:relative;flex:none;height:168px;margin:-56px calc(var(--s4)*-1) 0;background:linear-gradient(135deg,#4C2E8F,#5B21B6);overflow:hidden}
+.sheet .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.sheet .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,16,.4),rgba(6,5,16,0) 40%)}
+.sheet .x{background:rgba(6,5,16,.5);color:#FFFFFF;z-index:3}
+.sheet .who{margin-top:-44px;position:relative;z-index:2}
+.sheet .who .av{box-shadow:0 0 0 3px var(--bg)}
+.sheet .who .grow{padding-top:40px}
+
 /* ---------- Halloween theme variant ---------- */
 .hw{position:absolute;display:none;pointer-events:none;user-select:none;z-index:5}
 body.hw-on .hw{display:block}
@@ -502,29 +544,32 @@ body.hw-on .brandtxt{display:none}
 
   <!-- 1 · Login -->
   <div><p class="cap">1 · <span>Login</span> — ID/EN · OTP SIMULASI</p>
-  <article class="phone" data-user="rina">
+  <article class="phone onphoto" data-user="rina">
     <div class="sb">9:41<span>5G · 100%</span></div>
-    <div class="hd" style="justify-content:flex-end">
-      <img class="hw hw-moon" style="left:16px;top:4px" src="assets/halloween/moon-crescent-gold.svg" alt="" onerror="this.classList.add('missing')">
-      <span class="demo" style="margin-right:auto;margin-left:0" data-hwhide>DEMO</span>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <img class="hw hw-moon" style="right:150px;top:4px;width:40px;height:40px" src="assets/halloween/moon-crescent-gold.svg" alt="" onerror="this.classList.add('missing')">
       <button class="langbtn js-lang" aria-label="Bahasa / Language"><svg class="i"><use href="#i-languages"/></svg><span class="js-lang-label">ID</span></button>
     </div>
-    <div class="scr stack" style="display:flex;flex-direction:column">
-      <div style="text-align:center;padding-top:8px;position:relative">
-        <img class="hw hw-pumpkin" style="position:relative;margin:0 auto 8px;width:80px;height:80px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')">
-        <div class="js-nohw-ic" style="width:112px;height:112px;margin:0 auto 16px;border-radius:32px;display:grid;place-items:center;background:radial-gradient(circle,var(--tint) 0%,transparent 70%)"><img src="assets/mytukang-icon.svg" alt="MyTukang" width="80" height="80" style="border-radius:20px;box-shadow:0 12px 28px rgba(91,33,182,.35)"></div>
-        <img class="logo-hw" src="assets/mytukang-logo-halloween.svg" alt="MyTukang Halloween" style="height:48px;margin:0 auto;display:none">
-        <p class="t2 brandtxt" style="color:var(--p)">MyTukang</p><h2 class="t1" style="margin-top:4px" data-en="Trusted tukang, fair price">Tukang terpercaya, harga wajar</h2>
+    <div class="scr stack">
+      <div class="hero tall">
+        <img src="assets/photos/tukang-2.jpg" alt="" onerror="this.remove()">
+        <div class="shade"></div>
+        <img class="hw hw-pumpkin" style="bottom:20px;right:16px;width:80px;height:80px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')">
+      </div>
+      <div>
+        <h2 class="big" data-en="Trusted tukang, fair price">Tukang terpercaya, harga wajar</h2>
+        <p class="meta" style="margin-top:8px" data-en="Sign in with your phone number. Locked price, safe deposit.">Masuk dengan nomor HP. Harga terkunci, deposit aman.</p>
       </div>
       <div class="list">
         <div class="field"><b>+62</b><span>812-3456-7890</span></div>
         <p class="sys" style="align-self:flex-start"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="SIMULATION — demo OTP code: 123456">SIMULASI — kode OTP demo: 123456</span></p>
         <div class="otp"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b></div>
-        <button class="btn" data-en="Sign in">Masuk</button>
+        <button class="btn arrow"><span data-en="Sign in">Masuk</span><span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span></button>
       </div>
-      <div class="grid3" style="grid-template-columns:1fr 1fr;margin-top:auto">
-        <button class="card" style="text-align:left"><span class="ic" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink)"><svg class="i"><use href="#i-user"/></svg></span><p class="t2" style="margin-top:8px" data-en="New user">Pengguna baru</p><p class="meta" data-en="Start fresh">Mulai dari nol</p></button>
-        <button class="card" style="text-align:left"><span class="ic" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink)"><svg class="i"><use href="#i-sparkles"/></svg></span><p class="t2" style="margin-top:8px" data-en="Try Beta">Coba Beta</p><p class="meta" data-en="Demo · Rina">Demo · Rina</p></button>
+      <div class="between" style="gap:8px">
+        <button class="tonal" style="flex:1"><svg class="i s20"><use href="#i-user"/></svg><span data-en="New user">Pengguna baru</span></button>
+        <button class="tonal" style="flex:1"><svg class="i s20"><use href="#i-sparkles"/></svg><span data-en="Try Beta">Coba Beta</span></button>
       </div>
     </div>
   </article></div>
@@ -542,20 +587,20 @@ body.hw-on .brandtxt{display:none}
         <div class="steps"><div class="done"><i></i><span data-en="Package">Paket</span></div><div><i></i><span data-en="Trade">Bidang</span></div><div><i></i><span data-en="Details">Detail</span></div><div><i></i><span data-en="Summary">Ringkasan</span></div></div>
         <h2 class="t1" style="margin-top:16px" data-en="Choose a package">Pilih Paket</h2>
       </div>
-      <div class="list js-radio">
-        <button class="card row js-opt" style="width:100%;text-align:left"><div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-house"/></svg></div><div class="grow"><p class="t2">Renovasi</p><p class="meta" data-en="One room · Survey">Satu ruang · Survei</p></div><svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg></button>
-        <button class="card row js-opt" style="width:100%;text-align:left"><div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"></div><div class="grow"><p class="t2">Finishing</p><p class="meta" data-en="Paint · Tiles">Cat · Keramik</p></div><svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg></button>
-        <button class="card row js-opt raised" style="width:100%;text-align:left;box-shadow:0 0 0 2px var(--p),var(--sh2)"><div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-wrench"/></svg></div><div class="grow"><p class="t2">Perbaikan</p><p class="meta" data-en="Quick · Small">Cepat · Kecil</p></div><span class="chk"><span class="ok"><svg class="i s16"><use href="#i-check"/></svg></span></span></button>
+      <div class="js-radio">
+        <button class="pk js-opt"><img src="assets/photos/job-3.jpg" alt="" onerror="this.remove()"><div class="shade"></div><span class="sel"><svg class="i s20"><use href="#i-check"/></svg></span><div class="tx"><p class="t2">Renovasi</p><p class="meta" data-en="One room · Survey" style="color:#FFFFFF">Satu ruang · Survei</p></div></button>
+        <button class="pk js-opt"><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"><div class="shade"></div><span class="sel"><svg class="i s20"><use href="#i-check"/></svg></span><div class="tx"><p class="t2">Finishing</p><p class="meta" data-en="Paint · Tiles" style="color:#FFFFFF">Cat · Keramik</p></div></button>
+        <button class="pk js-opt on"><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"><div class="shade"></div><span class="sel"><svg class="i s20"><use href="#i-check"/></svg></span><div class="tx"><p class="t2">Perbaikan</p><p class="meta" data-en="Quick · Small" style="color:#FFFFFF">Cepat · Kecil</p></div></button>
       </div>
       <div>
         <h3 class="t2" style="margin-bottom:12px" data-en="Trade">Bidang</h3>
-        <div class="grid3 cats js-radio">
-          <button class="cat js-opt on"><span class="ic"><svg class="i"><use href="#i-paint-roller"/></svg></span><span data-en="Paint">Cat</span></button>
-          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-grid-2x2"/></svg></span><span data-en="Tiles">Keramik</span></button>
-          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-brick-wall"/></svg></span><span data-en="Masonry">Batu</span></button>
-          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-hammer"/></svg></span><span data-en="Wood">Kayu</span></button>
-          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-panel-top"/></svg></span><span data-en="Ceiling">Plafon</span></button>
-          <button class="cat js-opt"><span class="ic"><svg class="i"><use href="#i-wrench"/></svg></span><span data-en="Handyman">Serabutan</span></button>
+        <div class="tiles js-radio">
+          <button class="tile js-opt on"><svg class="i"><use href="#i-paint-roller"/></svg><span data-en="Paint">Cat</span></button>
+          <button class="tile js-opt"><svg class="i"><use href="#i-grid-2x2"/></svg><span data-en="Tiles">Keramik</span></button>
+          <button class="tile js-opt"><svg class="i"><use href="#i-brick-wall"/></svg><span data-en="Masonry">Batu</span></button>
+          <button class="tile js-opt"><svg class="i"><use href="#i-hammer"/></svg><span data-en="Wood">Kayu</span></button>
+          <button class="tile js-opt"><svg class="i"><use href="#i-panel-top"/></svg><span data-en="Ceiling">Plafon</span></button>
+          <button class="tile js-opt"><svg class="i"><use href="#i-wrench"/></svg><span data-en="Handyman">Serabutan</span></button>
         </div>
       </div>
       <div class="cta"><button class="btn" data-en="Continue">Lanjut</button></div>
@@ -564,16 +609,17 @@ body.hw-on .brandtxt{display:none}
 
   <!-- 4 · Posting Summary -->
   <div><p class="cap">4 · <span>Ringkasan Posting</span> — AHSP 3 tiers · locked price</p>
-  <article class="phone js-summary" data-nav="owner" data-active="0" data-user="rina">
+  <article class="phone onphoto js-summary" data-nav="owner" data-active="0" data-user="rina">
     <div class="sb">9:41<span>5G · 100%</span></div>
     <div class="hd">
       <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
       <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
     </div>
     <div class="scr stack">
-      <div>
-        <h2 class="t1" data-en="Summary">Ringkasan</h2>
-        <p class="meta" data-en="Repaint bedroom · 24 m²">Cat ulang kamar · 24 m²</p>
+      <div class="hero sm">
+        <img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()">
+        <div class="shade"></div>
+        <div class="ht low"><span class="chip xs on"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Locked price">Harga terkunci</span></span><h2 data-en="Summary">Ringkasan</h2><p class="sub" data-en="Repaint bedroom · 24 m²">Cat ulang kamar · 24 m²</p></div>
       </div>
       <div>
         <h3 class="t2" style="margin-bottom:12px" data-en="Materials (AHSP)">Bahan (AHSP)</h3>
@@ -604,7 +650,7 @@ body.hw-on .brandtxt{display:none}
 
   <!-- 6 · Pesanan -->
   <div><p class="cap">6 · <span>Pesanan</span> — Scope of Work gate · escrow SIMULASI</p>
-  <article class="phone js-order" data-nav="owner" data-active="2" data-user="rina">
+  <article class="phone onphoto js-order" data-nav="owner" data-active="2" data-user="rina">
     <div class="sb">9:41<span>5G · 100%</span></div>
     <div class="hd">
       <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
@@ -612,17 +658,19 @@ body.hw-on .brandtxt{display:none}
       <img class="hw hw-bat" style="top:4px;right:110px" src="assets/halloween/bat-filled.png" alt="" onerror="this.classList.add('missing')">
     </div>
     <div class="scr stack">
+      <div class="hero sm">
+        <img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()">
+        <div class="shade"></div>
+        <img class="hw hw-web" style="top:44px;left:0;z-index:6" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
+        <div class="ht low"><span class="chip xs on">#1042</span><h2 data-en="Kitchen renovation">Renovasi Dapur</h2><p class="sub"><span data-en="Standard · 3 days">Standar · 3 hari</span> · Rp3.100.000</p></div>
+        <span class="av s56" style="position:absolute;right:16px;bottom:28px;box-shadow:0 0 0 3px #FFFFFF">BS<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()"></span>
+      </div>
       <div class="between">
         <h2 class="t1" data-en="Orders">Pesanan</h2>
         <div class="seg" style="width:184px"><button class="on" data-en="Active">Aktif</button><button data-en="Done">Selesai</button></div>
       </div>
-      <div class="card flush raised">
-        <img class="hw hw-web" style="top:-6px;left:-6px;z-index:6" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
-        <div class="ph" style="height:96px"><svg class="i"><use href="#i-grid-2x2"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"><span class="chip xs on" style="position:absolute;top:12px;right:12px">#1042</span></div>
-        <div style="padding:16px">
-          <div class="between"><div><p class="t2" data-en="Kitchen renovation">Renovasi Dapur</p><p class="meta" data-en="Standard · 3 days">Standar · 3 hari</p></div><p class="price">Rp3.100.000</p></div>
-          <div class="steps js-steps" style="margin-top:16px"><div class="done"><i></i><span>Scope</span></div><div><i></i><span>Deposit</span></div><div><i></i><span data-en="Work">Kerja</span></div><div><i></i><span data-en="Done">Selesai</span></div></div>
-        </div>
+      <div class="card">
+        <div class="steps js-steps"><div class="done"><i></i><span>Scope</span></div><div><i></i><span>Deposit</span></div><div><i></i><span data-en="Work">Kerja</span></div><div><i></i><span data-en="Done">Selesai</span></div></div>
       </div>
       <div class="card">
         <div class="between" style="margin-bottom:8px"><h3 class="t2">Scope of Work</h3><span class="band g"><svg class="i s16"><use href="#i-check"/></svg><span data-en="Approved 2/2">Disetujui 2/2</span></span></div>
@@ -649,19 +697,18 @@ body.hw-on .brandtxt{display:none}
 
   <!-- 7 · Chat BETA -->
   <div><p class="cap">7 · <span>Chat BETA</span> — numbers hidden until deposit</p>
-  <article class="phone js-chat" data-nav="owner" data-active="3" data-user="rina">
+  <article class="phone onphoto js-chat" data-nav="owner" data-active="3" data-user="rina">
     <div class="sb">9:41<span>5G · 100%</span></div>
     <div class="hd">
       <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
       <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
     </div>
-    <div style="padding:0 16px 12px;flex:none">
-      <div class="card row">
-        <span class="av">BS<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()"></span>
-        <div class="grow"><p class="t2 row" style="gap:6px">Budi Santoso <span class="chip xs">BETA</span></p><p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Number hidden">Nomor tersembunyi</span></p></div>
-      </div>
+    <div class="hero flat">
+      <img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()">
+      <div class="shade"></div>
+      <div class="ht low"><span class="chip xs on">BETA</span><h2>Budi Santoso</h2><p class="sub row" style="gap:4px"><svg class="i s16"><use href="#i-lock"/></svg><span data-en="Number hidden">Nomor tersembunyi</span></p></div>
     </div>
-    <div class="scr js-thread" style="display:flex;flex-direction:column;gap:12px;padding-top:4px">
+    <div class="scr js-thread" style="display:flex;flex-direction:column;gap:12px;padding-top:16px">
       <span class="sys"><svg class="i s16"><use href="#i-shield-check"/></svg><span data-en="Number shows after deposit">Nomor tampil setelah deposit</span></span>
       <div class="bubble them"><span data-en="Ready, Ma’am. Starting Monday.">Siap, Bu. Senin mulai.</span><time>09.12</time></div>
       <div class="bubble mine"><span data-en="OK. Bringing your own tools?">Oke. Bawa alat sendiri?</span><time>09.14</time></div>
@@ -676,44 +723,45 @@ body.hw-on .brandtxt{display:none}
 
   <!-- 8 · Beranda tukang -->
   <div><p class="cap">8 · <span>Beranda Tukang</span> — job feed · “Saya bisa”</p>
-  <article class="phone" data-nav="tukang" data-active="0" data-user="budi">
+  <article class="phone onphoto" data-nav="tukang" data-active="0" data-user="budi">
     <div class="sb">9:41<span>5G · 100%</span></div>
     <div class="hd">
       <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
       <button class="av s40 me js-me" aria-label="Akun">B<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()"></button>
     </div>
     <div class="scr stack js-feed">
-      <div class="between">
-        <div><h2 class="t1" data-en="Jobs near you">Pekerjaan di dekatmu</h2><p class="meta" data-en="Tukang mode · 5 km">Mode Tukang · 5 km</p></div>
+      <div class="hero sm" style="height:288px">
+        <img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()">
+        <div class="shade"></div>
+        <div class="ht low">
+          <h2 data-en="Jobs near you">Pekerjaan di dekatmu</h2>
+          <div class="glass"><span class="grow"><span class="t2" style="color:#FFFFFF" data-en="“I can” today">“Saya bisa” hari ini</span><span class="progress" style="display:block"><i class="js-daybar" style="width:30%"></i></span></span><span class="price js-day">3/10</span></div>
+        </div>
       </div>
-      <div class="card row">
-        <span class="ic" style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink);flex:none"><svg class="i"><use href="#i-zap"/></svg></span>
-        <div class="grow"><p class="t2" data-en="“I can” today">“Saya bisa” hari ini</p><div class="progress" style="margin-top:8px"><i class="js-daybar" style="width:30%"></i></div></div>
-        <p class="price js-day">3/10</p>
-      </div>
+      <div class="between"><p class="meta" data-en="Tukang mode · 5 km">Mode Tukang · 5 km</p><span class="chip xs"><svg class="i s16"><use href="#i-user"/></svg><span data-en="Kenek 65–85%">Kenek 65–85%</span></span></div>
       <div class="list">
-        <div class="card flush js-job" data-slots="3">
-          <div class="ph" style="height:96px"><svg class="i"><use href="#i-grid-2x2"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"><span class="chip xs on" style="position:absolute;top:12px;left:12px" data-en="Medium">Sedang</span></div>
-          <div style="padding:16px">
-            <div class="between"><p class="t2" data-en="Kitchen renovation">Renovasi Dapur</p><p class="price">Rp3.100.000</p></div>
+        <div class="jobc js-job" data-slots="3">
+          <div class="ph"><svg class="i big"><use href="#i-grid-2x2"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"><span class="chip xs on lv" data-en="Medium">Sedang</span><span class="pr">Rp3.100.000</span></div>
+          <div class="bd">
+            <p class="t2" data-en="Kitchen renovation">Renovasi Dapur</p>
             <p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg>2 km · <span data-en="3 days">3 hari</span> · <span class="js-slots">3/5</span> tukang</p>
-            <button class="tonal js-can" style="width:100%;margin-top:12px" data-en="I can do it">Saya bisa</button>
+            <button class="tonal js-can" data-en="I can do it">Saya bisa</button>
           </div>
         </div>
-        <div class="card flush js-job" data-slots="2">
-          <div class="ph" style="height:96px"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"><span class="chip xs on" style="position:absolute;top:12px;left:12px" data-en="Medium">Sedang</span></div>
-          <div style="padding:16px">
-            <div class="between"><p class="t2" data-en="Repaint bedroom">Cat ulang kamar</p><p class="price">Rp1.400.000</p></div>
+        <div class="jobc js-job" data-slots="2">
+          <div class="ph"><svg class="i big"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"><span class="chip xs on lv" data-en="Medium">Sedang</span><span class="pr">Rp1.400.000</span></div>
+          <div class="bd">
+            <p class="t2" data-en="Repaint bedroom">Cat ulang kamar</p>
             <p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg>4 km · <span data-en="2 days">2 hari</span> · <span class="js-slots">2/5</span> tukang</p>
-            <button class="tonal js-can" style="width:100%;margin-top:12px" data-en="I can do it">Saya bisa</button>
+            <button class="tonal js-can" data-en="I can do it">Saya bisa</button>
           </div>
         </div>
-        <div class="card flush js-job" data-slots="5">
-          <div class="ph" style="height:96px"><svg class="i"><use href="#i-droplets"/></svg><span class="chip xs on" style="position:absolute;top:12px;left:12px" data-en="Light">Ringan</span></div>
-          <div style="padding:16px">
-            <div class="between"><p class="t2" data-en="Fix leaking roof">Perbaiki atap bocor</p><p class="price">Rp700.000</p></div>
+        <div class="jobc js-job" data-slots="5">
+          <div class="ph noimg"><svg class="i big"><use href="#i-droplets"/></svg><span class="chip xs on lv" data-en="Light">Ringan</span><span class="pr">Rp700.000</span></div>
+          <div class="bd">
+            <p class="t2" data-en="Fix leaking roof">Perbaiki atap bocor</p>
             <p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg>1 km · <span data-en="1 day">1 hari</span> · <span class="js-slots">5/5</span> tukang</p>
-            <button class="tonal js-can" style="width:100%;margin-top:12px" disabled data-en="Full · 5/5">Penuh · 5/5</button>
+            <button class="tonal js-can" disabled data-en="Full · 5/5">Penuh · 5/5</button>
           </div>
         </div>
       </div>
@@ -728,38 +776,49 @@ body.hw-on .brandtxt{display:none}
 
   <!-- 9 · Beranda dark -->
   <div><p class="cap">9 · <span>Beranda Dark</span> — #060510 · #1A1033 surface</p>
-  <article class="phone dark" data-nav="owner" data-active="0" data-user="rina">
+  <article class="phone onphoto dark" data-nav="owner" data-active="0" data-user="rina">
     <div class="sb">9:41<span>5G · 100%</span></div>
     <div class="hd">
       <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
-      <img class="hw hw-moon" style="top:4px;right:72px" src="assets/halloween/moon-crescent-gold.svg" alt="" onerror="this.classList.add('missing')">
       <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+      <img class="hw hw-moon" style="top:4px;right:72px" src="assets/halloween/moon-crescent-gold.svg" alt="" onerror="this.classList.add('missing')">
     </div>
     <div class="scr stack">
-      <div><h2 class="t1" data-en="Good evening, Rina">Selamat malam, Rina</h2><p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg><span>Babakan Ciparay, Bandung</span></p></div>
-      <div class="search" role="search"><svg class="i"><use href="#i-search"/></svg><span class="ph-t" data-en="Paint, tiles, ceiling…">Cat, keramik, plafon…</span><span class="go"><svg class="i s20"><use href="#i-chevron-right"/></svg></span></div>
-      <div class="card raised lg24" style="background:linear-gradient(135deg,var(--surface) 0%,var(--tint) 100%)">
-        <img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
-        <div class="row" style="align-items:flex-start"><div class="grow"><h3 class="t2" data-en="Something broken?">Ada yang rusak?</h3><p class="meta" data-en="Fair price, locked">Harga wajar, terkunci</p></div><span class="chip xs on"><svg class="i s16"><use href="#i-shield-check"/></svg><span>Escrow</span></span></div>
-        <button class="btn" style="margin-top:16px"><svg class="i s20"><use href="#i-plus"/></svg><span data-en="Post a job">Posting Paket</span></button>
-      </div>
-      <div>
-        <div class="sect-h"><h3 class="t2" data-en="What needs fixing?">Mau perbaiki apa?</h3></div>
-        <div class="grid3 cats">
-          <button class="cat"><span class="ic"><svg class="i"><use href="#i-paint-roller"/></svg></span><span data-en="Paint">Cat</span></button>
-          <button class="cat"><span class="ic"><svg class="i"><use href="#i-grid-2x2"/></svg></span><span data-en="Tiles">Keramik</span></button>
-          <button class="cat"><span class="ic"><svg class="i"><use href="#i-brick-wall"/></svg></span><span data-en="Masonry">Batu</span></button>
-          <button class="cat"><span class="ic"><svg class="i"><use href="#i-hammer"/></svg></span><span data-en="Wood">Kayu</span></button>
-          <button class="cat"><span class="ic"><svg class="i"><use href="#i-panel-top"/></svg></span><span data-en="Ceiling">Plafon</span></button>
-          <button class="cat"><span class="ic"><svg class="i"><use href="#i-wrench"/></svg></span><span data-en="Handyman">Serabutan</span></button>
+      <div class="hero">
+        <img src="assets/photos/hero-1.jpg" alt="" onerror="this.remove()">
+        <div class="shade"></div>
+        <div class="ht">
+          <h2 style="max-width:330px;font-size:24px" data-en="Good evening, Rina">Selamat malam, Rina</h2><p class="sub row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg><span>Babakan Ciparay, Bandung</span></p>
+          <button class="btn"><svg class="i s20"><use href="#i-plus"/></svg><span data-en="Post a job">Posting Paket</span></button>
         </div>
       </div>
+      <div class="search ovl" role="search"><svg class="i"><use href="#i-search"/></svg><span class="ph-t" data-en="Paint, tiles, ceiling…">Cat, keramik, plafon…</span><span class="go"><svg class="i s20"><use href="#i-chevron-right"/></svg></span></div>
+
       <div>
-        <div class="sect-h"><h3 class="t2" data-en="Active order">Pesanan aktif</h3><span class="link" data-en="All">Semua</span></div>
-        <div class="card row">
-          <div class="ph" style="width:64px;height:64px;border-radius:12px;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-grid-2x2"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"></div>
-          <div class="grow"><p class="t2 ell" data-en="Kitchen renovation">Renovasi Dapur</p><p class="meta ell" data-en="Budi · Awaiting deposit">Budi · Menunggu deposit</p><div class="progress" style="margin-top:8px"><i style="width:35%"></i></div></div>
-          <svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg>
+        <div class="sect-h"><h3 class="t1" data-en="Categories">Kategori</h3><span class="link" data-en="View all">Lihat semua</span></div>
+        <div class="tiles">
+          <button class="tile on"><svg class="i"><use href="#i-paint-roller"/></svg><span data-en="Paint">Cat</span></button>
+          <button class="tile"><svg class="i"><use href="#i-grid-2x2"/></svg><span data-en="Tiles">Keramik</span></button>
+          <button class="tile"><svg class="i"><use href="#i-brick-wall"/></svg><span data-en="Masonry">Batu</span></button>
+          <button class="tile"><svg class="i"><use href="#i-hammer"/></svg><span data-en="Wood">Kayu</span></button>
+          <button class="tile"><svg class="i"><use href="#i-panel-top"/></svg><span data-en="Ceiling">Plafon</span></button>
+          <button class="tile"><svg class="i"><use href="#i-wrench"/></svg><span data-en="Handyman">Serabutan</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sect-h"><h3 class="t1" data-en="Recommended">Rekomendasi</h3><span class="link" data-en="View all">Lihat semua</span></div>
+        <div class="rec"><img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
+          <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"></div>
+          <div class="bd"><p class="t2 ell" data-en="Bedroom Wall Paint">Cat Dinding Kamar</p><p class="meta ell"><span data-en="By">Oleh</span> Budi Santoso</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b>4,9</b></span><p class="price">Rp133.000<span class="meta" data-en="/day">/hari</span></p></div>
+        </div>
+        <div class="rec">
+          <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"></div>
+          <div class="bd"><p class="t2 ell" data-en="Kitchen Renovation">Renovasi Dapur</p><p class="meta ell"><span data-en="By">Oleh</span> Agus Wijaya</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b>4,7</b></span><p class="price">Rp109.200<span class="meta" data-en="/day">/hari</span></p></div>
+        </div>
+        <div class="rec">
+          <div class="ph"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-3.jpg" alt="" onerror="this.remove()"></div>
+          <div class="bd"><p class="t2 ell" data-en="Living Room Renovation">Renovasi Ruang Tamu</p><p class="meta ell"><span data-en="By">Oleh</span> Dewi Lestari</p><span class="stars"><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><svg class="star"><use href="#i-star"/></svg><b>5,0</b></span><p class="price">Rp210.000<span class="meta" data-en="/day">/hari</span></p></div>
         </div>
       </div>
     </div>
@@ -767,16 +826,26 @@ body.hw-on .brandtxt{display:none}
 
   <!-- 10 · Akun drawer -->
   <div><p class="cap">10 · <span>Akun</span> — drawer from the avatar</p>
-  <article class="phone" data-nav="owner" data-active="0" data-user="rina" data-open-drawer>
+  <article class="phone onphoto" data-nav="tukang" data-active="0" data-user="budi" data-open-drawer>
     <div class="sb">9:41<span>5G · 100%</span></div>
     <div class="hd">
       <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
-      <button class="av s40 me a4 js-me" aria-label="Akun">R</button>
+      <button class="av s40 me js-me" aria-label="Akun">B<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()"></button>
     </div>
     <div class="scr stack">
-      <div><h2 class="t1" data-en="Hi, Rina">Halo, Rina</h2><p class="meta">Babakan Ciparay, Bandung</p></div>
-      <div class="search"><svg class="i"><use href="#i-search"/></svg><span class="ph-t" data-en="Paint, tiles, ceiling…">Cat, keramik, plafon…</span></div>
-      <div class="card raised lg24" style="background:linear-gradient(135deg,var(--surface) 0%,var(--tint) 100%)"><h3 class="t2" data-en="Something broken?">Ada yang rusak?</h3><p class="meta" data-en="Fair price, locked">Harga wajar, terkunci</p><button class="btn" style="margin-top:16px" data-en="Post a job">Posting Paket</button></div>
+      <div class="hero sm">
+        <img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()">
+        <div class="shade"></div>
+        <div class="ht low"><h2 data-en="Jobs near you">Pekerjaan di dekatmu</h2></div>
+      </div>
+        <div class="jobc js-job" data-slots="3">
+          <div class="ph"><svg class="i big"><use href="#i-grid-2x2"/></svg><img src="assets/photos/job-2.jpg" alt="" onerror="this.remove()"><span class="chip xs on lv" data-en="Medium">Sedang</span><span class="pr">Rp3.100.000</span></div>
+          <div class="bd">
+            <p class="t2" data-en="Kitchen renovation">Renovasi Dapur</p>
+            <p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg>2 km · <span data-en="3 days">3 hari</span> · <span class="js-slots">3/5</span> tukang</p>
+            <button class="tonal js-can" data-en="I can do it">Saya bisa</button>
+          </div>
+        </div>
     </div>
   </article></div>
   </div>
@@ -832,7 +901,8 @@ body.hw-on .brandtxt{display:none}
   <div class="drawer" role="dialog" aria-label="Akun">
     <div class="sheet">
       <button class="x js-close" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
-      <div class="row">
+      <div class="cover js-cover"><img src="assets/photos/job-3.jpg" alt="" onerror="this.remove()"></div>
+      <div class="row who">
         <span class="av s64 a4 js-dav">R</span>
         <div class="grow"><p class="t2 js-dname">Rina Wijaya</p><p class="meta js-drole" data-en="Homeowner · Bandung">Pemilik rumah · Bandung</p></div>
       </div>
@@ -902,6 +972,7 @@ body.hw-on .brandtxt{display:none}
     var u = USERS[ph.getAttribute('data-user')] || USERS.rina;
     var av = d.querySelector('.js-dav'); av.textContent = u.i; av.className = 'av s64 js-dav ' + u.c;
     if(u.img){ var im = document.createElement('img'); im.src = u.img; im.alt = ''; im.onerror = function(){ im.remove(); }; av.appendChild(im); }
+    d.querySelector('.js-cover img').src = u.img || 'assets/photos/job-3.jpg';
     d.querySelector('.js-dname').textContent = u.n;
     var role = d.querySelector('.js-drole'); role.textContent = u.id; role.setAttribute('data-en', u.en);
     if(ph.getAttribute('data-user')==='budi') d.querySelector('.js-sw-tukang').setAttribute('aria-checked','true');
