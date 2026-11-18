@@ -2,7 +2,9 @@
 
 Mobile-first web app, "Gojek untuk tukang". Homeowners find daily freelance
 builders. One account, two roles: homeowner (pemilik rumah) and tukang.
-Language: Bahasa Indonesia only. This is a DEMO.
+Languages: Bahasa Indonesia (default) and English, switchable in the
+header and saved locally. Display: light and dark mode, also switchable.
+Both are required for every feature. This is a DEMO.
 
 ## Platform role (must stay true in all copy)
 - MyTukang is a technology company that connects homeowners and tukang.

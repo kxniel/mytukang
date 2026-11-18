@@ -23,3 +23,11 @@ MyTukang demo.
 ## Acceptance
 - Shell opens at 390px width with no console errors.
 - `node --check` passes on every changed JS file.
+
+## Added requirements (from Kaniel, mandatory from P0)
+9. Two display modes, light and dark: CSS variable tokens for both,
+   header toggle, choice saved in localStorage.
+10. Two languages, Bahasa Indonesia and English: translation files from
+    the start, header toggle, choice saved in localStorage. All UI text
+    exists in both languages.
+11. design.md defines colour tokens for both themes.

@@ -1,20 +1,21 @@
 import { getRole, setRole } from "../lib/store.js";
+import { t } from "../lib/i18n.js";
 
-export const title = "Profil";
+export const titleKey = "nav.profil";
 
 export const render = () => {
   const role = getRole();
-  const btn = (id, label) =>
-    `<button type="button" data-role="${id}"${role === id ? ' aria-pressed="true"' : ' aria-pressed="false"'}>${label}</button>`;
-  return `<h1>Profil</h1>
+  const btn = (id, key) =>
+    `<button type="button" data-role="${id}" aria-pressed="${role === id}">${t(key)}</button>`;
+  return `<h1>${t("profile.title")}</h1>
 <div class="card">
-<h2>Peran akun <span class="tag">SIMULASI</span></h2>
-<p class="muted">Satu akun, dua peran. Peran ini hanya contoh di perangkat Anda.</p>
-<div class="seg">${btn("pemilik", "Pemilik rumah")}${btn("tukang", "Tukang")}</div>
+<h2>${t("profile.roleTitle")} <span class="tag">${t("sim")}</span></h2>
+<p class="muted">${t("profile.roleText")}</p>
+<div class="seg">${btn("pemilik", "profile.roleOwner")}${btn("tukang", "profile.roleTukang")}</div>
 </div>
 <div class="card">
-<h2>Tentang MyTukang</h2>
-<p class="muted">MyTukang adalah perusahaan teknologi yang mempertemukan pemilik rumah dan tukang. MyTukang bukan kontraktor, bukan pemberi kerja, bukan toko material, dan bukan bank. Tukang adalah mitra mandiri.</p>
+<h2>${t("profile.aboutTitle")}</h2>
+<p class="muted">${t("profile.aboutText")}</p>
 </div>`;
 };
 
