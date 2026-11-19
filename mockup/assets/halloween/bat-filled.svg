@@ -1,25 +1,12 @@
-<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Three bats flying">
-  <!-- MyTukang original drawing, own Irasutoya-inspired kawaii style. 72 grid, flat fills, one hue per character
-       (opacity tiers for depth), 2-unit #C4B5FD outline with round caps and joins on every shape. Bats: one bat drawn once and placed at scale .95 / .7 / .52, climbing to the right; stroke width = 2 / scale so every outline is 2 grid units. Body #3B2E5E, gold eyes. -->
-  <defs>
-    <path id="w" d="M5,-2C8.5,-11 17.5,-12.5 22.5,-5.5Q21.5,1.5 17.5,1Q15.5,6 11,3.5Q8.5,7.5 5.5,4Z M-5,-2C-8.5,-11 -17.5,-12.5 -22.5,-5.5Q-21.5,1.5 -17.5,1Q-15.5,6 -11,3.5Q-8.5,7.5 -5.5,4Z"/>
-    <path id="b" d="M-4.6,-4.3L-4.2,-9.3L-1.2,-6.3C-.4,-6.5 .4,-6.5 1.2,-6.3L4.2,-9.3L4.6,-4.3C6,-3 6.8,-1.2 6.8,1C6.8,5 3.8,7.8 0,7.8S-6.8,5 -6.8,1C-6.8,-1.2 -6,-3 -4.6,-4.3Z"/>
-  </defs>
-  <g fill="#3B2E5E" stroke="#C4B5FD" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="translate(25,50) rotate(-8) scale(0.95)" stroke-width="2.11">
-      <use href="#w" xlink:href="#w"/><use href="#b" xlink:href="#b"/>
-      <g fill="#FDE047" stroke="none"><circle cx="-2.6" cy="0" r="1.9"/><circle cx="2.6" cy="0" r="1.9"/></g>
-      <g fill="#2A1B3D" stroke="none"><circle cx="-2.5" cy=".3" r=".95"/><circle cx="2.5" cy=".3" r=".95"/></g>
-    </g>
-    <g transform="translate(47,29) rotate(-12) scale(0.7)" stroke-width="2.86">
-      <use href="#w" xlink:href="#w"/><use href="#b" xlink:href="#b"/>
-      <g fill="#FDE047" stroke="none"><circle cx="-2.6" cy="0" r="1.9"/><circle cx="2.6" cy="0" r="1.9"/></g>
-      <g fill="#2A1B3D" stroke="none"><circle cx="-2.5" cy=".3" r=".95"/><circle cx="2.5" cy=".3" r=".95"/></g>
-    </g>
-    <g transform="translate(58,12.5) rotate(-16) scale(0.52)" stroke-width="3.85">
-      <use href="#w" xlink:href="#w"/><use href="#b" xlink:href="#b"/>
-      <g fill="#FDE047" stroke="none"><circle cx="-2.6" cy="0" r="1.9"/><circle cx="2.6" cy="0" r="1.9"/></g>
-      <g fill="#2A1B3D" stroke="none"><circle cx="-2.5" cy=".3" r=".95"/><circle cx="2.5" cy=".3" r=".95"/></g>
-    </g>
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three bats flying">
+  <!-- MyTukang Halloween character, owner's standard (standard-reference/ghost-standard.png): one bold silhouette,
+       minimal features, flat fill, no outline, 72 grid. Bats: one bat silhouette (small body with two ears, wide wings with a mountain-shaped
+       top edge and three scallops below) placed three times at scale 0.9 / 0.68 / 0.5, climbing to the right.
+       Solid #B39DFC, no eyes, no detail. -->
+  <defs><path id="bat" d="M0,-5L2,-5L3.6,-10.6L5.6,-4.6C9,-8 12.5,-11 16,-10.6C19.5,-10.2 23,-7.2 25.5,-3Q20.6,-1.6 20,3.6Q16.8,-0.6 13.4,4.2Q9.8,0.6 6.6,5.6C6,9.6 3,11.6 0,11.6C-3,11.6 -6,9.6 -6.6,5.6Q-9.8,0.6 -13.4,4.2Q-16.8,-0.6 -20,3.6Q-20.6,-1.6 -25.5,-3C-23,-7.2 -19.5,-10.2 -16,-10.6C-12.5,-11 -9,-8 -5.6,-4.6L-3.6,-10.6L-2,-5Z"/></defs>
+  <g fill="#B39DFC">
+    <use href="#bat" transform="translate(27,50.5) rotate(-8) scale(0.9)"/>
+    <use href="#bat" transform="translate(48,29.5) rotate(-13) scale(0.68)"/>
+    <use href="#bat" transform="translate(58,12.5) rotate(-18) scale(0.5)"/>
   </g>
 </svg>

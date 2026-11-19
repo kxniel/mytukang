@@ -90,7 +90,7 @@ ${THEMES.map(themeSection).join("")}
 <p>Measured with lib/contrast.js (WCAG 2.x), rounded down. Value step = primary on body. Light glows cannot reach 3:1 on #F97316: white caps at 2.80:1.</p>
 <table><tr><th>Theme</th><th>Mode</th><th>Primary</th><th>Body</th><th>Step</th><th>Posting tile, plus</th><th>Glow on primary</th></tr>${tokenRows}</table>
 <h2>The 6 Halloween characters (one SVG family)</h2>
-<p>All 6 characters are original MyTukang drawings in our own Irasutoya-inspired style (kawaii), drawn on the 72 grid. Shown at 48px and at their placement size, on the Halloween background.</p>
+<p>All 6 characters follow the owner&#39;s standard: one bold silhouette each, minimal features, drawn on the 72 grid. Shown at 48px and at their placement size, on the Halloween background.</p>
 <div class="h"><div class="chars">${CHARACTERS.map(([f]) => `<figure>${img("../halloween/" + f, 48)}</figure>`).join("")}<small>48px</small></div>
 <div class="chars">${CHARACTERS.map(([f, name, where, size]) => `<figure>${img("../halloween/" + f, size, name)}<figcaption><b>${name}</b><br>${where}<br>${size}px</figcaption></figure>`).join("")}</div></div>
 <h2>Logo (Concept A "Atap M", master files)</h2>
