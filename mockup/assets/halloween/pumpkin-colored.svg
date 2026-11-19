@@ -1,0 +1,16 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Jack-o'-lantern">
+  <!-- MyTukang Halloween character, owner's standard (standard-reference/ghost-standard.png): one bold silhouette,
+       minimal features, flat fill, no outline, 72 grid. Pumpkin: wide lobed body (union of 5 lobes) in #FB923C, soft creases in #F97316,
+       green #4ADE80 stem; carved face in dark brown #2A1206: two triangle eyes and one jagged grin. -->
+  <path fill="#4ADE80" d="M33.2,22.5C33.4,17 34.6,12.6 37.4,8.6C38.6,8 40.6,8.8 41.2,10C39.2,13.4 38.6,17.6 39,22.5Z"/>
+  <path fill="#FB923C" d="M3,45a10,16.5 0 1 0 20,0a10,16.5 0 1 0 -20,0ZM12.5,43.5a11,19.5 0 1 0 22,0a11,19.5 0 1 0 -22,0ZM23.5,42.5a12.5,21.5 0 1 0 25,0a12.5,21.5 0 1 0 -25,0ZM37.5,43.5a11,19.5 0 1 0 22,0a11,19.5 0 1 0 -22,0ZM49,45a10,16.5 0 1 0 20,0a10,16.5 0 1 0 -20,0Z"/>
+  <g fill="none" stroke="#F97316" stroke-width="2.4" stroke-linecap="round">
+    <path d="M26.5,25.5C21.5,33 21.5,53 26.5,60.5"/>
+    <path d="M45.5,25.5C50.5,33 50.5,53 45.5,60.5"/>
+  </g>
+  <g fill="#2A1206" transform="rotate(-3 36 44)">
+    <path d="M24.5,39L29.3,30.6L34,39Z"/>
+    <path d="M38.5,39L43.2,30.6L48,39Z"/>
+    <path d="M22.5,44.5L27.5,47.2L31,44.2L34.5,47.6L38,44.2L41.5,47.6L45,44.2L49.5,44.5C48.2,51.5 43,55.6 36,55.6S23.8,51.5 22.5,44.5Z"/>
+  </g>
+</svg>

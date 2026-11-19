@@ -1,6 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
-<svg width="800px" height="800px" viewBox="0 0 75.99 75.99" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" enable-background="new 0 0 75.99 75.99" xml:space="preserve">
-	<path fill="#FACC15" fill-opacity="1" stroke-width="0.2" stroke-linejoin="round" d="M 37.9953,15.8314C 37.3753,15.8314 36.7614,15.8568 36.1544,15.9067C 43.8675,20.2486 49.0772,28.5135 49.0772,37.9952C 49.0772,47.477 43.8675,55.7419 36.1543,60.0838C 36.7614,60.1337 37.3753,60.1591 37.9953,60.1591C 50.236,60.1591 60.1591,50.236 60.1591,37.9953C 60.1591,25.7545 50.236,15.8314 37.9953,15.8314 Z "/>
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gold crescent moon">
+  <!-- MyTukang Halloween character, owner's standard (standard-reference/ghost-standard.png): one bold silhouette,
+       minimal features, flat fill, no outline, 72 grid. Moon: one chunky crescent (circle r28 cut by r23) with round tips, gold #FACC15, no face. -->
+  <path fill="#FACC15" d="M11.8,47.61A28,28 0 1 0 44.55,9.4A1.58,1.58 0 0 0 44.49,12.57A23,23 0 0 1 14.92,47.07A1.58,1.58 0 0 0 11.8,47.61Z"/>
 </svg>

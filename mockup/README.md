@@ -13,7 +13,7 @@ Open `mockup/index.html` directly in a browser. Self-contained vanilla HTML/CSS/
 - Header: logo + DEMO badge left, ONE avatar right (opens the Akun drawer). No hamburger.
 - Language: ONE ID/EN toggle button that switches every phone.
 - Sticky action bar (amount + one primary button) on Posting Paket, Ringkasan and Pesanan.
-- Halloween is a theme variant: murky violet/orange background, orange nav indicator, large icons from the six asset files, eight function-tied animations, all off under `prefers-reduced-motion`.
+- Halloween is a theme variant: murky violet/orange background, orange nav indicator, the six Halloween characters (one drawn SVG family in `assets/halloween/`) at 40–80 px, eight function-tied animations, all off under `prefers-reduced-motion`.
 - Design rules written to `.kiro/steering/design.md`.
 
 ## Screens (390 × 844)
@@ -39,18 +39,15 @@ Median Rp140.000/day. Rate bands: Green 80–120% (95% = Rp133.000, 100% = Rp140
 
 | File | Source | Status |
 |---|---|---|
-| `assets/mytukang-*.svg` | Concept A logo (unchanged) | present |
+| `assets/mytukang-icon.svg`, `mytukang-logo-light.svg`, `mytukang-logo-dark.svg`, `mytukang-logo-halloween.svg` | Concept A "Atap M" logo, 4 master files (unchanged) | present |
+| `assets/icons/` | Icon set v3 "Bold Hierarchical" (revision): 183 SVGs. 147 generated (3 themes Violet, Navy, High Contrast x 49: 13 + 5 outline light, 13 + 5 outline dark, 13 Halloween), 18 role templates in `src/`, 18 Phase 1 sketches. Built by `build-icons.mjs` from `icon-tokens.mjs`; see `assets/icons/SYSTEM.md` | present |
+| `assets/icons/preview.html`, `preview-mandiri.html` | Review page (relative references) and the same page fully inlined as data URIs (opens alone); built by `build-preview.mjs` | present |
 | `assets/icons/LICENSE-lucide.txt` | Lucide v1.75.0, ISC (icons inlined from `components/lucide.js`) | present |
-| `assets/halloween/cat-redeye.svg` | SVG Repo “Sitting Cat” + red eye, verbatim from the brief | present |
-| `assets/halloween/pumpkin-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17800.png | present |
-| `assets/halloween/ghost-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17811.png | present |
-| `assets/halloween/bat-filled.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17801.png | present |
-| `assets/halloween/cobweb-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17793.png | present |
-| `assets/halloween/moon-crescent-gold.svg` | https://www.svgrepo.com/show/370363/moon-waxing-crescent.svg, fill #000000 → #FACC15 | present |
+| `assets/halloween/pumpkin-colored.svg`, `ghost-colored.svg`, `cat-redeye.svg`, `bat-filled.svg`, `cobweb-colored.svg`, `moon-crescent-gold.svg` | Six Halloween characters drawn in-repo as one SVG family (64 grid, flat fills, one hue in opacity tiers, palette #F97316 / #C4B5FD / #FACC15 / #EF4444). Replace the earlier Illust Center PNGs and SVG Repo files, which are deleted | present |
 | `assets/photos/tukang-1.jpg`, `tukang-2.jpg` | Unsplash worker portraits (square, ≤100 KB) | present |
 | `assets/photos/job-1.jpg` (painting), `job-2.jpg` (tiling/kitchen) | Unsplash home-repair photos (≤100 KB) | present |
 
-The build sandbox had no external network, so the files marked missing could not be downloaded. The mockup already references them by these exact paths: drop a file in and it appears with no code change. Until then, avatars show initials on a gradient, job photos show a tinted tile with a Lucide icon, and a missing Halloween icon is hidden (the Halloween legend on the page marks it “File missing”). The browser console logs one “file not found” line per missing file; that is expected.
+The build sandbox had no external network, so the files marked missing could not be downloaded. The mockup already references them by these exact paths: drop a file in and it appears with no code change. Until then, avatars show initials on a gradient, job photos show a tinted tile with a Lucide icon, and a missing Halloween character is hidden (the Halloween legend on the page marks it “File missing”). The browser console logs one “file not found” line per missing file; that is expected.
 
 ## References
 
