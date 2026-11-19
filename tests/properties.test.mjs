@@ -174,7 +174,8 @@ test("Property 2 (guided-posting): estimateJob invariants", () => {
     const e = estimateJob(job, answersFor(job));
     assert.ok(Number.isInteger(e.days) && e.days >= 1);
     assert.ok(e.units > 0 && e.personDays > 0);
-    assert.ok(["light", "medium", "heavy"].includes(e.workClass));
+    // The class now comes only from lib/work-class/ (spec work-class G1); the estimate keeps its scale.
+    assert.ok(["small", "medium", "large"].includes(e.scale) && !("workClass" in e));
     assert.ok([1, 2, 3].includes(e.team) && [1, 2, 3].includes(e.suggestedTeam));
     for (const k of ["materialsLow", "materialsMid", "materialsHigh", "wageLow", "wageMid", "wageHigh", "totalLow", "totalMid", "totalHigh"]) assert.ok(Number.isInteger(e[k]) && e[k] >= 0, k);
     assert.ok(e.materialsLow <= e.materialsMid && e.materialsMid <= e.materialsHigh);
