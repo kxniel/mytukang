@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mth-pesanan-title">
+  <title id="mth-pesanan-title">Orders (Halloween)</title>
+  <!-- MyTukang icons v2, Halloween variant: same shapes, pumpkin primary + violet secondary, for #0B0716 surfaces. URL fragment: #muted. -->
+  <style>.mth-p{fill:var(--mth-icon-primary,#F97316)}.mth-s{fill:var(--mth-icon-secondary,#8B5CF6)}#muted:target~.mth-i .mth-p{fill:#9CA3AF}#muted:target~.mth-i .mth-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mth-pesanan-p">
+      <rect x="8.5" y="2" width="7" height="4.8" rx="2"/>
+      <path d="M8.82 13.68L11.82 16.68A1.3 1.3 0 0 1 9.98 18.52L6.98 15.52A1.3 1.3 0 0 1 8.82 13.68Z"/>
+      <path d="M9.98 16.68L15.38 11.28A1.3 1.3 0 0 1 17.22 13.12L11.82 18.52A1.3 1.3 0 0 1 9.98 16.68Z"/>
+    </g>
+    <mask id="mth-pesanan-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mth-pesanan-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="muted"/>
+  <g class="mth-i">
+    <g class="mth-s" mask="url(#mth-pesanan-cut)">
+      <rect x="3.5" y="4.5" width="17" height="17.5" rx="3.5"/>
+    </g>
+    <use class="mth-p" href="#mth-pesanan-p"/>
+  </g>
+</svg>

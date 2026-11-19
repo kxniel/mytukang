@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mth-batu-title">
+  <title id="mth-batu-title">Masonry (Halloween)</title>
+  <!-- MyTukang icons v2, Halloween variant: same shapes, pumpkin primary + violet secondary, for #0B0716 surfaces. URL fragment: #muted. -->
+  <style>.mth-p{fill:var(--mth-icon-primary,#F97316)}.mth-s{fill:var(--mth-icon-secondary,#8B5CF6)}#muted:target~.mth-i .mth-p{fill:#9CA3AF}#muted:target~.mth-i .mth-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mth-batu-p">
+      <rect x="2" y="3" width="9.25" height="5" rx="1.5"/>
+      <rect x="7" y="9.5" width="10" height="5" rx="1.5"/>
+      <rect x="12.75" y="16" width="9.25" height="5" rx="1.5"/>
+    </g>
+    <mask id="mth-batu-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mth-batu-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="muted"/>
+  <g class="mth-i">
+    <g class="mth-s" mask="url(#mth-batu-cut)">
+      <rect x="12.75" y="3" width="9.25" height="5" rx="1.5"/>
+      <rect x="2" y="9.5" width="3.5" height="5" rx="1.5"/>
+      <rect x="18.5" y="9.5" width="3.5" height="5" rx="1.5"/>
+      <rect x="2" y="16" width="9.25" height="5" rx="1.5"/>
+    </g>
+    <use class="mth-p" href="#mth-batu-p"/>
+  </g>
+</svg>

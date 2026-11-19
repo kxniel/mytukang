@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mt-akun-title">
+  <title id="mt-akun-title">Account</title>
+  <!-- MyTukang icons v2: solid duotone, 24 grid. Default colours are for light surfaces. URL fragments: #dark, #muted, #muted-dark. -->
+  <style>.mt-p{fill:var(--mt-icon-primary,#5B21B6)}.mt-s{fill:var(--mt-icon-secondary,#8B5CF6)}#dark:target~.mt-i .mt-p{fill:#C4B5FD}#dark:target~.mt-i .mt-s{fill:#8B5CF6}#muted:target~.mt-i .mt-p{fill:#4B5563}#muted:target~.mt-i .mt-s{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-p{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mt-akun-p">
+      <circle cx="12" cy="7.2" r="4.4"/>
+    </g>
+    <mask id="mt-akun-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mt-akun-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="dark"/><g id="muted"/><g id="muted-dark"/>
+  <g class="mt-i">
+    <g class="mt-s" mask="url(#mt-akun-cut)">
+      <path d="M3.8 19.3C3.8 15.4 7.5 13 12 13C16.5 13 20.2 15.4 20.2 19.3V19.7Q20.2 21.5 18.4 21.5H5.6Q3.8 21.5 3.8 19.7Z"/>
+    </g>
+    <use class="mt-p" href="#mt-akun-p"/>
+  </g>
+</svg>

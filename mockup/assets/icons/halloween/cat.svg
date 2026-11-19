@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mth-cat-title">
+  <title id="mth-cat-title">Painting (Halloween)</title>
+  <!-- MyTukang icons v2, Halloween variant: same shapes, pumpkin primary + violet secondary, for #0B0716 surfaces. URL fragment: #muted. -->
+  <style>.mth-p{fill:var(--mth-icon-primary,#F97316)}.mth-s{fill:var(--mth-icon-secondary,#8B5CF6)}#muted:target~.mth-i .mth-p{fill:#9CA3AF}#muted:target~.mth-i .mth-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mth-cat-p">
+      <rect x="2" y="2.5" width="16.3" height="7" rx="3"/>
+      <path d="M4.6 8H7.6V12A1.5 1.5 0 0 1 4.6 12Z"/>
+    </g>
+    <mask id="mth-cat-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mth-cat-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="muted"/>
+  <g class="mth-i">
+    <g class="mth-s" mask="url(#mth-cat-cut)">
+      <rect x="19.8" y="4" width="2.2" height="9.2" rx="1.1"/>
+      <rect x="10.9" y="11" width="11.1" height="2.2" rx="1.1"/>
+      <rect x="10.9" y="11" width="2.2" height="6" rx="1.1"/>
+      <rect x="9.4" y="15.6" width="5.2" height="6.4" rx="2.6"/>
+    </g>
+    <use class="mth-p" href="#mth-cat-p"/>
+  </g>
+</svg>

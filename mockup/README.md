@@ -41,6 +41,7 @@ Median Rp140.000/day. Rate bands: Green 80–120% (95% = Rp133.000, 100% = Rp140
 |---|---|---|
 | `assets/mytukang-*.svg` | Concept A logo (unchanged) | present |
 | `assets/icons/LICENSE-lucide.txt` | Lucide v1.75.0, ISC (icons inlined from `components/lucide.js`) | present |
+| `assets/icons/*.svg`, `assets/icons/halloween/*.svg` | MyTukang icons v2 (solid duotone), drawn for this project. Rules in `assets/icons/SYSTEM.md`, preview in `assets/icons/preview.html`. Not yet wired into the mockup screens. | present |
 | `assets/halloween/cat-redeye.svg` | SVG Repo “Sitting Cat” + red eye, verbatim from the brief | present |
 | `assets/halloween/pumpkin-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17800.png | present |
 | `assets/halloween/ghost-colored.png` | https://illustcenter.com/wp-content/uploads/2024/08/rdesign_17811.png | present |

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mth-permintaan-title">
+  <title id="mth-permintaan-title">Requests (Halloween)</title>
+  <!-- MyTukang icons v2, Halloween variant: same shapes, pumpkin primary + violet secondary, for #0B0716 surfaces. URL fragment: #muted. -->
+  <style>.mth-p{fill:var(--mth-icon-primary,#F97316)}.mth-s{fill:var(--mth-icon-secondary,#8B5CF6)}#muted:target~.mth-i .mth-p{fill:#9CA3AF}#muted:target~.mth-i .mth-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mth-permintaan-p">
+      <path d="M6 10A6 6 0 0 1 18 10V14.1L20.1 16.7Q20.9 18.5 19 18.5H5Q3.1 18.5 3.9 16.7L6 14.1Z"/>
+      <circle cx="12" cy="3.7" r="1.7"/>
+    </g>
+    <mask id="mth-permintaan-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mth-permintaan-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="muted"/>
+  <g class="mth-i">
+    <g class="mth-s" mask="url(#mth-permintaan-cut)">
+      <rect x="9.2" y="17" width="5.6" height="5" rx="2.5"/>
+    </g>
+    <use class="mth-p" href="#mth-permintaan-p"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mth-beranda-title">
+  <title id="mth-beranda-title">Home (Halloween)</title>
+  <!-- MyTukang icons v2, Halloween variant: same shapes, pumpkin primary + violet secondary, for #0B0716 surfaces. URL fragment: #muted. -->
+  <style>.mth-p{fill:var(--mth-icon-primary,#F97316)}.mth-s{fill:var(--mth-icon-secondary,#8B5CF6)}#muted:target~.mth-i .mth-p{fill:#9CA3AF}#muted:target~.mth-i .mth-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mth-beranda-p">
+      <path d="M10.8 3Q12 1.6 13.2 3L16.2 7Q16.5 7.4 17 7.6L21.9 9.6Q23 10.1 22.7 11Q22.4 12 21.3 12H2.7Q1.6 12 1.3 11Q1 10.1 2.1 9.6L7 7.6Q7.5 7.4 7.8 7Z"/>
+      <path d="M10 21.5V19A2 2 0 0 1 14 19V21.5Z"/>
+    </g>
+    <mask id="mth-beranda-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mth-beranda-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="muted"/>
+  <g class="mth-i">
+    <g class="mth-s" mask="url(#mth-beranda-cut)">
+      <path d="M4.5 10H19.5V19A2.5 2.5 0 0 1 17 21.5H7A2.5 2.5 0 0 1 4.5 19Z"/>
+    </g>
+    <use class="mth-p" href="#mth-beranda-p"/>
+  </g>
+</svg>

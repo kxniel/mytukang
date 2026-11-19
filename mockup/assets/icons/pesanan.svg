@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mt-pesanan-title">
+  <title id="mt-pesanan-title">Orders</title>
+  <!-- MyTukang icons v2: solid duotone, 24 grid. Default colours are for light surfaces. URL fragments: #dark, #muted, #muted-dark. -->
+  <style>.mt-p{fill:var(--mt-icon-primary,#5B21B6)}.mt-s{fill:var(--mt-icon-secondary,#8B5CF6)}#dark:target~.mt-i .mt-p{fill:#C4B5FD}#dark:target~.mt-i .mt-s{fill:#8B5CF6}#muted:target~.mt-i .mt-p{fill:#4B5563}#muted:target~.mt-i .mt-s{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-p{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mt-pesanan-p">
+      <rect x="8.5" y="2" width="7" height="4.8" rx="2"/>
+      <path d="M8.82 13.68L11.82 16.68A1.3 1.3 0 0 1 9.98 18.52L6.98 15.52A1.3 1.3 0 0 1 8.82 13.68Z"/>
+      <path d="M9.98 16.68L15.38 11.28A1.3 1.3 0 0 1 17.22 13.12L11.82 18.52A1.3 1.3 0 0 1 9.98 16.68Z"/>
+    </g>
+    <mask id="mt-pesanan-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mt-pesanan-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="dark"/><g id="muted"/><g id="muted-dark"/>
+  <g class="mt-i">
+    <g class="mt-s" mask="url(#mt-pesanan-cut)">
+      <rect x="3.5" y="4.5" width="17" height="17.5" rx="3.5"/>
+    </g>
+    <use class="mt-p" href="#mt-pesanan-p"/>
+  </g>
+</svg>

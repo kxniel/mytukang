@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mt-keramik-title">
+  <title id="mt-keramik-title">Tiling</title>
+  <!-- MyTukang icons v2: solid duotone, 24 grid. Default colours are for light surfaces. URL fragments: #dark, #muted, #muted-dark. -->
+  <style>.mt-p{fill:var(--mt-icon-primary,#5B21B6)}.mt-s{fill:var(--mt-icon-secondary,#8B5CF6)}#dark:target~.mt-i .mt-p{fill:#C4B5FD}#dark:target~.mt-i .mt-s{fill:#8B5CF6}#muted:target~.mt-i .mt-p{fill:#4B5563}#muted:target~.mt-i .mt-s{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-p{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mt-keramik-p">
+      <rect x="-4.3" y="-4.3" width="8.6" height="8.6" rx="2" transform="translate(17.1 6.9) rotate(-14)"/>
+    </g>
+    <mask id="mt-keramik-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mt-keramik-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="dark"/><g id="muted"/><g id="muted-dark"/>
+  <g class="mt-i">
+    <g class="mt-s" mask="url(#mt-keramik-cut)">
+      <rect x="2" y="2" width="9.25" height="9.25" rx="2"/>
+      <rect x="2" y="12.75" width="9.25" height="9.25" rx="2"/>
+      <rect x="12.75" y="12.75" width="9.25" height="9.25" rx="2"/>
+    </g>
+    <use class="mt-p" href="#mt-keramik-p"/>
+  </g>
+</svg>

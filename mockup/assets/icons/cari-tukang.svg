@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mt-cari-tukang-title">
+  <title id="mt-cari-tukang-title">Find Tukang</title>
+  <!-- MyTukang icons v2: solid duotone, 24 grid. Default colours are for light surfaces. URL fragments: #dark, #muted, #muted-dark. -->
+  <style>.mt-p{fill:var(--mt-icon-primary,#5B21B6)}.mt-s{fill:var(--mt-icon-secondary,#8B5CF6)}#dark:target~.mt-i .mt-p{fill:#C4B5FD}#dark:target~.mt-i .mt-s{fill:#8B5CF6}#muted:target~.mt-i .mt-p{fill:#4B5563}#muted:target~.mt-i .mt-s{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-p{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mt-cari-tukang-p">
+      <path fill-rule="evenodd" d="M2.5 10.5A8 8 0 1 1 18.5 10.5A8 8 0 1 1 2.5 10.5ZM5 10.5A5.5 5.5 0 1 1 16 10.5A5.5 5.5 0 1 1 5 10.5Z"/>
+      <path d="M16.74 14.06L21.54 18.86A1.9 1.9 0 0 1 18.86 21.54L14.06 16.74A1.9 1.9 0 0 1 16.74 14.06Z"/>
+    </g>
+    <mask id="mt-cari-tukang-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mt-cari-tukang-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="dark"/><g id="muted"/><g id="muted-dark"/>
+  <g class="mt-i">
+    <g class="mt-s" mask="url(#mt-cari-tukang-cut)">
+      <circle cx="10.5" cy="10.5" r="5.5"/>
+    </g>
+    <use class="mt-p" href="#mt-cari-tukang-p"/>
+  </g>
+</svg>

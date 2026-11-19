@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mt-batu-title">
+  <title id="mt-batu-title">Masonry</title>
+  <!-- MyTukang icons v2: solid duotone, 24 grid. Default colours are for light surfaces. URL fragments: #dark, #muted, #muted-dark. -->
+  <style>.mt-p{fill:var(--mt-icon-primary,#5B21B6)}.mt-s{fill:var(--mt-icon-secondary,#8B5CF6)}#dark:target~.mt-i .mt-p{fill:#C4B5FD}#dark:target~.mt-i .mt-s{fill:#8B5CF6}#muted:target~.mt-i .mt-p{fill:#4B5563}#muted:target~.mt-i .mt-s{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-p{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mt-batu-p">
+      <rect x="2" y="3" width="9.25" height="5" rx="1.5"/>
+      <rect x="7" y="9.5" width="10" height="5" rx="1.5"/>
+      <rect x="12.75" y="16" width="9.25" height="5" rx="1.5"/>
+    </g>
+    <mask id="mt-batu-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mt-batu-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="dark"/><g id="muted"/><g id="muted-dark"/>
+  <g class="mt-i">
+    <g class="mt-s" mask="url(#mt-batu-cut)">
+      <rect x="12.75" y="3" width="9.25" height="5" rx="1.5"/>
+      <rect x="2" y="9.5" width="3.5" height="5" rx="1.5"/>
+      <rect x="18.5" y="9.5" width="3.5" height="5" rx="1.5"/>
+      <rect x="2" y="16" width="9.25" height="5" rx="1.5"/>
+    </g>
+    <use class="mt-p" href="#mt-batu-p"/>
+  </g>
+</svg>

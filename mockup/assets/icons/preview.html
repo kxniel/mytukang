@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyTukang icons v2 - preview</title>
+<!-- Static preview of the v2 icon package. Opens offline from the file system; every image is a local file. -->
+<style>
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;src:url("../../../fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:500;src:url("../../../fonts/inter-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:700;src:url("../../../fonts/inter-latin-700-normal.woff2") format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;font:500 15px/1.5 Inter,system-ui,sans-serif;color:#111827;background:#FFFFFF}
+h1,h2,h3,b{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;font-weight:700}
+h1{font-size:28px;margin:0 0 4px} h2{font-size:22px;margin:0 0 4px} h3{font-size:17px;margin:16px 0 8px}
+p{margin:0 0 12px;color:#374151}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px}
+section{padding:32px 0;border-top:1px solid #EDE9FE}
+.panel{border-radius:20px;padding:24px;margin-top:16px}
+.light{background:#FFFFFF;box-shadow:0 8px 24px rgba(91,33,182,.12)}
+.dark{background:#060510;color:#F9FAFB} .dark p,.dark figcaption span{color:#9CA3AF}
+.halloween{background:radial-gradient(120% 80% at 10% 0%,rgba(91,33,182,.35),transparent 60%),radial-gradient(90% 70% at 100% 100%,rgba(249,115,22,.18),transparent 60%),#0B0716;color:#F9FAFB}
+.halloween p,.halloween figcaption span{color:#9CA3AF}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+figcaption{font:700 13px/1.3 Inter,sans-serif} figcaption span{display:block;font-weight:500;font-size:12px;color:#4B5563}
+.strip{display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:12px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px} .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.char{background:#1A1033;border-radius:16px;padding:20px;min-height:180px;justify-content:center}
+.char.glow .cbox{background:radial-gradient(circle,rgba(249,115,22,.45),rgba(249,115,22,0) 70%);border-radius:50%}
+.char.web{background:#EDE9FE;color:#111827} .char.web figcaption span{color:#4B5563}
+/* The PNG and moon files carry about 40% transparent padding; the box is the visible character size. */
+.cbox{position:relative;display:block} .cbox img{position:absolute;object-fit:contain}
+.cbox img.pad{width:180%;height:180%;left:-40%;top:-40%} .cbox img.tight{width:100%;height:100%;left:0;top:0}
+.phones{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;margin-top:16px}
+.phone{position:relative;width:390px;height:560px;border-radius:32px;padding:16px;overflow:hidden;box-shadow:0 8px 24px rgba(17,24,39,.18)}
+.phone.light{background:#FFFFFF;color:#111827}
+.ph-h{display:flex;align-items:center;gap:8px;height:48px} .logo{font-size:20px;color:#5B21B6;margin-right:auto}
+.dark .logo{color:#A78BFA} .halloween .logo{color:#F97316}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#EDE9FE}
+.dark .avatar,.halloween .avatar{background:#2A1B4E}
+.bat{position:absolute;left:150px;top:6px} .moon{margin-right:4px}
+.cap{font-size:12px;margin:8px 0 12px;color:#4B5563} .dark .cap,.halloween .cap{color:#9CA3AF}
+.post{display:flex;gap:16px;align-items:center;padding:16px;border-radius:20px;background:linear-gradient(135deg,#F5F0FF,#EDE9FE);box-shadow:0 8px 24px rgba(91,33,182,.12)}
+.dark .post,.halloween .post{background:linear-gradient(135deg,#1A1033,#2A1B4E);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.post b{display:block;font-size:17px} .post span{font-size:13px;color:#4B5563} .dark .post span,.halloween .post span{color:#D1D5DB}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;margin-top:24px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:8px;font:700 15px/1.3 Inter,sans-serif}
+.tile{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:#F5F0FF;box-shadow:0 4px 16px rgba(91,33,182,.08)}
+.dark .tile,.halloween .tile{background:#1A1033;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+/* Floating pill bottom nav: glass container, solid icons */
+.fnav{position:absolute;left:12px;right:12px;bottom:16px;height:72px;border-radius:999px;display:flex;justify-content:space-around;align-items:center;padding:0 8px;
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 8px 24px rgba(91,33,182,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+.dark .fnav{background:rgba(34,21,68,.78);box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.halloween .fnav{background:rgba(26,16,51,.82);box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(249,115,22,.18)}
+.tab{position:relative;flex:1;min-width:48px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#4B5563;font:500 12px/1.2 Inter,sans-serif}
+.dark .tab,.halloween .tab{color:#9CA3AF}
+.pill{width:56px;height:32px;border-radius:999px;display:grid;place-items:center}
+.tab.on{color:#5B21B6;font-weight:700} .tab.on .pill{background:#EDE9FE}
+.dark .tab.on{color:#A78BFA} .dark .tab.on .pill{background:#2A1B4E}
+.halloween .tab.on{color:#FDBA74} .halloween .tab.on .pill{background:#2A1B4E}
+.tab i{display:block;width:16px;height:3px;border-radius:2px;margin-top:2px}
+.tab.on i{background:#5B21B6} .dark .tab.on i{background:#A78BFA} .halloween .tab.on i{background:#F97316}
+code{font:500 13px ui-monospace,monospace;background:#F5F0FF;padding:1px 6px;border-radius:6px}
+.dark code,.halloween code{background:#2A1B4E}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MyTukang icons v2: Solid Duotone</h1>
+  <p>One system for all 13 icons: filled shapes on a 24-unit grid, two tones of one hue, a 1.5-unit cut between the tones, and rounded corners. No outlines, no gradients, no glass inside the icon. Rules: <code>SYSTEM.md</code>.</p>
+
+  <section>
+    <h2>Part 1: Standard icons</h2>
+    <p>Categories (first six) and actions / navigation. Default file = light surfaces; <code>#dark</code> for dark surfaces; <code>#muted</code> / <code>#muted-dark</code> for inactive tabs.</p>
+    <div class="panel light">
+      <h3>48px, light (#FFFFFF)</h3>
+    <div class="grid s48">
+      <figure><img src="batu.svg" width="48" height="48" alt=""><figcaption>Masonry<span>batu.svg</span></figcaption></figure>
+      <figure><img src="kayu.svg" width="48" height="48" alt=""><figcaption>Carpentry<span>kayu.svg</span></figcaption></figure>
+      <figure><img src="cat.svg" width="48" height="48" alt=""><figcaption>Painting<span>cat.svg</span></figcaption></figure>
+      <figure><img src="keramik.svg" width="48" height="48" alt=""><figcaption>Tiling<span>keramik.svg</span></figcaption></figure>
+      <figure><img src="plafon.svg" width="48" height="48" alt=""><figcaption>Ceiling<span>plafon.svg</span></figcaption></figure>
+      <figure><img src="serabutan.svg" width="48" height="48" alt=""><figcaption>Handyman<span>serabutan.svg</span></figcaption></figure>
+      <figure><img src="beranda.svg" width="48" height="48" alt=""><figcaption>Home<span>beranda.svg</span></figcaption></figure>
+      <figure><img src="cari-tukang.svg" width="48" height="48" alt=""><figcaption>Find Tukang<span>cari-tukang.svg</span></figcaption></figure>
+      <figure><img src="posting.svg" width="48" height="48" alt=""><figcaption>Post a job<span>posting.svg</span></figcaption></figure>
+      <figure><img src="pesanan.svg" width="48" height="48" alt=""><figcaption>Orders<span>pesanan.svg</span></figcaption></figure>
+      <figure><img src="akun.svg" width="48" height="48" alt=""><figcaption>Account<span>akun.svg</span></figcaption></figure>
+      <figure><img src="chat.svg" width="48" height="48" alt=""><figcaption>Chat<span>chat.svg</span></figcaption></figure>
+      <figure><img src="permintaan.svg" width="48" height="48" alt=""><figcaption>Requests<span>permintaan.svg</span></figcaption></figure>
+    </div>
+      <h3>24px, light: active, then muted</h3>
+    <div class="strip"><img src="batu.svg" width="24" height="24" alt="Masonry"><img src="kayu.svg" width="24" height="24" alt="Carpentry"><img src="cat.svg" width="24" height="24" alt="Painting"><img src="keramik.svg" width="24" height="24" alt="Tiling"><img src="plafon.svg" width="24" height="24" alt="Ceiling"><img src="serabutan.svg" width="24" height="24" alt="Handyman"><img src="beranda.svg" width="24" height="24" alt="Home"><img src="cari-tukang.svg" width="24" height="24" alt="Find Tukang"><img src="posting.svg" width="24" height="24" alt="Post a job"><img src="pesanan.svg" width="24" height="24" alt="Orders"><img src="akun.svg" width="24" height="24" alt="Account"><img src="chat.svg" width="24" height="24" alt="Chat"><img src="permintaan.svg" width="24" height="24" alt="Requests"></div>
+    <div class="strip"><img src="batu.svg#muted" width="24" height="24" alt="Masonry"><img src="kayu.svg#muted" width="24" height="24" alt="Carpentry"><img src="cat.svg#muted" width="24" height="24" alt="Painting"><img src="keramik.svg#muted" width="24" height="24" alt="Tiling"><img src="plafon.svg#muted" width="24" height="24" alt="Ceiling"><img src="serabutan.svg#muted" width="24" height="24" alt="Handyman"><img src="beranda.svg#muted" width="24" height="24" alt="Home"><img src="cari-tukang.svg#muted" width="24" height="24" alt="Find Tukang"><img src="posting.svg#muted" width="24" height="24" alt="Post a job"><img src="pesanan.svg#muted" width="24" height="24" alt="Orders"><img src="akun.svg#muted" width="24" height="24" alt="Account"><img src="chat.svg#muted" width="24" height="24" alt="Chat"><img src="permintaan.svg#muted" width="24" height="24" alt="Requests"></div>
+    </div>
+    <div class="panel dark">
+      <h3>48px, dark (#060510)</h3>
+    <div class="grid s48">
+      <figure><img src="batu.svg#dark" width="48" height="48" alt=""><figcaption>Masonry<span>batu.svg</span></figcaption></figure>
+      <figure><img src="kayu.svg#dark" width="48" height="48" alt=""><figcaption>Carpentry<span>kayu.svg</span></figcaption></figure>
+      <figure><img src="cat.svg#dark" width="48" height="48" alt=""><figcaption>Painting<span>cat.svg</span></figcaption></figure>
+      <figure><img src="keramik.svg#dark" width="48" height="48" alt=""><figcaption>Tiling<span>keramik.svg</span></figcaption></figure>
+      <figure><img src="plafon.svg#dark" width="48" height="48" alt=""><figcaption>Ceiling<span>plafon.svg</span></figcaption></figure>
+      <figure><img src="serabutan.svg#dark" width="48" height="48" alt=""><figcaption>Handyman<span>serabutan.svg</span></figcaption></figure>
+      <figure><img src="beranda.svg#dark" width="48" height="48" alt=""><figcaption>Home<span>beranda.svg</span></figcaption></figure>
+      <figure><img src="cari-tukang.svg#dark" width="48" height="48" alt=""><figcaption>Find Tukang<span>cari-tukang.svg</span></figcaption></figure>
+      <figure><img src="posting.svg#dark" width="48" height="48" alt=""><figcaption>Post a job<span>posting.svg</span></figcaption></figure>
+      <figure><img src="pesanan.svg#dark" width="48" height="48" alt=""><figcaption>Orders<span>pesanan.svg</span></figcaption></figure>
+      <figure><img src="akun.svg#dark" width="48" height="48" alt=""><figcaption>Account<span>akun.svg</span></figcaption></figure>
+      <figure><img src="chat.svg#dark" width="48" height="48" alt=""><figcaption>Chat<span>chat.svg</span></figcaption></figure>
+      <figure><img src="permintaan.svg#dark" width="48" height="48" alt=""><figcaption>Requests<span>permintaan.svg</span></figcaption></figure>
+    </div>
+      <h3>24px, dark: active, then muted</h3>
+    <div class="strip"><img src="batu.svg#dark" width="24" height="24" alt="Masonry"><img src="kayu.svg#dark" width="24" height="24" alt="Carpentry"><img src="cat.svg#dark" width="24" height="24" alt="Painting"><img src="keramik.svg#dark" width="24" height="24" alt="Tiling"><img src="plafon.svg#dark" width="24" height="24" alt="Ceiling"><img src="serabutan.svg#dark" width="24" height="24" alt="Handyman"><img src="beranda.svg#dark" width="24" height="24" alt="Home"><img src="cari-tukang.svg#dark" width="24" height="24" alt="Find Tukang"><img src="posting.svg#dark" width="24" height="24" alt="Post a job"><img src="pesanan.svg#dark" width="24" height="24" alt="Orders"><img src="akun.svg#dark" width="24" height="24" alt="Account"><img src="chat.svg#dark" width="24" height="24" alt="Chat"><img src="permintaan.svg#dark" width="24" height="24" alt="Requests"></div>
+    <div class="strip"><img src="batu.svg#muted-dark" width="24" height="24" alt="Masonry"><img src="kayu.svg#muted-dark" width="24" height="24" alt="Carpentry"><img src="cat.svg#muted-dark" width="24" height="24" alt="Painting"><img src="keramik.svg#muted-dark" width="24" height="24" alt="Tiling"><img src="plafon.svg#muted-dark" width="24" height="24" alt="Ceiling"><img src="serabutan.svg#muted-dark" width="24" height="24" alt="Handyman"><img src="beranda.svg#muted-dark" width="24" height="24" alt="Home"><img src="cari-tukang.svg#muted-dark" width="24" height="24" alt="Find Tukang"><img src="posting.svg#muted-dark" width="24" height="24" alt="Post a job"><img src="pesanan.svg#muted-dark" width="24" height="24" alt="Orders"><img src="akun.svg#muted-dark" width="24" height="24" alt="Account"><img src="chat.svg#muted-dark" width="24" height="24" alt="Chat"><img src="permintaan.svg#muted-dark" width="24" height="24" alt="Requests"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Part 2: Halloween variants</h2>
+    <p>Same 13 shapes from <code>halloween/</code>. Pumpkin orange #F97316 takes the primary tone, violet #8B5CF6 stays as the secondary tone. Inactive tabs use <code>#muted</code>.</p>
+    <div class="panel halloween">
+      <h3>48px on the Halloween background (#0B0716 + fog)</h3>
+    <div class="grid s48">
+      <figure><img src="halloween/batu.svg" width="48" height="48" alt=""><figcaption>Masonry<span>batu.svg</span></figcaption></figure>
+      <figure><img src="halloween/kayu.svg" width="48" height="48" alt=""><figcaption>Carpentry<span>kayu.svg</span></figcaption></figure>
+      <figure><img src="halloween/cat.svg" width="48" height="48" alt=""><figcaption>Painting<span>cat.svg</span></figcaption></figure>
+      <figure><img src="halloween/keramik.svg" width="48" height="48" alt=""><figcaption>Tiling<span>keramik.svg</span></figcaption></figure>
+      <figure><img src="halloween/plafon.svg" width="48" height="48" alt=""><figcaption>Ceiling<span>plafon.svg</span></figcaption></figure>
+      <figure><img src="halloween/serabutan.svg" width="48" height="48" alt=""><figcaption>Handyman<span>serabutan.svg</span></figcaption></figure>
+      <figure><img src="halloween/beranda.svg" width="48" height="48" alt=""><figcaption>Home<span>beranda.svg</span></figcaption></figure>
+      <figure><img src="halloween/cari-tukang.svg" width="48" height="48" alt=""><figcaption>Find Tukang<span>cari-tukang.svg</span></figcaption></figure>
+      <figure><img src="halloween/posting.svg" width="48" height="48" alt=""><figcaption>Post a job<span>posting.svg</span></figcaption></figure>
+      <figure><img src="halloween/pesanan.svg" width="48" height="48" alt=""><figcaption>Orders<span>pesanan.svg</span></figcaption></figure>
+      <figure><img src="halloween/akun.svg" width="48" height="48" alt=""><figcaption>Account<span>akun.svg</span></figcaption></figure>
+      <figure><img src="halloween/chat.svg" width="48" height="48" alt=""><figcaption>Chat<span>chat.svg</span></figcaption></figure>
+      <figure><img src="halloween/permintaan.svg" width="48" height="48" alt=""><figcaption>Requests<span>permintaan.svg</span></figcaption></figure>
+    </div>
+      <h3>24px: active, then muted</h3>
+    <div class="strip"><img src="halloween/batu.svg" width="24" height="24" alt="Masonry"><img src="halloween/kayu.svg" width="24" height="24" alt="Carpentry"><img src="halloween/cat.svg" width="24" height="24" alt="Painting"><img src="halloween/keramik.svg" width="24" height="24" alt="Tiling"><img src="halloween/plafon.svg" width="24" height="24" alt="Ceiling"><img src="halloween/serabutan.svg" width="24" height="24" alt="Handyman"><img src="halloween/beranda.svg" width="24" height="24" alt="Home"><img src="halloween/cari-tukang.svg" width="24" height="24" alt="Find Tukang"><img src="halloween/posting.svg" width="24" height="24" alt="Post a job"><img src="halloween/pesanan.svg" width="24" height="24" alt="Orders"><img src="halloween/akun.svg" width="24" height="24" alt="Account"><img src="halloween/chat.svg" width="24" height="24" alt="Chat"><img src="halloween/permintaan.svg" width="24" height="24" alt="Requests"></div>
+    <div class="strip"><img src="halloween/batu.svg#muted" width="24" height="24" alt="Masonry"><img src="halloween/kayu.svg#muted" width="24" height="24" alt="Carpentry"><img src="halloween/cat.svg#muted" width="24" height="24" alt="Painting"><img src="halloween/keramik.svg#muted" width="24" height="24" alt="Tiling"><img src="halloween/plafon.svg#muted" width="24" height="24" alt="Ceiling"><img src="halloween/serabutan.svg#muted" width="24" height="24" alt="Handyman"><img src="halloween/beranda.svg#muted" width="24" height="24" alt="Home"><img src="halloween/cari-tukang.svg#muted" width="24" height="24" alt="Find Tukang"><img src="halloween/posting.svg#muted" width="24" height="24" alt="Post a job"><img src="halloween/pesanan.svg#muted" width="24" height="24" alt="Orders"><img src="halloween/akun.svg#muted" width="24" height="24" alt="Account"><img src="halloween/chat.svg#muted" width="24" height="24" alt="Chat"><img src="halloween/permintaan.svg#muted" width="24" height="24" alt="Requests"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Part 3: Halloween characters (final, unchanged)</h2>
+    <p>Six approved assets from <code>../halloween/</code>, shown at their placement sizes (48-80px). Never on a button, a price or a warning. No mascot. The cobweb is a dark line drawing, so it is shown on a light tile here; on Halloween screens it sits on the main card corner.</p>
+    <div class="panel halloween">
+    <div class="chars">
+      <figure class="char"><span class="cbox" style="width:80px;height:80px"><img class="pad" src="../halloween/pumpkin-colored.png" alt=""></span><figcaption>Pumpkin<span>80px &middot; Home header + Login / splash</span><span>pumpkin-colored.png</span></figcaption></figure>
+      <figure class="char"><span class="cbox" style="width:64px;height:64px"><img class="pad" src="../halloween/ghost-colored.png" alt=""></span><figcaption>Ghost<span>64px &middot; Chat (peeks from behind the composer) + empty states</span><span>ghost-colored.png</span></figcaption></figure>
+      <figure class="char glow"><span class="cbox" style="width:64px;height:64px"><img class="tight" src="../halloween/cat-redeye.svg" alt=""></span><figcaption>Black cat<span>64px &middot; Find Tukang (next to the title) + Account drawer, on a warm glow</span><span>cat-redeye.svg</span></figcaption></figure>
+      <figure class="char"><span class="cbox" style="width:64px;height:64px"><img class="pad" src="../halloween/bat-filled.png" alt=""></span><figcaption>Bat<span>64px &middot; Top header; flies across on tab switch</span><span>bat-filled.png</span></figcaption></figure>
+      <figure class="char web"><span class="cbox" style="width:56px;height:56px"><img class="pad" src="../halloween/cobweb-colored.png" alt=""></span><figcaption>Cobweb<span>56px &middot; Top-left corner of the main card</span><span>cobweb-colored.png</span></figcaption></figure>
+      <figure class="char"><span class="cbox" style="width:56px;height:56px"><img class="pad" src="../halloween/moon-crescent-gold.svg" alt=""></span><figcaption>Gold crescent moon<span>56px &middot; Dark-mode header + Login</span><span>moon-crescent-gold.svg</span></figcaption></figure>
+    </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Assembled: floating pill bottom nav</h2>
+    <p>Four tabs, Home active. Owner mode: Home, Find Tukang, Orders, Chat. Tukang mode: Home, Requests, Orders, Chat. Post a job is a button on Home; Account opens from the header avatar. Glass is used on the container only.</p>
+    <div class="phones">
+    <div class="phone light">
+      <header class="ph-h"><b class="logo">MyTukang</b><span class="avatar" title="Account opens from this avatar"><img src="akun.svg" width="24" height="24" alt="Account"></span></header>
+      <p class="cap">Owner mode, light</p>
+      <div class="post"><img src="posting.svg" width="48" height="48" alt=""><div><b>Post a job</b><span>A button on Home, not a tab</span></div></div>
+      <div class="cats"><div class="cat"><span class="tile"><img src="batu.svg" width="32" height="32" alt=""></span>Masonry</div><div class="cat"><span class="tile"><img src="kayu.svg" width="32" height="32" alt=""></span>Carpentry</div><div class="cat"><span class="tile"><img src="cat.svg" width="32" height="32" alt=""></span>Painting</div><div class="cat"><span class="tile"><img src="keramik.svg" width="32" height="32" alt=""></span>Tiling</div><div class="cat"><span class="tile"><img src="plafon.svg" width="32" height="32" alt=""></span>Ceiling</div><div class="cat"><span class="tile"><img src="serabutan.svg" width="32" height="32" alt=""></span>Handyman</div></div>
+      <nav class="fnav" aria-label="Bottom tabs, owner mode">
+        <a class="tab on" href="#" aria-current="page"><span class="pill"><img src="beranda.svg" width="24" height="24" alt=""></span><span class="lbl">Home</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="cari-tukang.svg#muted" width="24" height="24" alt=""></span><span class="lbl">Find Tukang</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="pesanan.svg#muted" width="24" height="24" alt=""></span><span class="lbl">Orders</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="chat.svg#muted" width="24" height="24" alt=""></span><span class="lbl">Chat</span><i></i></a>
+      </nav>
+    </div>
+    <div class="phone dark">
+      <header class="ph-h"><b class="logo">MyTukang</b><span class="avatar" title="Account opens from this avatar"><img src="akun.svg#dark" width="24" height="24" alt="Account"></span></header>
+      <p class="cap">Owner mode, dark</p>
+      <div class="post"><img src="posting.svg#dark" width="48" height="48" alt=""><div><b>Post a job</b><span>A button on Home, not a tab</span></div></div>
+      <div class="cats"><div class="cat"><span class="tile"><img src="batu.svg#dark" width="32" height="32" alt=""></span>Masonry</div><div class="cat"><span class="tile"><img src="kayu.svg#dark" width="32" height="32" alt=""></span>Carpentry</div><div class="cat"><span class="tile"><img src="cat.svg#dark" width="32" height="32" alt=""></span>Painting</div><div class="cat"><span class="tile"><img src="keramik.svg#dark" width="32" height="32" alt=""></span>Tiling</div><div class="cat"><span class="tile"><img src="plafon.svg#dark" width="32" height="32" alt=""></span>Ceiling</div><div class="cat"><span class="tile"><img src="serabutan.svg#dark" width="32" height="32" alt=""></span>Handyman</div></div>
+      <nav class="fnav" aria-label="Bottom tabs, owner mode">
+        <a class="tab on" href="#" aria-current="page"><span class="pill"><img src="beranda.svg#dark" width="24" height="24" alt=""></span><span class="lbl">Home</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="cari-tukang.svg#muted-dark" width="24" height="24" alt=""></span><span class="lbl">Find Tukang</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="pesanan.svg#muted-dark" width="24" height="24" alt=""></span><span class="lbl">Orders</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="chat.svg#muted-dark" width="24" height="24" alt=""></span><span class="lbl">Chat</span><i></i></a>
+      </nav>
+    </div>
+    <div class="phone halloween">
+      <header class="ph-h"><b class="logo">MyTukang</b><img class="bat" src="../halloween/bat-filled.png" width="56" height="56" alt=""><img class="moon" src="../halloween/moon-crescent-gold.svg" width="44" height="44" alt=""><span class="avatar" title="Account opens from this avatar"><img src="halloween/akun.svg" width="24" height="24" alt="Account"></span></header>
+      <p class="cap">Owner mode, Halloween</p>
+      <div class="post"><img src="halloween/posting.svg" width="48" height="48" alt=""><div><b>Post a job</b><span>A button on Home, not a tab</span></div></div>
+      <div class="cats"><div class="cat"><span class="tile"><img src="halloween/batu.svg" width="32" height="32" alt=""></span>Masonry</div><div class="cat"><span class="tile"><img src="halloween/kayu.svg" width="32" height="32" alt=""></span>Carpentry</div><div class="cat"><span class="tile"><img src="halloween/cat.svg" width="32" height="32" alt=""></span>Painting</div><div class="cat"><span class="tile"><img src="halloween/keramik.svg" width="32" height="32" alt=""></span>Tiling</div><div class="cat"><span class="tile"><img src="halloween/plafon.svg" width="32" height="32" alt=""></span>Ceiling</div><div class="cat"><span class="tile"><img src="halloween/serabutan.svg" width="32" height="32" alt=""></span>Handyman</div></div>
+      <nav class="fnav" aria-label="Bottom tabs, owner mode">
+        <a class="tab on" href="#" aria-current="page"><span class="pill"><img src="halloween/beranda.svg" width="24" height="24" alt=""></span><span class="lbl">Home</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="halloween/cari-tukang.svg#muted" width="24" height="24" alt=""></span><span class="lbl">Find Tukang</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="halloween/pesanan.svg#muted" width="24" height="24" alt=""></span><span class="lbl">Orders</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="halloween/chat.svg#muted" width="24" height="24" alt=""></span><span class="lbl">Chat</span><i></i></a>
+      </nav>
+    </div>
+    <div class="phone light">
+      <header class="ph-h"><b class="logo">MyTukang</b><span class="avatar" title="Account opens from this avatar"><img src="akun.svg" width="24" height="24" alt="Account"></span></header>
+      <p class="cap">Tukang mode, light</p>
+      <div class="post"><div><b>Jobs near you</b><span>Tukang mode: Requests replaces Find Tukang</span></div></div>
+      <div class="cats"><div class="cat"><span class="tile"><img src="batu.svg" width="32" height="32" alt=""></span>Masonry</div><div class="cat"><span class="tile"><img src="kayu.svg" width="32" height="32" alt=""></span>Carpentry</div><div class="cat"><span class="tile"><img src="cat.svg" width="32" height="32" alt=""></span>Painting</div><div class="cat"><span class="tile"><img src="keramik.svg" width="32" height="32" alt=""></span>Tiling</div><div class="cat"><span class="tile"><img src="plafon.svg" width="32" height="32" alt=""></span>Ceiling</div><div class="cat"><span class="tile"><img src="serabutan.svg" width="32" height="32" alt=""></span>Handyman</div></div>
+      <nav class="fnav" aria-label="Bottom tabs, tukang mode">
+        <a class="tab on" href="#" aria-current="page"><span class="pill"><img src="beranda.svg" width="24" height="24" alt=""></span><span class="lbl">Home</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="permintaan.svg#muted" width="24" height="24" alt=""></span><span class="lbl">Requests</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="pesanan.svg#muted" width="24" height="24" alt=""></span><span class="lbl">Orders</span><i></i></a>
+        <a class="tab" href="#"><span class="pill"><img src="chat.svg#muted" width="24" height="24" alt=""></span><span class="lbl">Chat</span><i></i></a>
+      </nav>
+    </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

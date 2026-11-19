@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mt-posting-title">
+  <title id="mt-posting-title">Post a job</title>
+  <!-- MyTukang icons v2: solid duotone, 24 grid. Default colours are for light surfaces. URL fragments: #dark, #muted, #muted-dark. -->
+  <style>.mt-p{fill:var(--mt-icon-primary,#5B21B6)}.mt-s{fill:var(--mt-icon-secondary,#8B5CF6)}#dark:target~.mt-i .mt-p{fill:#C4B5FD}#dark:target~.mt-i .mt-s{fill:#8B5CF6}#muted:target~.mt-i .mt-p{fill:#4B5563}#muted:target~.mt-i .mt-s{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-p{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mt-posting-p">
+      <path d="M10.2 7.9A1.8 1.8 0 0 1 13.8 7.9V10.2H16.1A1.8 1.8 0 0 1 16.1 13.8H13.8V16.1A1.8 1.8 0 0 1 10.2 16.1V13.8H7.9A1.8 1.8 0 0 1 7.9 10.2H10.2Z"/>
+    </g>
+    <mask id="mt-posting-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mt-posting-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="dark"/><g id="muted"/><g id="muted-dark"/>
+  <g class="mt-i">
+    <g class="mt-s" mask="url(#mt-posting-cut)">
+      <rect x="2" y="2" width="20" height="20" rx="7"/>
+    </g>
+    <use class="mt-p" href="#mt-posting-p"/>
+  </g>
+</svg>

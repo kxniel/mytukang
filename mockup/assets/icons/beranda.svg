@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mt-beranda-title">
+  <title id="mt-beranda-title">Home</title>
+  <!-- MyTukang icons v2: solid duotone, 24 grid. Default colours are for light surfaces. URL fragments: #dark, #muted, #muted-dark. -->
+  <style>.mt-p{fill:var(--mt-icon-primary,#5B21B6)}.mt-s{fill:var(--mt-icon-secondary,#8B5CF6)}#dark:target~.mt-i .mt-p{fill:#C4B5FD}#dark:target~.mt-i .mt-s{fill:#8B5CF6}#muted:target~.mt-i .mt-p{fill:#4B5563}#muted:target~.mt-i .mt-s{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-p{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mt-beranda-p">
+      <path d="M10.8 3Q12 1.6 13.2 3L16.2 7Q16.5 7.4 17 7.6L21.9 9.6Q23 10.1 22.7 11Q22.4 12 21.3 12H2.7Q1.6 12 1.3 11Q1 10.1 2.1 9.6L7 7.6Q7.5 7.4 7.8 7Z"/>
+      <path d="M10 21.5V19A2 2 0 0 1 14 19V21.5Z"/>
+    </g>
+    <mask id="mt-beranda-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mt-beranda-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="dark"/><g id="muted"/><g id="muted-dark"/>
+  <g class="mt-i">
+    <g class="mt-s" mask="url(#mt-beranda-cut)">
+      <path d="M4.5 10H19.5V19A2.5 2.5 0 0 1 17 21.5H7A2.5 2.5 0 0 1 4.5 19Z"/>
+    </g>
+    <use class="mt-p" href="#mt-beranda-p"/>
+  </g>
+</svg>

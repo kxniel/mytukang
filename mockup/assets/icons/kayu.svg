@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mt-kayu-title">
+  <title id="mt-kayu-title">Carpentry</title>
+  <!-- MyTukang icons v2: solid duotone, 24 grid. Default colours are for light surfaces. URL fragments: #dark, #muted, #muted-dark. -->
+  <style>.mt-p{fill:var(--mt-icon-primary,#5B21B6)}.mt-s{fill:var(--mt-icon-secondary,#8B5CF6)}#dark:target~.mt-i .mt-p{fill:#C4B5FD}#dark:target~.mt-i .mt-s{fill:#8B5CF6}#muted:target~.mt-i .mt-p{fill:#4B5563}#muted:target~.mt-i .mt-s{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-p{fill:#9CA3AF}#muted-dark:target~.mt-i .mt-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mt-kayu-p">
+      <path d="M4 -4.6L-8.4 -1.9Q-9.6 -1.6 -9.6 -0.4V2.6Q-9.6 3.6 -8.6 3.6L-7.34 5.1L-6.08 3.6L-4.82 5.1L-3.56 3.6L-2.3 5.1L-1.04 3.6L0.22 5.1L1.48 3.6L2.74 5.1L4 3.6Z"/>
+    </g>
+    <mask id="mt-kayu-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mt-kayu-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="dark"/><g id="muted"/><g id="muted-dark"/>
+  <g class="mt-i" transform="translate(9.8 13.3) rotate(-38)">
+    <g class="mt-s" mask="url(#mt-kayu-cut)">
+      <path fill-rule="evenodd" d="M8.7 -5.6H9.9A3.2 3.2 0 0 1 13.1 -2.4V2.4A3.2 3.2 0 0 1 9.9 5.6H8.7A3.2 3.2 0 0 1 5.5 2.4V-2.4A3.2 3.2 0 0 1 8.7 -5.6ZM9.4 -2.6H9.4A1.4 1.4 0 0 1 10.8 -1.2V1.2A1.4 1.4 0 0 1 9.4 2.6H9.4A1.4 1.4 0 0 1 8 1.2V-1.2A1.4 1.4 0 0 1 9.4 -2.6Z"/>
+    </g>
+    <use class="mt-p" href="#mt-kayu-p"/>
+  </g>
+</svg>

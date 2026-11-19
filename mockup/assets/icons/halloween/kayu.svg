@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="mth-kayu-title">
+  <title id="mth-kayu-title">Carpentry (Halloween)</title>
+  <!-- MyTukang icons v2, Halloween variant: same shapes, pumpkin primary + violet secondary, for #0B0716 surfaces. URL fragment: #muted. -->
+  <style>.mth-p{fill:var(--mth-icon-primary,#F97316)}.mth-s{fill:var(--mth-icon-secondary,#8B5CF6)}#muted:target~.mth-i .mth-p{fill:#9CA3AF}#muted:target~.mth-i .mth-s{fill:#4B5563}</style>
+  <defs>
+    <g id="mth-kayu-p">
+      <path d="M4 -4.6L-8.4 -1.9Q-9.6 -1.6 -9.6 -0.4V2.6Q-9.6 3.6 -8.6 3.6L-7.34 5.1L-6.08 3.6L-4.82 5.1L-3.56 3.6L-2.3 5.1L-1.04 3.6L0.22 5.1L1.48 3.6L2.74 5.1L4 3.6Z"/>
+    </g>
+    <mask id="mth-kayu-cut" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+      <rect x="-24" y="-24" width="72" height="72" fill="#fff"/>
+      <use href="#mth-kayu-p" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="muted"/>
+  <g class="mth-i" transform="translate(9.8 13.3) rotate(-38)">
+    <g class="mth-s" mask="url(#mth-kayu-cut)">
+      <path fill-rule="evenodd" d="M8.7 -5.6H9.9A3.2 3.2 0 0 1 13.1 -2.4V2.4A3.2 3.2 0 0 1 9.9 5.6H8.7A3.2 3.2 0 0 1 5.5 2.4V-2.4A3.2 3.2 0 0 1 8.7 -5.6ZM9.4 -2.6H9.4A1.4 1.4 0 0 1 10.8 -1.2V1.2A1.4 1.4 0 0 1 9.4 2.6H9.4A1.4 1.4 0 0 1 8 1.2V-1.2A1.4 1.4 0 0 1 9.4 -2.6Z"/>
+    </g>
+    <use class="mth-p" href="#mth-kayu-p"/>
+  </g>
+</svg>
