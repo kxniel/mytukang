@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Pumpkin">
+<!-- MyTukang Halloween family: 64 grid, live area 4-60, flat fills, one hue in opacity tiers (1 / .7 / .45), one accent. -->
+<path fill="#F97316" fill-opacity=".45" d="M29,13C29,9 31,5 36,4L38,7C35,8 34,10 34,13Z"/>
+<ellipse fill="#F97316" fill-opacity=".7" cx="20" cy="37" rx="16" ry="21"/>
+<ellipse fill="#F97316" fill-opacity=".7" cx="44" cy="37" rx="16" ry="21"/>
+<ellipse fill="#F97316" cx="32" cy="37" rx="15" ry="23"/>
+<path fill="#FACC15" d="M17,32L25,22L28,32Z M47,32L39,22L36,32Z M14,40H50L47,46L42,43L37,48L32,43L27,48L22,43L17,46Z"/>
+</svg>

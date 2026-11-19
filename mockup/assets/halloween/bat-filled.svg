@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Bat">
+<!-- MyTukang Halloween family: 64 grid, live area 4-60, flat fills, one hue in opacity tiers (1 / .7 / .45), one accent.
+     Dark characters carry a lavender rim so they stay luminous on the night background. -->
+<path fill="#0B0B0F" fill-opacity=".7" stroke="#C4B5FD" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke" d="M28,26C20,18 10,16 4,20C8,24 8,30 6,36C10,33 14,34 16,38C18,34 22,34 25,37Z M36,26C44,18 54,16 60,20C56,24 56,30 58,36C54,33 50,34 48,38C46,34 42,34 39,37Z"/>
+<path fill="#0B0B0F" stroke="#C4B5FD" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke" d="M26,18L28,24C29,22 35,22 36,24L38,18L40,28C41,36 38,44 32,48C26,44 23,36 24,28Z"/>
+<path fill="#FACC15" d="M27.5,29L31,30.5L28,32Z M36.5,29L33,30.5L36,32Z"/>
+</svg>

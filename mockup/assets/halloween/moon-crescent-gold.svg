@@ -1,6 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
-<svg width="800px" height="800px" viewBox="0 0 75.99 75.99" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" enable-background="new 0 0 75.99 75.99" xml:space="preserve">
-	<path fill="#FACC15" fill-opacity="1" stroke-width="0.2" stroke-linejoin="round" d="M 37.9953,15.8314C 37.3753,15.8314 36.7614,15.8568 36.1544,15.9067C 43.8675,20.2486 49.0772,28.5135 49.0772,37.9952C 49.0772,47.477 43.8675,55.7419 36.1543,60.0838C 36.7614,60.1337 37.3753,60.1591 37.9953,60.1591C 50.236,60.1591 60.1591,50.236 60.1591,37.9953C 60.1591,25.7545 50.236,15.8314 37.9953,15.8314 Z "/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Gold crescent moon">
+<!-- MyTukang Halloween family: 64 grid, live area 4-60, flat fills, one hue in opacity tiers (1 / .45). Craters are holes filled by the .45 tier. -->
+<path fill="#FACC15" fill-opacity=".45" d="M11,36A3,3 0 1 0 17,36A3,3 0 1 0 11,36Z M21.5,50A2.5,2.5 0 1 0 26.5,50A2.5,2.5 0 1 0 21.5,50Z M13,23A2,2 0 1 0 17,23A2,2 0 1 0 13,23Z"/>
+<path fill="#FACC15" fill-rule="evenodd" d="M26.24,6.64A26,26 0 1 0 57.36,37.76A22,22 0 0 1 26.24,6.64Z M11,36A3,3 0 1 0 17,36A3,3 0 1 0 11,36Z M21.5,50A2.5,2.5 0 1 0 26.5,50A2.5,2.5 0 1 0 21.5,50Z M13,23A2,2 0 1 0 17,23A2,2 0 1 0 13,23Z"/>
 </svg>
