@@ -1,4 +1,4 @@
-# MyTukang — Design Mockup v3 (photo-led, references 02 + 04)
+# MyTukang — Design Mockup v4 (photo-led, references 02 + 04)
 
 Design showcase for the MyTukang app. Mockup only: it is separate from the app code and nothing here is wired into the app.
 
@@ -6,36 +6,46 @@ Design showcase for the MyTukang app. Mockup only: it is separate from the app c
 
 Open `mockup/index.html` in a browser from inside the repo. It is vanilla HTML/CSS/JS and works offline with no backend and no external requests. The fonts load from the repo's `fonts/` folder (`../fonts/…`, OFL) and fall back to the system sans-serif.
 
-## What v3 changes
+## What v4 changes (on top of v3)
+
+- Bottom nav is icons only (owner decision), using the final icon files from `assets/icons/` (filled active / outlined inactive). Tukang mode gets its own nav: Beranda, Permintaan, Pesanan, Chat.
+- Category tiles use the final filled category icons (Posting at 48 px, including the kapi for Plafon; Beranda at 32 px).
+- Halloween uses the final SVG characters only (`*.svg`, including `ghost-peek.svg` for Chat). The cat eye pulse is now one overlay per eye at 41.9% / 34.8% and 58.1% / 34.8%.
+- Deposit is 40% of the TOTAL job (labour + materials), min Rp150.000, max Rp1.500.000 (Keputusan Final v1.1). One formula feeds Estimasi, Booking, Pesanan, Bayar Deposit and the toast.
+- New: "Tersedia Hari Ini" row on Beranda, 11 Penghasilan (earnings calendar, tukang mode), 12 Pengaturan (settings).
+
+## What v3 changed
 
 Every screen opens with a large local photo. Layout follows reference 02 (Handyman, green) and reference 04 (Best Handyman, yellow), drawn in Midnight Violet tokens only.
 
 | Screen | Layout | Reference |
 |---|---|---|
-| 1 Beranda | Greeting, search pill, violet hero banner with a tukang photo in a rounded cut over a lavender blob, a 4-tile category row with a solid "3+ Lainnya" tile, "Rekomendasi untukmu" worker cards (big photo on a tint panel, white info plate overlapping it: name, verified check + trade, rating, price/hari), active-order card (Gojek "Status Pesanan"), "Layanan populer" rows (photo left, title, "Oleh …" in violet, 5 stars, price/hari) | 02 centre, 04 home, 05/06 |
+| 1 Beranda | Greeting, search pill, violet hero banner with a tukang photo in a rounded cut over a lavender blob, a 4-tile category row with a solid "3+ Lainnya" tile, "Tersedia Hari Ini" Stories row (8 tukang active today, violet ring), category tiles with the final icons, "Tukang di dekatmu" worker cards (big photo on a tint panel, white info plate overlapping it: name, verified check + trade, rating, price/hari), active-order card (Gojek "Status Pesanan"), "Layanan populer" rows (photo left, title, "Oleh …" in violet, 5 stars, price/hari) | 02 centre, 04 home, 05/06 |
 | 2 Cari Tukang | Search + filter chips, count pill "3 bilang Saya bisa" (08), Budi as a full-width photo card, Agus and Rudi as 2-up photo cards. Trust lines from 08: rating with count, years, jobs done. Rate band and one tonal "Pilih" per card | 04 worker cards, 08 |
 | 3 Login | Top half is a tukang photo, then a rounded white sheet with dots, "Tukang terbaik untuk rumahmu", +62 phone, OTP SIMULASI label, Masuk, and the two doors. The single ID/EN toggle sits on the photo | 04 onboarding, 07 |
 | 4 Posting | Violet header with a curved bottom edge, "Apa yang perlu dikerjakan?", a 2-column grid of icon tiles overlapping the header (selected = 2 px ring + check badge), photo-of-the-problem strip | 02 left phone |
-| 5 Estimasi | Job photo with size/days chips, 3 day-rate tiers each led by the tukang's photo, rate light (Blokir / Diskon / Wajar / Premium, with range labels), total + deposit | 03 tiers, 08 |
+| 5 Estimasi | Job photo with size/days chips, 3 day-rate tiers each led by the tukang's photo, rate light (Blokir / Diskon / Wajar / Premium, with range labels), labour, materials, total, Deposit 40% | 03 tiers, 08 |
 | 6 Booking | Full-bleed tukang photo with the content card sliding over it, 3 stat tiles, past-work gallery strip, Scope of Work 2/2 | 01 / 03 detail |
 | 7 Pesanan | Order card led by a 200 px job photo with status chips, tukang row, steps, escrow SIMULASI card, Bayar Deposit (toast); Riwayat shows an empty state | 04 |
 | 8 Chat BETA | Tukang photo header with job thumbnail, a photo message, composer above the nav | — |
 | 9 Selesai + Ulasan | "After" photo with an inset "during" photo, Selesai band, double-blind review (tappable stars, tags) | 01 |
 | 10 Akun | Drawer with a photo cover and the avatar overlapping it: Mode Tukang, language, dark mode, Halloween | — |
+| 11 Penghasilan | Tukang mode. Month total on top (Rp1.330.000, 10 days worked, 4 jobs), ‹ November 2026 › + "Hari ini", Monday-first calendar of rounded tiles (paid day = tint + "133rb", today ringed), then the paid jobs that make up the total | 09, 10 |
+| 12 Pengaturan | Theme tiles (Violet / Navy / Kontras Tinggi, static showcase), Mode tampilan (Terang / Gelap, switches the phone), one ID/EN toggle, Mode Halloween, Notifikasi, and account rows (Profil, Alamat, Bantuan, Tentang) | — |
 
-### Bottom nav: floating pill with labels (our own version)
+### Bottom nav: floating pill, icons only
 
-The dark pill (#1A1033, #221544 in dark mode) floats 16 px from the sides and 22 px above the bottom, with a soft shadow. It has 4 tabs (Beranda, Cari Tukang, Pesanan, Chat), each with an icon and a 12 px label. Active tab: filled white icon and a 700 white label inside a lighter #5B21B6 capsule. Inactive tabs: grey outline icon and a 500 label. Contrast is measured, not assumed:
+The dark pill (#1A1033, #221544 in dark mode) floats 16 px from the sides and 22 px above the bottom, with a soft shadow. It has 4 tabs and no text labels: Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); in tukang mode Beranda, Permintaan, Pesanan (1), Chat (2). Each tab has an `aria-label` in the current language. Active tab: filled `dark/<name>.svg` inside a lighter #5B21B6 capsule. Inactive: `dark/<name>-outline.svg`. Contrast is measured with `lib/contrast.js`, not assumed:
 
-- #9CA3AF on #1A1033 = 7.09:1.
-- In dark mode #D1D5DB on #221544 = 11.32:1. #9CA3AF would only reach 6.57:1 there.
-- White on #5B21B6 = 8.98:1.
+- Inactive outline #9CA3AF on #1A1033 = 7.09:1; on #221544 = 6.57:1.
+- Active primary #DDD6FE on #5B21B6 = 6.46:1. The active icon's body layer #7C3AED is only 1.57:1 on the capsule, so on the capsule the icon reads mainly by its primary layer (see the PR notes).
+- Halloween active `halloween/<name>.svg`: primary #F97316 on #5B21B6 = 3.20:1.
 
-In Halloween mode the active capsule gets a 2 px #F97316 ring. Sticky action bars and the chat composer float above the pill.
+In Halloween mode the active capsule gets a 2 px #F97316 ring and the bat flies on a tab switch. Sticky action bars and the chat composer float above the pill.
 
 ### Kept from v2
 
-Midnight Violet tokens, Halloween variant (6 assets, 8 animations, off under `prefers-reduced-motion`), avatar-only header with one DEMO badge, single ID/EN toggle, Lucide-only UI icons.
+Midnight Violet tokens, Halloween variant (6 assets, 8 animations, off under `prefers-reduced-motion`), avatar-only header with one DEMO badge, single ID/EN toggle. Lucide stays for small inline UI icons only; nav and trade icons come from `assets/icons/`.
 
 ## Try it
 
@@ -43,7 +53,8 @@ Midnight Violet tokens, Halloween variant (6 assets, 8 animations, off under `pr
 - Avatar: opens the Akun drawer (Mode Tukang, ID/EN, dark mode, Halloween).
 - Cari Tukang: a filter chip re-runs the search (skeleton + cat eye pulse); "Pilih" chooses one tukang.
 - Posting: tap a tile (ring + check badge; the bar shows the choice).
-- Estimasi: tap a tier; the total, deposit, band and rate-light marker update.
+- Estimasi: tap a tier; labour, total, deposit, CTA, band and rate-light marker update.
+- Pengaturan: Terang / Gelap switches that phone; the ID/EN and Halloween controls switch the whole page.
 - Pesanan: "Bayar Deposit" (SIMULASI) shows a toast (pumpkin grins in Halloween); "Riwayat" shows the empty state (ghost floats).
 - Chat: send shows a reply (ghost peeks in Halloween).
 - Ulasan: tap the stars and tags.
@@ -52,8 +63,10 @@ Midnight Violet tokens, Halloween variant (6 assets, 8 animations, off under `pr
 
 Only the verified rates: Budi 95% = Rp133.000/day, Agus 78% = Rp109.200/day, Rudi 100% = Rp140.000/day (median Rp140.000). Everything else is derived from them with the existing rules:
 
-- 3 days × Rp133.000 = Rp399.000.
-- Deposit 25% = Rp99.750. Other tiers: Rp81.900 and Rp105.000. The deposit has a minimum of Rp50.000 and a maximum of Rp1.000.000.
+- Labour: 3 days × Rp133.000 = Rp399.000. Materials (cat + plamir): Rp351.000. Total: Rp750.000.
+- Deposit 40% of the total = Rp300.000 (min Rp150.000, max Rp1.500.000). The same Rp300.000 shows on Estimasi, Pesanan, the Bayar Deposit bar and the toast.
+- Other tiers: Agus Rp327.600 + Rp351.000 = Rp678.600, deposit Rp271.440; Rudi Rp420.000 + Rp351.000 = Rp771.000, deposit Rp308.400.
+- Penghasilan (Budi, November 2026): 10 paid days × Rp133.000 = Rp1.330.000 = Rp399.000 + Rp133.000 + Rp532.000 + Rp266.000.
 - Platform fee: Rp0 on the first job.
 - Rate bands: <70% blocked, 70–<80% discount, 80–120% fair, >120% premium.
 
@@ -65,7 +78,8 @@ Only the verified rates: Budi 95% = Rp133.000/day, Agus 78% = Rp109.200/day, Rud
 | `assets/photos/tukang-2.jpg` | Agus |
 | `assets/photos/hero-1.jpg` | Rudi, cropped to the worker in orange (no separate portrait exists yet) |
 | `assets/photos/job-1.jpg` / `job-2.jpg` / `job-3.jpg` | Painting job / masonry site / finished room |
-| `assets/halloween/*` | 6 Halloween icons (sources as in v2) |
+| `assets/halloween/*.svg` | 6 final Halloween characters + `ghost-peek.svg` (spec in `assets/icons/SYSTEM.md`) |
+| `assets/icons/` | Final Bold Hierarchical icons: nav (dark set) and trade tiles |
 | `assets/mytukang-*.svg` | Logo (unchanged) |
 | `assets/icons/LICENSE-lucide.txt` | Lucide v1.75.0, ISC; icons inlined from `components/lucide.js` |
 
