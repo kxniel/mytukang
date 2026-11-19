@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ghost">
-<!-- MyTukang Halloween family: 64 grid, live area 4-60, flat fills, one hue in opacity tiers (1 / .7 / .45), one accent. -->
-<path fill="#F9FAFB" fill-opacity=".7" d="M10,30L4,38L12,40Z M54,30L60,38L52,40Z"/>
-<path fill="#F9FAFB" fill-rule="evenodd" d="M32,4C21,4 12,13 12,25V60L19,54L25.5,60L32,54L38.5,60L45,54L52,60V25C52,13 43,4 32,4Z M22,22A3.5,4.5 0 1 0 22,31A3.5,4.5 0 1 0 22,22Z M42,22A3.5,4.5 0 1 0 42,31A3.5,4.5 0 1 0 42,22Z M26,36H38V40C38,45 35,48 32,48C29,48 26,45 26,40Z"/>
-<path fill="#EF4444" d="M28.5,42H35.5V44C35.5,46.5 34,48 32,48C30,48 28.5,46.5 28.5,44Z"/>
+<!-- MyTukang Halloween family: 64 grid, live area 4-60, flat fills, one hue in opacity tiers (1 / .7 / .45), no accent.
+     Classic sheet ghost after the Pac-Man ghost: dome, straight sides, 4-scallop hem, no arms.
+     Eyes and the small "o" mouth are holes; each eye carries a white shine. -->
+<path fill="#F9FAFB" fill-rule="evenodd" d="M12,28C12,15 21,5 32,5C43,5 52,15 52,28V52A5,5 0 0 1 42,52A5,5 0 0 1 32,52A5,5 0 0 1 22,52A5,5 0 0 1 12,52Z M19,27A4.75,6.25 0 1 0 28.5,27A4.75,6.25 0 1 0 19,27Z M35.5,27A4.75,6.25 0 1 0 45,27A4.75,6.25 0 1 0 35.5,27Z M29.5,39A2.5,3 0 1 0 34.5,39A2.5,3 0 1 0 29.5,39Z"/>
+<path fill="#F9FAFB" d="M23.5,23.5A2,2 0 1 0 27.5,23.5A2,2 0 1 0 23.5,23.5Z M40,23.5A2,2 0 1 0 44,23.5A2,2 0 1 0 40,23.5Z"/>
 </svg>

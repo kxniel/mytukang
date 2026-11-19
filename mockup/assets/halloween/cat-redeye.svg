@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Black cat with red eye">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Black cat with red eyes">
 <!-- MyTukang Halloween family: 64 grid, live area 4-60, flat fills, one hue in opacity tiers (1 / .7 / .45), one accent.
-     Dark characters carry a lavender rim so they stay luminous on the night background. Eye at 70.5% / 16.9% (mockup glow overlay). -->
-<path fill="#0B0B0F" fill-opacity=".7" stroke="#C4B5FD" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke" d="M14,58C6,58 4,50 8,44C10,41 13,42 12,45C10,49 11,53 16,53Z"/>
-<path fill="#0B0B0F" stroke="#C4B5FD" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke" d="M36,4L40,9H46L50,4L52,14C52,19 49,22 45,23C48,30 50,38 50,46V58H16V52C16,40 22,30 34,25C33,21 33,17 35,13Z"/>
-<path fill="#EF4444" d="M42,10.8L48,9.5L46.5,13Z"/>
+     Front-facing sitting cat. Body #33245A (1.45:1 on #0B0716, vs 1.01:1 for #0B0B0F) under a lavender #C4B5FD rim
+     2.5 units wide (stroke 5, painted under the fill). Red eyes #EF4444 (3.62:1 on the body) with slit pupils.
+     Eye midpoint at 50% / 34.8% (mockup eye-pulse overlay). -->
+<path fill="#33245A" fill-opacity=".7" stroke="#C4B5FD" stroke-width="5" stroke-linejoin="round" paint-order="stroke" d="M46,56C53,56 57,51 56,44C55.5,40 53,38.5 51,40C50,41 51,42.5 52,44C52.5,48 50,50.5 46,50.5Z"/>
+<path fill="#33245A" stroke="#C4B5FD" stroke-width="5" stroke-linejoin="round" paint-order="stroke" d="M22,31C15.5,38 13,47 14,56H50C51,47 48.5,38 42,31Z M19,23A13,11.5 0 1 0 45,23A13,11.5 0 1 0 19,23Z M19.5,19L21,6.5L30,12.5Z M44.5,19L43,6.5L34,12.5Z"/>
+<path fill="#EF4444" d="M22,22.5C22,19.5 24,18 26.5,18C29,18 30,20 30,22.5C30,25 28,26.5 26,26.5C23.5,26.5 22,25 22,22.5Z M42,22.5C42,19.5 40,18 37.5,18C35,18 34,20 34,22.5C34,25 36,26.5 38,26.5C40.5,26.5 42,25 42,22.5Z"/>
+<path fill="#33245A" d="M25.4,22.3C25.4,20.3 25.9,19 26.2,19C26.5,19 27,20.3 27,22.3C27,24.3 26.5,25.6 26.2,25.6C25.9,25.6 25.4,24.3 25.4,22.3Z M38.6,22.3C38.6,20.3 38.1,19 37.8,19C37.5,19 37,20.3 37,22.3C37,24.3 37.5,25.6 37.8,25.6C38.1,25.6 38.6,24.3 38.6,22.3Z"/>
 </svg>

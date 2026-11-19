@@ -21,7 +21,7 @@ const CHARACTERS = [
   ["pumpkin-colored.svg", "Pumpkin", "Beranda header + Login/splash", 80],
   ["ghost-colored.svg", "Ghost", "Chat (peeking) + empty states", 64],
   ["cat-redeye.svg", "Black cat", "Cari Tukang corner + Akun drawer", 64],
-  ["bat-filled.svg", "Bat", "Header, Beranda + Pesanan, flies on tab switch", 64],
+  ["bat-filled.svg", "Bats (flock of 3)", "Header, Beranda + Pesanan, flies on tab switch", 64],
   ["cobweb-colored.svg", "Cobweb", "Main-card corner, top-left", 56],
   ["moon-crescent-gold.svg", "Gold crescent moon", "Dark-mode header + Login", 56],
 ];
