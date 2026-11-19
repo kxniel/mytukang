@@ -1,0 +1,12 @@
+<svg class="halloween-eyes-svg" viewBox="0 0 64 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g class="halloween-eye">
+    <path d="M1 15C4 3 17 1 23 11C20 20 8 24 1 15Z" fill="#f2a441" stroke="rgba(18,10,3,0.5)" stroke-width="0.75"/>
+    <path d="M11.5 6C13.2 6 13.4 9.5 12.5 13C13.4 16.5 13.2 20 11.5 20C9.8 20 9.6 16.5 10.5 13C9.6 9.5 9.8 6 11.5 6Z" fill="#0a0a0a"/>
+    <ellipse cx="8.5" cy="8" rx="1.1" ry="1.6" fill="#fff8ec" opacity="0.85" transform="rotate(-25 8.5 8)"/>
+  </g>
+  <g class="halloween-eye" transform="rotate(3 52 13)">
+    <path d="M63 15C60 3 47 1 41 11C44 20 56 24 63 15Z" fill="#f2a441" stroke="rgba(18,10,3,0.5)" stroke-width="0.75"/>
+    <path d="M52.5 6C50.8 6 50.6 9.5 51.5 13C50.6 16.5 50.8 20 52.5 20C54.2 20 54.4 16.5 53.5 13C54.4 9.5 54.2 6 52.5 6Z" fill="#0a0a0a"/>
+    <ellipse cx="55.5" cy="8.6" rx="1.1" ry="1.6" fill="#fff8ec" opacity="0.85" transform="rotate(25 55.5 8.6)"/>
+  </g>
+</svg>
