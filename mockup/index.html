@@ -283,12 +283,12 @@ body.hw-on .slide{background:#0B0716}
 .bubble.photo{padding:6px 6px 10px}
 .bubble.photo .ph{width:220px;height:150px;border-radius:16px}
 .bubble.photo p{padding:6px 8px 0}
-.composer{position:absolute;left:var(--s4);right:var(--s4);bottom:114px;z-index:7;display:flex;gap:var(--s2);align-items:center}
+.composer{position:absolute;left:var(--s4);right:var(--s4);bottom:102px;z-index:7;display:flex;gap:var(--s2);align-items:center}
 .composer .field{flex:1;height:48px;border-radius:var(--r-pill);background:var(--surface2);box-shadow:var(--sh2)}
 .composer .field span{color:var(--mut)}
 
 /* Floating action bar (sits above the floating nav) */
-.cta{position:absolute;left:var(--s4);right:var(--s4);bottom:114px;z-index:7;display:flex;align-items:center;gap:var(--s3);background:var(--surface2);border-radius:var(--r-card-lg);padding:var(--s3) var(--s3) var(--s3) var(--s4);box-shadow:var(--sh2)}
+.cta{position:absolute;left:var(--s4);right:var(--s4);bottom:102px;z-index:7;display:flex;align-items:center;gap:var(--s3);background:var(--surface2);border-radius:var(--r-card-lg);padding:var(--s3) var(--s3) var(--s3) var(--s4);box-shadow:var(--sh2)}
 .cta.nonav{bottom:28px}
 .cta .btn{flex:1}
 .cta .amt{min-width:0}
@@ -308,10 +308,10 @@ body.hw-on .slide{background:#0B0716}
 .rate .star{width:34px;height:34px}
 
 /* ---------- Bottom nav: floating pill, icon + label (owner decision, v4.4) ---------- */
-.nav{position:absolute;left:var(--s4);right:var(--s4);bottom:22px;height:76px;z-index:8;display:flex;gap:var(--s1);padding:8px 6px;border-radius:var(--r-pill);background:var(--pill);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07),var(--pill-sh)}
+.nav{position:absolute;left:var(--s4);right:var(--s4);bottom:22px;height:64px;z-index:8;display:flex;gap:var(--s1);padding:6px;border-radius:var(--r-pill);background:var(--pill);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07),var(--pill-sh)}
 .tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--r-pill);position:relative;transition:background .2s}
-.tab .ti{position:relative;display:grid;place-items:center;width:64px;height:32px;border-radius:var(--r-pill)}
-.tab .ico{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35))}
+.tab .ti{position:relative;display:grid;place-items:center;width:56px;height:32px;border-radius:var(--r-pill)}
+.tab .ico{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35))}
 .tab .tl{margin-top:4px;font-size:12px;font-weight:500;line-height:16px;color:#9CA3AF;white-space:nowrap}
 .tab.on{background:transparent}
 .tab.on .tl{font-weight:600;color:#E8DEF8}
@@ -1003,7 +1003,7 @@ body.hw-on .nohw{display:none!important}
 <!-- ================= BOTTOM NAV ================= -->
 <section class="sec" id="nav">
   <h2>Bottom nav — floating pill, icon + label (owner decision)</h2>
-  <p>A frosted dark pill, 76 px tall with 8 px / 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs. Each tab shows its icon with a text label under it: owner mode Beranda / Cari / Pesanan (badge 1) / Chat (badge 2), in English Home / Search / Orders / Chat; tukang mode Beranda / Permintaan / Pesanan (badge 1) / Chat (badge 2), in English Home / Requests / Orders / Chat. Labels are 12 px, 4 px under the indicator, 600 #E8DEF8 when active (8.56:1 on #46335E) and 500 #9CA3AF when inactive (the inactive icon colour), and never truncated. The aria-label keeps the full name in the current language (e.g. "Cari Tukang" / "Find Tukang", with the badge count). The floating CTA bar and the chat composer sit 114 px above the bottom, 16 px clear of the bar. The icons are the final files from assets/icons/, drawn at 22 px with a soft drop shadow (0 1px 2px rgba(0,0,0,0.35)) so they stay crisp over any content. Active tab: the filled icon (dark/*.svg, primary #DDD6FE = 7.97:1 on the indicator) inside the active indicator, a 64 × 32 px pill in tonal violet #46335E (the Material Design 3 secondary-container method); in Halloween #54331A; no ring; the rest of the tab stays transparent. Badges are a 16 px red pill #FF3B30 with a white number (Material 3 / Apple standard), anchored to the indicator's top-right corner. Inactive tabs: the outlined icon (dark/*-outline.svg, #9CA3AF: 7.09:1 on solid #1A1033, 6.57:1 on solid #221544; on the frosted pill the real backdrop varies with the content behind it). The filled/outlined shape change plus the indicator mark the state, so colour is never the only signal. In Halloween mode the active icon switches to halloween/*.svg (primary #F97316 = 4.01:1 on #54331A), the indicator turns tonal pumpkin-brown #54331A, and the bat flies on a tab switch.</p>
+  <p>A frosted dark pill, 64 px tall with 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs. Each tab shows its icon with a text label under it: owner mode Beranda / Cari / Pesanan (badge 1) / Chat (badge 2), in English Home / Search / Orders / Chat; tukang mode Beranda / Permintaan / Pesanan (badge 1) / Chat (badge 2), in English Home / Requests / Orders / Chat. Labels are 12 px, 4 px under the indicator, 600 #E8DEF8 when active (8.56:1 on #46335E) and 500 #9CA3AF when inactive (the inactive icon colour), and never truncated. The aria-label keeps the full name in the current language (e.g. "Cari Tukang" / "Find Tukang", with the badge count). The floating CTA bar and the chat composer sit 102 px above the bottom, 16 px clear of the bar. The icons are the final files from assets/icons/, drawn at 24 px with a soft drop shadow (0 1px 2px rgba(0,0,0,0.35)) so they stay crisp over any content. Active tab: the filled icon (dark/*.svg, primary #DDD6FE = 7.97:1 on the indicator) inside the active indicator, a 56 × 32 px pill in tonal violet #46335E (the Material Design 3 secondary-container method); in Halloween #54331A; no ring; the rest of the tab stays transparent. Badges are a 16 px red pill #FF3B30 with a white number (Material 3 / Apple standard), anchored to the indicator's top-right corner. Inactive tabs: the outlined icon (dark/*-outline.svg, #9CA3AF: 7.09:1 on solid #1A1033, 6.57:1 on solid #221544; on the frosted pill the real backdrop varies with the content behind it). The filled/outlined shape change plus the indicator mark the state, so colour is never the only signal. In Halloween mode the active icon switches to halloween/*.svg (primary #F97316 = 4.01:1 on #54331A), the indicator turns tonal pumpkin-brown #54331A, and the bat flies on a tab switch.</p>
 </section>
 
 <!-- ================= HALLOWEEN ================= -->
