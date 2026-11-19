@@ -310,13 +310,12 @@ body.hw-on .slide{background:#0B0716}
 /* ---------- Bottom nav: floating pill, icons only (owner decision, v4) ---------- */
 .nav{position:absolute;left:var(--s4);right:var(--s4);bottom:22px;height:64px;z-index:8;display:flex;gap:var(--s1);padding:6px;border-radius:var(--r-pill);background:var(--pill);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07),var(--pill-sh)}
 .tab{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:var(--r-pill);position:relative;transition:background .2s}
-.tab .ti{position:relative;display:grid;place-items:center;width:56px;height:44px;border-radius:var(--r-pill)}
+.tab .ti{position:relative;display:grid;place-items:center;width:64px;height:32px;border-radius:var(--r-pill)}
 .tab .ico{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35))}
 .tab.on{background:transparent}
-.tab.on .ti{background:#5B21B6}
-.tab .dotn{position:absolute;top:2px;right:4px;min-width:18px;height:18px;border-radius:var(--r-pill);background:#A78BFA;color:#111827;font-size:12px;font-weight:700;line-height:18px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--pill-solid)}
-.tab.on .dotn{box-shadow:0 0 0 2px #5B21B6}
-body.hw-on .tab.on .ti{box-shadow:inset 0 0 0 2px var(--orange)}
+.tab.on .ti{background:#46335E}
+.tab .dotn{position:absolute;top:2px;right:4px;min-width:16px;height:16px;border-radius:var(--r-pill);background:#FF3B30;color:#FFFFFF;font-size:11px;font-weight:700;line-height:16px;text-align:center;padding:0 4px}
+body.hw-on .tab.on .ti{background:#54331A}
 
 /* ---------- Penghasilan: earnings calendar (refs 09 / 10) ---------- */
 .earn-hero{background:linear-gradient(135deg,#5B21B6 0%,#2E1065 100%);color:#FFFFFF;border-radius:var(--r-card-lg);padding:var(--s5);box-shadow:var(--sh2)}
@@ -1002,13 +1001,13 @@ body.hw-on .nohw{display:none!important}
 <!-- ================= BOTTOM NAV ================= -->
 <section class="sec" id="nav">
   <h2>Bottom nav — floating pill, icons only (owner decision)</h2>
-  <p>A frosted dark pill, 64 px tall with 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs and no text labels: owner mode Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); tukang mode Beranda, Permintaan, Pesanan (badge 1), Chat (badge 2). Each tab names itself to screen readers with an aria-label in the current language. The icons are the final files from assets/icons/, drawn at 22 px with a soft drop shadow (0 1px 2px rgba(0,0,0,0.35)) so they stay crisp over any content. Active tab: the filled icon (dark/*.svg, primary #DDD6FE = 6.46:1 on the capsule) inside a fitted 56 × 44 px solid #5B21B6 capsule; the rest of the tab stays transparent. Inactive tabs: the outlined icon (dark/*-outline.svg, #9CA3AF: 7.09:1 on solid #1A1033, 6.57:1 on solid #221544; on the frosted pill the real backdrop varies with the content behind it). The filled/outlined shape change plus the capsule mark the state, so colour is never the only signal. In Halloween mode the active icon switches to halloween/*.svg, the 56 × 44 capsule (not the tab) gets a 2 px pumpkin-orange inset ring, and the bat flies on a tab switch.</p>
+  <p>A frosted dark pill, 64 px tall with 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs and no text labels: owner mode Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); tukang mode Beranda, Permintaan, Pesanan (badge 1), Chat (badge 2). Each tab names itself to screen readers with an aria-label in the current language. The icons are the final files from assets/icons/, drawn at 22 px with a soft drop shadow (0 1px 2px rgba(0,0,0,0.35)) so they stay crisp over any content. Active tab: the filled icon (dark/*.svg, primary #DDD6FE = 7.97:1 on the indicator) inside the active indicator, a 64 × 32 px pill in tonal violet #46335E (the Material Design 3 secondary-container method); in Halloween #54331A; no ring; the rest of the tab stays transparent. Badges are a 16 px red pill #FF3B30 with a white number (Material 3 / Apple standard), anchored to the indicator's top-right corner. Inactive tabs: the outlined icon (dark/*-outline.svg, #9CA3AF: 7.09:1 on solid #1A1033, 6.57:1 on solid #221544; on the frosted pill the real backdrop varies with the content behind it). The filled/outlined shape change plus the indicator mark the state, so colour is never the only signal. In Halloween mode the active icon switches to halloween/*.svg (primary #F97316 = 4.01:1 on #54331A), the indicator turns tonal pumpkin-brown #54331A, and the bat flies on a tab switch.</p>
 </section>
 
 <!-- ================= HALLOWEEN ================= -->
 <section class="sec" id="halloween">
   <h2>Halloween theme variant — 6 local assets</h2>
-  <p>Halloween ON darkens every phone (murky violet/orange fog), adds the orange ring on the active nav capsule, and shows each icon at 48–80 px in one place. Icons never sit on buttons, prices or warnings. Turn it off from the Akun drawer or the toggle at the top.</p>
+  <p>Halloween ON darkens every phone (murky violet/orange fog), turns the active nav indicator tonal pumpkin-brown #54331A, and shows each icon at 48–80 px in one place. Icons never sit on buttons, prices or warnings. Turn it off from the Akun drawer or the toggle at the top.</p>
   <div class="legend">
     <div class="lg"><div class="art"><img src="assets/halloween/pumpkin-colored.svg" alt="Pumpkin" onerror="this.closest('.lg').classList.add('miss')"></div><b>Pumpkin · 72–80 px</b><small>Beranda greeting + Login · (1) flicker, (2) grin when the deposit is paid</small><span class="st">pumpkin-colored.svg</span></div>
     <div class="lg"><div class="art"><img src="assets/halloween/ghost-colored.svg" alt="Ghost" onerror="this.closest('.lg').classList.add('miss')"></div><b>Ghost · 56–64 px</b><small>Chat composer + Pesanan › Riwayat empty state · (3) float, (4) peek on new message</small><span class="st">ghost-colored.svg · ghost-peek.svg</span></div>
