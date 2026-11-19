@@ -1,23 +1,25 @@
-<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Three bats flying">
-  <!-- MyTukang original drawing in the OpenMoji visual language (72 grid, flat fills, 2-unit round outline).
-       Flock of three bats flying up to the right: large (scale .95), medium (.7), small (.52).
-       One bat drawn once; stroke width is 2 / scale so every outline is 2 grid units after scaling.
-       Body #33245A with a lavender #C4B5FD outline so it reads on #0B0716; eyes in the outline colour. -->
+<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Three bats flying">
+  <!-- MyTukang original drawing, own Irasutoya-inspired kawaii style. 72 grid, flat fills, one hue per character
+       (opacity tiers for depth), 2-unit #C4B5FD outline with round caps and joins on every shape. Bats: one bat drawn once and placed at scale .95 / .7 / .52, climbing to the right; stroke width = 2 / scale so every outline is 2 grid units. Body #3B2E5E, gold eyes. -->
   <defs>
-    <path id="bat" d="M3,-4C6,-9 9,-11.5 12,-11C16,-10.5 20,-8.5 23,-6Q18,-2 19,4Q15,.5 12,5Q8.5,1 4,6Z M-3,-4C-6,-9 -9,-11.5 -12,-11C-16,-10.5 -20,-8.5 -23,-6Q-18,-2 -19,4Q-15,.5 -12,5Q-8.5,1 -4,6Z M-4.5,-10L-2,-6C-1,-6.5 1,-6.5 2,-6L4.5,-10L5.5,-3C6,4 4,9 0,11C-4,9 -6,4 -5.5,-3Z"/>
+    <path id="w" d="M5,-2C8.5,-11 17.5,-12.5 22.5,-5.5Q21.5,1.5 17.5,1Q15.5,6 11,3.5Q8.5,7.5 5.5,4Z M-5,-2C-8.5,-11 -17.5,-12.5 -22.5,-5.5Q-21.5,1.5 -17.5,1Q-15.5,6 -11,3.5Q-8.5,7.5 -5.5,4Z"/>
+    <path id="b" d="M-4.6,-4.3L-4.2,-9.3L-1.2,-6.3C-.4,-6.5 .4,-6.5 1.2,-6.3L4.2,-9.3L4.6,-4.3C6,-3 6.8,-1.2 6.8,1C6.8,5 3.8,7.8 0,7.8S-6.8,5 -6.8,1C-6.8,-1.2 -6,-3 -4.6,-4.3Z"/>
   </defs>
-  <g fill="#33245A" stroke="#C4B5FD" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="translate(25,50) rotate(-8) scale(.95)" stroke-width="2.11">
-      <use href="#bat" xlink:href="#bat"/>
-      <g fill="#C4B5FD" stroke="none"><circle cx="-2" cy="-2.5" r="1.4"/><circle cx="2" cy="-2.5" r="1.4"/></g>
+  <g fill="#3B2E5E" stroke="#C4B5FD" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(25,50) rotate(-8) scale(0.95)" stroke-width="2.11">
+      <use href="#w" xlink:href="#w"/><use href="#b" xlink:href="#b"/>
+      <g fill="#FDE047" stroke="none"><circle cx="-2.6" cy="0" r="1.9"/><circle cx="2.6" cy="0" r="1.9"/></g>
+      <g fill="#2A1B3D" stroke="none"><circle cx="-2.5" cy=".3" r=".95"/><circle cx="2.5" cy=".3" r=".95"/></g>
     </g>
-    <g transform="translate(47,29) rotate(-12) scale(.7)" stroke-width="2.86">
-      <use href="#bat" xlink:href="#bat"/>
-      <g fill="#C4B5FD" stroke="none"><circle cx="-2" cy="-2.5" r="1.6"/><circle cx="2" cy="-2.5" r="1.6"/></g>
+    <g transform="translate(47,29) rotate(-12) scale(0.7)" stroke-width="2.86">
+      <use href="#w" xlink:href="#w"/><use href="#b" xlink:href="#b"/>
+      <g fill="#FDE047" stroke="none"><circle cx="-2.6" cy="0" r="1.9"/><circle cx="2.6" cy="0" r="1.9"/></g>
+      <g fill="#2A1B3D" stroke="none"><circle cx="-2.5" cy=".3" r=".95"/><circle cx="2.5" cy=".3" r=".95"/></g>
     </g>
-    <g transform="translate(58,12.5) rotate(-16) scale(.52)" stroke-width="3.85">
-      <use href="#bat" xlink:href="#bat"/>
-      <g fill="#C4B5FD" stroke="none"><circle cx="-2.1" cy="-2.5" r="1.8"/><circle cx="2.1" cy="-2.5" r="1.8"/></g>
+    <g transform="translate(58,12.5) rotate(-16) scale(0.52)" stroke-width="3.85">
+      <use href="#w" xlink:href="#w"/><use href="#b" xlink:href="#b"/>
+      <g fill="#FDE047" stroke="none"><circle cx="-2.6" cy="0" r="1.9"/><circle cx="2.6" cy="0" r="1.9"/></g>
+      <g fill="#2A1B3D" stroke="none"><circle cx="-2.5" cy=".3" r=".95"/><circle cx="2.5" cy=".3" r=".95"/></g>
     </g>
   </g>
 </svg>

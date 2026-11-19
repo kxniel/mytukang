@@ -1,6 +1,8 @@
-<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gold crescent moon">
-  <!-- MyTukang original drawing in the OpenMoji visual language (72 grid, flat fill, 2-unit round outline).
-       Crescent opening to the upper left: outer circle r28 at (37,36) cut by r24 at (27.5,27.5). One gold, no shade, no craters. -->
-  <path fill="#FACC15" d="M10.21,44.15A28,28 0 1 0 42.13,8.47A24,24 0 1 1 10.21,44.15Z"/>
-  <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.21,44.15A28,28 0 1 0 42.13,8.47A24,24 0 1 1 10.21,44.15Z"/>
+<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Gold crescent moon">
+  <!-- MyTukang original drawing, own Irasutoya-inspired kawaii style. 72 grid, flat fills, one hue per character
+       (opacity tiers for depth), 2-unit #C4B5FD outline with round caps and joins on every shape. Moon: chunky gold crescent, outer circle r28 cut by r23, rounded tips, sleepy closed eye, small smile, blush. -->
+  <path fill="#FACC15" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M11.3,47.11A28,28 0 1 0 44.05,8.9A1.58,1.58 0 0 0 43.99,12.07A23,23 0 0 1 14.42,46.57A1.58,1.58 0 0 0 11.3,47.11Z"/>
+  <path stroke="#2A1B3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M45.5,40.5Q48,43 50.5,40.5"/>
+  <path stroke="#2A1B3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M47.5,48.5Q50,50.5 52.5,48.2"/>
+  <ellipse cx="55" cy="44.5" rx="2.4" ry="1.5" fill="#F9A8D4"/>
 </svg>
