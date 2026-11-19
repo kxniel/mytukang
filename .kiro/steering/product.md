@@ -13,7 +13,7 @@
 - Renovasi boundary: Three-Question Test (touches a load-bearing structure? adds a floor/second floor? >Rp200 million or >25 workers? — ONE yes = large project, outside MyTukang) + One Room, One Floor Rule (attached to an existing standing house, one room/fence, one floor, non-structural, survey mandatory). Survey fee Rp50.000 (proposal — no data yet), paid by the owner in advance, deducted from the job price if it proceeds. If the survey finds a load-bearing wall, the order is referred and the survey fee is still paid — the app states this BEFORE the survey is ordered.
 ## Money (binding numbers — Keputusan Final v1.0)
 - Platform fee: 10% of total team wage (tukang + kenek, kenek = helper); paid by the owner on top of the wage; tukang 0%. Cap Rp500.000 per order. A new owner's first job 0%. Ticket fees charged to the tukang are CANCELLED.
-- Deposit: 25% of total order value; minimum Rp50.000; maximum Rp1.000.000. Orders totalling ≤Rp500.000 = the entire value goes into escrow up front (1 stage).
+- Deposit: 40% of total order value (labour + materials); minimum Rp150.000; maximum Rp1.500.000. Orders totalling ≤Rp500.000 = the entire value goes into escrow up front (1 stage).
 - Every stage is fully funded into escrow BEFORE that stage is worked. Cash is NOT the main channel — only an exception, with a written warning in the app (Indonesian UI string: "Pembayaran tunai di luar escrow tidak dilindungi — bila terjadi sengketa, platform tidak bisa membantu menagih.").
 - Payout: T+1 working day to each person's own account (tukang direct, kenek direct, platform fee direct). New tukang: first payout T+2. Card payments: security hold 5 days.
 - Refund: a new transfer from the platform/Payment Partner account to the owner's account. Successful QRIS/VA payments CANNOT be cancelled through the payment system; the initial transaction fee is not returned. Refunds return as money, not platform credit. Maximum 1×24 hours after the cancellation is confirmed.
@@ -29,7 +29,7 @@
 ## Borongan (lump-sum contract — G-01–G-20)
 - Two payment systems (Daily/Borongan), chosen by the owner per job/sub-job at the posting screen. Two borongan types: labor-only (owner buys materials) OR full (tukang buys materials, receipts verified).
 - Borongan price from AHSP (volume × unit price per m²/unit) + transport + 10% fee on team wage; per-person and per-component breakdown REQUIRED; no lump borongan price. The borongan deal price is LOCKED at booking; it does not change because the work runs late.
-- Borongan DP 25% (min Rp50.000, max Rp1.000.000). Milestones = stages; each stage fully funded into escrow BEFORE that stage is worked.
+- Borongan DP 40% (the same single deposit rule for daily and borongan jobs; min Rp150.000, max Rp1.500.000). Milestones = stages; each stage fully funded into escrow BEFORE that stage is worked.
 - Material advance: maximum = that stage's material cost; requested with a shopping list; owner approves with 1 tap; auto-approved after 12 hours without a response. Receipts within 24 hours after purchase.
 - Platform-funded material advances are FORBIDDEN — the platform does not lend or front money to buy materials.
 - Borongan delay penalty: 0.5% of the borongan price per calendar day of delay, after a 1-day grace period; cap 5% of the borongan price; deducted from the final milestone payout; only if the delay is the tukang's fault. Extra-day wages when late: Rp0.
