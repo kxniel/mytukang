@@ -396,8 +396,8 @@ check("search 'pintu' finds the door job in another trade", go("#/post?step=job&
 // A6-A8: guided questions, one topic per screen
 PO.answer({ job: "damp_wall" });
 let d = PO.getDraft();
-check("damp wall (one work type) skips the type question; steps follow the spec order",
-  PO.stepsFor(d).join() === "package,trade,job,photo,room,size,condition,material,pay,team,schedule,access,review");
+check("damp wall (one work type) skips the type question; steps follow the spec order (sedang: meals asked)",
+  PO.workClassFor(d).class === "sedang" && PO.stepsFor(d).join() === "package,trade,job,photo,room,size,condition,material,pay,team,schedule,access,meals,review");
 check("photo is required for repair and blocks Next", PO.photoRequired(d) && PO.stepError(d, "photo") === "gp.err.photo" && go("#/post?step=photo").includes(id["gp.photo.required"]));
 PO.answer({ job: "paint_interior" });
 check("install new makes the photo optional", (PO.answer({ type: "install" }), !PO.photoRequired(PO.getDraft()) && PO.stepError(PO.getDraft(), "photo") === ""));
@@ -439,9 +439,14 @@ check("summary: 12 expandable lines in order, SIMULASI and the AHSP breakdown (p
   && !h.includes(id["gp.review.simNote"].split(" dari")[0]));
 check("summary: sticky total is the AHSP total of the chosen pay system and tier", h.includes(`<strong>${rupiahFmt(PO.draftTotal(d))}</strong>`) && PO.draftTotal(d) === PO.ahspFor(d).totals.harian[PO.ahspTierOf(d)].mid);
 check("estimate invariants: low <= mid <= high, whole rupiah", (() => { const e = PO.estimateFor(d); return e.totalLow <= e.totalMid && e.totalMid <= e.totalHigh && Number.isInteger(e.totalMid); })());
+const wcMapped = PO.workClassFor(d);
+check("work class: review step shows the class card with reasons, AHSP source (mapped job)", h.includes('class="card wc-card" data-work-class="' + wcMapped.class + '" data-wc-source="ahsp"')
+  && h.includes(id["wc.source.ahsp"]) && h.includes(id["wc.class." + wcMapped.class]) && h.includes("3.8.11.1") && h.includes(id["wc.locked"]));
 const post = PO.publish();
 check("publish saves the job and deletes the draft", post && post.status === "open" && !post.survey.required && PO.getDraft() === null && PO.getPosts().length === 1);
+check("work class: computed by the system and stored on the published job", post.workClass && JSON.stringify(post.workClass) === JSON.stringify(wcMapped) && post.classHistory.length === 1 && post.classHistory[0].kind === "publish");
 h = go("#/orders");
+check("work class: Pesanan shows the class and its reasons (mapped job, AHSP)", h.includes('class="wc-line" data-work-class="' + post.workClass.class + '" data-wc-source="ahsp"') && h.includes(id["wc.source.ahsp"]) && h.includes(id["wc.class." + post.workClass.class]));
 check("the published job is listed in Pesanan with its status", h.includes(`href="#/posted/${post.id}"`) && h.includes(id["jobStatus.open"]) && h.includes(id["gp.job.paint_interior"]));
 check("Pesanan badge counts the published job", els.nav.innerHTML.includes('class="dotn" aria-hidden="true">1<') && els.nav.innerHTML.includes(tf_(id["nav.badgeAria"], { label: id["nav.full.orders"], n: 1 })));
 h = go("#/posted/" + post.id + "?new=1");
@@ -454,6 +459,44 @@ PO.answer({ package: "repair" }); PO.answer({ trade: "painting" }); PO.answer({ 
 PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, condition: "peeling", materials: { p05: "standard", p01: "unknown" }, pay: "daily", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
 h = go("#/post?step=review");
 check("unmapped job (damp wall): demo estimate note, no AHSP card", PO.ahspFor(PO.getDraft()) === null && h.includes(id["gp.review.simNote"].split(" dari")[0]) && !h.includes('class="card ahsp"'));
+check("work class: unmapped job still gets a class at review, from the demo figures (SIMULASI), never AHSP", PO.workClassFor(PO.getDraft()).source === "demo"
+  && h.includes('data-wc-source="demo"') && h.includes(`${id["wc.source.demo"]} ${SIM}`) && !h.includes(id["wc.source.ahsp"]));
+const demoPost = PO.publish();
+h = go("#/orders");
+check("work class: Pesanan shows the class and reasons of the unmapped job (demo source)", demoPost && demoPost.workClass.source === "demo" && h.includes('class="wc-line" data-work-class="' + demoPost.workClass.class + '" data-wc-source="demo"') && h.includes(id["wc.source.demo"]));
+
+// Work class lock and field mismatch (spec work-class E3, E4, F1-F4)
+const stored = PO.getPost(post.id);
+const was = JSON.stringify(stored.workClass);
+let threw = 0;
+for (const f of [() => { stored.workClass.class = "ringan"; }, () => { stored.workClass = null; }, () => { delete stored.workClass; }, () => { stored.classHistory.push({}); }]) {
+  try { f(); } catch (e) { if (e.name === "WorkClassLockedError") threw++; }
+}
+check("work class: a direct code edit of the stored class is refused (throws), the class stays", threw === 4 && JSON.stringify(PO.getPost(post.id).workClass) === was);
+h = go("#/posted/" + post.id);
+check("work class: job page shows the locked class, reasons and history; no control edits the class", h.includes('class="card wc-card"') && h.includes(id["wc.lockedPosted"]) && h.includes(id["wc.hist.title"])
+  && h.includes(tf_(id["wc.hist.publish"], { cls: id["wc.class." + post.workClass.class] })) && !/data-(set|answer)="?class/.test(h) && !/name="class"/.test(h));
+check("work class: field mismatch report is labelled SIMULASI and needs a photo + corrected size", h.includes(`${id["wc.mm.title"]} ${SIM}`) && h.includes("data-mm-photo") && h.includes('id="mm-length"')
+  && PO.reportMismatch(post.id, { size: { length: 6, width: 8 } }) === null && PO.reportMismatch(post.id, { photo: "data:image/jpeg;base64,AAAA", size: PO.currentSize(stored) }) === null);
+const mm = PO.reportMismatch(post.id, { photo: "data:image/jpeg;base64,AAAA", size: { length: 6, width: 8 } });
+const last = mm && mm.classHistory[mm.classHistory.length - 1];
+check("work class: mismatch recalculates and appends old class, new class and what changed (no silent overwrite)", mm && last.kind === "recalc" && JSON.stringify(last.from) === was
+  && JSON.stringify(last.to) === JSON.stringify(mm.workClass) && last.changes.some((c) => c.field === "size") && mm.classHistory[0].kind === "publish" && mm.workClass.hours > JSON.parse(was).hours);
+h = go("#/posted/" + post.id);
+check("work class: both parties see old class, new class and the changes before work continues", h.includes("data-mismatch-pending") && h.includes(id["wc.mm.old"]) && h.includes(id["wc.mm.new"])
+  && h.includes(tf_(id["wc.mm.change.size"], { from: tf_(id["gp.dims"], { a: post.answers.size.length, b: post.answers.size.width }), to: tf_(id["gp.dims"], { a: 6, b: 8 }) })) && h.includes('data-see="owner"') && h.includes('data-see="tukang"') && !PO.canContinue(PO.getPost(post.id)) && PO.canBook(PO.getPost(post.id))
+  && go(`#/worker/t03?post=${post.id}`).includes(id["worker.mismatchFirst"]));
+PO.seeMismatch(post.id, "owner");
+check("work class: one party seen is not enough", !PO.canContinue(PO.getPost(post.id)) && PO.seeMismatch(post.id, "owner") === null);
+PO.seeMismatch(post.id, "tukang");
+const after = PO.getPost(post.id);
+check("work class: both seen -> work continues; history has publish, recalc and both confirmations", PO.canContinue(after) && after.classHistory.map((x) => x.kind).join() === "publish,recalc,seen,seen"
+  && !go("#/posted/" + post.id).includes("data-mismatch-pending") && els.main.innerHTML.includes(tf_(id["wc.hist.recalc"], { from: id["wc.class." + last.from.class], to: id["wc.class." + last.to.class] })));
+check("work class: whole house is a room answer for painting only, never in Renovasi", PO.roomsOf(C.jobById("paint_interior"), "finishing").includes("whole_house") && !PO.roomsOf(C.jobById("paint_interior"), "renovation").includes("whole_house") && !PO.roomsOf(C.jobById("floor_tiles"), "finishing").includes("whole_house"));
+check("work class: gates read the class only from lib/work-class/ (the demo estimate has no class)", (() => {
+  const src = readFileSync(new URL("../lib/posting.js", import.meta.url), "utf8");
+  return src.includes('from "./work-class/index.js"') && /needsMeals = \(d\) => \{\n  const wc = workClassFor\(d\)/.test(src) && !("workClass" in PO.estimateFor({ job: "paint_interior" })) && !/workClass/.test(readFileSync(new URL("../lib/estimate.js", import.meta.url), "utf8"));
+})());
 PO.clearDraft();
 
 // A12-A13: Renovasi, Three-Question Test, survey before booking
@@ -504,12 +547,12 @@ ST.setRole("homeowner");
 
 // English: no Indonesian leaking on the new screens
 click("lang");
-for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/redirect/leaking_roof", "#/home"]) {
+for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/posted/" + demoPost.id, "#/redirect/leaking_roof", "#/home"]) {
   const out = go(hh);
-  check(`${hh} in English`, !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
+  check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
 }
 click("lang");
-check("guided-posting and AHSP files are cached offline (v11)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v11"') && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP and work-class files are cached offline (v12)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v12"') && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 process.exit(ok ? 0 : 1);

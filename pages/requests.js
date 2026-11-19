@@ -9,6 +9,7 @@ import { stateOf } from "../lib/availability.js";
 import { availTag } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { statusTag } from "./posted.js";
+import { workClassLine } from "../components/work-class.js";
 import { tradeIcon, sizeText, whenText } from "./post.js";
 import { esc, rupiah } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
@@ -22,6 +23,7 @@ const row = (p) => {
 <div class="body"><h3>${esc(t("gp.job." + p.job))}</h3>
 <p class="meta">${esc(`${sizeText(job, p.answers.size)} · ${whenText(p.answers)}`)}</p></div></div>
 <p class="tags">${statusTag(p)}</p>
+${workClassLine(p.workClass)}
 <div class="card-foot"><span class="meta">${t("gp.estTotal")} <span class="tag sim">${t("sim")}</span></span><strong class="price nowrap">${rupiah(p.estimate.totalMid)}</strong></div>
 </section>`;
 };

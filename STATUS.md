@@ -1,9 +1,37 @@
 # STATUS
 
-Last updated: 2026-11-19 (P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-19 (P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Automatic work class, P5 (`.kiro/specs/work-class/`, branch `feat/work-class`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
+- Pure classifier in `lib/work-class/` (`classify.js`, `inputs.js`, `lock.js`, `index.js`). Class =
+  duration: under 3 working hours Ringan, 3 h up to 2 working days Sedang, more than 2 days Berat;
+  1 day = 7 h. Duration = base person-days x floor/access factor / team. Base: AHSP-mapped jobs =
+  total labour OH of the P4 plan (all four roles); unmapped jobs = units / `perDay` (demo, SIMULASI,
+  never labelled AHSP). Heavy conditions make a job at least Sedang. Whole-house painting
+  (`paint_interior` / `paint_exterior`, new room answer "Seluruh rumah", not in Renovasi) is always Berat.
+- Output: class + hours + days + source + ordered reasons (deciding one first).
+- Shown on the review step (card + summary row), on the job page (locked card + history), in
+  Pesanan and in Permintaan (class, deciding reason, duration, source).
+- Lock: stored on the job at publish with a history entry. Jobs are read through a Proxy that throws
+  `WorkClassLockedError` on any edit of the class or history (also from sloppy code / the console);
+  every save is checked (`checkSave`): a changed class needs one system recalculation entry and must
+  equal what the classifier computes from the recorded inputs. Older jobs get a class once ("legacy").
+- Field mismatch (SIMULASI, job page): photo + corrected size -> recalculation appended to the history
+  (old record, new record, what changed, photo). Booking from the job is blocked until the homeowner
+  and the tukang both confirm they saw it. Survey, Three-Question Test and survey fee unchanged.
+- Gates: the meals/survey step follows Sedang/Berat from `lib/work-class/` only; `estimateJob` no
+  longer returns a class. A damp wall 3 x 2 m is now Sedang (4.2 h), so it gets the meals step.
+- `sw.js` cache `v12`. Tests: `node --test` 48/48 (new `tests/work-class.test.mjs`: 4 properties x 200
+  seeded iterations, also run with seeds 1, 7, 42, 99, 2026; unit pins Ringan / Sedang / Berat);
+  smoke 199/199. Headless Chromium at 390px: OTP login, mapped (paint_interior 3 x 4 m, team 3 ->
+  Sedang 10.5 h, AHSP 3.8.11.1) and unmapped (damp wall -> Sedang 5.3 h, demo, floor 2 + walk) jobs
+  on the review step and in Pesanan; mismatch with a real file upload, both confirmations, history;
+  direct edits refused from the console; English + dark job page; zero console messages, no
+  horizontal scroll.
+
 ### AHSP estimate engine, P4 (`.kiro/specs/ahsp-estimate/`, branch `feat/ahsp-estimate`)
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
 - Pure engine in `lib/pricing/` (`map.js`, `wages.js`, `engine.js`, `traffic.js`). Coefficients
@@ -187,6 +215,13 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Reviewer: review PR `feat/work-class`. Decide the calibration below (team size vs the 3 x 4 m room)
+  and the proposals in `WORK_CLASS` (walk +10%, heavy-condition list).
+- Steering: tech.md "Work class (automatic)" still describes the 0-100 score; P5 implements the brief's
+  duration rule. Admin to update tech.md (not changed in this PR).
+- Suggest the team from the AHSP labour (not the demo scale), so the class and the team agree.
+- Recalculate the price snapshot after a field mismatch (only the class is recalculated now).
+- Use the class for the inspection timer, warranty and dispute days (product.md).
 - Reviewer: review PR `feat/guided-posting-revised` on a real phone (390px), light,
   dark and Halloween; approve or change the demo catalog and brand examples.
 - Reviewer: review PR `feat/ahsp-estimate`; decide the transport rate per person per day
@@ -195,7 +230,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   (all but p03 are stale after 2026-12-19). Refresh them before any demo after that, and add
   example prices for primer, exterior / ceiling paint, coloured cement, nails, wood glue,
   GRC board and gypsum list, so mapped jobs get a complete material total.
-- Scored work class (0-100) from AHSP; verified items for the "belum terverifikasi" jobs.
+- Verified AHSP items for the "belum terverifikasi" jobs.
 - Send a published job to tukang ("Saya bisa"), edit or cancel a published job,
   chat unread counts for the Chat badge, Akun drawer, bat flight on tab switch.
 - Reviewer: visual QA on a real 390px phone against the brief (screenshots of
@@ -217,6 +252,17 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- Needs decision (work class calibration): the 3 x 4 m room repaint (42 m2, 4.48 OH) is Sedang only
+  with a team of 3 (1.49 days). With the suggested team of 2 it is 2.24 days = Berat; with a faded or
+  peeling wall (3.8.2 washing, +6.6 OH) it is Berat for any team. The unit pin uses a team of 3.
+- Work class: "total labour OH" = all four AHSP roles (Pekerja, Tukang, Kepala Tukang, Mandor), as the
+  brief says. The P4 Harian days count only on-site roles (tukang + kenek), so the two day figures differ.
+- Needs approval: access "walk" adds 10% to the duration; cracks_large, rotten, many_broken, sagging
+  and heavy make a job at least Sedang; floor factor reuses the posting 15% per extra floor.
+- Needs approval: whole house is a room answer ("Seluruh rumah") for interior/exterior painting only,
+  never in Renovasi; the estimate still prices the measured walls.
+- The field-mismatch recalculation adopts the new class at once (recorded), and work is blocked until
+  both parties confirm. Booking is the "work continues" gate in the demo.
 - Needs approval (AHSP): "painted before" is derived from the condition (faded, peeling,
   damp/mould = painted; unknown = old wall, no washing), no extra question.
 - Needs approval (AHSP): door geometry 0.80 x 2.10 m leaf (1.68 m2) + 5.0 m frame per door;
@@ -292,11 +338,12 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   wood glue, coloured cement, gypsum list), so material totals are partial; the lines show
   "not in the example price list".
 - Example cement brand "Local cement 40 kg" conflicts with the 50 kg bag used for rounding.
-- Work class, team suggestion and meals/survey gate still use the demo productivity figures.
+- Team suggestion still uses the demo scale (it can grow with the area), so with the suggested team a
+  slightly bigger job can get a lower class; Property 2 holds for a fixed team.
 - `data/ahsp-se47-2026.json` says extracted "2026-11-20", one day after this session.
 - "Tersedia Hari Ini" and the Home tukang cards still use initials avatars, and
   the Home trade grid still uses Lucide icons (posting trade cards use the final icons).
-- Total JavaScript is about 330 KB raw (budget 300 KB; it was 286 KB before P4). Gzipped it
+- Total JavaScript is about 362 KB raw after P5 (budget 300 KB; 286 KB before P4, ~330 KB after P4). Gzipped it
   is about 116 KB. Needs a decision: lazy-load the AHSP card and copy, trim, or measure gzip.
 - Guided-posting estimates use simple demo productivity figures, not AHSP.
 - Home's search bar no longer takes typing (it opens Cari). Typed search is one
