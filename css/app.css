@@ -12,7 +12,7 @@
 --surface:#FFFFFF;--bg:#F6F7F9;--text:#111827;--text-2:#374151;--muted:#4B5563;--border:#E5E7EB;
 --shadow:0 1px 3px rgba(16,24,40,0.08);--radius:12px;--pill:999px;
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
---nav-h:72px;--top-h:56px;
+--nav-h:64px;--nav-clear:102px;--top-h:56px;
 --font-head:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 --font-body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 /* Halloween decoration colours (illustrations only) */
@@ -33,7 +33,7 @@
 /* ---- Base ---- */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:var(--bg)}
-body{margin:0 auto;max-width:480px;min-height:100vh;background:var(--bg);color:var(--text);font:500 17px/1.5 var(--font-body);-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px)}
+body{margin:0 auto;max-width:480px;min-height:100vh;background:var(--bg);color:var(--text);font:500 17px/1.5 var(--font-body);-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--nav-clear) + env(safe-area-inset-bottom))}
 @media (min-width:520px){html{background:var(--border)}body{box-shadow:0 0 0 1px var(--border)}}
 h1,h2,h3{font-family:var(--font-head);font-weight:700;color:var(--text);overflow-wrap:anywhere}
 h1{font-size:22px;line-height:1.3;margin:0 0 4px}
@@ -52,7 +52,7 @@ a{color:var(--primary)}
 .with-ic .ic{margin-top:3px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 main{padding:16px}
-main.has-cta{padding-bottom:104px}
+main.has-cta{padding-bottom:112px}
 
 /* ---- Header ---- */
 .top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;height:var(--top-h);padding:0 8px 0 16px;background:var(--surface);border-bottom:1px solid var(--border)}
@@ -62,16 +62,27 @@ main.has-cta{padding-bottom:104px}
 .spacer{flex:1}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;min-height:48px;padding:0 12px;border:0;border-radius:var(--pill);background:transparent;color:var(--text);font:700 15px var(--font-body);cursor:pointer}
 .icon-btn:active{background:var(--primary-tint)}
+.head-avatar{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;border-radius:50%;text-decoration:none}
+.head-avatar[aria-current] .avatar{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
 
-/* ---- Bottom navigation: 5 items ---- */
-nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0 auto;max-width:480px;display:flex;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--border)}
+/* ---- Bottom navigation: floating frosted pill, 4 tabs, icon + label (design.md, mockup/index.html) ----
+   Owner correction 2026-11-19: bar 64px, padding 6px, indicator 56x32, icons 24px.
+   The pill is always dark, so the tab colours are fixed (not theme tokens). */
+nav#nav{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;width:calc(100% - 32px);max-width:448px;height:var(--nav-h);margin:0 auto;display:flex;gap:4px;padding:6px;border-radius:var(--pill);background:rgba(26,16,51,0.60);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07),0 12px 28px rgba(26,16,51,0.30),0 2px 6px rgba(26,16,51,0.20)}
+:root[data-theme="dark"] nav#nav{background:rgba(34,21,68,0.60);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07),0 12px 28px rgba(0,0,0,0.6),0 2px 6px rgba(0,0,0,0.4)}
+:root[data-halloween="on"] nav#nav{background:rgba(26,16,51,0.65)}
 nav#nav[hidden]{display:none}
-nav#nav a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text-2);text-decoration:none;font:500 12px/1.2 var(--font-body);--cut:var(--surface)}
-nav#nav .pill{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:32px;border-radius:var(--pill)}
-nav#nav .label{max-width:100%;overflow-wrap:anywhere;text-align:center}
-nav#nav a[aria-current="page"]{color:var(--primary);font-weight:700;--cut:var(--primary-tint)}
-nav#nav a[aria-current="page"] .pill{background:var(--primary-tint)}
-nav#nav .badge{position:absolute;top:-4px;right:4px;min-width:20px;height:20px;padding:0 6px;border-radius:var(--pill);background:var(--primary);color:var(--on-primary);font:700 12px/20px var(--font-body);text-align:center;box-shadow:0 0 0 2px var(--surface)}
+/* Narrow phones: no gap between tabs, so the longest label (Permintaan) fits its tab. */
+@media (max-width:359px){nav#nav{gap:0}}
+nav#nav .tab{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--pill);text-decoration:none}
+nav#nav .tab:focus-visible{outline:2px solid #E8DEF8;outline-offset:-2px}
+nav#nav .ti{position:relative;display:grid;place-items:center;width:56px;height:32px;border-radius:var(--pill)}
+nav#nav .ico{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35))}
+nav#nav .tl{margin-top:4px;font:500 12px/16px var(--font-body);color:#9CA3AF;white-space:nowrap}
+nav#nav .tab[aria-current="page"] .tl{font-weight:600;color:#E8DEF8}
+nav#nav .tab[aria-current="page"] .ti{background:#46335E}
+:root[data-halloween="on"] nav#nav .tab[aria-current="page"] .ti{background:#54331A}
+nav#nav .dotn{position:absolute;top:2px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:var(--pill);background:#FF3B30;color:#FFFFFF;font:700 12px/16px var(--font-body);text-align:center}
 
 /* ---- Cards ---- */
 .card{position:relative;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:12px 0;color:var(--text)}
@@ -123,7 +134,7 @@ a.card:active{background:var(--primary-tint)}
 .link.back{margin:-8px 0 4px -4px}
 .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .actions{margin-top:8px}
-.sticky-cta{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:5;max-width:480px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 16px;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -1px 3px rgba(16,24,40,0.08)}
+.sticky-cta{position:fixed;left:0;right:0;bottom:calc(var(--nav-clear) + env(safe-area-inset-bottom));z-index:5;width:calc(100% - 32px);max-width:448px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 12px 12px 16px;border-radius:20px;background:var(--surface);box-shadow:0 8px 24px rgba(16,24,40,0.18)}
 .sticky-cta .btn{margin:0;flex:1 1 170px;white-space:nowrap}
 .cta-sum{display:flex;flex-direction:column;min-width:0}
 .cta-sum strong{font:700 18px/1.25 var(--font-head);white-space:nowrap}
@@ -331,6 +342,75 @@ button.chip{cursor:pointer}
 .mats li{display:flex;justify-content:space-between;gap:12px;padding:2px 0;font-size:15px}
 .sumrow .link{flex:none}
 .link.danger{color:var(--danger)}
+
+/* ---- Guided posting (revised): big choice cards, options, summary ---- */
+.entry-card,.link-card{display:flex;align-items:center;gap:12px;min-height:72px;color:var(--text);text-decoration:none}
+.entry-card .body,.link-card .body,.pick-card .body,.opt .body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.link-card > .ic:first-child{color:var(--primary)}
+.picks{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.pick-card{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:80px;padding:16px;border:2px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);color:var(--text);font:500 17px/1.4 var(--font-body);text-align:left;cursor:pointer}
+.pick-card strong{font:700 17px/1.3 var(--font-head)}
+.pick-card:active,.trade-card:active{background:var(--primary-tint)}
+.pick-card.on,.trade-card.on,.opt.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+.pick-card .ic,.trade-card .on-ic{flex:none;color:var(--primary)}
+.trade-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.trade-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:168px;padding:16px;border:2px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);color:var(--text);font:500 15px/1.4 var(--font-body);text-align:left;cursor:pointer}
+.trade-card strong{font:700 17px/1.3 var(--font-head)}
+.trade-card .on-ic{position:absolute;top:12px;right:12px}
+.cat-ic{flex:none;display:block}
+.group{margin:12px 0}
+.group legend h2{font-size:17px;margin:0 0 8px}
+.group > :not(legend){clear:both}
+.dates .chip{white-space:nowrap}
+.opt{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:8px 0 0;padding:12px 14px;border:2px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font:500 17px/1.4 var(--font-body);text-align:left;cursor:pointer}
+.opt input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
+.opt .body{flex:1}
+.opt .radio{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px solid var(--text-2);border-radius:50%;color:var(--on-primary)}
+.opt .radio .ic{display:none}
+.opt.on{background:var(--primary-tint)}
+.opt.on .radio{background:var(--primary);border-color:var(--primary)}
+.opt.on .radio .ic{display:inline-block}
+.opt:focus-within{outline:3px solid var(--primary);outline-offset:2px}
+.opt.locked{cursor:default;border-style:dashed}
+.opt .tag{margin-left:6px}
+.opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.pick-row .opt{flex:1 1 0;min-width:84px;justify-content:center}
+.pick-row .opt .body{flex:none;text-align:center}
+.pick-row .opt .radio{display:none}
+.tier-art{flex:none;width:56px}
+.tier-art .art{max-width:56px}
+.tier-art > .ic{display:block;margin:0 auto;color:var(--primary)}
+.tag.req{background:var(--danger);color:var(--on-danger)}
+.warn-card{display:flex;gap:12px;align-items:flex-start}
+.warn-card > .ic{color:var(--primary);margin-top:2px}
+.survey-card h2{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.survey-card .checks .ic{color:var(--primary)}
+.sumlist{margin:12px 0 0}
+.sum{border-top:1px solid var(--border)}
+.sum summary{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 0;cursor:pointer;list-style:none}
+.sum summary::-webkit-details-marker{display:none}
+.sum .k{font-size:15px;color:var(--text-2)}
+.sum .v{overflow-wrap:anywhere}
+.sum[open] .chev{transform:rotate(90deg)}
+.sum .chev{flex:none;color:var(--text-2)}
+.sum .more{padding:0 0 12px}
+.redirect-card{text-align:center}
+.redirect-card .trade-ic{margin:0 auto 8px}
+.redirect-card h1{margin-top:4px}
+h2 .ic{margin-right:8px;color:var(--primary)}
+.tag.avail-available,.tag.status-open{background:transparent;border:1.5px solid var(--success);color:var(--success);padding:1px 8px}
+.tag.avail-working,.tag.status-survey_scheduled{background:var(--primary-tint);color:var(--on-tint)}
+.tag.avail-off,.tag.status-survey_needed{background:transparent;border:1.5px solid var(--text-2);color:var(--text);padding:1px 8px}
+.status-card .switch-row{margin-top:12px}
+.post-order .tags{margin-top:12px}
+/* "Tersedia Hari Ini": Stories-style row (design.md) */
+.stories{display:flex;gap:12px;margin:8px -16px 0;padding:4px 16px 8px;overflow-x:auto;list-style:none;scrollbar-width:none}
+.stories li{flex:none;width:76px}
+.stories a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text);text-decoration:none;text-align:center}
+.story-ring{display:inline-flex;padding:2px;border-radius:50%;box-shadow:0 0 0 3px var(--primary);background:var(--bg);margin:3px 0 6px}
+.story-ring .avatar{width:60px;height:60px}
+.stories strong{font-size:15px;max-width:100%;overflow-wrap:anywhere}
+.stories .meta{max-width:100%;overflow-wrap:anywhere}
 
 /* ---- Halloween details (thin black outline, moody) ---- */
 .hw{display:inline-block;flex:none;overflow:visible;vertical-align:middle}

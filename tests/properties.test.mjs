@@ -12,9 +12,11 @@ const { searchTukang, rankNearby, inTrade, normalize } = await import(at("lib/se
 const { TUKANG } = await import(at("data/tukang.js"));
 const { TRADES } = await import(at("data/trades.js"));
 const { HOLIDAYS } = await import(at("data/holidays.js"));
-const { PROBLEMS, FIELD_LIMITS } = await import(at("data/problems.js"));
-const { estimate, normalizeAnswers, answerKeys, quantity } = await import(at("lib/estimate.js"));
+const C = await import(at("data/catalog.js"));
+const { JOBS, FIELD_LIMITS } = C;
+const { estimateJob, normalizeSize, quantity } = await import(at("lib/estimate.js"));
 const PO = await import(at("lib/posting.js"));
+const AV = await import(at("lib/availability.js"));
 const { store } = await import("./stub-dom.mjs");
 
 const N = 200;
@@ -141,76 +143,122 @@ test("Property 7: formatDay and greetingKey", () => {
 });
 
 // Random answers, including junk: strings, NaN, huge, negative, missing.
-const junk = () => [undefined, null, "", "abc", NaN, -5, 0, 0.3, 1e9, int(-3, 40) / 2, int(1, 12)][int(0, 10)];
-const rawAnswers = () => Object.fromEntries(["rooms", "length", "width", "floors", "points"].filter(() => r() < 0.8).map((k) => [k, junk()]));
+const junk = () => [undefined, null, "", "abc", NaN, -5, 0, 0.3, 1e9, int(-3, 40) / 2, int(1, 12), true, {}, "yes", "unknown"][int(0, 14)];
+const one = (list) => list[int(0, list.length - 1)];
+const rawSize = () => Object.fromEntries(["length", "width", "points", "unknown"].filter(() => r() < 0.8).map((k) => [k, k === "unknown" ? r() < 0.3 : junk()]));
+const tierOf = () => one([...C.MATERIAL_TIERS, junk()]);
+const answersFor = (job) => ({
+  size: rawSize(), floor: one([1, 2, 3, junk()]), team: one([1, 2, 3, junk()]),
+  materials: Object.fromEntries(job.materials.map((m) => [C.materialKey(m), tierOf()])),
+});
 
-// Feature: guided-posting, Property 1: any input is normalised to valid answers for the problem's own fields
-test("Property 1 (guided-posting): normalizeAnswers is total, in range, idempotent", () => {
+// Feature: guided-posting (revised), Property 1: any size input is normalised to a valid, idempotent size
+test("Property 1 (guided-posting): normalizeSize is total, in range, idempotent", () => {
   for (let i = 0; i < N; i++) {
-    const p = PROBLEMS[int(0, PROBLEMS.length - 1)];
-    const a = normalizeAnswers(p, rawAnswers());
-    assert.deepEqual(Object.keys(a).sort(), answerKeys(p).sort());
-    for (const [k, v] of Object.entries(a)) {
+    const job = one(JOBS);
+    const sz = normalizeSize(job, rawSize());
+    for (const k of ["length", "width", "points"]) {
       const lim = FIELD_LIMITS[k];
-      assert.ok(Number.isFinite(v) && v >= lim.min && v <= lim.max, `${p.id} ${k}=${v}`);
-      assert.ok(Math.abs(v / lim.step - Math.round(v / lim.step)) < 1e-9, `${k}=${v} off step`);
+      assert.ok(Number.isFinite(sz[k]) && sz[k] >= lim.min && sz[k] <= lim.max, `${job.id} ${k}=${sz[k]}`);
+      assert.ok(Math.abs(sz[k] / lim.step - Math.round(sz[k] / lim.step)) < 1e-9, `${k} off step`);
     }
-    assert.deepEqual(normalizeAnswers(p, a), a);
+    assert.equal(typeof sz.unknown, "boolean");
+    assert.deepEqual(normalizeSize(job, sz), sz);
   }
 });
 
-// Feature: guided-posting, Property 2: the estimate is consistent: whole rupiah, low <= mid <= high, total = materials + wage
-test("Property 2 (guided-posting): estimate invariants", () => {
+// Feature: guided-posting (revised), Property 2: whole rupiah, low <= mid <= high, total = materials + wage, team 1..3
+test("Property 2 (guided-posting): estimateJob invariants", () => {
   for (let i = 0; i < N; i++) {
-    const p = PROBLEMS[int(0, PROBLEMS.length - 1)];
-    const e = estimate(p, rawAnswers());
+    const job = one(JOBS);
+    const e = estimateJob(job, answersFor(job));
     assert.ok(Number.isInteger(e.days) && e.days >= 1);
     assert.ok(e.units > 0 && e.personDays > 0);
-    assert.ok(["small", "medium", "large"].includes(e.scale));
+    assert.ok(["light", "medium", "heavy"].includes(e.workClass));
+    assert.ok([1, 2, 3].includes(e.team) && [1, 2, 3].includes(e.suggestedTeam));
     for (const k of ["materialsLow", "materialsMid", "materialsHigh", "wageLow", "wageMid", "wageHigh", "totalLow", "totalMid", "totalHigh"]) assert.ok(Number.isInteger(e[k]) && e[k] >= 0, k);
     assert.ok(e.materialsLow <= e.materialsMid && e.materialsMid <= e.materialsHigh);
     assert.ok(e.wageLow <= e.wageMid && e.wageMid <= e.wageHigh);
     assert.ok(e.totalLow <= e.totalMid && e.totalMid <= e.totalHigh);
     assert.equal(e.totalMid, e.materialsMid + e.wageMid);
-    assert.ok(e.items.length >= 1 && e.items.every((x) => x.qty >= 1));
+    assert.equal(e.items.length + e.unpriced.length, job.materials.length);
   }
 });
 
-// Feature: guided-posting, Property 3: a bigger job never takes fewer working days or costs less
-test("Property 3 (guided-posting): estimate grows with size, rooms, points and floors", () => {
+// Feature: guided-posting (revised), Property 3: a bigger job never takes fewer person-days or less material; a bigger team never takes longer
+test("Property 3 (guided-posting): estimate grows with size and floor; team shortens the job", () => {
   for (let i = 0; i < N; i++) {
-    const p = PROBLEMS[int(0, PROBLEMS.length - 1)];
-    const a = normalizeAnswers(p, rawAnswers());
-    const bigger = { ...a };
-    for (const k of Object.keys(bigger)) if (r() < 0.6) bigger[k] = Math.min(FIELD_LIMITS[k].max, bigger[k] + FIELD_LIMITS[k].step * int(1, 4));
-    const e1 = estimate(p, a);
-    const e2 = estimate(p, bigger);
-    assert.ok(quantity(p, bigger) >= quantity(p, a));
+    const job = one(JOBS);
+    const a = { ...answersFor(job), size: { ...normalizeSize(job, rawSize()), unknown: false } };
+    const bigger = { ...a, size: { ...a.size } };
+    for (const k of ["length", "width", "points"]) if (r() < 0.6) bigger.size[k] = Math.min(FIELD_LIMITS[k].max, a.size[k] + FIELD_LIMITS[k].step * int(1, 4));
+    const e1 = estimateJob(job, a);
+    const e2 = estimateJob(job, bigger);
+    assert.ok(quantity(job, bigger.size) >= quantity(job, a.size));
     assert.ok(e2.personDays >= e1.personDays - 1e-9);
     assert.ok(e2.materialsMid >= e1.materialsMid);
-    assert.ok(e2.items.every((x, j) => x.qty >= e1.items[j].qty));
+    const up = estimateJob(job, { ...a, floor: 3 });
+    assert.ok(up.personDays >= estimateJob(job, { ...a, floor: 1 }).personDays - 1e-9);
+    const t1 = estimateJob(job, { ...a, team: 1 }).days, t3 = estimateJob(job, { ...a, team: 3 }).days;
+    assert.ok(t3 <= t1);
   }
 });
 
-// Feature: guided-posting, Property 4: whatever is stored, a draft reads back valid; ticks only survive while the measurements are unchanged
-test("Property 4 (guided-posting): drafts are sanitised and ticks reset on change", () => {
+// Feature: guided-posting (revised), Property 4: whatever is stored, a draft reads back valid; rules hold for any draft
+test("Property 4 (guided-posting): drafts are sanitised; survey, Borongan, photo and referral rules hold", () => {
+  const ids = (list) => [...list, junk()];
   for (let i = 0; i < N; i++) {
-    const p = PROBLEMS[int(0, PROBLEMS.length - 1)];
-    store["mytukang:postDrafts"] = JSON.stringify({ [p.id]: { step: junk(), answers: rawAnswers(), photo: junk(), checked: { total: junk(), jobType: true, bogus: true } } });
-    const d = PO.getDraft(p.id);
-    assert.ok(PO.STEPS.includes(d.step) && d.photo === null);
-    assert.deepEqual(d.answers, normalizeAnswers(p, d.answers));
-    assert.ok(Object.keys(d.checked).every((k) => PO.SUMMARY_ITEMS.includes(k)));
-    for (const k of PO.SUMMARY_ITEMS) PO.setChecked(p.id, k, true);
-    assert.equal(PO.unchecked(PO.getDraft(p.id)).length, 0);
-    const key = answerKeys(p)[0];
-    const before = PO.getDraft(p.id).answers[key];
-    PO.setAnswers(p.id, { [key]: before });
-    assert.equal(PO.unchecked(PO.getDraft(p.id)).length, 0, "same value keeps the ticks");
-    const other = before === FIELD_LIMITS[key].max ? before - FIELD_LIMITS[key].step : before + FIELD_LIMITS[key].step;
-    PO.setAnswers(p.id, { [key]: other });
-    assert.deepEqual(PO.unchecked(PO.getDraft(p.id)), PO.SUMMARY_ITEMS.filter((k) => k !== "jobType"));
-    assert.equal(PO.publish(p.id), null, "unticked draft is never published");
+    const job = one(JOBS);
+    const raw = {
+      step: one([...PO.ALL_STEPS, junk()]), package: one(ids(C.PACKAGES.map((p) => p.id))), trade: r() < 0.8 ? job.trade : junk(),
+      job: r() < 0.9 ? job.id : one(["leaking_roof", "clogged_drain", "power_out", junk()]),
+      reno: Object.fromEntries(PO.RENO_KEYS.map((k) => [k, one(["yes", "no", "unknown", junk()])])),
+      type: one([...C.WORK_TYPES, "unknown", junk()]), photo: one([null, "data:image/jpeg;base64,AA", "javascript:x", junk()]),
+      room: one(ids(C.ROOMS)), floor: one(ids(C.FLOORS)), size: rawSize(), condition: one([...C.CONDITIONS[job.trade], "unknown", "new_area", junk()]),
+      materials: answersFor(job).materials, design: job.design ? one(ids(C.DESIGNS[job.design])) : junk(),
+      pay: one(ids(C.PAY_SYSTEMS)), team: one(ids(C.TEAM_SIZES)), date: one(["flex", "1999-01-01", PO.dateChips()[int(0, 13)], junk()]),
+      window: one(ids(C.WINDOWS)), access: one(ids(C.ACCESS)), location: one(ids(C.LOCATIONS)), meals: one(ids(C.MEALS)), surveyOptIn: one([true, false, null, junk()]),
+    };
+    store["mytukang:postDraft"] = JSON.stringify(raw);
+    const d = PO.getDraft();
+    assert.ok(d && PO.stepsFor(d).includes(d.step));
+    assert.ok(d.photo === null || d.photo.startsWith("data:image/"));
+    assert.ok(!["leaking_roof", "clogged_drain", "power_out"].includes(d.job), "a redirect never becomes a job");
+    assert.ok(d.date === null || PO.validDate(d.date));
+    if (d.job) assert.equal(C.jobById(d.job).trade, d.trade);
+    if (d.pay === "borongan") assert.ok(PO.boronganAllowed(d), "Borongan only for a clear, measured scope");
+    if (d.condition === "unknown" || d.size?.unknown) assert.ok(!PO.boronganAllowed(d) && PO.surveyRequired(d));
+    if (d.package === "renovation") assert.ok(PO.surveyRequired(d), "Renovasi is always surveyed");
+    if (d.job && PO.effectiveType(d) && PO.effectiveType(d) !== "install") assert.ok(PO.photoRequired(d));
+    if (d.package === "renovation" && ["structure", "addFloor", "large"].some((k) => d.reno[k] === "yes")) assert.equal(PO.renoOutcome(d), "refer");
+    const before = PO.getPosts().length;
+    const post = PO.publish();
+    if (post) {
+      assert.equal(PO.firstIncomplete({ ...d }), null);
+      assert.equal(post.survey.required, PO.surveyRequired(d));
+      assert.equal(post.status, post.survey.required ? "survey_needed" : "open");
+      assert.equal(PO.canBook(post), !post.survey.required);
+      assert.equal(PO.getPosts().length, before + 1);
+    } else {
+      assert.ok(PO.firstIncomplete(d) || (d.package === "renovation" && PO.renoOutcome(d) !== "ok"));
+    }
   }
-  delete store["mytukang:postDrafts"];
+  delete store["mytukang:postDraft"];
+  delete store["mytukang:jobPosts"];
+});
+
+// Feature: guided-posting (revised), Property 5: availability. Working wins over Off; Off is only ever the manual flag
+test("Property 5 (guided-posting): three availability states", () => {
+  for (let i = 0; i < N; i++) {
+    const x = { ...one(TUKANG), seedStatus: undefined };
+    const offIds = r() < 0.5 ? [x.id] : [];
+    const bookings = Array.from({ length: int(0, 3) }, () => ({ tukangId: r() < 0.5 ? x.id : "other", status: one(["active", "in_progress", "done"]) }));
+    const s = AV.availabilityOf(x, { offIds, bookings });
+    const running = bookings.some((b) => b.tukangId === x.id && b.status === "in_progress");
+    assert.ok(AV.STATES.includes(s.state));
+    if (running) assert.equal(s.state, "working");
+    else assert.equal(s.state, offIds.length ? "off" : "available");
+    assert.equal(s.offPending, running && offIds.length > 0);
+    if (!offIds.length) assert.notEqual(s.state, "off", "the system never forces a day off");
+  }
 });
