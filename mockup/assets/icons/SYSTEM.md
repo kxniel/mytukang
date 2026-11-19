@@ -100,31 +100,44 @@ Active tab = filled icon + tinted pill + bold label. Inactive tab = `*-outline.s
 
 ## Halloween characters (`../halloween/`)
 
-One drawn SVG family, replacing the earlier mix of Illust Center PNGs and SVG Repo files:
+The six characters use the OpenMoji visual language. Two are OpenMoji files copied verbatim; the other four are original MyTukang drawings in the same style.
 
-- 64 x 64 grid, live area 4 to 60, flat fills only.
-- One hue per character in opacity tiers 1 / .7 / .45, at most one accent for a feature.
-- Dark characters (cat, bats, cobweb) carry a lavender `#C4B5FD` rim so they stay luminous on the night background.
-- Palette: orange `#F97316`, lavender `#C4B5FD`, gold `#FACC15`, red `#EF4444`, white `#F9FAFB`, night violet `#33245A` (cat and bat bodies), dark brown `#2A1206` (pumpkin face), near-black `#0B0B0F` (cobweb only).
-- Same visual weight at 48 to 80px; the cobweb is lighter by nature (line art).
+- 72 x 72 grid (`viewBox="0 0 72 72"`, the OpenMoji grid). The 24 x 24 grid applies only to the 13 standard icons and 5 outline variants, which are unchanged.
+- Flat fills. No gradient, glow, 3D, texture or shading.
+- One outline per shape at the OpenMoji weight: `stroke-width="2"` on the 72 grid, round caps and joins, drawn on top of the fill. This was measured from `pumpkin-1F383.svg` and `ghost-1F47B.svg`, where every line has `stroke-width="2"`.
+- One hue per character, with no third colour. The only exception is the cat's red eyes, its signature feature.
+- No details beyond what the OpenMoji references carry: no teeth, ribs, tongue, arms, craters or shine.
 
-| File | Character | Placement |
-|---|---|---|
-| `pumpkin-colored.svg` | Jack-o'-lantern: ribbed pumpkin, dark brown upright-triangle eyes, small nose, crescent smile with two teeth | Beranda header + Login/splash, 56-80px |
-| `ghost-colored.svg` | White sheet ghost: dome, straight sides, 4-scallop hem, no arms; large oval eyes with a shine each, small "o" mouth | Chat (peeking) + empty states, 48-64px |
-| `cat-redeye.svg` | Front-facing sitting black cat, night-violet body, thick lavender rim, two red eyes with slit pupils (midpoint at 50% / 34.8%, under the eye-pulse overlay) | Cari Tukang corner + Akun drawer, 48-64px |
-| `bat-filled.svg` | Flock of three bats (large, medium, small) flying up to the right, gold eyes | Header of Beranda and Pesanan, 48-64px, flies on tab switch |
-| `cobweb-colored.svg` | Thin black web, anchored top-left (unchanged) | Main-card corner on Beranda / Pesanan / Cari Tukang, 40-56px |
-| `moon-crescent-gold.svg` | Gold crescent, craters in the .45 tier (unchanged) | Dark-mode header + Login, 40-56px |
+### Visibility rule for dark characters (cat, bats, cobweb)
 
-### Character revision (19 Nov), and why
+The OpenMoji black outline vanishes on the Halloween background `#0B0716`, and so does a near-black body (`#0B0B0F` is 1.01:1). Dark characters therefore use:
 
-Review feedback: the pumpkin face was hard to read, the ghost looked silly, the cat disappeared on the dark background, and one bat was not enough. Cobweb and moon were fine and are untouched.
+- Fill: night violet `#33245A`, 1.45:1 on `#0B0716` and 12.19:1 on the light gallery card `#F5F0FF`. It still reads as black.
+- Outline: lavender `#C4B5FD`, 10.76:1 on `#0B0716` and 7.38:1 on the fill.
+- Only the outline colour changes. Its weight stays at 2 grid units, the OpenMoji weight.
 
-- **Pumpkin.** Before: gold `#FACC15` face on orange, only 1.83:1, so the face blurred at 48px; slanted triangle eyes read as horns or angry brows; a full-width zigzag mouth read as random teeth, not a smile; three overlapping ellipses read as an orange blob. Now: the face is dark brown `#2A1206` (6.30:1 on `#F97316`). Eyes are upright triangles with a flat base and rounded corners, so they read as eyes. A small nose sits between them. The mouth is a crescent smile about 27 units wide (not the full 36-unit width) with one upper and one lower tooth. Ribs: the side lobes are one shape in the .7 tier behind a full-strength centre lobe, and each side lobe carries one groove line in the face colour at .45. The stem is taller and thicker.
-- **Ghost.** Before: two triangles at the sides read as wings or ears, and a red tongue in an open mouth made it look out of breath. Now: Pac-Man-style sheet ghost (Toru Iwatani, 1980), with a dome, straight sides and a 4-scallop hem. No arms. The red tongue is gone, so the ghost has no accent. The eyes are larger (9.5 x 12.5 units, up from 7 x 9) and closer together (gap 7 units, about one eye width), sitting just below the middle of the head, each with a white shine dot. The mouth is a small "o" hole. The mouth and the eye shines follow how-to-draw guides (blitsy.com, tinyhandscreate.com, moee-chan.com); those pages returned HTTP 403 to automated fetch during this revision, so the user's summaries of them were used instead.
-- **Cat.** Before: body `#0B0B0F` is 1.01:1 on the Halloween background `#0B0716`, so only a 1.25-unit visible rim (stroke 2.5, half hidden under the fill) remained. The single red eye was a 6-unit sliver, and the profile pose was hard to recognise at 48px. Now: the cat faces the front, with pointed ears, a round head, a pear-shaped sitting body and a tail curling up on the right in the .7 tier. The body is night violet `#33245A` (1.45:1 on `#0B0716`), which still reads as a black cat. The visible rim is 2.5 units (stroke 5) and measures 7.38:1 against the body. Two red eyes, 8 x 8.5 units each with violet slit pupils, measure 3.62:1 on the body. The eye-pulse overlay in `mockup/index.html` moved from 70.5% / 16.9% to the midpoint between the eyes, 50% / 34.8%; its 22px glow covers both eyes.
-- **Bats.** Before: one bat. Now: one SVG holds three bats in formation, flying up to the right across the header: large in front at the lower left (scale .85), medium (scale .6), and small at the top right (scale .43). Each bat has pointed wingtips, three scalloped trailing edges, ears, a body and gold eyes. One bat geometry is reused through `<use>`. Stroke width is set per bat so the visible rim stays 1.75 / 1.5 / 1.25 units after scaling instead of swamping the small bat. The body uses the cat's night violet. The file name and the mockup placement (56px in the header) are unchanged, so the header shows the flock automatically. At 48px the small bat is about 13px wide and its eyes are about 1px dots; it reads as a bat by its silhouette.
+Bright characters (moon) keep the black OpenMoji outline: `#000` on gold `#FACC15` is 13.71:1, and gold is 12.98:1 on `#0B0716`.
+
+| File | Source | Character | Placement |
+|---|---|---|---|
+| `pumpkin-colored.svg` | OpenMoji U+1F383, verbatim | Jack-o'-lantern | Beranda header + Login/splash, 56-80px |
+| `ghost-colored.svg` | OpenMoji U+1F47B, verbatim | Ghost | Chat (peeking) + empty states, 56-64px |
+| `cat-redeye.svg` | MyTukang original | Front-facing sitting black cat with red eyes | Cari Tukang corner + Akun drawer, 60-64px |
+| `bat-filled.svg` | MyTukang original | Flock of three bats flying up to the right | Header of Beranda and Pesanan, 56px, flies on tab switch |
+| `cobweb-colored.svg` | MyTukang original | Spider web anchored top-left | Main-card corner on Beranda / Pesanan / Cari Tukang, 48-56px |
+| `moon-crescent-gold.svg` | MyTukang original | Gold crescent moon | Dark-mode header + Login, 48-56px |
+
+### What each file is, and why
+
+- **Pumpkin and ghost (OpenMoji, verbatim).** These are byte-identical copies of `openmoji-reference/pumpkin-1F383.svg` and `openmoji-reference/ghost-1F47B.svg`; `cmp` reports no difference and the SHA-256 hashes match. Do not redraw, rescale or recolour them. They set the style for the other four. The earlier MyTukang drawings of both (64 grid, opacity tiers) were dropped.
+- **Cat.** Front-facing, so it reads at 48px; the old profile pose did not. It has pointed ears, a round head, a pear-shaped sitting body with one short line between the front legs, and a tail curling up on the right. The face is two red `#EF4444` eyes (7.2 x 8.2 units, 3.62:1 on the body) with violet slit pupils, plus a small "w" mouth. No nose and no whiskers, matching the face level of the pumpkin and ghost. The eye midpoint is (36, 25.06) = 50% / 34.8%, the position of the eye-pulse overlay in `mockup/index.html`. Style reference: `openmoji-reference/cat-1F408-200D-2B1B.svg`; that file is not copied (it is a walking profile cat).
+- **Bats.** One bat is drawn once and placed three times with `<use>`: large in front at the lower left (scale .95), medium (.7), and small at the top right (.52), climbing to the right across the header. Each bat has an arched leading edge, a pointed wingtip, three scallops on the trailing edge, two ears, a body and two lavender eyes. The eyes use the outline colour, so no third colour is added. The stroke width is 2 / scale, so every outline is 2 grid units after scaling. At 48px the small bat is about 15px wide. Its eyes are about 1px dots, so it reads as a bat by its silhouette. The file name and the 56px header placement are unchanged, so the header shows the flock automatically. Shape reference: `openmoji-reference/bat-1F987.svg`, not copied.
+- **Cobweb.** Follows `openmoji-reference/cobweb-1F578.svg`: straight spokes, two rings of threads that sag between the spokes, and one flat fill inside the outer ring, all with the 2-unit round outline. The reference is a centred full web. Here the web is a quarter web anchored in the top-left corner, because the placement is the top-left corner of the main card and a centred web would cover the card title. There are five spokes, at 0, 22.5, 45, 67.5 and 90 degrees from the corner, 54 units long. The old thin black web (1.6-unit lines) disappeared on the dark background and did not match the family weight.
+- **Moon.** Follows `openmoji-reference/moon-1F319.svg`: a chunky crescent opening to the upper left. It is an outer circle (r 28) cut by an inner circle (r 24, offset 12.75 units up and left), giving 16.75 units at the thickest point. The gold `#FACC15` identity is kept as one flat fill with the black 2-unit outline. The reference's second, darker shade is dropped (no shading), and so are the old craters (not in the reference).
+
+### Licence and attribution
+
+`pumpkin-colored.svg` and `ghost-colored.svg` are from **OpenMoji** (https://openmoji.org), the open-source emoji project, licensed **CC-BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/). They are unmodified. Credit "OpenMoji, CC-BY-SA 4.0" wherever these two files are shipped. Share-alike applies to any change made to them. `cat-redeye.svg`, `bat-filled.svg`, `cobweb-colored.svg` and `moon-crescent-gold.svg` are original MyTukang drawings that match the OpenMoji style; no OpenMoji paths were copied into them. The six reference files and their notice stay in `../halloween/openmoji-reference/` (`NOTICE.md`).
 
 ## Logo
 
@@ -132,4 +145,4 @@ The four master files in `../` are unchanged: `mytukang-icon.svg` (violet `#5B21
 
 ## Usage and accessibility
 
-Use as `<img src="...">`. Next to a visible label use `alt=""`. Alone, give an `aria-label` or `alt` (the SVGs carry `role="img"` and an `aria-label`). Do not recolour outside the token map; measure and record contrast before adding any hex. Red, green and amber are functional colours and never appear in standard icons. Halloween icons stay luminous; only the background gets darker.
+Use as `<img src="...">`. Next to a visible label use `alt=""`. Alone, give an `aria-label` or `alt` (the generated icons and the four MyTukang Halloween drawings carry `role="img"` and an `aria-label`; the two verbatim OpenMoji files do not, so give them `alt`). Do not recolour outside the token map; measure and record contrast before adding any hex. Red, green and amber are functional colours and never appear in standard icons. Halloween icons stay luminous; only the background gets darker.

@@ -1,25 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Three bats flying">
-<!-- MyTukang Halloween family: 64 grid, live area 4-60, flat fills, one hue in opacity tiers (1 / .7 / .45), one accent.
-     A flock of three bats (large front-left, medium, small far top-right) flying up across the header.
-     One bat drawn once (wingspan 42) and placed at scale .85 / .6 / .43. Wings .7, body 1, gold eyes.
-     Body #33245A (the cat's tone) under a lavender #C4B5FD rim; stroke width is set per bat so the
-     visible rim stays 1.75 / 1.5 / 1.25 grid units after scaling. -->
-<defs>
-<path id="w" d="M3,-3C8,-9 15,-11 21,-8Q16,-3 17,3Q14,-1 11,5Q8,0 4,6Z M-3,-3C-8,-9 -15,-11 -21,-8Q-16,-3 -17,3Q-14,-1 -11,5Q-8,0 -4,6Z"/>
-<path id="b" d="M-4,-9L-2,-5.5C-1,-6 1,-6 2,-5.5L4,-9L5,-3C5.5,3 4,8 0,10C-4,8 -5.5,3 -5,-3Z"/>
-</defs>
-<g fill="#33245A" stroke="#C4B5FD" stroke-linejoin="round" paint-order="stroke">
-<g transform="translate(23,44) rotate(-8) scale(.85)" stroke-width="4.1">
-<use xlink:href="#w" href="#w" fill-opacity=".7"/><use xlink:href="#b" href="#b"/>
-<path fill="#FACC15" stroke="none" d="M-3.1,-2.5A1.3,1.3 0 1 0 -0.5,-2.5A1.3,1.3 0 1 0 -3.1,-2.5Z M0.5,-2.5A1.3,1.3 0 1 0 3.1,-2.5A1.3,1.3 0 1 0 0.5,-2.5Z"/>
-</g>
-<g transform="translate(42,26) rotate(-12) scale(.6)" stroke-width="5">
-<use xlink:href="#w" href="#w" fill-opacity=".7"/><use xlink:href="#b" href="#b"/>
-<path fill="#FACC15" stroke="none" d="M-3.3,-2.5A1.5,1.5 0 1 0 -0.3,-2.5A1.5,1.5 0 1 0 -3.3,-2.5Z M0.3,-2.5A1.5,1.5 0 1 0 3.3,-2.5A1.5,1.5 0 1 0 0.3,-2.5Z"/>
-</g>
-<g transform="translate(50,11) rotate(-16) scale(.43)" stroke-width="5.8">
-<use xlink:href="#w" href="#w" fill-opacity=".7"/><use xlink:href="#b" href="#b"/>
-<path fill="#FACC15" stroke="none" d="M-3.8,-2.5A1.7,1.7 0 1 0 -0.4,-2.5A1.7,1.7 0 1 0 -3.8,-2.5Z M0.4,-2.5A1.7,1.7 0 1 0 3.8,-2.5A1.7,1.7 0 1 0 0.4,-2.5Z"/>
-</g>
-</g>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Three bats flying">
+  <!-- MyTukang original drawing in the OpenMoji visual language (72 grid, flat fills, 2-unit round outline).
+       Flock of three bats flying up to the right: large (scale .95), medium (.7), small (.52).
+       One bat drawn once; stroke width is 2 / scale so every outline is 2 grid units after scaling.
+       Body #33245A with a lavender #C4B5FD outline so it reads on #0B0716; eyes in the outline colour. -->
+  <defs>
+    <path id="bat" d="M3,-4C6,-9 9,-11.5 12,-11C16,-10.5 20,-8.5 23,-6Q18,-2 19,4Q15,.5 12,5Q8.5,1 4,6Z M-3,-4C-6,-9 -9,-11.5 -12,-11C-16,-10.5 -20,-8.5 -23,-6Q-18,-2 -19,4Q-15,.5 -12,5Q-8.5,1 -4,6Z M-4.5,-10L-2,-6C-1,-6.5 1,-6.5 2,-6L4.5,-10L5.5,-3C6,4 4,9 0,11C-4,9 -6,4 -5.5,-3Z"/>
+  </defs>
+  <g fill="#33245A" stroke="#C4B5FD" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(25,50) rotate(-8) scale(.95)" stroke-width="2.11">
+      <use href="#bat" xlink:href="#bat"/>
+      <g fill="#C4B5FD" stroke="none"><circle cx="-2" cy="-2.5" r="1.4"/><circle cx="2" cy="-2.5" r="1.4"/></g>
+    </g>
+    <g transform="translate(47,29) rotate(-12) scale(.7)" stroke-width="2.86">
+      <use href="#bat" xlink:href="#bat"/>
+      <g fill="#C4B5FD" stroke="none"><circle cx="-2" cy="-2.5" r="1.6"/><circle cx="2" cy="-2.5" r="1.6"/></g>
+    </g>
+    <g transform="translate(58,12.5) rotate(-16) scale(.52)" stroke-width="3.85">
+      <use href="#bat" xlink:href="#bat"/>
+      <g fill="#C4B5FD" stroke="none"><circle cx="-2.1" cy="-2.5" r="1.8"/><circle cx="2.1" cy="-2.5" r="1.8"/></g>
+    </g>
+  </g>
 </svg>
