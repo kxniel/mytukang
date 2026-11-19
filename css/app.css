@@ -463,3 +463,18 @@ h2 .ic{margin-right:8px;color:var(--primary)}
 .hw-stage .hw-cat .eyes,.halloween-card .hw-cat .eyes{transform-box:fill-box;transform-origin:center;animation:hw-blink 4.5s ease-in-out infinite}
 .hw-pumpkin.glow .face{animation:hw-light 1.2s ease-out .3s both,hw-pulse 2.4s ease-in-out 1.5s infinite alternate}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* AHSP estimate (spec .kiro/specs/ahsp-estimate/) */
+.ahsp h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ahsp h3{margin:16px 0 4px;font-size:17px}
+.ahsp .items,.ahsp .lines,.ahsp .goods,.ahsp .bands{margin:6px 0 0;padding:0;list-style:none}
+.ahsp .items li,.ahsp .lines li{padding:4px 0;overflow-wrap:anywhere}
+.ahsp .goods li{padding:8px 0;border-top:1px solid var(--border)}
+.ahsp .goods .ln{display:flex;justify-content:space-between;gap:12px}
+.ahsp .rows dt .meta{display:block}
+.ahsp s{color:var(--text-2)}
+.tag.warn{background:transparent;border:1.5px solid var(--warning);color:var(--text);padding:1px 8px}
+.bands .tl{display:flex;justify-content:space-between;gap:12px;padding:6px 0 6px 12px;border-left:6px solid var(--border);margin:4px 0;font-size:15px}
+.bands .tl-green{border-left-color:var(--success)}
+.bands .tl-yellow{border-left-color:var(--warning)}
+.bands .tl-red{border-left-color:var(--danger)}
+.bands .tl-premium{border-left-color:var(--primary)}

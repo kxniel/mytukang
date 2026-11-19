@@ -33,7 +33,7 @@ const { AUTH } = await import(at("lib/config.js"));
 const { readFileSync } = await import("node:fs");
 const T = await import(at("lib/theme.js"));
 const { hasIcon } = await import(at("components/icons.js"));
-const { formatDate } = await import(at("lib/format.js"));
+const { formatDate, rupiah: rupiahFmt } = await import(at("lib/format.js"));
 
 let ok = true;
 const check = (name, cond) => { console.log(cond ? "OK  " : "FAIL", name); ok = ok && cond; };
@@ -434,8 +434,10 @@ check("Home shows 'continue your job'", go("#/home").includes("draft-card"));
 d = PO.getDraft();
 h = go("#/post?step=review");
 const labels = ["package", "trade", "job", "type", "size", "class", "duration", "materials", "team", "wage", "total", "schedule"].map((k) => id["gp.sum." + k]);
-check("summary: 12 expandable lines in order, SIMULASI and demo-estimate note", PO.firstIncomplete(d) === null && count(h, '<details class="sum">') === 12
-  && labels.every((l) => h.includes(`<span class="k">${l}</span>`)) && h.includes(SIM) && h.includes(id["gp.review.simNote"].split(" dari")[0]));
+check("summary: 12 expandable lines in order, SIMULASI and the AHSP breakdown (paint_interior is mapped)", PO.firstIncomplete(d) === null && count(h, '<details class="sum">') === 12
+  && labels.every((l) => h.includes(`<span class="k">${l}</span>`)) && h.includes(SIM) && h.includes('class="card ahsp"') && h.includes("3.8.11.1")
+  && !h.includes(id["gp.review.simNote"].split(" dari")[0]));
+check("summary: sticky total is the AHSP total of the chosen pay system and tier", h.includes(`<strong>${rupiahFmt(PO.draftTotal(d))}</strong>`) && PO.draftTotal(d) === PO.ahspFor(d).totals.harian[PO.ahspTierOf(d)].mid);
 check("estimate invariants: low <= mid <= high, whole rupiah", (() => { const e = PO.estimateFor(d); return e.totalLow <= e.totalMid && e.totalMid <= e.totalHigh && Number.isInteger(e.totalMid); })());
 const post = PO.publish();
 check("publish saves the job and deletes the draft", post && post.status === "open" && !post.survey.required && PO.getDraft() === null && PO.getPosts().length === 1);
@@ -444,6 +446,15 @@ check("the published job is listed in Pesanan with its status", h.includes(`href
 check("Pesanan badge counts the published job", els.nav.innerHTML.includes('class="dotn" aria-hidden="true">1<') && els.nav.innerHTML.includes(tf_(id["nav.badgeAria"], { label: id["nav.full.orders"], n: 1 })));
 h = go("#/posted/" + post.id + "?new=1");
 check("success screen: matching tukang (painters), linked to their profile", PO.matchTukang(C.jobById("paint_interior")).every((x) => h.includes(`#/worker/${x.id}?post=${post.id}`)) && h.includes("hw-pumpkin"));
+check("job page shows the AHSP summary (codes, total) from the stored snapshot", post.ahsp && h.includes('class="card ahsp"') && h.includes("3.8.11.1")
+  && h.includes(rupiahFmt(PO.postTotal(post))) && !h.includes(id["gp.review.demoNote"]));
+check("Pesanan card cites the AHSP items and shows the AHSP total", go("#/orders").includes("3.8.11.1") && els.main.innerHTML.includes(rupiahFmt(PO.postTotal(post))));
+// An unmapped job keeps the SIMULASI demo presentation (no AHSP card).
+PO.answer({ package: "repair" }); PO.answer({ trade: "painting" }); PO.answer({ job: "damp_wall" });
+PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, condition: "peeling", materials: { p05: "standard", p01: "unknown" }, pay: "daily", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
+h = go("#/post?step=review");
+check("unmapped job (damp wall): demo estimate note, no AHSP card", PO.ahspFor(PO.getDraft()) === null && h.includes(id["gp.review.simNote"].split(" dari")[0]) && !h.includes('class="card ahsp"'));
+PO.clearDraft();
 
 // A12-A13: Renovasi, Three-Question Test, survey before booking
 PO.answer({ package: "renovation" });
@@ -498,7 +509,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/r
   check(`${hh} in English`, !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
 }
 click("lang");
-check("revised guided-posting files are cached offline (v10)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v10"') && ["lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting and AHSP files are cached offline (v11)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v11"') && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 process.exit(ok ? 0 : 1);
