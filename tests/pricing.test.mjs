@@ -228,17 +228,28 @@ test("stale prices (> 30 days) are marked, left out of the total and summed as e
   assert.ok(!isStale("2026-10-20", "2026-11-19"), "30 days is not older than 30");
   assert.ok(isStale("2026-10-15", "2026-11-19"), "35 days");
   assert.ok(isStale(undefined, "2026-11-19"));
+  // Seed data: p03 (red brick, 2026-10-15) is the one deliberate stale row; every other row is November.
+  assert.deepEqual(PRICES.filter((p) => isStale(p.updatedAt, TODAY)).map((p) => p.id), ["p03"]);
+  const brick = est(jobById("brick_wall"), { size: { length: 3, width: 3 }, condition: "new_area" }, 2, TODAY);
+  const bricks = brick.materials.find((m) => m.name === "Bata Merah");
+  assert.equal(bricks.status, "stale");
+  assert.equal(brick.excluded.standard, bricks.buy.cost.standard);
+  assert.equal(brick.goodsTotal.standard, brick.materials.filter((m) => m.status === "ok").reduce((s, m) => s + m.buy.cost.standard, 0));
+  const brickFresh = est(jobById("brick_wall"), { size: { length: 3, width: 3 }, condition: "new_area" }, 2, "2026-11-01");
+  assert.equal(brickFresh.totals.borongan.standard.mid - brick.totals.borongan.standard.mid, bricks.buy.cost.standard);
+  // The painting worked example is fully verified today: the paint price counts.
   const job = jobById("paint_interior");
   const a = { size: { length: 3, width: 4 }, condition: "unknown" };
-  const old = est(job, a, 2, "2026-11-19");
+  const old = est(job, a, 2, TODAY);
   const paint = old.materials.find((m) => m.name === "Cat Tembok Interior");
-  assert.equal(paint.status, "stale");
-  assert.equal(old.excluded.standard, 2 * 280000);
-  assert.equal(old.goodsTotal.standard, 0);
-  const fresh = est(job, a, 2, "2026-10-20");
-  assert.equal(fresh.materials.find((m) => m.name === "Cat Tembok Interior").status, "ok");
-  assert.equal(fresh.goodsTotal.standard, 2 * 280000);
-  assert.equal(fresh.totals.borongan.standard.mid - old.totals.borongan.standard.mid, 2 * 280000);
+  assert.equal(paint.status, "ok");
+  assert.equal(old.excluded.standard, 0);
+  assert.equal(old.goodsTotal.standard, 2 * 280000);
+  // More than 30 days after its label date (2026-11-18) the paint price drops out.
+  const late = est(job, a, 2, "2026-12-19");
+  assert.equal(late.materials.find((m) => m.name === "Cat Tembok Interior").status, "stale");
+  assert.equal(late.excluded.standard, 2 * 280000);
+  assert.equal(old.totals.borongan.standard.mid - late.totals.borongan.standard.mid, 2 * 280000);
   assert.equal(old.materials.find((m) => m.name === "Cat Dasar Tembok").status, "unlisted", "no primer in the example price list");
 });
 

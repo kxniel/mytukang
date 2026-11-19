@@ -191,7 +191,8 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   dark and Halloween; approve or change the demo catalog and brand examples.
 - Reviewer: review PR `feat/ahsp-estimate`; decide the transport rate per person per day
   (`PRICING.transportPerPersonDay`, null now) and the open AHSP decisions below.
-- Refresh the example prices (p03-p06 are, or from tomorrow will be, older than 30 days) and add
+- Seed prices are dated 2026-11-10..2026-11-19, so they start to go stale from 2026-12-11
+  (all but p03 are stale after 2026-12-19). Refresh them before any demo after that, and add
   example prices for primer, exterior / ceiling paint, coloured cement, nails, wood glue,
   GRC board and gypsum list, so mapped jobs get a complete material total.
 - Scored work class (0-100) from AHSP; verified items for the "belum terverifikasi" jobs.
@@ -225,6 +226,11 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   3.11.1.11 is "making a panel door leaf" and is used for every door design.
 - AHSP median for the traffic light = mid-wage total of the chosen pay system and tier.
   Harian team split: kenek count = round(team x kenek OH share), at least 1 tukang.
+- Seed price dates (data/prices.js): every row moved to a mid-November 2026 spread
+  (2026-11-10..2026-11-19), because the demo list was made then. Prices are unchanged.
+  Exception: p03 (red brick) stays at 2026-10-15 as the one deliberate stale example, so the
+  "belum terverifikasi, left out of the total" path stays visible on the brick wall / fence
+  wall estimate (3.6.1.8). It was chosen because it is not a painting price.
 - Transport per person per day is null (no seed figure exists; no number invented).
 - Revised posting: one draft at a time (`mytukang:postDraft`), posts in
   `mytukang:jobPosts`; v1 drafts/posts are ignored. Class Ringan/Sedang/Berat is
@@ -282,8 +288,9 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - AHSP data gaps (data/ahsp-se47-2026.json, not edited): 3.9.8.4 / 3.9.8.6 / 3.10.1.4 list no
   tile, 3.5.2.2.1 lists no board or frame, 3.11.1.11 / 3.11.3.4 list no timber. The extract
   may be missing the main material rows; check against the official PDF.
-- Most AHSP materials have no example price, and p05 (interior paint, 15 Oct) is older than
-  30 days, so the worked example's material total is Rp0 with Rp560.000 excluded (shown).
+- Most AHSP materials have no example price (primer, soap, exterior/ceiling paint, nails,
+  wood glue, coloured cement, gypsum list), so material totals are partial; the lines show
+  "not in the example price list".
 - Example cement brand "Local cement 40 kg" conflicts with the 50 kg bag used for rounding.
 - Work class, team suggestion and meals/survey gate still use the demo productivity figures.
 - `data/ahsp-se47-2026.json` says extracted "2026-11-20", one day after this session.
