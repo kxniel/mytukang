@@ -26,6 +26,8 @@ Icons: batu (masonry), kayu (carpentry), cat (painting), keramik (tiling), plafo
 | Halloween, active | `#F97316` | `#C4B5FD` | 7.09:1 and 10.77:1 on #0B0716 |
 | Halloween glow | `#F59E0B` | small highlight on the primary only | 9.26:1 on #0B0716 |
 
+Value step between primary and body, measured: light `#5B21B6` on `#8B5CF6` is 2.12:1, dark `#C4B5FD` on `#8B5CF6` is 2.29:1. The light step is faint at 24px. No new token was added to strengthen it. The Halloween glow on its orange primary is 1.31:1, so it reads as a texture at 48px and a faint tint at 24px. It is not a carrier of meaning.
+
 `posting.svg` uses a white plus on the primary tile in light mode. In dark mode the plus is a hole in the `#C4B5FD` tile (white on `#C4B5FD` fails contrast), so the background shows through. Red, green and amber are functional colours and never appear in standard icons.
 
 ## Grid, keylines, pixel grid
