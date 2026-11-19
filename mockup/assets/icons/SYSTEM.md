@@ -100,42 +100,55 @@ Active tab = filled icon + tinted pill + bold label. Inactive tab = `*-outline.s
 
 ## Halloween characters (`../halloween/`)
 
-All 6 characters are **original MyTukang drawings** in our own Irasutoya-inspired style (kawaii): cute, warm, soft and friendly, never scary. Every shape and face is our own drawing. No Irasutoya image was traced, embedded or copied, and no PNG is used as an asset. OpenMoji (verbatim pumpkin and ghost) and halloween.js (adapted cobweb) are **no longer sources** for any character. Their folders stay in the repo as history (see "Reference folders" below).
+The 6 characters follow the **owner's standard**: `standard-reference/ghost-standard.png`, a ghost supplied by the product owner (see that folder's `NOTICE.md`). The standard is one bold silhouette per character, minimal features, a flat fill and no outline. It **replaces the Irasutoya-inspired kawaii direction** (19 Nov), which was too cute and too detailed. In that set the pumpkin was a round orange shape with a face, and its body never read as a pumpkin.
 
-### Family rules (the same for all six)
+### The standard (every character)
 
-- **Grid:** 72 x 72 (`viewBox="0 0 72 72"`). The 24 x 24 grid is only for the 13 standard icons and the 5 outline variants, which are unchanged.
-- **Method:** basic shapes (circle, ellipse, triangle, wavy line), then a face (eyes and mouth), then stop. No teeth, ribs, extra limbs, tongue or texture.
-- **Outline:** one lavender `#C4B5FD` outline, 2 units, round caps and joins, on every shape of every character. The outline is the same colour and weight on all six so none of them looks like it comes from another set. On a scaled shape (the bats) the stroke width is 2 / scale, so the outline is still 2 grid units.
-- **Colour:** one hue per character, flat fills, opacity tiers for depth (the pumpkin's side lobes are at .9 behind the full-strength centre lobe). No gradient, glow, 3D or texture.
-- **Face:** large round eyes, a small simple smile and a pink blush `#F9A8D4` (10.96:1 on `#0B0716`). The face lines use the dark ink `#2A1B3D`: 7.01:1 on the pumpkin, 15.87:1 on the ghost and 10.36:1 on the moon. The ink is not used on the dark characters.
-- **Luminous on `#0B0716`:** the main colour of every character is at least 7:1 on the Halloween background. The dark characters (cat, bats) read through the lavender outline (10.76:1). Their dark violet body `#3B2E5E` (1.64:1) is deliberately quiet, so the body does not fight the outline.
+1. **Silhouette first.** One bold silhouette per character. Filled solid black on white, the silhouette alone must be nameable at 48px. If it is not, the character fails; facial features cannot rescue a weak silhouette.
+2. **Minimal features.** Only what the identity needs: the ghost has two oval eyes and nothing else. No blush, no smile (except the carved grin that makes a jack-o'-lantern), no shine, no ribbon, no collar, no accessories, no texture.
+3. **No outline.** One flat, bold fill that stands on its own against the background. The cobweb is the only exception, because a web is made of threads; its strokes are thick (3 units) and clean.
+4. **Slightly organic.** Hand-tuned and a little imperfect, like the lean of the reference ghost. Not sterile clip-art geometry, but not wobbly.
+5. **Instantly readable** at 48px and at the placement size on `#0B0716`. The main fill of every character is at least 7:1 on `#0B0716`.
 
-| File | Character | Main colour (on `#0B0716`) | Placement |
+Grid: 72 x 72 (`viewBox="0 0 72 72"`). The 24 x 24 grid stays for the 13 standard icons and 5 outline variants, which are unchanged.
+
+| File | Silhouette | Fill (on `#0B0716`) | Placement |
 |---|---|---|---|
-| `pumpkin-colored.svg` | Jack-o'-lantern: green stem, 3 ellipses, two upright triangle eyes, wide open smile, blush | `#FB923C` 8.78:1, stem `#4ADE80` 11.41:1 | Beranda header (near the greeting), Login/splash 80px, toast 56px |
-| `ghost-colored.svg` | Sheet ghost: drop shape, 4 soft scallops, round eyes with a white shine, blush, small smile. No hat, no arms | `#FFFFFF` 19.88:1 | Chat (peeks up when a reply arrives), empty state 64px (floats) |
-| `cat-redeye.svg` | Black cat sitting, facing front: round face, pointed ears, tail, orange ribbon bow at the neck, big gold eyes, blush, small "w" mouth | outline `#C4B5FD` 10.76:1; ribbon `#FB923C` 8.78:1; eyes `#FDE047` 15.08:1 | Cari Tukang corner (peeks), Akun drawer. Eye midpoint 50% / 34.8% (eye-pulse overlay) |
-| `bat-filled.svg` | Flock of 3 bats (large, medium, small) climbing to the right: small round body with two ears in the middle, wings = mountain-shaped top edge + wavy lower edge, gold eyes | outline `#C4B5FD` 10.76:1; eyes `#FDE047` 15.08:1 | Header of Beranda and Pesanan, 56px, flies on tab switch |
-| `cobweb-colored.svg` | Corner web from the top-left: 4 straight radii from the corner (18, 36, 54, 72 degrees), 3 rings at radius 22 / 42 / 62 with a soft 8% sag, no fill | `#C4B5FD` 10.76:1, stroke 2, opacity 1 | Top-left corner of the main card on Beranda / Pesanan / Cari Tukang, 48px |
-| `moon-crescent-gold.svg` | Chunky gold crescent (outer circle r28 cut by r23) with rounded tips, sleepy closed eye, small smile, blush | `#FACC15` 12.98:1 | Dark-mode header + Login, 48px |
+| `ghost-colored.svg` | Faithful vectorisation of the reference ghost: leaning dome, wavy hem, two solid black oval eyes | `#FFFFFF` 19.88:1; eyes `#000000` | Empty state, 64px, floating, centred above the text |
+| `ghost-peek.svg` | The same ghost, tilted -10 degrees (pose only; the design is identical) | `#FFFFFF` 19.88:1 | Chat: peeks over the top edge of the message composer when a reply arrives |
+| `pumpkin-colored.svg` | Wide lobed pumpkin body (5 lobes) and a green stem; two soft creases in a darker orange; face cut-outs: two triangle eyes and one jagged grin | `#FB923C` 8.78:1; creases `#F97316` 7.09:1; stem `#4ADE80` 11.41:1; face `#2A1206` (7.81:1 on the orange) | Beranda header, Login/splash 80px, toast |
+| `cat-redeye.svg` | One sitting cat: head with two triangle ears, round body, tail curled at the side; two bright oval eyes | `#A78BFA` 7.30:1; eyes `#FEF9C3` | Cari Tukang corner + Akun drawer. Eye midpoint 50% / 34.8% (eye-pulse overlay) |
+| `bat-filled.svg` | Flock of 3 bat silhouettes (scale .9 / .68 / .5) climbing to the right; each is a small body with two ears and wide wings with a mountain-shaped top edge and three scallops below. No eyes | `#B39DFC` 8.65:1 | Header of Beranda and Pesanan, 56px |
+| `cobweb-colored.svg` | Corner web from the top-left: 4 radii (18, 36, 54, 72 degrees) and 3 rings (radius 22 / 42 / 62, 10% sag); stroke 3, round caps and joins, opacity 1 | `#C4B5FD` 10.76:1 | Top-left corner of the main card on Beranda / Pesanan / Cari Tukang, 48px |
+| `moon-crescent-gold.svg` | One chunky crescent (circle r28 cut by r23) with round tips. No face | `#FACC15` 12.98:1 | Dark-mode header + Login, 48px |
 
-### Why each character looks the way it does
+### Ghost: a faithful copy of the reference
 
-- **Pumpkin.** Three ellipses plus a face, the Japanese drawing method. Earlier versions failed on extra detail: teeth, ribs and a crescent grin made the pumpkin silly. This one has upright triangle eyes and one wide open smile, nothing else. The green stem is the only second hue, because a jack-o'-lantern is not recognisable without it.
-- **Ghost.** Drop shape plus a wavy hem of 4 even scallops, kept simple at the bottom. Round eyes with a white shine, blush and a small smile make it cute rather than spooky. A small hat was optional and was left out to keep the ghost simple.
-- **Cat.** This follows the Japanese tip for a black cat on a dark background: a bold light outline and an orange ribbon at the neck, instead of a black-filled body that disappears. The body uses dark violet `#3B2E5E`, so it reads as a black cat. The big gold eyes (9.16:1 on the body) carry the face. The file keeps its name `cat-redeye.svg` so the mockup reference does not change, but the eyes are now gold, which reads friendlier. The eye midpoint stays at 50% / 34.8% for the eye-pulse overlay (its glow is red).
-- **Bats.** The group of 3 is kept from the previous version. Each bat is a small round body in the middle with wings to the left and right (a mountain-shaped top edge and a wavy lower edge, the Japanese method). One bat is drawn once and placed at scale .95 / .7 / .52. At 48px the small bat is about 15px wide and reads by its silhouette.
-- **Cobweb.** The geometry is kept (4 radii from the top-left corner + 3 rings), now drawn softer: the ring sag is 8% instead of 14%, with round caps and joins on every thread. It is lavender, stroke 2, opacity 1, with no fill.
-- **Moon.** A chunky crescent with rounded tips instead of sharp cusps, with a small sleepy face. It keeps the gold `#FACC15` identity.
+`ghost-colored.svg` is not a reinterpretation. It was traced from `ghost-standard.png` (a 120 x 120 JPEG despite the `.png` name):
 
-### Reference folders (history, not sources)
+- **Outline:** marching squares at the white/violet midpoint of the decoded pixels. The contour was resampled every 2.2 px, smoothed lightly to remove half-pixel steps, and drawn as a closed Catmull-Rom curve.
+- **Eyes:** fitted as ellipses from the moments of the two traced eye contours (about 4.4 x 6.9 px each, centres 14.2 px apart, eye colour measured as black).
+- **Scale:** one uniform scale of 0.77 maps the reference to the 72 grid, so the proportions, eye size, eye spacing and hem are the reference's.
 
-- `../halloween/irasutoya-reference/`: Irasutoya pumpkins and a comparison screenshot (`NOTICE.md`: free, at most 20 items per work). These are the **style reference** for the current set: kawaii, warm and soft. None of these images is copied.
-- `../halloween/openmoji-reference/`: OpenMoji SVGs (CC-BY-SA 4.0, `NOTICE.md`). They were the source of the previous pumpkin and ghost, which were copied verbatim; they are no longer used.
-- `../halloween/halloween-js-reference/`: halloween.js SVGs (MIT, Copyright (c) 2026 Iurii Rogulia, `NOTICE.md`). They were the source of the previous cobweb adaptation; it is no longer used.
+Measured fidelity, with our trace rendered over the reference at 480px: body overlap (intersection over union) 99.1%, white area within 0.47% of the reference. Eye overlap is 84.7%; the eye edges in the 120px JPEG are blurred by compression, so the dark-pixel threshold differs from the fitted midpoint contour.
 
-No file in the current set contains OpenMoji, halloween.js or Irasutoya artwork.
+`ghost-peek.svg` is the same path and eyes inside a `rotate(-10 36 36)`: only the pose changes. The mockup crops it by placement. The ghost sits behind the composer (`z-index:-1`), and the composer's opaque background hides the hem, so nothing is redrawn.
+
+Positions in `mockup/index.html`:
+- **Chat:** `ghost-peek.svg` at `right:76px; top:-50px`, 56px. At rest (`translateY(64px)`) it is hidden behind the composer. During the reply-arrival peek (`translateY(10px)`) the top 40px shows above the composer's top edge, eyes included.
+- **Empty state:** `ghost-colored.svg` at 64px, centred (0px offset) above "Belum ada permintaan", with the float animation.
+
+### Silhouette test (how the set was checked)
+
+All six were rendered with `filter: brightness(0)` (solid black on white) at 48px, then in colour on `#0B0716` at 48px, 64px and the placement sizes. Each could be named from the silhouette alone: pumpkin (the lobed body and stem read without the face), ghost, cat, bats, web, moon. Two passes were needed: the bats were enlarged in pass 2.
+
+### Reference folders (history)
+
+- `standard-reference/`: the owner's ghost. This is the current standard.
+- `irasutoya-reference/`: style reference for the replaced kawaii set. Not used.
+- `openmoji-reference/` (CC-BY-SA 4.0) and `halloween-js-reference/` (MIT): sources of earlier versions. Not used.
+
+No file in the current set contains OpenMoji, halloween.js or Irasutoya artwork. The ghost is a vectorisation of the owner-supplied reference, as instructed.
 
 ## Logo
 
@@ -143,4 +156,4 @@ The four master files in `../` are unchanged: `mytukang-icon.svg` (violet `#5B21
 
 ## Usage and accessibility
 
-Use as `<img src="...">`. Next to a visible label use `alt=""`. Alone, give an `aria-label` or `alt` (the generated icons and all six Halloween characters carry `role="img"` and an `aria-label`). Do not recolour outside the token map; measure and record contrast before adding any hex. Red, green and amber are functional colours and never appear in standard icons. Halloween icons stay luminous; only the background gets darker.
+Use as `<img src="...">`. Next to a visible label use `alt=""`. Alone, give an `aria-label` or `alt` (the generated icons and the Halloween characters, including `ghost-peek.svg`, carry `role="img"` and an `aria-label`). Do not recolour outside the token map; measure and record contrast before adding any hex. Red, green and amber are functional colours and never appear in standard icons. Halloween icons stay luminous; only the background gets darker.

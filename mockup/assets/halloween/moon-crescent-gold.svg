@@ -1,8 +1,5 @@
-<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Gold crescent moon">
-  <!-- MyTukang original drawing, own Irasutoya-inspired kawaii style. 72 grid, flat fills, one hue per character
-       (opacity tiers for depth), 2-unit #C4B5FD outline with round caps and joins on every shape. Moon: chunky gold crescent, outer circle r28 cut by r23, rounded tips, sleepy closed eye, small smile, blush. -->
-  <path fill="#FACC15" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M11.3,47.11A28,28 0 1 0 44.05,8.9A1.58,1.58 0 0 0 43.99,12.07A23,23 0 0 1 14.42,46.57A1.58,1.58 0 0 0 11.3,47.11Z"/>
-  <path stroke="#2A1B3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M45.5,40.5Q48,43 50.5,40.5"/>
-  <path stroke="#2A1B3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M47.5,48.5Q50,50.5 52.5,48.2"/>
-  <ellipse cx="55" cy="44.5" rx="2.4" ry="1.5" fill="#F9A8D4"/>
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gold crescent moon">
+  <!-- MyTukang Halloween character, owner's standard (standard-reference/ghost-standard.png): one bold silhouette,
+       minimal features, flat fill, no outline, 72 grid. Moon: one chunky crescent (circle r28 cut by r23) with round tips, gold #FACC15, no face. -->
+  <path fill="#FACC15" d="M11.8,47.61A28,28 0 1 0 44.55,9.4A1.58,1.58 0 0 0 44.49,12.57A23,23 0 0 1 14.92,47.07A1.58,1.58 0 0 0 11.8,47.61Z"/>
 </svg>
