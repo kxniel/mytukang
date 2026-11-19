@@ -6,7 +6,7 @@ import { DEMO_HOMEOWNER } from "../data/account.js";
 import { tukangCard } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { searchForm, mountSearch } from "./home.js";
-import { problemGrid, draftCard } from "../components/problem-grid.js";
+import { entryCard, draftCard } from "../components/post-entry.js";
 import { searchTukang, rankNearby, tradesOf } from "../lib/search.js";
 import { esc } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
@@ -28,10 +28,10 @@ export const render = (route = { query: {} }) => {
   const found = rankNearby(searchTukang(TUKANG, { query: q, trade }, textOf), DEMO_HOMEOWNER.city);
   const what = q ? `“${q}”` : trade ? t("trade." + trade) : "";
   // No words and no trade: start with the everyday problems (guided posting).
-  const guide = q || trade ? "" : `<p class="lead">${t("post.ask")}</p>
+  const guide = q || trade ? "" : `<p class="lead">${t("gp.entry.ask")}</p>
 ${draftCard()}
-${problemGrid()}
-<h2>${t("post.orSearch")}</h2>`;
+${entryCard()}
+<h2>${t("gp.entry.orSearch")}</h2>`;
   return `<h1>${t("search.title")}</h1>
 ${guide}
 ${searchForm(q)}

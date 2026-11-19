@@ -149,6 +149,7 @@ const { DEMO_HOMEOWNER } = await import(at("data/account.js"));
 const { BEGINNER } = await import(at("lib/config.js"));
 const SIM = `<span class="tag sim">${id.sim}</span>`;
 const count = (s, sub) => s.split(sub).length - 1;
+const tf_ = (tpl, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`).join(String(x)), tpl);
 const beginnerTag = (dict) => `<span class="tag">${dict["badge.beginner_verified"]}</span>`;
 
 // Req 6: one tap. The switch is the first control on Profile, a plain button per role.
@@ -259,7 +260,8 @@ location.hash = "#/profile"; R.render();
 // Routes
 for (const h of ["#/home", "#/search", "#/search?trade=tiling", "#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/profile", "#/zzz", ""]) {
   location.hash = h; R.render();
-  check(`route ${h || "(empty)"}`, els.main.innerHTML.length > 50 && els.nav.innerHTML.includes('aria-current="page"'));
+  // Akun and Settings open from the header avatar, which then carries aria-current.
+  check(`route ${h || "(empty)"}`, els.main.innerHTML.length > 50 && (els.nav.innerHTML + els.top.innerHTML).includes('aria-current="page"'));
 }
 
 // Theme and language
@@ -339,96 +341,164 @@ check("seed text differs between languages",
   ["store.name.s01", "holiday.new_year", "price.item.p01", "portfolio.title.t01-1"].every((k) => id[k] !== en[k]));
 for (const k of ["store.name.s01", "holiday.independence", "price.item.p06", "portfolio.title.t03-1"]) console.log(`  ${k}: ${id[k]} | ${en[k]}`);
 
-// ---- guided-posting ---------------------------------------------------------
+// ---- guided-posting (revised, .kiro/specs/guided-posting/) -------------------
 const PO = await import(at("lib/posting.js"));
 const ES = await import(at("lib/estimate.js"));
-const { PROBLEMS } = await import(at("data/problems.js"));
+const C = await import(at("data/catalog.js"));
+const AV = await import(at("lib/availability.js"));
+const BK = await import(at("lib/booking.js"));
+const { TRADES } = await import(at("data/trades.js"));
+const { existsSync } = await import("node:fs");
 const go = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
 A.requestOtp(PHONE); A.verifyOtp(AUTH.demoOtpCode); ST.setRole("homeowner");
-delete store["mytukang:postDrafts"]; delete store["mytukang:posts"];
-check("8 everyday problems, each with a Lucide icon and catalog skills",
-  PROBLEMS.length === 8 && PROBLEMS.every((p) => hasIcon(p.icon) && p.skills.every((k) => CATALOG.includes(k))));
-check("every problem has a matching seeded tukang", PROBLEMS.every((p) => PO.matchTukang(p).length >= 1));
-check("every problem materials exist in the price list", PROBLEMS.every((p) => p.materials.every((m) => P.PRICES.some((x) => x.id === m.price))));
-const postKeys = ["post.title", "post.ask", "post.saved", "posted.title", "posted.more", ...PROBLEMS.flatMap((p) => [
-  `post.problem.${p.id}`, `post.qty.${p.id}`,
-  ...(p.fields.includes("size") ? [`post.sizeLabel.${p.id}`] : []),
-  ...(p.fields.includes("points") ? [`post.pointsLabel.${p.id}`, `post.points.${p.id}.one`, `post.points.${p.id}.other`, `post.art.points.${p.id}`] : []),
-])];
-check(`post copy exists in id and en (${postKeys.length} keys checked)`, postKeys.every((k) => k in id && k in en));
+for (const k of ["postDraft", "jobPosts", "bookings", "availability"]) delete store["mytukang:" + k];
 
-// Req 1: Home search bar and Cari open the problem choices
-let h = go("#/home");
-check("Home search bar opens Cari", h.includes('<a class="search" href="#/search"'));
-h = go("#/search");
-check("Cari shows 8 big problem choices and the name of each", count(h, 'class="choice"') === 8 && PROBLEMS.every((p) => h.includes(`href="#/post/${p.id}"`) && h.includes(id[`post.problem.${p.id}`])));
-check("choices include roof, painting, drain and door", ["leaking_roof", "wall_painting", "clogged_drain", "broken_door"].every((k) => h.includes(id["post.problem." + k])));
-check("Cari keeps the search bar and trade chips; a query still shows plain results",
-  h.includes("data-search") && !go("#/search?q=cat").includes('class="choice"') && go("#/search?trade=tiling").includes("trade=tiling"));
-check("Cari has no draft card before any draft", !go("#/search").includes("draft-card"));
+// Catalog
+check("3 packages: Renovasi, Finishing, Perbaikan (no build-from-scratch package)",
+  C.PACKAGES.map((p) => id["gp.pkg." + p.id]).join() === "Renovasi,Finishing,Perbaikan" && !C.PACKAGES.some((p) => /build|new/.test(p.id)));
+check("6 trades Batu, Kayu, Cat, Keramik, Plafon, Serabutan / Masonry, Carpentry, Painting, Tiling, Ceiling, Handyman",
+  TRADES.map((x) => id["trade." + x.id]).join() === "Batu,Kayu,Cat,Keramik,Plafon,Serabutan" && TRADES.map((x) => en["trade." + x.id]).join() === "Masonry,Carpentry,Painting,Tiling,Ceiling,Handyman");
+check("every trade has a final icon (light, dark, Halloween) and an example line",
+  TRADES.every((x) => ["", "dark/", "halloween/"].every((d) => existsSync(new URL(`../assets/icons/${d}${x.file}.svg`, import.meta.url))) && id[`gp.trade.${x.id}.example`] && en[`gp.trade.${x.id}.example`]));
+check("every trade has at least one job in every package, and common jobs exist", TRADES.every((x) => C.PACKAGES.every((p) => C.jobsFor(x.id, p.id).length >= 1 && C.jobsFor(x.id).some((j) => j.common))));
+check("every job: catalog skills, a matching seeded tukang, valid materials and copy in both languages", C.JOBS.every((j) => j.skills.every((k) => CATALOG.includes(k))
+  && PO.matchTukang(j, TUKANG, undefined, () => false).length >= 1 && j.materials.every((m) => m.item ? id["gp.mat." + m.item] : P.PRICES.some((x) => x.id === m.price))
+  && id["gp.job." + j.id] && en["gp.job." + j.id] && id[`gp.job.${j.id}.hint`] && (j.basis !== "points" || id["gp.size.points." + j.id])));
+check("the 3 out-of-scope problems are redirects, never jobs", ["leaking_roof", "clogged_drain", "power_out"].every((r) => C.redirectById(r)?.show && !C.jobById(r)));
 
-// Req 2: photo, then measurements, with example pictures
-h = go("#/post/wall_painting");
-check("choosing a problem starts at the photo step and saves a draft at once", h.includes("data-photo") && PO.getDraft("wall_painting").step === "photo");
-check("photo step has an example picture and one primary button", h.includes('class="art"') && count(h, 'class="btn"') === 1);
-h = go("#/post/wall_painting?step=measure");
-check("painting asks rooms, size and floors, each with an example picture", count(h, 'class="card field"') === 3 && count(h, 'class="art"') === 3 && h.includes(id["post.field.rooms"]) && h.includes(id["post.field.floors"]));
-check("drain asks points and floors only (no length x width)", (() => { const d = go("#/post/clogged_drain?step=photo"); const m = go("#/post/clogged_drain?step=measure"); return d && count(m, 'class="card field"') === 2 && m.includes(id["post.pointsLabel.clogged_drain"]) && !m.includes(id["post.field.length"]); })());
+// A1-A3: Cari entry, screen 0 Package, then 6 trade cards
+let h = go("#/search");
+check("Cari shows the post-a-job entry; typed search still works", h.includes('href="#/post"') && h.includes("data-search") && !go("#/search?q=cat").includes("entry-card"));
+h = go("#/post");
+check("posting starts at screen 0: Paket with 3 cards and the build-from-scratch referral", h.includes(id["gp.package.title"]) && count(h, 'data-set="package"') === 3 && h.includes('href="#/redirect/new_build"') && PO.getDraft().step === "package");
+h = go("#/redirect/new_build");
+check("build from scratch -> SBU partner directory (Phase 2), with a way back", h.includes(id["gp.redirect.target.sbu_partners"]) && h.includes('href="#/post?step=package"') && PO.getPosts().length === 0);
+check("trade and job steps are gated behind the package", go("#/post?step=job").includes(id["gp.package.title"]));
+PO.answer({ package: "repair" });
+h = go("#/post?step=trade");
+check("6 big trade cards with final icons and one example sentence each", count(h, '<button type="button" class="trade-card') === 6 && count(h, 'class="cat-ic"') === 6 && TRADES.every((x) => h.includes(id[`gp.trade.${x.id}.example`])));
 
-// Req 3: checkable summary
-PO.setAnswers("wall_painting", { rooms: 3, length: 4, width: 5 });
-h = go("#/post/wall_painting?step=review");
-const labelsId = ["jobType", "size", "scale", "duration", "materials", "wage", "total"].map((k) => id["post.sum." + k]);
-check("summary has the 7 lines: job type, size, scale, duration, materials, wage range, total", count(h, 'class="sumrow"') === 7 && labelsId.every((l) => h.includes(`<span class="k">${l}</span>`)));
-check("summary is labelled SIMULASI with the price date and says it is not a quote", h.includes(`${id["post.summaryTitle"]} ${SIM}`) && h.includes(formatDate("2026-10-15", "id")) && h.includes(id["post.simNote"].split(": ")[1]));
-const est = ES.estimate(PROBLEMS.find((p) => p.id === "wall_painting"), { rooms: 3, length: 4, width: 5 });
-check("summary shows the computed total, wage range and 3 x 4 x 5 walls = 162 m2",
-  est.units === 162 && h.includes(`Rp${est.totalMid.toLocaleString("id-ID")}`) && est.totalLow <= est.totalMid && est.totalMid <= est.totalHigh);
-check("nothing is ticked and Publish is refused until every line is ticked", count(h, " checked>") === 0 && PO.publish("wall_painting") === null && PO.getPosts().length === 0);
-PO.setChecked("wall_painting", "jobType", true); PO.setChecked("wall_painting", "size", true); PO.setChecked("wall_painting", "scale", true);
-check("ticks are saved and 4 lines remain", PO.unchecked(PO.getDraft("wall_painting")).length === 4);
-PO.setAnswers("wall_painting", { rooms: 2 });
-check("changing a measurement clears the dependent ticks", PO.unchecked(PO.getDraft("wall_painting")).length === 6 && PO.getDraft("wall_painting").checked.jobType === true);
+// A4-A5: jobs (common first, See all + search) and the 3 redirects
+PO.answer({ trade: "painting" });
+h = go("#/post?step=job");
+const common = C.jobsFor("painting", "repair").filter((j) => j.common);
+check("job screen: common jobs first, See all link, 3 redirect rows", count(h, 'data-set="job"') === common.length && h.includes("&all=1") && ["leaking_roof", "clogged_drain", "power_out"].every((r) => h.includes(`href="#/redirect/${r}"`)));
+check("See all lists every job of the trade and package with a search box", (() => { const a = go("#/post?step=job&all=1"); return count(a, 'data-set="job"') === C.jobsFor("painting", "repair").length && a.includes("data-job-search"); })());
+for (const [q, r] of [["atap bocor", "leaking_roof"], ["saluran mampet", "clogged_drain"], ["listrik mati", "power_out"]]) {
+  const res = go("#/post?step=job&all=1&q=" + encodeURIComponent(q));
+  check(`search "${q}" offers only the redirect`, res.includes(`href="#/redirect/${r}"`) && !/data-set="job(Other)?" data-val="(leaking_roof|clogged_drain|power_out)"/.test(res));
+}
+check("redirect targets: roof -> Phase 2 Roofing, drain -> Phase 2 Plumbing, power -> certified partners",
+  go("#/redirect/leaking_roof").includes(id["gp.redirect.target.phase2_roofing"]) && go("#/redirect/clogged_drain").includes(id["gp.redirect.target.phase2_plumbing"]) && go("#/redirect/power_out").includes(id["gp.redirect.target.certified_partners"]));
+check("old v1 links to the 3 problems open the redirect, not a draft job", go("#/post/leaking_roof").includes(id["gp.redirect.target.phase2_roofing"]) && go("#/post/electrical_problem").includes(id["gp.redirect.target.certified_partners"]) && PO.getDraft().job === null);
+check("search 'pintu' finds the door job in another trade", go("#/post?step=job&all=1&q=pintu").includes('data-set="jobOther" data-val="door_repair"'));
 
-// Req 4: the draft survives closing the app (fresh module instances read the same storage)
-PO.setAnswers("wall_painting", { rooms: 4 }); PO.setStep("wall_painting", "review");
+// A6-A8: guided questions, one topic per screen
+PO.answer({ job: "damp_wall" });
+let d = PO.getDraft();
+check("damp wall (one work type) skips the type question; steps follow the spec order",
+  PO.stepsFor(d).join() === "package,trade,job,photo,room,size,condition,material,pay,team,schedule,access,review");
+check("photo is required for repair and blocks Next", PO.photoRequired(d) && PO.stepError(d, "photo") === "gp.err.photo" && go("#/post?step=photo").includes(id["gp.photo.required"]));
+PO.answer({ job: "paint_interior" });
+check("install new makes the photo optional", (PO.answer({ type: "install" }), !PO.photoRequired(PO.getDraft()) && PO.stepError(PO.getDraft(), "photo") === ""));
+check("work type offers install / repair / replace and don't know", ["install", "repair", "replace", "unknown"].every((v) => go("#/post?step=type").includes(`data-val="${v}"`) || els.main.innerHTML.includes(`value="${v}"`)));
+PO.answer({ type: "repair" });
+h = go("#/post?step=size");
+check("size: length x width steppers, diagram, presets and 'Don't know — ask the tukang to measure'", h.includes('data-field="length"') && h.includes('class="art"') && h.includes("data-preset") && h.includes(id["gp.size.unknown"]));
+h = go("#/post?step=condition");
+check("condition is trade specific with don't know", C.CONDITIONS.painting.every((c) => h.includes(id["gp.cond." + c])) && h.includes(id["gp.cond.unknown"]));
+h = go("#/post?step=material");
+check("materials: Hemat / Standar / Premium / Tidak tahu with example brands and a picture", ["economy", "standard", "premium", "unknown"].every((v) => h.includes(id["gp.tier." + v])) && h.includes(id["gp.brand.p05.standard"]) && h.includes("tier-art"));
+check("design is asked for painting, not for a damp wall", PO.stepsFor(PO.getDraft()).includes("design") && !PO.stepsFor({ ...PO.getDraft(), job: "damp_wall" }).includes("design"));
+PO.answer({ condition: "unknown" });
+h = go("#/post?step=pay");
+check("Borongan is locked while the repair's condition is unknown", !PO.boronganAllowed(PO.getDraft()) && !h.includes('value="borongan"') && h.includes(id["gp.pay.lockedReason"]));
+PO.answer({ condition: "peeling" });
+check("Borongan is offered once the scope is clear and measured", PO.boronganAllowed(PO.getDraft()) && go("#/post?step=pay").includes('value="borongan"'));
+PO.answer({ pay: "borongan", size: { unknown: true } });
+check("size unknown clears Borongan and makes a survey mandatory", PO.getDraft().pay === null && PO.surveyReasons(PO.getDraft()).includes("unknown_size"));
+PO.answer({ size: { unknown: false }, pay: "daily" });
+h = go("#/post?step=team");
+const est0 = PO.estimateFor(PO.getDraft());
+check("team: 1/2/3 with the system suggestion marked (no 'recommended' wording)", count(h, 'name="team"') === 3 && h.includes(id["gp.team.suggested"]) && !/rekomendasi|recommended/i.test(id["gp.team.suggested"] + en["gp.team.suggested"]) && [1, 2, 3].includes(est0.suggestedTeam));
+h = go("#/post?step=schedule");
+const rng = PO.dateRange();
+check("schedule: tomorrow .. +60 days, 4 arrival windows", h.includes(`min="${rng.min}"`) && h.includes(`max="${rng.max}"`) && ["w08", "w10", "w13", "flex"].every((w) => h.includes(`value="${w}"`)) && h.includes("08.00–10.00") && !PO.validDate(BK.addDays(rng.max, 1)) && !PO.validDate(BK.isoDay(Date.now())));
+check("no long typing: the only text box is the short job search", C.JOBS && !/<textarea/.test(readFileSync(new URL("../pages/post.js", import.meta.url), "utf8")));
+
+// A9-A11, A14: summary, publish, Orders
+PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, materials: { p05: "economy" }, design: "warm", date: "flex", window: "w10", access: "motorbike", location: "home", meals: "self", surveyOptIn: false });
 const PO2 = await import(at("lib/posting.js") + "?reopen");
-check("reopened app reads the same draft: answers and step", PO2.getDraft("wall_painting").answers.rooms === 4 && PO2.getDraft("wall_painting").step === "review");
+check("auto-save: a reopened app reads the same draft", PO2.getDraft().job === "paint_interior" && PO2.getDraft().window === "w10");
+check("Home shows 'continue your job'", go("#/home").includes("draft-card"));
+d = PO.getDraft();
+h = go("#/post?step=review");
+const labels = ["package", "trade", "job", "type", "size", "class", "duration", "materials", "team", "wage", "total", "schedule"].map((k) => id["gp.sum." + k]);
+check("summary: 12 expandable lines in order, SIMULASI and demo-estimate note", PO.firstIncomplete(d) === null && count(h, '<details class="sum">') === 12
+  && labels.every((l) => h.includes(`<span class="k">${l}</span>`)) && h.includes(SIM) && h.includes(id["gp.review.simNote"].split(" dari")[0]));
+check("estimate invariants: low <= mid <= high, whole rupiah", (() => { const e = PO.estimateFor(d); return e.totalLow <= e.totalMid && e.totalMid <= e.totalHigh && Number.isInteger(e.totalMid); })());
+const post = PO.publish();
+check("publish saves the job and deletes the draft", post && post.status === "open" && !post.survey.required && PO.getDraft() === null && PO.getPosts().length === 1);
+h = go("#/orders");
+check("the published job is listed in Pesanan with its status", h.includes(`href="#/posted/${post.id}"`) && h.includes(id["jobStatus.open"]) && h.includes(id["gp.job.paint_interior"]));
+check("Pesanan badge counts the published job", els.nav.innerHTML.includes('class="dotn" aria-hidden="true">1<') && els.nav.innerHTML.includes(tf_(id["nav.badgeAria"], { label: id["nav.full.orders"], n: 1 })));
+h = go("#/posted/" + post.id + "?new=1");
+check("success screen: matching tukang (painters), linked to their profile", PO.matchTukang(C.jobById("paint_interior")).every((x) => h.includes(`#/worker/${x.id}?post=${post.id}`)) && h.includes("hw-pumpkin"));
+
+// A12-A13: Renovasi, Three-Question Test, survey before booking
+PO.answer({ package: "renovation" });
+check("Renovasi asks the Three-Question Test + One Room, One Floor first", PO.stepsFor(PO.getDraft())[1] === "reno" && count(go("#/post?step=reno"), 'name="reno.') === 12);
+PO.answer({ reno: { structure: "no", addFloor: "yes", large: "no", oneRoom: "yes" } });
+check("ONE yes refers the job out (referral screen, no publish)", PO.renoOutcome(PO.getDraft()) === "refer" && go("#/post?step=reno").includes('href="#/redirect/large_reno"') && go("#/redirect/large_reno").includes(id["gp.redirect.target.sbu_partners"]));
+PO.answer({ reno: { addFloor: "no" } });
+PO.answer({ trade: "tiling" }); PO.answer({ job: "floor_tiles" });
+PO.answer({ type: "install", room: "living", floor: 1, condition: "new_area", materials: { p04: "standard", p01: "standard" }, design: "plain_60", pay: "borongan", date: "flex", window: "w08", access: "car", location: "home", meals: "owner" });
+d = PO.getDraft();
+check("Renovasi: survey mandatory, fee Rp50.000 stated before ordering", PO.surveyMandatory(d) && go("#/post?step=review").includes("Rp50.000") && els.main.innerHTML.includes(id["gp.survey.loadBearing"]));
+const reno = PO.publish();
+check("Renovasi post waits for the survey and shows in Pesanan as 'Menunggu survei'", reno && reno.status === "survey_needed" && reno.survey.fee === 50000 && go("#/orders").includes(id["jobStatus.survey_needed"]));
+check("booking is blocked until the survey is done", !PO.canBook(reno) && go(`#/worker/t03?post=${reno.id}`).includes(id["worker.surveyFirst"]) && !els.main.innerHTML.includes('href="#/book/t03"'));
+PO.paySurvey(reno.id);
+check("paying the survey -> 'Survei dijadwalkan', still blocked", PO.getPost(reno.id).status === "survey_scheduled" && !PO.canBook(PO.getPost(reno.id)) && go("#/orders").includes(id["jobStatus.survey_scheduled"]));
+PO.finishSurvey(reno.id);
+check("survey done -> open, booking allowed", PO.getPost(reno.id).status === "open" && PO.canBook(PO.getPost(reno.id)) && go(`#/worker/t03?post=${reno.id}`).includes('href="#/book/t03"'));
+
+// C: three availability states (JK-04)
+const jk = TUKANG.find((x) => x.id === "t03");
+check("seed states: one Working, one Off, the rest Available", AV.stateOf(TUKANG.find((x) => x.id === "t01")).state === "working" && AV.stateOf(TUKANG.find((x) => x.id === "t09")).state === "off" && AV.stateOf(jk).state === "available");
 h = go("#/home");
-check("Home and Cari show 'continue your job' with the step", h.includes("draft-card") && h.includes(id["post.draftText"].replace("{job}", id["post.problem.wall_painting"]).replace("{n}", "4").replace("{total}", "4").split(".")[0]) && go("#/search").includes("draft-card"));
-h = go("#/post/wall_painting");
-check("opening the problem resumes at the saved step", h.includes("data-publish-error"));
-check("a second problem keeps the first draft (one draft per problem)", (go("#/post/broken_door"), ["wall_painting", "clogged_drain", "broken_door"].every((k) => PO.draftProblems().includes(k))));
-store["mytukang:postDrafts"] = JSON.stringify({ broken_door: { step: "zz", answers: { points: "x" }, photo: "http://x", checked: { total: 1 } }, nope: {} });
-check("a corrupt stored draft is repaired, not thrown", (() => { const d = PO.getDraft("broken_door"); return d.step === "photo" && d.photo === null && d.answers.points === 1 && !PO.getDraft("nope"); })());
-check("photo only accepts image data URLs", PO.setPhoto("broken_door", "javascript:alert(1)") && PO.getDraft("broken_door").photo === null
-  && PO.setPhoto("broken_door", "data:image/jpeg;base64,AAAA") && PO.getDraft("broken_door").photo === "data:image/jpeg;base64,AAAA");
-PO.clearDraft("broken_door");
+check("'Tersedia Hari Ini' shows only Available tukang (max 8)", h.includes(id["avail.todayTitle"]) && count(h, 'class="story-ring"') <= 8 && !h.includes('href="#/worker/t09"><span class="story-ring"') && !h.includes('href="#/worker/t01"><span class="story-ring"') && h.includes('href="#/worker/t03"><span class="story-ring"'));
+ST.setRole("tukang");
+h = go("#/home");
+check("tukang Home: status Tersedia and the manual Libur switch", h.includes(id["avail.myTitle"]) && h.includes(id["avail.available"]) && h.includes('data-off="t03"'));
+AV.setOff("t03", true);
+check("Libur (manual): hidden from Tersedia Hari Ini and from matching", AV.stateOf(jk).state === "off" && !PO.matchTukang(C.jobById("floor_tiles")).some((x) => x.id === "t03")
+  && (ST.setRole("homeowner"), !go("#/home").includes('href="#/worker/t03"><span class="story-ring"')));
+ST.setRole("tukang");
+check("Requests shows a notice while Libur", go("#/requests").includes(id["req.offTitle"]));
+AV.setOff("t03", false);
+const bk = BK.saveBooking(BK.makeBooking(jk, { now: Date.now() }));
+check("booked but not started: still Available", AV.stateOf(jk).state === "available");
+BK.startWork(bk.id);
+check("work in progress -> Working (automatic)", AV.stateOf(jk).state === "working" && go("#/home").includes(id["avail.working"]));
+AV.setOff("t03", true);
+check("Libur during a job waits: still Working, off pending, job not interrupted", AV.stateOf(jk).state === "working" && AV.stateOf(jk).offPending && BK.getBooking(bk.id).status === "in_progress" && go("#/home").includes(id["avail.offPending"]));
+BK.handover(bk.id);
+check("handover -> the pending Libur starts", AV.stateOf(jk).state === "off" && BK.getBooking(bk.id).status === "done");
+AV.setOff("t03", false);
+check("Libur off after handover -> Available (automatic)", AV.stateOf(jk).state === "available");
+check("the system never sets Libur: only setOff writes it", !/setOff\(/.test(readFileSync(new URL("../lib/posting.js", import.meta.url), "utf8") + readFileSync(new URL("../lib/booking.js", import.meta.url), "utf8")) && BK.handover(bk.id) === null);
+check("tukang nav: Beranda / Permintaan / Pesanan / Chat", (go("#/requests"), (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Beranda,Permintaan,Pesanan,Chat"));
+ST.setRole("homeowner");
 
-// Req 8: publish and show matching tukang
-for (const k of PO.SUMMARY_ITEMS) PO.setChecked("wall_painting", k, true);
-const post = PO.publish("wall_painting");
-check("publishing saves the post with an estimate snapshot and deletes the draft", post && PO.getPost(post.id).estimate.totalMid > 0 && PO.getDraft("wall_painting") === null && post.status === "open");
-h = go("#/posted/" + post.id);
-const matched = PO.matchTukang(PROBLEMS.find((p) => p.id === "wall_painting"));
-check("success screen lists the matching painters, linked to the worker profile",
-  matched.length === 2 && matched.every((x) => h.includes(`href="#/worker/${x.id}?post=${post.id}"`) && h.includes(x.name)) && h.includes("hw-ghost") && h.includes("hw-pumpkin"));
-check("success screen links to the existing search with the skill word", h.includes(`href="#/search?q=${encodeURIComponent(id["skill.painting"])}"`));
-h = go(`#/worker/t07?post=${post.id}`);
-check("worker profile opened from the matches goes back to them", h.includes(`href="#/posted/${post.id}"`) && h.includes(id["worker.backToMatches"]));
-check("worker profile without ?post= still goes Home", go("#/worker/t07").includes('class="link back" href="#/home"'));
-check("unknown job and unknown problem show an empty state with one action",
-  go("#/posted/zzz").includes(id["posted.missingTitle"]) && go("#/post/zzz").includes(id["post.notFoundTitle"]));
-check("post routes keep the Cari tab active and the 5-item nav", (go("#/post/leaking_roof"), els.nav.innerHTML.includes('href="#/search" aria-current="page"') && count(els.nav.innerHTML, "<a ") === 5));
-
-// English
+// English: no Indonesian leaking on the new screens
 click("lang");
-h = go("#/search");
-check("Cari in English", PROBLEMS.every((p) => h.includes(en[`post.problem.${p.id}`])) && !h.includes(id["post.ask"]));
-go("#/post/leaking_roof?step=review");
-check("summary in English, 2.5 style numbers", els.main.innerHTML.includes(en["post.sum.wage"]) && !els.main.innerHTML.includes(id["post.sum.wage"]) && els.main.innerHTML.includes("4 × 3 m"));
+for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/redirect/leaking_roof", "#/home"]) {
+  const out = go(hh);
+  check(`${hh} in English`, !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
+}
 click("lang");
-check("guided-posting files are cached offline", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return ["lib/estimate.js", "lib/posting.js", "lib/photo.js", "pages/post.js", "pages/posted.js", "components/problem-grid.js", "components/post-art.js", "data/problems.js"].every((f) => sw.includes(`"${f}"`)); })());
+check("revised guided-posting files are cached offline (v10)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v10"') && ["lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 process.exit(ok ? 0 : 1);

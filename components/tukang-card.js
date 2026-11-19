@@ -20,8 +20,11 @@ export const priceBadge = (amount, unitKey = "card.perDay") =>
 
 export const verifiedTag = () => `<span class="tag ok">${icon("badge-check", { size: 16 })}${t("tp.verified")}</span>`;
 
-// href: where the card opens (default: the worker profile).
-export const tukangCardAt = (x, href = "#/worker/" + x.id) => {
+// Availability pill (lib/availability.js): text + icon, never colour alone.
+export const availTag = (state) => `<span class="tag avail-${state}">${icon(state === "working" ? "hammer" : state === "off" ? "moon" : "circle-check", { size: 16 })}${t("avail." + state)}</span>`;
+
+// href: where the card opens (default: the worker profile). state: optional availability.
+export const tukangCardAt = (x, href = "#/worker/" + x.id, state = "") => {
   const s = statsFor(x);
   return `<a class="card tukang" href="${esc(href)}">
 ${avatar(x.name)}
@@ -29,7 +32,7 @@ ${avatar(x.name)}
 <h3>${esc(x.name)}</h3>
 <p class="meta">${esc(tr("role", x.role))} · ${esc(tr("city", x.city))}</p>
 <p class="skills">${x.skills.slice(0, 3).map((k) => esc(tr("skill", k))).join(" · ")}</p>
-<p class="tags">${isVerified(x) ? verifiedTag() : ""}${isBeginner(x) ? `<span class="tag">${esc(tr("badge", x.badge))}</span>` : ""}</p>
+<p class="tags">${state ? availTag(state) : ""}${isVerified(x) ? verifiedTag() : ""}${isBeginner(x) ? `<span class="tag">${esc(tr("badge", x.badge))}</span>` : ""}</p>
 <div class="card-foot">${ratingLine(s)}${priceBadge(x.dailyRate)}</div>
 </div>
 </a>`;

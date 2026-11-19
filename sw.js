@@ -1,16 +1,17 @@
 // Bump CACHE_VERSION whenever any cached file changes.
-const CACHE_VERSION = "v9";
+const CACHE_VERSION = "v10";
 const CACHE = "mytukang-" + CACHE_VERSION;
 const FILES = [
   "./", "index.html", "css/app.css",
   "fonts/inter-latin-500-normal.woff2", "fonts/inter-latin-700-normal.woff2", "fonts/plus-jakarta-sans-latin-700-normal.woff2",
   "lib/app.js", "lib/router.js", "lib/config.js", "lib/format.js", "lib/store.js", "lib/i18n.js", "lib/theme.js", "lib/tokens.js",
-  "lib/contrast.js", "lib/auth.js", "lib/profile.js", "lib/booking.js", "lib/search.js", "lib/estimate.js", "lib/posting.js", "lib/photo.js", "lib/i18n/id.js", "lib/i18n/en.js",
+  "lib/contrast.js", "lib/auth.js", "lib/profile.js", "lib/booking.js", "lib/search.js", "lib/estimate.js", "lib/posting.js", "lib/photo.js", "lib/availability.js", "lib/i18n/id.js", "lib/i18n/en.js",
   "pages/home.js", "pages/search.js", "pages/orders.js", "pages/chat.js", "pages/account.js", "pages/settings.js",
-  "pages/worker.js", "pages/book.js", "pages/booking.js", "pages/post.js", "pages/posted.js", "pages/login.js",
+  "pages/worker.js", "pages/book.js", "pages/booking.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "pages/login.js",
   "components/header.js", "components/bottom-nav.js", "components/tukang-card.js", "components/tukang-profile.js",
-  "components/homeowner-profile.js", "components/problem-grid.js", "components/post-art.js", "components/icons.js", "components/lucide.js", "components/halloween.js", "components/sheet.js",
-  "data/tukang.js", "data/stores.js", "data/prices.js", "data/holidays.js", "data/account.js", "data/skills.js", "data/trades.js", "data/problems.js",
+  "components/homeowner-profile.js", "components/post-entry.js", "components/post-art.js", "components/icons.js", "components/lucide.js", "components/halloween.js", "components/sheet.js",
+  "assets/icons/batu.svg", "assets/icons/cat.svg", "assets/icons/dark/batu.svg", "assets/icons/dark/beranda-outline.svg", "assets/icons/dark/beranda.svg", "assets/icons/dark/cari-tukang-outline.svg", "assets/icons/dark/cari-tukang.svg", "assets/icons/dark/cat.svg", "assets/icons/dark/chat-outline.svg", "assets/icons/dark/chat.svg", "assets/icons/dark/kayu.svg", "assets/icons/dark/keramik.svg", "assets/icons/dark/permintaan-outline.svg", "assets/icons/dark/permintaan.svg", "assets/icons/dark/pesanan-outline.svg", "assets/icons/dark/pesanan.svg", "assets/icons/dark/plafon.svg", "assets/icons/dark/serabutan.svg", "assets/icons/halloween/batu.svg", "assets/icons/halloween/beranda.svg", "assets/icons/halloween/cari-tukang.svg", "assets/icons/halloween/cat.svg", "assets/icons/halloween/chat.svg", "assets/icons/halloween/kayu.svg", "assets/icons/halloween/keramik.svg", "assets/icons/halloween/permintaan.svg", "assets/icons/halloween/pesanan.svg", "assets/icons/halloween/plafon.svg", "assets/icons/halloween/serabutan.svg", "assets/icons/kayu.svg", "assets/icons/keramik.svg", "assets/icons/plafon.svg", "assets/icons/serabutan.svg",
+  "data/tukang.js", "data/stores.js", "data/prices.js", "data/holidays.js", "data/account.js", "data/skills.js", "data/trades.js", "data/catalog.js",
 ];
 
 self.addEventListener("install", (e) => {
