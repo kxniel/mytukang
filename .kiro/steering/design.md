@@ -51,7 +51,7 @@
 ## Imagery and copy
 - Visual-first, minimal text: labels 2–3 words. No paragraphs on cards.
 - Use REAL photos for tukang avatars and job photos (free licence, e.g. Unsplash), downloaded and self-hosted — never hotlinked. Until a photo exists, use a gradient avatar with initials and a tinted placeholder tile with a Lucide icon.
-- UI icons: Lucide only (ISC licence, self-hosted). NEVER hand-draw an icon in SVG.
+- UI icons: the MyTukang "Bold Hierarchical" set in `mockup/assets/icons/` (system, tokens and usage: `mockup/assets/icons/SYSTEM.md`). Draw new icons only inside that system and the `mytukang-icon-design` skill; do not mix in other icon libraries.
 ## Screens (24, one main action per screen)
 - 1 Login (phone number; language toggle; two doors: "Masuk sebagai pengguna baru" (Indonesian UI string; English UI: "Enter as a new user") / "Coba mode Beta" (Indonesian UI string; English UI: "Try Beta mode") with sample data + demo account Rina). 2 OTP (SIMULASI label, demo code 123456, 5-minute countdown). 3 Beranda (owner mode). 4 Posting screen 0 — Choose Package. 5 Posting — Choose trade (6 cards: Batu, Kayu, Cat, Keramik, Plafon, Serabutan). 6 Posting — Choose job (everyday language + icons; 3 out-of-scope problems redirected). 7 Posting — Type, photo, rooms, size. 8 Posting — Condition, materials, design. 9 Posting — Payment method, team, schedule, access. 10 Posting summary (12 lines to check; up/down-package rules). 11 Estimate detail (3 tiers + rate light). 12 Tukang list (maximum 5). 13 Tukang profile (plate label, rate light). 14 Booking confirmation (Scope of Work; deposit button inactive until both parties approve the scope). 15 Chat (BETA). 16 Active orders. 17 Complete and handover. 18 Double-blind review. 19 Leaderboard. 20 Owner profile. 21 Tukang profile (tukang mode). 22 Tukang Mode home — job feed ("Pekerjaan di dekatmu" (Indonesian UI string; English UI: "Jobs near you")). 23 Permintaan (incoming requests). 24 Penghasilan (drawer; monthly calendar).
 ## DEMO and SIMULASI markers
@@ -59,13 +59,13 @@
 - "SIMULASI": every simulation screen (OTP, escrow, KTP verification, payment) carries a visible "SIMULASI" label. Escrow is labelled "SIMULASI — bukan escrow bank sungguhan" (Indonesian UI string; English UI: "SIMULATION — not a real bank escrow"). OTP is labelled "SIMULASI — kode OTP demo: 123456" (Indonesian UI string; English UI: "SIMULATION — demo OTP code: 123456").
 ## Halloween (Costume Contest — FINAL plan, theme variant, no mascot)
 - Halloween is a THEME VARIANT, not tiny icons on the normal theme. When Halloween is ON: darker, murkier background (near-black #0B0716 with violet and pumpkin-orange fog gradients), dark surfaces, pumpkin-orange accent #F97316 used sparingly alongside violet (e.g. the active-nav indicator), and the 6 icons LARGE (40–80px) and clearly visible. Toggle in Profile / Akun drawer turns it off. NO mascot.
-- The 6 icons are professional assets ONLY, stored in `assets/halloween/` and referenced locally. NEVER hand-draw a replacement:
-  1. Pumpkin (orange jack-o-lantern) — `pumpkin-colored.png` — Illust Center, Colored (rdesign_17800).
-  2. Ghost (white, red tongue) — `ghost-colored.png` — Illust Center, Colored (rdesign_17811).
-  3. Black cat (sitting silhouette, glowing red eye) — `cat-redeye.svg` — SVG Repo "Sitting Cat" + red-eye group, copied verbatim.
-  4. Bat (dark, large, filled) — `bat-filled.png` — Illust Center, No Outline (rdesign_17801).
-  5. Cobweb (thin black web) — `cobweb-colored.png` — Illust Center, Colored (rdesign_17793).
-  6. Gold crescent moon — `moon-crescent-gold.svg` — SVG Repo "Moon Waxing Crescent" (370363) with fill #000000 changed to #FACC15.
+- The 6 icons are ONE drawn SVG family in the Bold Hierarchical system (icons v3 revision), stored in `assets/halloween/` and referenced locally. Family rules: 64 x 64 grid, live area 4–60, flat fills, one hue per character in opacity tiers (1 / .7 / .45), at most one accent colour for a feature, dark characters carry a lavender #C4B5FD rim so they stay luminous. Palette only: orange #F97316, lavender #C4B5FD, gold #FACC15, red #EF4444 (cat eye and ghost tongue), white #F9FAFB (ghost), near-black #0B0B0F (cat, bat, web). Do not mix in outside artwork; change a character only by editing its SVG within these rules:
+  1. Pumpkin (carved jack-o-lantern, triangle eyes, jagged mouth) — `pumpkin-colored.svg`.
+  2. Ghost (white, red tongue) — `ghost-colored.svg`.
+  3. Black cat (sitting silhouette, glowing red eye) — `cat-redeye.svg`. The eye sits at 70.5% / 16.9% of the box, where the mockup's eye-pulse overlay is placed.
+  4. Bat (dark, large, filled) — `bat-filled.svg`.
+  5. Cobweb (thin black web, anchored top-left) — `cobweb-colored.svg`.
+  6. Gold crescent moon (#FACC15) — `moon-crescent-gold.svg`.
 - Placement — one home per icon: Pumpkin: Beranda header + Login/splash, 64–80px. Ghost: Chat (peeking from behind the composer) + empty states, 48–64px. Black cat: Cari Tukang (corner next to the title) + Akun drawer, 48–64px, on a soft warm glow so the silhouette reads on dark. Bat: header of Beranda and Pesanan, 48–64px. Cobweb: top-left corner of the main card on Beranda / Pesanan / Cari Tukang, 40–56px. Gold crescent moon: dark-mode header + Login, 40–56px.
 - 8 animations, each tied to a function: (1) pumpkin candle flicker (Beranda, continuous, subtle); (2) pumpkin grin flash (booking/order or deposit confirmed); (3) ghost float (empty state); (4) ghost peek (new chat message arrives); (5) cat eye pulse (Cari Tukang searching/loading); (6) bat fly (bottom-nav tab switch); (7) moon halo pulse (dark mode on); (8) cobweb sway (card/screen load). Subtle and short; never block reading or buttons; all disabled under `prefers-reduced-motion: reduce` and when Halloween is off.
 - Rules: NEVER put a Halloween icon on (or overlapping) a button, a price, or a warning. Never change functional colours (red problem, green match) into Halloween colours.

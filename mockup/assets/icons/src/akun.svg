@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill-rule="evenodd" role="img" aria-label="akun">
+<path fill="@body" d="M3,22V20C3,17 7,15.5 12,15.5C17,15.5 21,17 21,20V22Z M12,7.5A4.5,4.5 0 1 0 12,16.5A4.5,4.5 0 1 0 12,7.5Z"/>
+<polygon fill="@primary" points="12,2 16,3.5 19,7 19,11 5,11 5,7 8,3.5"/>
+<polygon fill="@primary" points="3,11 21,11 21,13 3,13"/>
+<polygon fill="@glow" points="12,3.1 15,5.5 9.3,5.5"/>
+</svg>
