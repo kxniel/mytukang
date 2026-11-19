@@ -5,7 +5,7 @@ import { avatar, ratingLine, priceBadge, verifiedTag, availTag } from "../compon
 import { icon } from "../components/icons.js";
 import { isBeginner, isVerified, statsFor, leaderboardRank } from "../lib/profile.js";
 import { mainTrade } from "../lib/search.js";
-import { getPost, canBook } from "../lib/posting.js";
+import { getPost, canBook, canContinue } from "../lib/posting.js";
 import { stateOf } from "../lib/availability.js";
 import { esc, rupiah, formatDate, formatTime } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
@@ -102,9 +102,9 @@ ${works.length ? `<ul class="works">${works.map((p) => `<li>
 <p class="note">${t("home.note")}</p>
 
 <div class="sticky-cta">
-${post && !canBook(post)
-  ? `<p class="meta with-ic">${icon("lock", { size: 16 })}${t("worker.surveyFirst")}</p>
-<a class="btn" href="#/posted/${esc(post.id)}">${t("worker.toSurvey")}</a>`
+${post && !canContinue(post)
+  ? `<p class="meta with-ic">${icon("lock", { size: 16 })}${t(canBook(post) ? "worker.mismatchFirst" : "worker.surveyFirst")}</p>
+<a class="btn" href="#/posted/${esc(post.id)}">${t(canBook(post) ? "worker.toJob" : "worker.toSurvey")}</a>`
   : `<div class="cta-sum"><span class="meta">${t("worker.from")}</span><strong>${rupiah(x.dailyRate)}${t("card.perDay")}</strong></div>
 <a class="btn" href="#/book/${esc(x.id)}">${t("worker.book")}</a>`}
 </div>`;

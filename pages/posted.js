@@ -1,13 +1,18 @@
 // A published job: success (pumpkin + ghost) right after publishing (?new=1),
 // its status, the survey card when a survey is mandatory (booking is blocked
 // until it is done), and the matching tukang (never one who is Libur).
-import { jobById } from "../data/catalog.js";
+import { jobById, FIELD_LIMITS } from "../data/catalog.js";
 import { tradeById } from "../data/trades.js";
 import { tukangCardAt } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { pumpkin, peekGhost, stage } from "../components/halloween.js";
-import { getPost, matchTukang, canBook, paySurvey, finishSurvey, postTotal } from "../lib/posting.js";
+import {
+  getPost, matchTukang, canBook, canContinue, paySurvey, finishSurvey, postTotal, currentSize, pendingMismatch, reportMismatch, seeMismatch,
+} from "../lib/posting.js";
 import { ahspSummary } from "../components/ahsp-card.js";
+import { workClassCard, oldNew, changeList, historyList } from "../components/work-class.js";
+import { PARTIES } from "../lib/work-class/index.js";
+import { readPhoto } from "../lib/photo.js";
 import { stateOf } from "../lib/availability.js";
 import { tradeIcon, sizeText, daysText, teamText, whenText } from "./post.js";
 import { backLink } from "./worker.js";
@@ -44,6 +49,48 @@ ${action}
 </section>`;
 };
 
+// Field mismatch (spec work-class F1-F3, SIMULASI). There is no control that
+// sets a class: the form sends a photo and a corrected size, the system recalculates.
+const sizeInput = (field, label, value) => {
+  const lim = FIELD_LIMITS[field];
+  return `<label class="label" for="mm-${field}">${label}</label>
+<input class="input" id="mm-${field}" name="${field}" type="number" inputmode="decimal" min="${lim.min}" max="${lim.max}" step="${lim.step}" value="${esc(value)}" required>`;
+};
+
+const mismatchBox = (post, job) => {
+  const m = pendingMismatch(post);
+  if (m) {
+    const e = m.entry;
+    return `<section class="card wc-mm" data-mismatch-pending role="status">
+<h2>${icon("info", { size: 24 })}${t("wc.mm.pendingTitle")} ${sim()}</h2>
+${oldNew(e)}
+<h3>${t("wc.mm.changed")}</h3>
+${changeList(e, (sz) => sizeText(job, sz))}
+<img class="photo-preview" src="${esc(e.photo)}" alt="${t("wc.mm.photoAlt")}" width="320" height="240">
+<p class="meta with-ic">${icon("lock", { size: 16 })}${t("wc.mm.blocked")}</p>
+${PARTIES.map((party) => (m.seen[party]
+    ? `<p class="meta with-ic">${icon("check", { size: 16 })}${esc(tf("wc.mm.seen", { party: t("wc.party." + party) }))}</p>`
+    : `<button type="button" class="btn tonal block" data-see="${party}">${t("wc.mm.see." + party)}</button>`)).join("\n")}
+</section>`;
+  }
+  const sz = currentSize(post);
+  const fields = job.basis === "points"
+    ? sizeInput("points", t("gp.size.points." + job.id), sz.points)
+    : `${sizeInput("length", t("gp.size.length"), sz.length)}${sizeInput("width", t("gp.size." + (job.basis === "wall" ? "height" : "width")), sz.width)}`;
+  return `<details class="card wc-mm">
+<summary><h2>${icon("camera", { size: 24 })}${t("wc.mm.title")} ${sim()}</h2></summary>
+<p class="meta">${t("wc.mm.lead")}</p>
+<form data-mismatch novalidate>
+<label class="btn tonal block photo-pick">${icon("camera", { size: 20 })}${t("wc.mm.photo")}<input class="photo-input" type="file" accept="image/*" data-mm-photo></label>
+<img class="photo-preview" data-mm-preview alt="${t("wc.mm.photoAlt")}" width="320" height="240" hidden>
+<p class="label">${t("wc.mm.size")}</p>
+${fields}
+<p class="error" role="alert" data-mm-error></p>
+<button type="submit" class="btn tonal block">${t("wc.mm.submit")}</button>
+</form>
+</details>`;
+};
+
 export const render = (route = {}) => {
   const post = getPost(route.id);
   const job = post && jobById(post.job);
@@ -54,6 +101,7 @@ export const render = (route = {}) => {
   const fresh = route.query?.new === "1";
   const matches = matchTukang(job);
   const book = canBook(post);
+  const pending = book && !canContinue(post);
   const head = fresh ? `<section class="card success">
 ${peekGhost(40)}
 <div class="success-mark">${pumpkin(76, { glow: true })}<span class="success-ic">${icon("circle-check", { size: 40 })}</span></div>
@@ -79,10 +127,14 @@ ${tradeIcon(tradeById(post.trade).file, 40)}
 </dl>
 ${post.ahsp ? "" : `<p class="meta">${t("gp.review.demoNote")}</p>`}
 </section>
+${workClassCard(post.workClass, { note: "posted" })}
+${mismatchBox(post, job)}
 ${post.ahsp ? ahspSummary(post.ahsp.result, { tier: post.ahsp.tier, pay: a.pay }) : ""}
 ${surveyBox(post)}
+${historyList(post)}
 <h2>${t("posted.matchTitle")}</h2>
 ${book ? "" : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("posted.bookAfterSurvey")}</p>`}
+${pending ? `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("wc.mm.blocked")}</p>` : ""}
 ${matches.length
   ? `<p class="meta" role="status">${esc(tf("posted.matchCount", { n: matches.length }))}</p>
 ${matches.map((x) => tukangCardAt(x, `#/worker/${x.id}?post=${post.id}`, stateOf(x).state)).join("\n")}`
@@ -95,10 +147,50 @@ ${post.survey.required && post.survey.status !== "done" ? "" : `<a class="btn bl
 <p class="note">${t("home.note")}</p>`;
 };
 
+// (Inputs are read by id: form.elements.length is the element count, not the field.)
+// Photo of the report, read on the device; kept until the form is sent.
+let mmPhoto = null;
+
 export const mount = (root, rerender, route = {}) => {
   root.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.action === "pay-survey") paySurvey(route.id);
     if (b.dataset.action === "finish-survey") finishSurvey(route.id);
     rerender();
   }));
+  root.querySelectorAll("[data-see]").forEach((b) => b.addEventListener("click", () => {
+    seeMismatch(route.id, b.dataset.see);
+    rerender();
+  }));
+  const form = root.querySelector("[data-mismatch]");
+  if (!form) return;
+  mmPhoto = null;
+  const err = form.querySelector("[data-mm-error]");
+  form.querySelector("[data-mm-photo]").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    err.textContent = "";
+    readPhoto(file).then((url) => {
+      mmPhoto = url;
+      const img = form.querySelector("[data-mm-preview]");
+      img.src = url;
+      img.hidden = false;
+    }).catch(() => {
+      err.textContent = t("gp.photo.error");
+    });
+  });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!mmPhoto) {
+      err.textContent = t("wc.mm.errPhoto");
+      return;
+    }
+    const size = Object.fromEntries(["length", "width", "points"].map((f) => [f, form.querySelector(`#mm-${f}`)]).filter(([, el]) => el).map(([f, el]) => [f, Number(el.value)]));
+    const saved = reportMismatch(route.id, { photo: mmPhoto, size });
+    if (!saved) {
+      err.textContent = t("wc.mm.errSize");
+      return;
+    }
+    mmPhoto = null;
+    rerender();
+  });
 };

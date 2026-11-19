@@ -12,6 +12,7 @@ import { avatar } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { stage } from "../components/halloween.js";
 import { statusTag } from "./posted.js";
+import { workClassLine } from "../components/work-class.js";
 import { tradeIcon, sizeText, whenText } from "./post.js";
 import { esc, rupiah, formatDay, formatTime } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
@@ -49,6 +50,7 @@ ${tradeIcon(tradeById(p.trade).file, 40)}
 </div>
 </div>
 <p class="tags">${statusTag(p)}</p>
+${workClassLine(p.workClass)}
 ${p.ahsp ? `<p class="meta">${t("ahsp.title")} · ${ahspCodes(p.ahsp.result)}</p>` : ""}
 <div class="card-foot"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong class="price nowrap">${rupiah(postTotal(p))}</strong></div>
 </a>`;
