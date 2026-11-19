@@ -33,7 +33,7 @@ Only these 7 components are core. Each source line says whether the note was ver
 ## 4. Motion or GSAP
 
 - Motion (motiondivision/motion, MIT): a library, not a skill.
-- GSAP: fully free since v3.13 (29 Apr 2025), including formerly paid plugins. Exception: it must not be embedded into a competing no-code animation builder for Webflow.
+- GSAP: 100% free, including all former Club plugins, since v3.13 (29 Apr 2025). Commercial use is included. Exception: it must not be embedded into a competing no-code animation builder for Webflow.
 - Motion source: https://github.com/motiondivision/motion (verified 19 Nov 2026: MIT license, described as an animation library for React and JavaScript).
 - GSAP source: https://gsap.com/standard-license (from the project brief; NOT re-verified: page fetch blocked with HTTP 403 on 19 Nov 2026, recheck before relying on it)
 
