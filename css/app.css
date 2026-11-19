@@ -478,3 +478,13 @@ h2 .ic{margin-right:8px;color:var(--primary)}
 .bands .tl-yellow{border-left-color:var(--warning)}
 .bands .tl-red{border-left-color:var(--danger)}
 .bands .tl-premium{border-left-color:var(--primary)}
+/* ---- Work class (spec work-class): card, Pesanan line, field mismatch, history ---- */
+.wc-card h2,.wc-mm h2,.wc-history h2{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wc-card .checks .ic,.wc-mm .checks .ic,.wc-history .checks .ic{color:var(--primary)}
+.wc-line{margin-top:8px}
+.wc-line .tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wc-oldnew dd{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.wc-mm summary{display:flex;align-items:center;min-height:48px;cursor:pointer;list-style:none}
+.wc-mm summary::-webkit-details-marker{display:none}
+.wc-mm form,.wc-mm .photo-preview,.wc-mm .btn{margin-top:12px}
+.wc-mm .photo-preview[hidden]{display:none}
