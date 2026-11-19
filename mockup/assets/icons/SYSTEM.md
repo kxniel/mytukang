@@ -80,7 +80,19 @@ Measured with `lib/contrast.js` (WCAG 2.x) and rounded down, so no number overst
 
 Category icons are designed at 48px, nav icons at 24px, then checked at the other size. At 24px: thicken, drop interior detail, enlarge counters. If one geometry cannot serve both sizes, add `<name>-24.svg`. No icon needed one in this release.
 
-Revision fixes: `plafon` is a panelled ceiling plate (20 x 8, the dominant shape) with a pendant lamp whose shade is the Ridge Cap; it no longer reads as a CCTV dome. `batu` is a running-bond brick wall with the Ridge Cap reduced to a thin coping; it no longer reads as a house.
+Revision fixes: `batu` is a running-bond brick wall with the Ridge Cap reduced to a thin coping; it no longer reads as a house.
+
+### `plafon` = kapi (putty knife / taping knife)
+
+`plafon` shows the ceiling tradesman's finishing tool, the kapi (also kape, kapi dempul, pisau dempul, skrap): a wide, thin, flat blade with a short handle at the middle of one short side. It spreads gypsum compound (dempul) over ceiling joints and screw holes and levels it before the ceiling is painted. The icon names the trade by its tool, like `kayu` (saw), `cat` (roller) and `serabutan` (wrench).
+
+- Why it changed: both earlier drawings read as a CCTV camera at 24px. The first v3 dome lamp had a dome and a round lens-like hole. The revision's panelled ceiling plate with a pendant lamp still read as a camera mounted on a ceiling. A ceiling camera is not a symbol of ceiling work, so the ceiling-plus-fixture idea was dropped entirely.
+- Shape: the blade (`@body`, the light tier) is the dominant shape, 18 wide x 9.5 deep before rotation, wider than it is deep, with shoulders that taper into the handle. The handle (`@primary`) is short and thick with a rounded end. No holes: rivet dots read as a die or a face at 24px, and a round hole is the same trigger as the old lens.
+- Orientation: diagonal, blade bottom-left and handle top-right, at the same 45 degrees as `serabutan`. The horizontal candidate read as an arrow or a bullet at 24px.
+- Ridge Cap: dropped for this icon. A roof-shaped bolster between blade and handle made the knife read as a paint brush (the cap looked like a ferrule), so `plafon` carries no Ridge Cap device.
+- Pixel alignment: the template is drawn on whole units upright, then rotated 45 degrees and scaled to 0.93 to fit the 2-22 live area. Diagonal edges cannot sit on the pixel grid, the same exception as `serabutan`.
+- Halloween: the glow sits on the handle (the primary), as on the other tools.
+- Closest confusion left: a wide paint brush. The blade-to-handle width ratio (18 : 5) and the missing ferrule band separate them; confirm with a 5-second test on people.
 
 ## Nav toggle
 
