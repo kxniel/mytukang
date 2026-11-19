@@ -104,18 +104,27 @@ One drawn SVG family, replacing the earlier mix of Illust Center PNGs and SVG Re
 
 - 64 x 64 grid, live area 4 to 60, flat fills only.
 - One hue per character in opacity tiers 1 / .7 / .45, at most one accent for a feature.
-- Dark characters (cat, bat, cobweb) carry a lavender `#C4B5FD` rim so they stay luminous on the night background.
-- Palette: orange `#F97316`, lavender `#C4B5FD`, gold `#FACC15`, red `#EF4444`, white `#F9FAFB`, near-black `#0B0B0F`.
+- Dark characters (cat, bats, cobweb) carry a lavender `#C4B5FD` rim so they stay luminous on the night background.
+- Palette: orange `#F97316`, lavender `#C4B5FD`, gold `#FACC15`, red `#EF4444`, white `#F9FAFB`, night violet `#33245A` (cat and bat bodies), dark brown `#2A1206` (pumpkin face), near-black `#0B0B0F` (cobweb only).
 - Same visual weight at 48 to 80px; the cobweb is lighter by nature (line art).
 
 | File | Character | Placement |
 |---|---|---|
-| `pumpkin-colored.svg` | Carved pumpkin, gold triangle eyes, jagged mouth | Beranda header + Login/splash, 64-80px |
-| `ghost-colored.svg` | White ghost, red tongue | Chat (peeking) + empty states, 48-64px |
-| `cat-redeye.svg` | Sitting black cat, red eye (at 70.5% / 16.9%, under the eye-pulse overlay) | Cari Tukang corner + Akun drawer, 48-64px |
-| `bat-filled.svg` | Large dark bat, gold eyes | Header of Beranda and Pesanan, 48-64px, flies on tab switch |
-| `cobweb-colored.svg` | Thin black web, anchored top-left | Main-card corner on Beranda / Pesanan / Cari Tukang, 40-56px |
-| `moon-crescent-gold.svg` | Gold crescent, craters in the .45 tier | Dark-mode header + Login, 40-56px |
+| `pumpkin-colored.svg` | Jack-o'-lantern: ribbed pumpkin, dark brown upright-triangle eyes, small nose, crescent smile with two teeth | Beranda header + Login/splash, 56-80px |
+| `ghost-colored.svg` | White sheet ghost: dome, straight sides, 4-scallop hem, no arms; large oval eyes with a shine each, small "o" mouth | Chat (peeking) + empty states, 48-64px |
+| `cat-redeye.svg` | Front-facing sitting black cat, night-violet body, thick lavender rim, two red eyes with slit pupils (midpoint at 50% / 34.8%, under the eye-pulse overlay) | Cari Tukang corner + Akun drawer, 48-64px |
+| `bat-filled.svg` | Flock of three bats (large, medium, small) flying up to the right, gold eyes | Header of Beranda and Pesanan, 48-64px, flies on tab switch |
+| `cobweb-colored.svg` | Thin black web, anchored top-left (unchanged) | Main-card corner on Beranda / Pesanan / Cari Tukang, 40-56px |
+| `moon-crescent-gold.svg` | Gold crescent, craters in the .45 tier (unchanged) | Dark-mode header + Login, 40-56px |
+
+### Character revision (19 Nov), and why
+
+Review feedback: the pumpkin face was hard to read, the ghost looked silly, the cat disappeared on the dark background, and one bat was not enough. Cobweb and moon were fine and are untouched.
+
+- **Pumpkin.** Before: gold `#FACC15` face on orange, only 1.83:1, so the face blurred at 48px; slanted triangle eyes read as horns or angry brows; a full-width zigzag mouth read as random teeth, not a smile; three overlapping ellipses read as an orange blob. Now: the face is dark brown `#2A1206` (6.30:1 on `#F97316`). Eyes are upright triangles with a flat base and rounded corners, so they read as eyes. A small nose sits between them. The mouth is a crescent smile about 27 units wide (not the full 36-unit width) with one upper and one lower tooth. Ribs: the side lobes are one shape in the .7 tier behind a full-strength centre lobe, and each side lobe carries one groove line in the face colour at .45. The stem is taller and thicker.
+- **Ghost.** Before: two triangles at the sides read as wings or ears, and a red tongue in an open mouth made it look out of breath. Now: Pac-Man-style sheet ghost (Toru Iwatani, 1980), with a dome, straight sides and a 4-scallop hem. No arms. The red tongue is gone, so the ghost has no accent. The eyes are larger (9.5 x 12.5 units, up from 7 x 9) and closer together (gap 7 units, about one eye width), sitting just below the middle of the head, each with a white shine dot. The mouth is a small "o" hole. The mouth and the eye shines follow how-to-draw guides (blitsy.com, tinyhandscreate.com, moee-chan.com); those pages returned HTTP 403 to automated fetch during this revision, so the user's summaries of them were used instead.
+- **Cat.** Before: body `#0B0B0F` is 1.01:1 on the Halloween background `#0B0716`, so only a 1.25-unit visible rim (stroke 2.5, half hidden under the fill) remained. The single red eye was a 6-unit sliver, and the profile pose was hard to recognise at 48px. Now: the cat faces the front, with pointed ears, a round head, a pear-shaped sitting body and a tail curling up on the right in the .7 tier. The body is night violet `#33245A` (1.45:1 on `#0B0716`), which still reads as a black cat. The visible rim is 2.5 units (stroke 5) and measures 7.38:1 against the body. Two red eyes, 8 x 8.5 units each with violet slit pupils, measure 3.62:1 on the body. The eye-pulse overlay in `mockup/index.html` moved from 70.5% / 16.9% to the midpoint between the eyes, 50% / 34.8%; its 22px glow covers both eyes.
+- **Bats.** Before: one bat. Now: one SVG holds three bats in formation, flying up to the right across the header: large in front at the lower left (scale .85), medium (scale .6), and small at the top right (scale .43). Each bat has pointed wingtips, three scalloped trailing edges, ears, a body and gold eyes. One bat geometry is reused through `<use>`. Stroke width is set per bat so the visible rim stays 1.75 / 1.5 / 1.25 units after scaling instead of swamping the small bat. The body uses the cat's night violet. The file name and the mockup placement (56px in the header) are unchanged, so the header shows the flock automatically. At 48px the small bat is about 13px wide and its eyes are about 1px dots; it reads as a bat by its silhouette.
 
 ## Logo
 
