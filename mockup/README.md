@@ -35,13 +35,14 @@ Every screen opens with a large local photo. Layout follows reference 02 (Handym
 
 ### Bottom nav: floating pill, icons only
 
-A frosted violet pill, 64 px tall with 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom, with a soft shadow. It has 4 tabs and no text labels: Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); in tukang mode Beranda, Permintaan, Pesanan (1), Chat (2). Each tab has an `aria-label` in the current language. Active tab: filled `dark/<name>.svg` at 22 px inside a fitted 56 × 44 px solid #5B21B6 capsule; the rest of the tab stays transparent. Inactive: `dark/<name>-outline.svg`. Contrast is measured with `lib/contrast.js`, not assumed:
+A frosted violet pill, 64 px tall with 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom, with a soft shadow. It has 4 tabs and no text labels: Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); in tukang mode Beranda, Permintaan, Pesanan (1), Chat (2). Each tab has an `aria-label` in the current language. Active tab: filled `dark/<name>.svg` at 22 px inside the active indicator, a 64 × 32 px pill in tonal violet #46335E (the Material Design 3 secondary-container method); in Halloween #54331A; no ring; the rest of the tab stays transparent. Badges are a 16 px red pill #FF3B30 with a white number (Material 3 / Apple standard). Inactive: `dark/<name>-outline.svg`. Contrast is measured with `lib/contrast.js`, not assumed:
 
 - Inactive outline #9CA3AF on #1A1033 = 7.09:1; on #221544 = 6.57:1.
-- Active primary #DDD6FE on #5B21B6 = 6.46:1. The active icon's body layer #7C3AED is only 1.57:1 on the capsule, so on the capsule the icon reads mainly by its primary layer (see the PR notes).
-- Halloween active `halloween/<name>.svg`: primary #F97316 on #5B21B6 = 3.20:1.
+- Active primary #DDD6FE on #46335E = 7.97:1. The active icon's body layer #7C3AED is 1.94:1 on the indicator, so the icon reads mainly by its primary layer.
+- Halloween active `halloween/<name>.svg`: primary #F97316 on #54331A = 4.01:1.
+- Badge: white on #FF3B30 = 3.54:1.
 
-In Halloween mode the active capsule gets a 2 px #F97316 ring and the bat flies on a tab switch. Sticky action bars and the chat composer float above the pill.
+In Halloween mode the active indicator turns tonal pumpkin-brown #54331A (no ring) and the bat flies on a tab switch. Sticky action bars and the chat composer float above the pill.
 
 ### Kept from v2
 
@@ -49,7 +50,7 @@ Midnight Violet tokens, Halloween variant (6 assets, 8 animations, off under `pr
 
 ## Try it
 
-- Nav tabs: the active capsule moves; in Halloween mode the bat flies.
+- Nav tabs: the active indicator moves; in Halloween mode the bat flies.
 - Avatar: opens the Akun drawer (Mode Tukang, ID/EN, dark mode, Halloween).
 - Cari Tukang: a filter chip re-runs the search (skeleton + cat eye pulse); "Pilih" chooses one tukang.
 - Posting: tap a tile (ring + check badge; the bar shows the choice).
