@@ -23,16 +23,16 @@
   --p:#5B21B6;--on-p:#FFFFFF;--tint:#EDE9FE;--tint-ink:#5B21B6;--panel:#EDE9FE;
   --sh:0 4px 16px rgba(91,33,182,.08);--sh2:0 8px 24px rgba(91,33,182,.12);
   --ok-bg:#DCFCE7;--ok-ink:#14532D;--warn-bg:#FEF3C7;--warn-ink:#78350F;--bad-bg:#FEE2E2;--bad-ink:#7F1D1D;
-  --pill:rgba(26,16,51,0.80);--pill-solid:#1A1033;--pill-sh:0 12px 28px rgba(26,16,51,.30),0 2px 6px rgba(26,16,51,.20);
+  --pill:rgba(26,16,51,0.60);--pill-solid:#1A1033;--pill-sh:0 12px 28px rgba(26,16,51,.30),0 2px 6px rgba(26,16,51,.20);
 }
 .phone.dark,body.hw-on .phone{
   --bg:#060510;--surface:#1A1033;--surface2:#221544;--ink:#F9FAFB;--ink2:#D1D5DB;--mut:#9CA3AF;
   --p:#A78BFA;--on-p:#111827;--tint:#2A1B4E;--tint-ink:#A78BFA;--panel:#2E1065;
   --sh:0 4px 16px rgba(0,0,0,.4);--sh2:0 8px 24px rgba(0,0,0,.5);
   --ok-bg:#0F2E1C;--ok-ink:#86EFAC;--warn-bg:#3A2A06;--warn-ink:#FCD34D;--bad-bg:#3B1111;--bad-ink:#FCA5A5;
-  --pill:rgba(34,21,68,0.80);--pill-solid:#221544;--pill-sh:0 12px 28px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.4);
+  --pill:rgba(34,21,68,0.60);--pill-solid:#221544;--pill-sh:0 12px 28px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.4);
 }
-body.hw-on .phone{--bg:#0B0716;--pill:rgba(26,16,51,0.85);--pill-solid:#1A1033}
+body.hw-on .phone{--bg:#0B0716;--pill:rgba(26,16,51,0.65);--pill-solid:#1A1033}
 
 /* ---------- Showcase page ---------- */
 *{box-sizing:border-box;margin:0;padding:0}
@@ -308,14 +308,15 @@ body.hw-on .slide{background:#0B0716}
 .rate .star{width:34px;height:34px}
 
 /* ---------- Bottom nav: floating pill, icons only (owner decision, v4) ---------- */
-.nav{position:absolute;left:var(--s4);right:var(--s4);bottom:22px;height:72px;z-index:8;display:flex;gap:var(--s1);padding:var(--s2);border-radius:var(--r-pill);background:var(--pill);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07),var(--pill-sh)}
+.nav{position:absolute;left:var(--s4);right:var(--s4);bottom:22px;height:64px;z-index:8;display:flex;gap:var(--s1);padding:6px;border-radius:var(--r-pill);background:var(--pill);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07),var(--pill-sh)}
 .tab{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:var(--r-pill);position:relative;transition:background .2s}
-.tab .ti{position:relative;display:block}
-.tab .ico{width:24px;height:24px}
-.tab.on{background:#5B21B6}
-.tab .dotn{position:absolute;top:-6px;right:-12px;min-width:18px;height:18px;border-radius:var(--r-pill);background:#A78BFA;color:#111827;font-size:12px;font-weight:700;line-height:18px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--pill-solid)}
+.tab .ti{position:relative;display:grid;place-items:center;width:56px;height:44px;border-radius:var(--r-pill)}
+.tab .ico{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35))}
+.tab.on{background:transparent}
+.tab.on .ti{background:#5B21B6}
+.tab .dotn{position:absolute;top:2px;right:4px;min-width:18px;height:18px;border-radius:var(--r-pill);background:#A78BFA;color:#111827;font-size:12px;font-weight:700;line-height:18px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--pill-solid)}
 .tab.on .dotn{box-shadow:0 0 0 2px #5B21B6}
-body.hw-on .tab.on{box-shadow:inset 0 0 0 2px var(--orange)}
+body.hw-on .tab.on .ti{box-shadow:inset 0 0 0 2px var(--orange)}
 
 /* ---------- Penghasilan: earnings calendar (refs 09 / 10) ---------- */
 .earn-hero{background:linear-gradient(135deg,#5B21B6 0%,#2E1065 100%);color:#FFFFFF;border-radius:var(--r-card-lg);padding:var(--s5);box-shadow:var(--sh2)}
@@ -1001,7 +1002,7 @@ body.hw-on .nohw{display:none!important}
 <!-- ================= BOTTOM NAV ================= -->
 <section class="sec" id="nav">
   <h2>Bottom nav — floating pill, icons only (owner decision)</h2>
-  <p>A dark pill (#1A1033; #221544 in dark mode) floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs and no text labels: owner mode Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); tukang mode Beranda, Permintaan, Pesanan (badge 1), Chat (badge 2). Each tab names itself to screen readers with an aria-label in the current language. The icons are the final 24 px files from assets/icons/. Active tab: the filled icon (dark/*.svg, primary #DDD6FE = 6.46:1 on the capsule) inside a lighter #5B21B6 capsule. Inactive tabs: the outlined icon (dark/*-outline.svg, #9CA3AF: 7.09:1 on #1A1033, 6.57:1 on #221544). The filled/outlined shape change plus the capsule mark the state, so colour is never the only signal. In Halloween mode the active icon switches to halloween/*.svg, the capsule gets a 2 px pumpkin-orange ring, and the bat flies on a tab switch.</p>
+  <p>A frosted dark pill, 64 px tall with 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs and no text labels: owner mode Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); tukang mode Beranda, Permintaan, Pesanan (badge 1), Chat (badge 2). Each tab names itself to screen readers with an aria-label in the current language. The icons are the final files from assets/icons/, drawn at 22 px with a soft drop shadow (0 1px 2px rgba(0,0,0,0.35)) so they stay crisp over any content. Active tab: the filled icon (dark/*.svg, primary #DDD6FE = 6.46:1 on the capsule) inside a fitted 56 × 44 px solid #5B21B6 capsule; the rest of the tab stays transparent. Inactive tabs: the outlined icon (dark/*-outline.svg, #9CA3AF: 7.09:1 on solid #1A1033, 6.57:1 on solid #221544; on the frosted pill the real backdrop varies with the content behind it). The filled/outlined shape change plus the capsule mark the state, so colour is never the only signal. In Halloween mode the active icon switches to halloween/*.svg, the 56 × 44 capsule (not the tab) gets a 2 px pumpkin-orange inset ring, and the bat flies on a tab switch.</p>
 </section>
 
 <!-- ================= HALLOWEEN ================= -->
