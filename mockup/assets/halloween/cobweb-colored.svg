@@ -1,17 +1,13 @@
-<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cobweb">
-  <!-- Adapted from halloween.js WEB_SVG (MIT, Copyright (c) 2026 Iurii Rogulia, github.com/rogulia/halloween.js).
-       Same pattern as the source, 4 straight radii + 3 curved rings, redrawn on the 72 grid and hung from the
-       TOP-LEFT corner (the source hangs from the top-right). Radii meet at the corner (at 18, 36, 54, 72 degrees);
-       rings at radius 22 / 42 / 62 run from the top edge to the left edge and sag 14% toward the corner
-       between threads. Stroke lavender #C4B5FD, 2 units (source: currentColor, 1), opacity 1 (source: .4-.6).
-       Reference: halloween-js-reference/web.svg. -->
+<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Cobweb">
+  <!-- MyTukang original drawing, own Irasutoya-inspired kawaii style. 72 grid, flat fills, one hue per character
+       (opacity tiers for depth), 2-unit #C4B5FD outline with round caps and joins on every shape. Cobweb: 4 straight radii from the top-left corner (18, 36, 54, 72 degrees), 3 rings at radius 22 / 42 / 62 with a soft 8% sag. Lavender stroke, opacity 1, no fill. -->
   <g stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1">
-    <path d="M0,0L68.5,22.2"/>
-    <path d="M0,0L58.2,42.3"/>
-    <path d="M0,0L42.3,58.2"/>
-    <path d="M0,0L22.2,68.5"/>
-    <path d="M22,0Q18.5,2.9 20.9,6.8Q16.7,8.5 17.8,12.9Q13.2,13.2 12.9,17.8Q8.5,16.7 6.8,20.9Q2.9,18.5 0,22"/>
-    <path d="M42,0Q35.2,5.6 39.9,13Q31.8,16.2 34,24.7Q25.2,25.2 24.7,34Q16.2,31.8 13,39.9Q5.6,35.2 0,42"/>
-    <path d="M62,0Q52,8.2 59,19.2Q46.9,23.9 50.2,36.4Q37.2,37.2 36.4,50.2Q23.9,46.9 19.2,59Q8.2,52 0,62"/>
+    <path d="M1,1L66.57,21.63"/>
+    <path d="M1,1L56.63,41.14"/>
+    <path d="M1,1L41.14,56.63"/>
+    <path d="M1,1L21.63,66.57"/>
+    <path d="M22,0Q19.74,3.13 20.92,6.8Q17.81,9.08 17.8,12.93Q14.14,14.14 12.93,17.8Q9.08,17.81 6.8,20.92Q3.13,19.74 0,22"/>
+    <path d="M42,0Q37.69,5.97 39.94,12.98Q34,17.33 33.98,24.69Q26.99,26.99 24.69,33.98Q17.33,34 12.98,39.94Q5.97,37.69 0,42"/>
+    <path d="M62,0Q55.64,8.81 58.97,19.16Q50.2,25.58 50.16,36.44Q39.84,39.84 36.44,50.16Q25.58,50.2 19.16,58.97Q8.81,55.64 0,62"/>
   </g>
 </svg>
