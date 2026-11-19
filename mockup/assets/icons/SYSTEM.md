@@ -106,9 +106,9 @@ The 6 characters follow the **owner's standard**: `standard-reference/ghost-stan
 
 1. **Silhouette first.** One bold silhouette per character. Filled solid black on white, the silhouette alone must be nameable at 48px. If it is not, the character fails; facial features cannot rescue a weak silhouette.
 2. **Minimal features.** Only what the identity needs: the ghost has two oval eyes and nothing else. No blush, no smile (except the carved grin that makes a jack-o'-lantern), no shine, no ribbon, no collar, no accessories, no texture.
-3. **No outline.** One flat, bold fill that stands on its own against the background. The cobweb is the only exception, because a web is made of threads; its strokes are thick (3 units) and clean.
+3. **No outline.** One flat, bold fill that stands on its own against the background. There are two exceptions. The cobweb is made of threads, so its strokes are thick (3 units) and clean. The **dark characters** (the black cat and the dark-brown bats) carry a thin lavender `#C4B5FD` outline of exactly 2 grid units with round joins. A black body cannot separate itself from the near-black `#0B0716`, so the outline is the separating mechanism, not decoration. It uses the cobweb lavender so the set stays one family.
 4. **Slightly organic.** Hand-tuned and a little imperfect, like the lean of the reference ghost. Not sterile clip-art geometry, but not wobbly.
-5. **Instantly readable** at 48px and at the placement size on `#0B0716`. The main fill of every character is at least 7:1 on `#0B0716`.
+5. **Instantly readable** at 48px and at the placement size on `#0B0716`. The main fill of every light character is at least 7:1 on `#0B0716`. For the dark characters, the lavender outline carries the separation (10.76:1 on `#0B0716`); their black and dark-brown bodies are deliberately close to the background.
 
 Grid: 72 x 72 (`viewBox="0 0 72 72"`). The 24 x 24 grid stays for the 13 standard icons and 5 outline variants, which are unchanged.
 
@@ -117,8 +117,8 @@ Grid: 72 x 72 (`viewBox="0 0 72 72"`). The 24 x 24 grid stays for the 13 standar
 | `ghost-colored.svg` | Faithful vectorisation of the reference ghost: leaning dome, wavy hem, two solid black oval eyes | `#FFFFFF` 19.88:1; eyes `#000000` | Empty state, 64px, floating, centred above the text |
 | `ghost-peek.svg` | The same ghost, tilted -10 degrees (pose only; the design is identical) | `#FFFFFF` 19.88:1 | Chat: peeks over the top edge of the message composer when a reply arrives |
 | `pumpkin-colored.svg` | Wide lobed pumpkin body (5 lobes) and a green stem; two soft creases in a darker orange; face cut-outs: two triangle eyes and one jagged grin | `#FB923C` 8.78:1; creases `#F97316` 7.09:1; stem `#4ADE80` 11.41:1; face `#2A1206` (7.81:1 on the orange) | Beranda header, Login/splash 80px, toast |
-| `cat-redeye.svg` | One sitting cat: head with two triangle ears, round body, tail curled at the side; two bright oval eyes | `#A78BFA` 7.30:1; eyes `#FEF9C3` | Cari Tukang corner + Akun drawer. Eye midpoint 50% / 34.8% (eye-pulse overlay) |
-| `bat-filled.svg` | Flock of 3 bat silhouettes (scale .9 / .68 / .5) climbing to the right; each is a small body with two ears and wide wings with a mountain-shaped top edge and three scallops below. No eyes | `#B39DFC` 8.65:1 | Header of Beranda and Pesanan, 56px |
+| `cat-redeye.svg` | Black cat. One sitting cat: head with two triangle ears, round body, tail curled at the side; two red oval eyes. Thin 2-unit lavender outline | body violet-black `#17102A` (1.08:1, reads as black); outline `#C4B5FD` 10.76:1 on `#0B0716`, 9.94:1 on the body; eyes red `#FF5A5A` 5.99:1 on the body | Cari Tukang corner + Akun drawer. Eye midpoint 50% / 34.8% (eye-pulse overlay) |
+| `bat-filled.svg` | Flock of 3 bat silhouettes (scale .9 / .68 / .5) climbing to the right; each is a small body with two ears and wide wings with a mountain-shaped top edge and three scallops below. Two small red eyes per bat (radius 1.8 / 1.36 / 1 grid units, scaled with each bat). Thin lavender outline, stroke width 2 / scale so it is 2 grid units on every bat | body dark brown `#2E1B10` (1.21:1, reads as brown-black); outline `#C4B5FD` 10.76:1 on `#0B0716`, 8.88:1 on the body; eyes red `#FF5A5A` 5.35:1 on the body | Header of Beranda and Pesanan, 56px |
 | `cobweb-colored.svg` | Corner web from the top-left: 4 radii (18, 36, 54, 72 degrees) and 3 rings (radius 22 / 42 / 62, 10% sag); stroke 3, round caps and joins, opacity 1 | `#C4B5FD` 10.76:1 | Top-left corner of the main card on Beranda / Pesanan / Cari Tukang, 48px |
 | `moon-crescent-gold.svg` | One chunky crescent (circle r28 cut by r23) with round tips. No face | `#FACC15` 12.98:1 | Dark-mode header + Login, 48px |
 
@@ -141,6 +141,8 @@ Positions in `mockup/index.html`:
 ### Silhouette test (how the set was checked)
 
 All six were rendered with `filter: brightness(0)` (solid black on white) at 48px, then in colour on `#0B0716` at 48px, 64px and the placement sizes. Each could be named from the silhouette alone: pumpkin (the lobed body and stem read without the face), ghost, cat, bats, web, moon. Two passes were needed: the bats were enlarged in pass 2.
+
+Revision (owner-approved): the cat became a black cat and the bats dark brown, both with red eyes and the thin lavender outline. The geometry is unchanged: same silhouettes, same cat eye positions, same 72 grid. Three passes: (1) red `#F43F3F`; (2) the red was brightened to `#FF5A5A` because the bat eyes were faint at 48px; (3) the bat eye radius went from 1.6 to 2 bat units, because a brighter red alone did not make the large bat's eyes visible at 48px.
 
 ### Reference folders (history)
 
