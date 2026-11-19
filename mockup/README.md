@@ -74,10 +74,10 @@ Only the verified rates: Budi 95% = Rp133.000/day, Agus 78% = Rp109.200/day, Rud
 
 | File | Use |
 |---|---|
-| `assets/photos/tukang-1.jpg` | Budi (Beranda hero, cards, Login, Booking, Chat) |
+| `assets/photos/tukang-3.jpg` | Budi, painter (Beranda hero, cards, Tersedia Hari Ini, Login, Estimasi Wajar tier, Booking, Pesanan, Chat, Ulasan, Penghasilan, drawer) |
 | `assets/photos/tukang-2.jpg` | Agus |
-| `assets/photos/hero-1.jpg` | Rudi, cropped to the worker in orange (no separate portrait exists yet) |
-| `assets/photos/job-1.jpg` / `job-2.jpg` / `job-3.jpg` | Painting job / masonry site / finished room |
+| `assets/photos/tukang-4.jpg` | Rudi, mason laying bricks (cards, Tersedia Hari Ini, Batu service row) |
+| `assets/photos/job-1.jpg` / `job-3.jpg` | Painting job / finished room |
 | `assets/halloween/*.svg` | 6 final Halloween characters + `ghost-peek.svg` (spec in `assets/icons/SYSTEM.md`) |
 | `assets/icons/` | Final Bold Hierarchical icons: nav (dark set) and trade tiles |
 | `assets/mytukang-*.svg` | Logo (unchanged) |

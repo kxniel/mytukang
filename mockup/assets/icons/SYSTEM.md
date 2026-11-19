@@ -98,6 +98,14 @@ Revision fixes: `batu` is a running-bond brick wall with the Ridge Cap reduced t
 
 Active tab = filled icon + tinted pill + bold label. Inactive tab = `*-outline.svg` in the muted tone. The shape change is the state signal. `posting` and `akun` are not tabs and stay filled. The 6 category icons are always filled.
 
+## Variant usage rules
+
+Each icon ships in 3 variants per theme: LIGHT (`./`, `navy/light/`, `contrast/light/`), DARK (`dark/`, ...) and HALLOWEEN (`halloween/`, ...). Pick the variant from the surface the icon sits on:
+
+1. **Nav icons.** The floating nav pill is always a dark surface, so the nav uses the DARK set in every mode, light phone included. Active tab: filled `dark/<name>.svg`. Inactive tab: `dark/<name>-outline.svg`. In Halloween mode the ACTIVE tab uses the HALLOWEEN variant `halloween/<name>.svg`; inactive tabs stay on the dark outline (there is no Halloween outline set).
+2. **Category icons** (batu, kayu, cat, keramik, plafon, serabutan) follow the phone's surface theme: light phone → LIGHT set; dark phone → DARK set; Halloween mode → HALLOWEEN set (Halloween wins over dark).
+3. **Every other UI glyph** (search, chevrons, stars, settings rows, photo placeholders, list glyphs) uses the inline sprite in the theme colour (`currentColor`). Those glyphs are not part of the 3-variant pack.
+
 ## Halloween characters (`../halloween/`)
 
 The 6 characters follow the **owner's standard**: `standard-reference/ghost-standard.png`, a ghost supplied by the product owner (see that folder's `NOTICE.md`). The standard is one bold silhouette per character, minimal features, a flat fill and no outline. It **replaces the Irasutoya-inspired kawaii direction** (19 Nov), which was too cute and too detailed. In that set the pumpkin was a round orange shape with a face, and its body never read as a pumpkin.
