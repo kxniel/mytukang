@@ -90,7 +90,7 @@ ${THEMES.map(themeSection).join("")}
 <p>Measured with lib/contrast.js (WCAG 2.x), rounded down. Value step = primary on body. Light glows cannot reach 3:1 on #F97316: white caps at 2.80:1.</p>
 <table><tr><th>Theme</th><th>Mode</th><th>Primary</th><th>Body</th><th>Step</th><th>Posting tile, plus</th><th>Glow on primary</th></tr>${tokenRows}</table>
 <h2>The 6 Halloween characters (one SVG family)</h2>
-<p>OpenMoji visual language on the 72 grid: flat fills, one 2-unit round outline. Pumpkin and ghost are OpenMoji (openmoji.org, CC-BY-SA 4.0), copied verbatim; cat, bats, cobweb and moon are original MyTukang drawings in the same style. Shown at 48px and at their placement size, on the Halloween background.</p>
+<p>OpenMoji visual language on the 72 grid: flat fills, one 2-unit round outline. Pumpkin and ghost are OpenMoji (openmoji.org, CC-BY-SA 4.0), copied verbatim; the cobweb is adapted from halloween.js WEB_SVG (MIT, github.com/rogulia/halloween.js); cat, bats and moon are original MyTukang drawings in the OpenMoji visual language. Shown at 48px and at their placement size, on the Halloween background.</p>
 <div class="h"><div class="chars">${CHARACTERS.map(([f]) => `<figure>${img("../halloween/" + f, 48)}</figure>`).join("")}<small>48px</small></div>
 <div class="chars">${CHARACTERS.map(([f, name, where, size]) => `<figure>${img("../halloween/" + f, size, name)}<figcaption><b>${name}</b><br>${where}<br>${size}px</figcaption></figure>`).join("")}</div></div>
 <h2>Logo (Concept A "Atap M", master files)</h2>
