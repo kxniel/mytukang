@@ -87,7 +87,7 @@ body.hw-on .phone{background:radial-gradient(120% 60% at 100% 0%,rgba(249,115,22
 .demo{font-size:12px;font-weight:700;line-height:1;background:var(--amber);color:#111827;border-radius:var(--r-pill);padding:4px 8px}
 .me{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 4px 12px rgba(91,33,182,.25)}
 .scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--s2) var(--s4) 120px;position:relative;scrollbar-width:none}
-.scr.withcta{padding-bottom:200px}
+.scr.withcta{padding-bottom:208px}
 .scr::-webkit-scrollbar{display:none}
 .stack>*+*{margin-top:var(--s5)}
 
@@ -283,16 +283,16 @@ body.hw-on .slide{background:#0B0716}
 .bubble.photo{padding:6px 6px 10px}
 .bubble.photo .ph{width:220px;height:150px;border-radius:16px}
 .bubble.photo p{padding:6px 8px 0}
-.composer{position:absolute;left:var(--s4);right:var(--s4);bottom:108px;z-index:7;display:flex;gap:var(--s2);align-items:center}
+.composer{position:absolute;left:var(--s4);right:var(--s4);bottom:114px;z-index:7;display:flex;gap:var(--s2);align-items:center}
 .composer .field{flex:1;height:48px;border-radius:var(--r-pill);background:var(--surface2);box-shadow:var(--sh2)}
 .composer .field span{color:var(--mut)}
 
 /* Floating action bar (sits above the floating nav) */
-.cta{position:absolute;left:var(--s4);right:var(--s4);bottom:106px;z-index:7;display:flex;align-items:center;gap:var(--s3);background:var(--surface2);border-radius:var(--r-card-lg);padding:var(--s3) var(--s3) var(--s3) var(--s4);box-shadow:var(--sh2)}
+.cta{position:absolute;left:var(--s4);right:var(--s4);bottom:114px;z-index:7;display:flex;align-items:center;gap:var(--s3);background:var(--surface2);border-radius:var(--r-card-lg);padding:var(--s3) var(--s3) var(--s3) var(--s4);box-shadow:var(--sh2)}
 .cta.nonav{bottom:28px}
 .cta .btn{flex:1}
 .cta .amt{min-width:0}
-.toast{position:absolute;left:var(--s4);right:var(--s4);bottom:190px;z-index:15;display:flex;align-items:center;gap:var(--s3);background:var(--surface2);color:var(--ink);border-radius:var(--r-card);padding:var(--s3) var(--s4);box-shadow:var(--sh2);transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}
+.toast{position:absolute;left:var(--s4);right:var(--s4);bottom:214px;z-index:15;display:flex;align-items:center;gap:var(--s3);background:var(--surface2);color:var(--ink);border-radius:var(--r-card);padding:var(--s3) var(--s4);box-shadow:var(--sh2);transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}
 .toast.show{transform:none;opacity:1}
 .toast .ok{width:32px;height:32px;border-radius:50%;background:var(--ok-bg);color:var(--ok-ink);display:grid;place-items:center;flex:none}
 .sk{border-radius:var(--r-card-lg);background:linear-gradient(90deg,var(--surface) 0%,var(--tint) 50%,var(--surface) 100%);background-size:200% 100%;animation:sk 1.1s linear infinite;height:300px}
@@ -307,12 +307,14 @@ body.hw-on .slide{background:#0B0716}
 .rate button{width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r-btn)}
 .rate .star{width:34px;height:34px}
 
-/* ---------- Bottom nav: floating pill, icons only (owner decision, v4) ---------- */
-.nav{position:absolute;left:var(--s4);right:var(--s4);bottom:22px;height:64px;z-index:8;display:flex;gap:var(--s1);padding:6px;border-radius:var(--r-pill);background:var(--pill);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07),var(--pill-sh)}
-.tab{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:var(--r-pill);position:relative;transition:background .2s}
+/* ---------- Bottom nav: floating pill, icon + label (owner decision, v4.4) ---------- */
+.nav{position:absolute;left:var(--s4);right:var(--s4);bottom:22px;height:76px;z-index:8;display:flex;gap:var(--s1);padding:8px 6px;border-radius:var(--r-pill);background:var(--pill);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07),var(--pill-sh)}
+.tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--r-pill);position:relative;transition:background .2s}
 .tab .ti{position:relative;display:grid;place-items:center;width:64px;height:32px;border-radius:var(--r-pill)}
 .tab .ico{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35))}
+.tab .tl{margin-top:4px;font-size:12px;font-weight:500;line-height:16px;color:#9CA3AF;white-space:nowrap}
 .tab.on{background:transparent}
+.tab.on .tl{font-weight:600;color:#E8DEF8}
 .tab.on .ti{background:#46335E}
 .tab .dotn{position:absolute;top:2px;right:4px;min-width:16px;height:16px;border-radius:var(--r-pill);background:#FF3B30;color:#FFFFFF;font-size:11px;font-weight:700;line-height:16px;text-align:center;padding:0 4px}
 body.hw-on .tab.on .ti{background:#54331A}
@@ -453,7 +455,7 @@ body.hw-on .nohw{display:none!important}
 <header class="top">
   <div>
     <h1>MyTukang — Design Mockup v4</h1>
-    <p>Photo-led (references 02 + 04) · Midnight Violet · floating pill nav, icons only · offline, local assets only</p>
+    <p>Photo-led (references 02 + 04) · Midnight Violet · floating pill nav, icon + label · offline, local assets only</p>
   </div>
   <div class="controls">
     <button class="ctl" id="hwToggle" aria-pressed="false"><svg class="i"><use href="#i-moon"/></svg><span>Halloween: OFF</span></button>
@@ -1000,8 +1002,8 @@ body.hw-on .nohw{display:none!important}
 
 <!-- ================= BOTTOM NAV ================= -->
 <section class="sec" id="nav">
-  <h2>Bottom nav — floating pill, icons only (owner decision)</h2>
-  <p>A frosted dark pill, 64 px tall with 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs and no text labels: owner mode Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); tukang mode Beranda, Permintaan, Pesanan (badge 1), Chat (badge 2). Each tab names itself to screen readers with an aria-label in the current language. The icons are the final files from assets/icons/, drawn at 22 px with a soft drop shadow (0 1px 2px rgba(0,0,0,0.35)) so they stay crisp over any content. Active tab: the filled icon (dark/*.svg, primary #DDD6FE = 7.97:1 on the indicator) inside the active indicator, a 64 × 32 px pill in tonal violet #46335E (the Material Design 3 secondary-container method); in Halloween #54331A; no ring; the rest of the tab stays transparent. Badges are a 16 px red pill #FF3B30 with a white number (Material 3 / Apple standard), anchored to the indicator's top-right corner. Inactive tabs: the outlined icon (dark/*-outline.svg, #9CA3AF: 7.09:1 on solid #1A1033, 6.57:1 on solid #221544; on the frosted pill the real backdrop varies with the content behind it). The filled/outlined shape change plus the indicator mark the state, so colour is never the only signal. In Halloween mode the active icon switches to halloween/*.svg (primary #F97316 = 4.01:1 on #54331A), the indicator turns tonal pumpkin-brown #54331A, and the bat flies on a tab switch.</p>
+  <h2>Bottom nav — floating pill, icon + label (owner decision)</h2>
+  <p>A frosted dark pill, 76 px tall with 8 px / 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs. Each tab shows its icon with a text label under it: owner mode Beranda / Cari / Pesanan (badge 1) / Chat (badge 2), in English Home / Search / Orders / Chat; tukang mode Beranda / Permintaan / Pesanan (badge 1) / Chat (badge 2), in English Home / Requests / Orders / Chat. Labels are 12 px, 4 px under the indicator, 600 #E8DEF8 when active (8.56:1 on #46335E) and 500 #9CA3AF when inactive (the inactive icon colour), and never truncated. The aria-label keeps the full name in the current language (e.g. "Cari Tukang" / "Find Tukang", with the badge count). The floating CTA bar and the chat composer sit 114 px above the bottom, 16 px clear of the bar. The icons are the final files from assets/icons/, drawn at 22 px with a soft drop shadow (0 1px 2px rgba(0,0,0,0.35)) so they stay crisp over any content. Active tab: the filled icon (dark/*.svg, primary #DDD6FE = 7.97:1 on the indicator) inside the active indicator, a 64 × 32 px pill in tonal violet #46335E (the Material Design 3 secondary-container method); in Halloween #54331A; no ring; the rest of the tab stays transparent. Badges are a 16 px red pill #FF3B30 with a white number (Material 3 / Apple standard), anchored to the indicator's top-right corner. Inactive tabs: the outlined icon (dark/*-outline.svg, #9CA3AF: 7.09:1 on solid #1A1033, 6.57:1 on solid #221544; on the frosted pill the real backdrop varies with the content behind it). The filled/outlined shape change plus the indicator mark the state, so colour is never the only signal. In Halloween mode the active icon switches to halloween/*.svg (primary #F97316 = 4.01:1 on #54331A), the indicator turns tonal pumpkin-brown #54331A, and the bat flies on a tab switch.</p>
 </section>
 
 <!-- ================= HALLOWEEN ================= -->
@@ -1059,10 +1061,10 @@ body.hw-on .nohw{display:none!important}
 <script>
 (function(){
   'use strict';
-  // Nav tabs: [icon file in assets/icons/, ID label, EN label, badge]. Icons only; the labels become aria-labels.
+  // Nav tabs: [icon file in assets/icons/, full name ID, full name EN (aria-label), visible label ID, visible label EN, badge].
   var NAV = {
-    owner:[['beranda','Beranda','Home'],['cari-tukang','Cari Tukang','Find Tukang'],['pesanan','Pesanan','Orders',1],['chat','Chat','Chat',2]],
-    tukang:[['beranda','Beranda','Home'],['permintaan','Permintaan','Requests'],['pesanan','Pesanan','Orders',1],['chat','Chat','Chat',2]]
+    owner:[['beranda','Beranda','Home','Beranda','Home'],['cari-tukang','Cari Tukang','Find Tukang','Cari','Search'],['pesanan','Pesanan','Orders','Pesanan','Orders',1],['chat','Chat','Chat','Chat','Chat',2]],
+    tukang:[['beranda','Beranda','Home','Beranda','Home'],['permintaan','Permintaan','Requests','Permintaan','Requests'],['pesanan','Pesanan','Orders','Pesanan','Orders',1],['chat','Chat','Chat','Chat','Chat',2]]
   };
   var USERS = {
     rina:{i:'R',n:'Rina Wijaya',id:'Pemilik rumah · Bandung',en:'Homeowner · Bandung'},
@@ -1087,7 +1089,7 @@ body.hw-on .nohw{display:none!important}
     ph.querySelectorAll('.tab').forEach(function(b){ setSrc(b.querySelector('.ico'), navSrc(b.dataset.icon, b.classList.contains('on'))); });
   }
 
-  // Floating pill bottom nav: icons only, badge on Pesanan (1) and Chat (2)
+  // Floating pill bottom nav: icon + label, badge on Pesanan (1) and Chat (2)
   phones.forEach(function(ph){
     var mode = ph.getAttribute('data-nav'); if(!mode) return;
     var act = +ph.getAttribute('data-active');
@@ -1095,10 +1097,10 @@ body.hw-on .nohw{display:none!important}
     nav.dataset.alId = 'Navigasi'; nav.dataset.alEn = 'Navigation';
     NAV[mode].forEach(function(t, k){
       var b = document.createElement('button'); b.className = 'tab' + (k===act?' on':'');
-      b.dataset.icon = t[0]; b.dataset.alId = t[1] + (t[3] ? ', ' + t[3] + ' baru' : ''); b.dataset.alEn = t[2] + (t[3] ? ', ' + t[3] + ' new' : '');
+      b.dataset.icon = t[0]; b.dataset.alId = t[1] + (t[5] ? ', ' + t[5] + ' baru' : ''); b.dataset.alEn = t[2] + (t[5] ? ', ' + t[5] + ' new' : '');
       b.setAttribute('aria-label', b.dataset.alId);
       if(k===act) b.setAttribute('aria-current','page');
-      b.innerHTML = '<span class="ti"><img class="ico" src="' + navSrc(t[0], k===act) + '" alt="">' + (t[3]?'<b class="dotn" aria-hidden="true">'+t[3]+'</b>':'') + '</span>';
+      b.innerHTML = '<span class="ti"><img class="ico" src="' + navSrc(t[0], k===act) + '" alt="">' + (t[5]?'<b class="dotn" aria-hidden="true">'+t[5]+'</b>':'') + '</span><span class="tl" data-en="'+t[4]+'">'+t[3]+'</span>';
       nav.appendChild(b);
     });
     nav.addEventListener('click', function(e){

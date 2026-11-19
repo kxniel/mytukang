@@ -8,7 +8,7 @@ Open `mockup/index.html` in a browser from inside the repo. It is vanilla HTML/C
 
 ## What v4 changes (on top of v3)
 
-- Bottom nav is icons only (owner decision), using the final icon files from `assets/icons/` (filled active / outlined inactive). Tukang mode gets its own nav: Beranda, Permintaan, Pesanan, Chat.
+- Bottom nav shows icon + text label on every tab (owner decision, v4.4), using the final icon files from `assets/icons/` (filled active / outlined inactive). Tukang mode gets its own nav: Beranda, Permintaan, Pesanan, Chat.
 - Category tiles use the final filled category icons (Posting at 48 px, including the kapi for Plafon; Beranda at 32 px).
 - Halloween uses the final SVG characters only (`*.svg`, including `ghost-peek.svg` for Chat). The cat eye pulse is now one overlay per eye at 41.9% / 34.8% and 58.1% / 34.8%.
 - Deposit is 40% of the TOTAL job (labour + materials), min Rp150.000, max Rp1.500.000 (Keputusan Final v1.1). One formula feeds Estimasi, Booking, Pesanan, Bayar Deposit and the toast.
@@ -33,9 +33,9 @@ Every screen opens with a large local photo. Layout follows reference 02 (Handym
 | 11 Penghasilan | Tukang mode. Month total on top (Rp1.330.000, 10 days worked, 4 jobs), ‹ November 2026 › + "Hari ini", Monday-first calendar of rounded tiles (paid day = tint + "133rb", today ringed), then the paid jobs that make up the total | 09, 10 |
 | 12 Pengaturan | Theme tiles (Violet / Navy / Kontras Tinggi, static showcase), Mode tampilan (Terang / Gelap, switches the phone), one ID/EN toggle, Mode Halloween, Notifikasi, and account rows (Profil, Alamat, Bantuan, Tentang) | — |
 
-### Bottom nav: floating pill, icons only
+### Bottom nav: floating pill, icon + label
 
-A frosted violet pill, 64 px tall with 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom, with a soft shadow. It has 4 tabs and no text labels: Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); in tukang mode Beranda, Permintaan, Pesanan (1), Chat (2). Each tab has an `aria-label` in the current language. Active tab: filled `dark/<name>.svg` at 22 px inside the active indicator, a 64 × 32 px pill in tonal violet #46335E (the Material Design 3 secondary-container method); in Halloween #54331A; no ring; the rest of the tab stays transparent. Badges are a 16 px red pill #FF3B30 with a white number (Material 3 / Apple standard). Inactive: `dark/<name>-outline.svg`. Contrast is measured with `lib/contrast.js`, not assumed:
+A frosted violet pill, 76 px tall with 8 px / 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom, with a soft shadow. It has 4 tabs. Each tab shows its icon with a text label under it: owner mode Beranda / Cari / Pesanan (badge 1) / Chat (badge 2), in English Home / Search / Orders / Chat; tukang mode Beranda / Permintaan / Pesanan (badge 1) / Chat (badge 2), in English Home / Requests / Orders / Chat. Labels are 12 px, 4 px under the indicator, 600 #E8DEF8 when active (8.56:1 on #46335E) and 500 #9CA3AF when inactive (the inactive icon colour), and never truncated. The `aria-label` keeps the full name in the current language (e.g. "Cari Tukang"). Active tab: filled `dark/<name>.svg` at 22 px inside the active indicator, a 64 × 32 px pill in tonal violet #46335E (the Material Design 3 secondary-container method); in Halloween #54331A; no ring; the rest of the tab stays transparent. Badges are a 16 px red pill #FF3B30 with a white number (Material 3 / Apple standard). Inactive: `dark/<name>-outline.svg`. Contrast is measured with `lib/contrast.js`, not assumed:
 
 - Inactive outline #9CA3AF on #1A1033 = 7.09:1; on #221544 = 6.57:1.
 - Active primary #DDD6FE on #46335E = 7.97:1. The active icon's body layer #7C3AED is 1.94:1 on the indicator, so the icon reads mainly by its primary layer.
