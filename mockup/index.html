@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MyTukang — Design Mockup v3</title>
+<title>MyTukang — Design Mockup v4</title>
 <style>
 /* Fonts: self-hosted from the repo's /fonts folder (OFL). Falls back to system sans-serif. */
 @font-face{font-family:"Plus Jakarta Sans";src:url(../fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -201,14 +201,21 @@ body.hw-on .phone{background:radial-gradient(120% 60% at 100% 0%,rgba(249,115,22
 .tile span{font-size:15px;font-weight:700;color:var(--ink)}
 .tile.more{background:var(--p);color:var(--on-p)}
 .tile.more span{color:var(--on-p)}
-.tile .i{width:28px;height:28px;stroke-width:1.75}
+.tile .ico{width:32px;height:32px;display:block}
+.ico{display:block;flex:none}
+
+/* "Tersedia Hari Ini": Stories-style row of tukang active today (discovery only) */
+.stories{display:flex;gap:var(--s3);overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--s4)*-1);padding:var(--s1) var(--s4) var(--s1)}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.story .av{width:64px;height:64px;font-size:20px;box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--p);margin:5px 0 6px}
+.story b{font-family:var(--font-h);font-size:15px;line-height:1.2;color:var(--ink);max-width:72px}
+.story small{font-size:15px;font-weight:500;line-height:1.2;color:var(--mut);max-width:72px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
 .bigtile{height:108px;border-radius:var(--r-card);background:var(--surface2);box-shadow:var(--sh2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);position:relative;color:var(--tint-ink)}
-.bigtile .ic{width:52px;height:52px;border-radius:16px;background:var(--tint);display:grid;place-items:center}
-.bigtile .ic .i{width:28px;height:28px;stroke-width:1.75}
+.bigtile .ico{width:48px;height:48px}
 .bigtile span{font-size:15px;font-weight:700;color:var(--ink)}
 .bigtile.on{background:var(--tint);box-shadow:0 0 0 2px var(--p),var(--sh2)}
-.bigtile.on .ic{background:var(--surface2)}
 .bigtile .tick{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--p);color:var(--on-p);display:none;place-items:center}
 .bigtile.on .tick{display:grid}
 
@@ -231,7 +238,7 @@ body.hw-on .phone{background:radial-gradient(120% 60% at 100% 0%,rgba(249,115,22
 .trust{display:flex;gap:var(--s3);flex-wrap:wrap;font-size:15px;color:var(--mut);margin-top:4px}
 .trust span{display:inline-flex;align-items:center;gap:4px}
 
-/* Service rows (ref 02 Recommended Services) */
+/* Service rows (ref 02 service list) */
 .svc{display:flex;gap:var(--s3);padding:0;overflow:hidden;align-items:stretch}
 .svc .ph{width:124px;min-height:116px;flex:none}
 .svc .bd{padding:var(--s3) var(--s3) var(--s3) 0;display:flex;flex-direction:column;gap:2px;min-width:0;justify-content:center}
@@ -295,18 +302,47 @@ body.hw-on .slide{background:#0B0716}
 .rate button{width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r-btn)}
 .rate .star{width:34px;height:34px}
 
-/* ---------- Bottom nav: floating pill with labels (our own version) ---------- */
+/* ---------- Bottom nav: floating pill, icons only (owner decision, v4) ---------- */
 .nav{position:absolute;left:var(--s4);right:var(--s4);bottom:22px;height:72px;z-index:8;display:flex;gap:var(--s1);padding:var(--s2);border-radius:var(--r-pill);background:var(--pill);box-shadow:var(--pill-sh)}
-.tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:var(--r-pill);color:#9CA3AF;position:relative;transition:background .2s,color .2s}
+.tab{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:var(--r-pill);position:relative;transition:background .2s}
 .tab .ti{position:relative;display:block}
-.tab .tl{font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap}
-.phone.dark .tab{color:#D1D5DB}
-.tab.on{background:#5B21B6;color:#FFFFFF}
-.tab.on .tl{font-weight:700}
-.tab.on .i{fill:#FFFFFF;stroke:#FFFFFF}
+.tab .ico{width:24px;height:24px}
+.tab.on{background:#5B21B6}
 .tab .dotn{position:absolute;top:-6px;right:-12px;min-width:18px;height:18px;border-radius:var(--r-pill);background:#A78BFA;color:#111827;font-size:12px;font-weight:700;line-height:18px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--pill)}
 .tab.on .dotn{box-shadow:0 0 0 2px #5B21B6}
 body.hw-on .tab.on{box-shadow:inset 0 0 0 2px var(--orange)}
+
+/* ---------- Penghasilan: earnings calendar (refs 09 / 10) ---------- */
+.earn-hero{background:linear-gradient(135deg,#5B21B6 0%,#2E1065 100%);color:#FFFFFF;border-radius:var(--r-card-lg);padding:var(--s5);box-shadow:var(--sh2)}
+.earn-hero .lbl{font-size:15px;font-weight:500;color:#EDE9FE}
+.earn-hero .big{font-family:var(--font-h);font-size:32px;font-weight:700;line-height:1.2;margin-top:2px}
+.earn-hero .pills{display:flex;gap:var(--s2);margin-top:var(--s3);flex-wrap:wrap}
+.earn-hero .pills span{height:28px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r-pill);background:#FFFFFF;color:#2E1065;font-size:15px;font-weight:700}
+.monthbar{display:flex;align-items:center;gap:var(--s2)}
+.monthbar .ibtn{width:40px;height:40px}
+.monthbar .ibtn.off{opacity:1;background:var(--surface);color:var(--mut);cursor:not-allowed}
+.monthbar h3{flex:1;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:12px;font-weight:700;color:var(--mut);text-align:center;padding-bottom:4px}
+.cal .d{height:52px;border-radius:var(--r-sm);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:var(--font-h);font-size:15px;font-weight:700;color:var(--ink2)}
+.cal .d.pad{background:none}
+.cal .d.paid{background:var(--tint);color:var(--ink)}
+.cal .d.paid small{font-family:var(--font-b);font-size:12px;font-weight:700;color:var(--tint-ink);line-height:1}
+.cal .d.today{box-shadow:inset 0 0 0 2px var(--p)}
+.jobrow{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) 0}
+.jobrow+.jobrow{box-shadow:0 -1px 0 var(--tint)}
+.jobrow .ic{width:40px;height:40px;border-radius:var(--r-btn);background:var(--tint);color:var(--tint-ink);display:grid;place-items:center;flex:none}
+.sumrow{display:flex;justify-content:space-between;align-items:center;padding-top:var(--s3);margin-top:var(--s1);box-shadow:0 -2px 0 var(--p)}
+
+/* ---------- Pengaturan ---------- */
+.lblh{font-size:15px;font-weight:700;color:var(--mut);margin:0 0 var(--s2) var(--s1)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.themes button{position:relative;height:96px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);font-size:15px;font-weight:700;color:var(--ink);line-height:1.2;padding:0 4px}
+.themes button.on{background:var(--surface2);box-shadow:0 0 0 2px var(--p),var(--sh2)}
+.themes .sw{width:32px;height:32px;border-radius:50%;box-shadow:0 0 0 2px var(--surface2)}
+.themes .tick{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--p);color:var(--on-p);display:none;place-items:center}
+.themes button.on .tick{display:grid}
+.set .chev{color:var(--mut)}
 
 /* ---------- Drawer (Akun) ---------- */
 .drawer{position:absolute;inset:0;z-index:20;background:rgba(6,5,16,.5);opacity:0;pointer-events:none;transition:opacity .2s}
@@ -343,7 +379,9 @@ body.hw-on .nohw{display:none!important}
 .hw-ghost.peek.go{animation:peek 2.4s ease-in-out 1}
 .hw-catw{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 50% 55%,rgba(250,204,21,.55) 0%,rgba(249,115,22,.35) 45%,transparent 70%)}
 .hw-catw img{width:100%;height:100%;display:block;filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.5))}
-.hw-catw .eye{position:absolute;left:70.5%;top:16.9%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle,rgba(239,68,68,.9) 0%,rgba(239,68,68,.35) 45%,transparent 70%);opacity:0}
+/* Eye pulse: one overlay per eye of cat-redeye.svg (eyes at x 30.2 / 41.8, y 25.06 on the 72 grid) */
+.hw-catw .eye{position:absolute;left:41.9%;top:34.8%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle,rgba(239,68,68,.9) 0%,rgba(239,68,68,.35) 45%,transparent 70%);opacity:0}
+.hw-catw .eye.r{left:58.1%}
 .searching .hw-catw .eye{animation:eye 1s ease-in-out infinite}
 .hw-bat{width:56px;height:56px;object-fit:contain}
 .hw-bat.fly{animation:fly 1.6s ease-in-out 1}
@@ -367,6 +405,10 @@ body.hw-on .nohw{display:none!important}
 <!-- Lucide icons v1.75.0 (ISC licence, see assets/icons/LICENSE-lucide.txt), copied from components/lucide.js -->
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
 <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
 <symbol id="i-brick-wall" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 9v6"/><path d="M16 15v6"/><path d="M16 3v6"/><path d="M3 15h18"/><path d="M3 9h18"/><path d="M8 15v6"/><path d="M8 3v6"/></symbol>
 <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
@@ -405,8 +447,8 @@ body.hw-on .nohw{display:none!important}
 <div class="page">
 <header class="top">
   <div>
-    <h1>MyTukang — Design Mockup v3</h1>
-    <p>Photo-led (references 02 + 04) · Midnight Violet · floating pill nav with labels · offline, local assets only</p>
+    <h1>MyTukang — Design Mockup v4</h1>
+    <p>Photo-led (references 02 + 04) · Midnight Violet · floating pill nav, icons only · offline, local assets only</p>
   </div>
   <div class="controls">
     <button class="ctl" id="hwToggle" aria-pressed="false"><svg class="i"><use href="#i-moon"/></svg><span>Halloween: OFF</span></button>
@@ -427,19 +469,19 @@ body.hw-on .nohw{display:none!important}
     <div class="hd">
       <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
       <button class="av s40 me js-me" aria-label="Akun">R</button>
-      <img class="hw hw-bat" style="top:0;right:120px" src="assets/halloween/bat-filled.png" alt="" onerror="this.classList.add('missing')">
+      <img class="hw hw-bat" style="top:0;right:120px" src="assets/halloween/bat-filled.svg" alt="" onerror="this.classList.add('missing')">
     </div>
     <div class="scr stack">
       <div class="between">
         <div><h2 class="t1" data-en="Hi, Rina">Halo, Rina</h2><p class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-map-pin"/></svg><span>Babakan Ciparay, Bandung</span></p></div>
-        <img class="hw hw-pumpkin" style="position:relative" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')">
+        <img class="hw hw-pumpkin" style="position:relative" src="assets/halloween/pumpkin-colored.svg" alt="" onerror="this.classList.add('missing')">
       </div>
       <div class="search" role="search" style="margin-top:12px"><svg class="i"><use href="#i-search"/></svg><span class="ph-t" data-en="Find a tukang…">Cari tukang…</span><span class="go"><svg class="i s20"><use href="#i-chevron-right"/></svg></span></div>
 
       <div class="hero">
         <span class="blob"></span>
         <div class="shot"><img src="assets/photos/tukang-1.jpg" alt="Tukang at work" onerror="this.remove()"></div>
-        <img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
+        <img class="hw hw-web" src="assets/halloween/cobweb-colored.svg" alt="" onerror="this.classList.add('missing')">
         <div class="txt">
           <h3 data-en="Tukang at your home">Tukang ke rumahmu</h3>
           <button class="btn white"><svg class="i s20"><use href="#i-plus"/></svg><span data-en="Post a job">Posting Paket</span></button>
@@ -448,17 +490,31 @@ body.hw-on .nohw{display:none!important}
       </div>
 
       <div>
+        <div class="sect-h" style="align-items:baseline"><h3 class="t2" data-en="Available Today">Tersedia Hari Ini</h3><span class="meta" data-en="8 active">8 aktif</span></div>
+        <div class="stories">
+          <button class="story"><span class="av ph-budi"><img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()">BS</span><b class="ell">Budi</b><small class="ell" data-en="Paint">Cat</small></button>
+          <button class="story"><span class="av ph-agus"><img src="assets/photos/tukang-2.jpg" alt="" onerror="this.remove()">AW</span><b class="ell">Agus</b><small class="ell" data-en="Wood">Kayu</small></button>
+          <button class="story"><span class="av ph-rudi"><img src="assets/photos/hero-1.jpg" alt="" onerror="this.remove()">RH</span><b class="ell">Rudi</b><small class="ell" data-en="Masonry">Batu</small></button>
+          <button class="story"><span class="av">DK</span><b class="ell">Dedi</b><small class="ell" data-en="Tiles">Keramik</small></button>
+          <button class="story"><span class="av">EP</span><b class="ell">Eko</b><small class="ell" data-en="Ceiling">Plafon</small></button>
+          <button class="story"><span class="av">JS</span><b class="ell">Joko</b><small class="ell" data-en="Handyman">Serabutan</small></button>
+          <button class="story"><span class="av">AS</span><b class="ell">Asep</b><small class="ell" data-en="Paint">Cat</small></button>
+          <button class="story"><span class="av">YT</span><b class="ell">Yanto</b><small class="ell" data-en="Wood">Kayu</small></button>
+        </div>
+      </div>
+
+      <div>
         <div class="sect-h"><h3 class="t2" data-en="Categories">Kategori</h3><span class="link" data-en="See all">Lihat semua</span></div>
         <div class="tiles">
-          <button class="tile"><svg class="i"><use href="#i-paint-roller"/></svg><span data-en="Paint">Cat</span></button>
-          <button class="tile"><svg class="i"><use href="#i-grid-2x2"/></svg><span data-en="Tiles">Keramik</span></button>
-          <button class="tile"><svg class="i"><use href="#i-hammer"/></svg><span data-en="Wood">Kayu</span></button>
+          <button class="tile"><img class="ico" data-icon="cat" src="assets/icons/cat.svg" alt=""><span data-en="Paint">Cat</span></button>
+          <button class="tile"><img class="ico" data-icon="keramik" src="assets/icons/keramik.svg" alt=""><span data-en="Tiles">Keramik</span></button>
+          <button class="tile"><img class="ico" data-icon="kayu" src="assets/icons/kayu.svg" alt=""><span data-en="Wood">Kayu</span></button>
           <button class="tile more"><b style="font-family:var(--font-h);font-size:20px;line-height:28px">3+</b><span data-en="More">Lainnya</span></button>
         </div>
       </div>
 
       <div>
-        <div class="sect-h" style="align-items:baseline"><h3 class="t2" data-en="Recommended for you">Rekomendasi untukmu</h3><span class="meta" data-en="3 available">3 tersedia</span></div>
+        <div class="sect-h" style="align-items:baseline"><h3 class="t2" data-en="Tukang near you">Tukang di dekatmu</h3><span class="meta" data-en="3 nearby">3 terdekat</span></div>
         <div class="hscroll">
           <div class="wk">
             <div class="ph ph-budi"><span class="av s64">BS</span><img src="assets/photos/tukang-1.jpg" alt="Budi Santoso" onerror="this.remove()"></div>
@@ -534,7 +590,7 @@ body.hw-on .nohw{display:none!important}
       <div style="position:relative">
         <h2 class="t1" data-en="Find Tukang">Cari Tukang</h2>
         <p class="meta" data-en="Repaint bedroom · 3 days">Cat ulang kamar · 3 hari</p>
-        <span class="hw hw-catw" style="right:0;top:-6px"><img src="assets/halloween/cat-redeye.svg" alt="" onerror="this.parentNode.classList.add('missing')"><i class="eye"></i></span>
+        <span class="hw hw-catw" style="right:0;top:-6px"><img src="assets/halloween/cat-redeye.svg" alt="" onerror="this.parentNode.classList.add('missing')"><i class="eye"></i><i class="eye r"></i></span>
       </div>
       <div>
         <div class="search" role="search"><svg class="i"><use href="#i-search"/></svg><span class="ph-t" data-en="Name or skill">Nama atau keahlian</span><span class="go"><svg class="i s20"><use href="#i-sparkles"/></svg></span></div>
@@ -552,7 +608,7 @@ body.hw-on .nohw{display:none!important}
         <div class="results list">
           <div class="wk big js-tk">
             <div class="ph ph-budi"><span class="av s64">BS</span><img src="assets/photos/tukang-1.jpg" alt="Budi Santoso" onerror="this.remove()"><span class="chip xs solid best onph"><svg class="i s16" style="color:#5B21B6"><use href="#i-sparkles"/></svg><span data-en="Best choice">Pilihan terbaik</span></span></div>
-            <img class="hw hw-web" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
+            <img class="hw hw-web" src="assets/halloween/cobweb-colored.svg" alt="" onerror="this.classList.add('missing')">
             <div class="info">
               <div class="between" style="align-items:flex-start">
                 <div class="grow"><p class="t2 nm"><span class="ell">Budi Santoso</span><svg class="i vf"><use href="#i-badge-check"/></svg></p><p class="meta" data-en="Paint specialist · 1.2 km">Spesialis Cat · 1,2 km</p></div>
@@ -613,7 +669,7 @@ body.hw-on .nohw{display:none!important}
       <button class="langbtn light js-lang" aria-label="Bahasa / Language"><svg class="i"><use href="#i-languages"/></svg><span class="js-lang-label">ID</span></button>
       <img class="hw hw-moon" style="left:80px;top:4px" src="assets/halloween/moon-crescent-gold.svg" alt="" onerror="this.classList.add('missing')">
     </div>
-    <img class="hw hw-pumpkin" style="right:20px;top:300px;width:80px;height:80px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')">
+    <img class="hw hw-pumpkin" style="right:20px;top:300px;width:80px;height:80px" src="assets/halloween/pumpkin-colored.svg" alt="" onerror="this.classList.add('missing')">
     <div style="flex:1"></div>
     <div style="position:relative;z-index:4;background:var(--bg);border-radius:28px 28px 0 0;padding:20px 24px 36px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -8px 24px rgba(6,5,16,.12)">
       <div class="dots"><i class="on"></i><i></i><i></i></div>
@@ -643,12 +699,12 @@ body.hw-on .nohw{display:none!important}
     </div>
     <div class="scr withcta" style="margin-top:-40px;padding-top:0;z-index:3">
       <div class="grid2 js-radio">
-        <button class="bigtile js-opt on"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><span class="ic"><svg class="i"><use href="#i-paint-roller"/></svg></span><span data-en="Paint">Cat</span></button>
-        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><span class="ic"><svg class="i"><use href="#i-grid-2x2"/></svg></span><span data-en="Tiles">Keramik</span></button>
-        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><span class="ic"><svg class="i"><use href="#i-brick-wall"/></svg></span><span data-en="Masonry">Batu</span></button>
-        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><span class="ic"><svg class="i"><use href="#i-hammer"/></svg></span><span data-en="Wood">Kayu</span></button>
-        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><span class="ic"><svg class="i"><use href="#i-panel-top"/></svg></span><span data-en="Ceiling">Plafon</span></button>
-        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><span class="ic"><svg class="i"><use href="#i-wrench"/></svg></span><span data-en="Handyman">Serabutan</span></button>
+        <button class="bigtile js-opt on"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><img class="ico" data-icon="cat" src="assets/icons/cat.svg" alt=""><span data-en="Paint">Cat</span></button>
+        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><img class="ico" data-icon="keramik" src="assets/icons/keramik.svg" alt=""><span data-en="Tiles">Keramik</span></button>
+        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><img class="ico" data-icon="batu" src="assets/icons/batu.svg" alt=""><span data-en="Masonry">Batu</span></button>
+        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><img class="ico" data-icon="kayu" src="assets/icons/kayu.svg" alt=""><span data-en="Wood">Kayu</span></button>
+        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><img class="ico" data-icon="plafon" src="assets/icons/plafon.svg" alt=""><span data-en="Ceiling">Plafon</span></button>
+        <button class="bigtile js-opt"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><img class="ico" data-icon="serabutan" src="assets/icons/serabutan.svg" alt=""><span data-en="Handyman">Serabutan</span></button>
       </div>
       <div style="margin-top:24px">
         <div class="sect-h"><h3 class="t2" data-en="Photo of the problem">Foto masalah</h3><span class="meta">1/3</span></div>
@@ -690,12 +746,14 @@ body.hw-on .nohw{display:none!important}
         <div class="scale4"><span>&lt;70%</span><span>70–80%</span><span>80–120%</span><span>&gt;120%</span></div>
       </div>
       <div class="card">
-        <div class="kv"><span class="meta js-days">3 × Rp133.000</span><span class="price js-total">Rp399.000</span></div>
-        <div class="kv"><span class="meta" data-en="Deposit 25%">Deposit 25%</span><span class="price js-dep">Rp99.750</span></div>
+        <div class="kv"><span class="meta js-days" data-en="Labour 3 × Rp133.000">Upah 3 × Rp133.000</span><span class="price js-lab">Rp399.000</span></div>
+        <div class="kv"><span class="meta" data-en="Materials (paint + filler)">Material (cat + plamir)</span><span class="price js-mat">Rp351.000</span></div>
+        <div class="kv"><span class="t2" data-en="Total">Total</span><span class="price js-total">Rp750.000</span></div>
+        <div class="kv"><span class="meta" data-en="Deposit 40%">Deposit 40%</span><span class="price js-dep">Rp300.000</span></div>
         <div class="kv"><span class="meta" data-en="Platform fee">Biaya platform</span><span class="price" data-en="Rp0 · first job">Rp0 · job pertama</span></div>
       </div>
     </div>
-    <div class="cta"><div class="amt"><p class="sm" style="color:var(--mut)" data-en="Total · 3 days">Total · 3 hari</p><p class="price js-total2">Rp399.000</p></div><button class="btn"><svg class="i s20"><use href="#i-search"/></svg><span data-en="Find tukang">Cari Tukang</span></button></div>
+    <div class="cta"><div class="amt"><p class="sm" style="color:var(--mut)" data-en="Total · 3 days">Total · 3 hari</p><p class="price js-total2">Rp750.000</p></div><button class="btn"><svg class="i s20"><use href="#i-search"/></svg><span data-en="Find tukang">Cari Tukang</span></button></div>
   </article></div>
 
   <!-- 6 · Booking (tukang profile + confirm) -->
@@ -737,17 +795,17 @@ body.hw-on .nohw{display:none!important}
         </div>
       </div>
     </div>
-    <div class="cta"><div class="amt"><p class="sm" style="color:var(--mut)">3 × Rp133.000</p><p class="price">Rp399.000</p></div><button class="btn" data-en="Book Budi">Booking Budi</button></div>
+    <div class="cta js-job" data-r="133000"><div class="amt"><p class="sm" style="color:var(--mut)" data-en="Total · labour + materials">Total · upah + material</p><p class="price js-total">Rp750.000</p></div><button class="btn" data-en="Book Budi">Booking Budi</button></div>
   </article></div>
 
   <!-- 7 · Pesanan -->
   <div><p class="cap">7 · <span>Pesanan</span> — escrow SIMULASI · deposit</p>
-  <article class="phone js-order" data-nav="owner" data-active="2" data-user="rina" id="s-pesanan">
+  <article class="phone js-order js-job" data-r="133000" data-nav="owner" data-active="2" data-user="rina" id="s-pesanan">
     <div class="sb">9:41<span>5G · 100%</span></div>
     <div class="hd">
       <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
       <button class="av s40 me js-me" aria-label="Akun">R</button>
-      <img class="hw hw-bat" style="top:0;right:112px" src="assets/halloween/bat-filled.png" alt="" onerror="this.classList.add('missing')">
+      <img class="hw hw-bat" style="top:0;right:112px" src="assets/halloween/bat-filled.svg" alt="" onerror="this.classList.add('missing')">
     </div>
     <div class="scr withcta stack">
       <div class="between">
@@ -756,29 +814,33 @@ body.hw-on .nohw{display:none!important}
       </div>
       <div class="js-active stack">
         <div class="card flush raised">
-          <img class="hw hw-web" style="z-index:6" src="assets/halloween/cobweb-colored.png" alt="" onerror="this.classList.add('missing')">
+          <img class="hw hw-web" style="z-index:6" src="assets/halloween/cobweb-colored.svg" alt="" onerror="this.classList.add('missing')">
           <div class="ph" style="height:200px"><svg class="i"><use href="#i-paint-roller"/></svg><img src="assets/photos/job-1.jpg" alt="" onerror="this.remove()"><span class="chip xs solid onph" style="top:12px;right:12px">#1042</span><span class="band y onph js-ostat" style="left:12px;bottom:12px" data-en="Awaiting deposit">Menunggu deposit</span></div>
           <div style="padding:16px">
-            <div class="between"><div class="grow"><p class="t2" data-en="Repaint bedroom">Cat Ulang Kamar</p><p class="meta" data-en="Fair · 3 days">Wajar · 3 hari</p></div><p class="price">Rp399.000</p></div>
+            <div class="between"><div class="grow"><p class="t2" data-en="Repaint bedroom">Cat Ulang Kamar</p><p class="meta" data-en="Fair · 3 days">Wajar · 3 hari</p></div><p class="price js-total">Rp750.000</p></div>
+            <div style="margin-top:8px">
+              <div class="kv"><span class="meta js-days" data-en="Labour 3 × Rp133.000">Upah 3 × Rp133.000</span><span class="price js-lab">Rp399.000</span></div>
+              <div class="kv"><span class="meta" data-en="Materials (paint + filler)">Material (cat + plamir)</span><span class="price js-mat">Rp351.000</span></div>
+            </div>
             <div class="row" style="margin-top:12px"><span class="av s40"><img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()">BS</span><div class="grow"><p class="t2 row" style="gap:4px;font-size:15px">Budi Santoso<svg class="i vf" style="width:16px;height:16px"><use href="#i-badge-check"/></svg></p><p class="meta">Rp133.000<span data-en="/day">/hari</span> · 95%</p></div><button class="ibtn tone" aria-label="Chat"><svg class="i"><use href="#i-message-circle"/></svg></button></div>
             <div class="steps js-steps" style="margin-top:16px"><div class="done"><i></i><span>Scope</span></div><div><i></i><span>Deposit</span></div><div><i></i><span data-en="Work">Kerja</span></div><div><i></i><span data-en="Done">Selesai</span></div></div>
           </div>
         </div>
         <div class="card lg24 raised" style="background:linear-gradient(135deg,var(--surface),var(--tint))">
           <div class="between"><span class="meta row" style="gap:4px"><svg class="i s16"><use href="#i-shield-check"/></svg>Escrow</span><span class="chip xs on" data-en="SIMULATION">SIMULASI</span></div>
-          <div class="between" style="margin-top:4px"><p class="t2" data-en="Deposit 25%">Deposit 25%</p><p class="t1">Rp99.750</p></div>
+          <div class="between" style="margin-top:4px"><p class="t2" data-en="Deposit 40%">Deposit 40%</p><p class="t1 js-dep">Rp300.000</p></div>
           <p class="sm" style="color:var(--mut)" data-en="SIMULATION — not a real bank escrow">SIMULASI — bukan escrow bank sungguhan</p>
         </div>
       </div>
       <div class="js-hist card empty" hidden style="position:relative">
-        <img class="hw hw-ghost float" style="position:relative;width:64px;height:64px" src="assets/halloween/ghost-colored.png" alt="" onerror="this.classList.add('missing')">
+        <img class="hw hw-ghost float" style="position:relative;width:64px;height:64px" src="assets/halloween/ghost-colored.svg" alt="" onerror="this.classList.add('missing')">
         <span class="ic nohw"><svg class="i s32"><use href="#i-clipboard-list"/></svg></span>
         <p class="t2" data-en="No history yet">Belum ada riwayat</p>
         <p class="meta" data-en="Finished jobs appear here">Pekerjaan selesai muncul di sini</p>
       </div>
     </div>
-    <div class="cta js-octa"><div class="amt"><p class="sm" style="color:var(--mut)" data-en="SIMULATION">SIMULASI</p><p class="price">Rp99.750</p></div><button class="btn js-pay" data-en="Pay deposit">Bayar Deposit</button></div>
-    <div class="toast js-toast"><span class="ok"><svg class="i s20"><use href="#i-check"/></svg></span><div class="grow"><p class="t2" style="font-size:15px" data-en="Deposit held">Deposit diamankan</p><p class="sm" style="color:var(--mut)"><span data-en="SIMULATION">SIMULASI</span> · Rp99.750</p></div><img class="hw hw-pumpkin js-grin" style="position:relative;width:56px;height:56px" src="assets/halloween/pumpkin-colored.png" alt="" onerror="this.classList.add('missing')"></div>
+    <div class="cta js-octa"><div class="amt"><p class="sm" style="color:var(--mut)" data-en="Deposit 40% · SIMULATION">Deposit 40% · SIMULASI</p><p class="price js-dep">Rp300.000</p></div><button class="btn js-pay" data-en="Pay deposit">Bayar Deposit</button></div>
+    <div class="toast js-toast"><span class="ok"><svg class="i s20"><use href="#i-check"/></svg></span><div class="grow"><p class="t2" style="font-size:15px" data-en="Deposit held">Deposit diamankan</p><p class="sm" style="color:var(--mut)"><span data-en="SIMULATION">SIMULASI</span> · <span class="js-dep">Rp300.000</span></p></div><img class="hw hw-pumpkin js-grin" style="position:relative;width:56px;height:56px" src="assets/halloween/pumpkin-colored.svg" alt="" onerror="this.classList.add('missing')"></div>
   </article></div>
 
   <!-- 8 · Chat BETA -->
@@ -803,7 +865,7 @@ body.hw-on .nohw{display:none!important}
       <div class="bubble them photo"><div class="ph"><img src="assets/photos/job-3.jpg" alt="" onerror="this.remove()"></div><p><span data-en="Like this when done">Seperti ini kalau selesai</span><time>09.15</time></p></div>
     </div>
     <div class="composer">
-      <img class="hw hw-ghost peek js-ghost" style="right:76px;top:-50px;z-index:-1" src="assets/halloween/ghost-colored.png" alt="" onerror="this.classList.add('missing')">
+      <img class="hw hw-ghost peek js-ghost" style="right:76px;top:-50px;z-index:-1" src="assets/halloween/ghost-peek.svg" alt="" onerror="this.classList.add('missing')">
       <button class="ibtn tone" aria-label="Foto"><svg class="i"><use href="#i-camera"/></svg></button>
       <div class="field"><span data-en="Write a message…">Tulis pesan…</span></div>
       <button class="ibtn js-send" aria-label="Kirim"><svg class="i"><use href="#i-send"/></svg></button>
@@ -854,13 +916,87 @@ body.hw-on .nohw{display:none!important}
       <div class="ph" style="height:180px;border-radius:20px"><img src="assets/photos/job-3.jpg" alt="" onerror="this.remove()"></div>
     </div>
   </article></div>
+
+  <!-- 11 · Penghasilan (tukang mode, refs 09 / 10) -->
+  <div><p class="cap">11 · <span>Penghasilan</span> — tukang mode · earnings calendar</p>
+  <article class="phone js-earn" data-nav="tukang" data-active="0" data-user="budi" id="s-penghasilan">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me js-me ph-budi" aria-label="Akun"><img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()">B</button>
+    </div>
+    <div class="scr stack">
+      <div><h2 class="t1" data-en="Earnings">Penghasilan</h2><p class="meta" data-en="Tukang mode · Budi Santoso">Mode Tukang · Budi Santoso</p></div>
+      <div class="earn-hero">
+        <p class="lbl" data-en="Total paid · November 2026">Total dibayar · November 2026</p>
+        <p class="big js-etotal">Rp1.330.000</p>
+        <div class="pills"><span class="js-edays" data-en="10 days worked">10 hari kerja</span><span class="js-ejobs" data-en="4 jobs">4 pekerjaan</span></div>
+      </div>
+      <div class="card">
+        <div class="monthbar">
+          <button class="ibtn tone" aria-label="Bulan sebelumnya"><svg class="i" style="transform:scaleX(-1)"><use href="#i-chevron-right"/></svg></button>
+          <h3 class="t2">November 2026</h3>
+          <button class="ibtn off" aria-label="Bulan berikutnya" disabled><svg class="i"><use href="#i-chevron-right"/></svg></button>
+          <button class="chip on" data-en="Today">Hari ini</button>
+        </div>
+        <div class="cal js-cal" style="margin-top:12px" role="grid" aria-label="November 2026"></div>
+      </div>
+      <div class="card">
+        <div class="sect-h" style="margin-bottom:0"><h3 class="t2" data-en="Paid jobs">Pekerjaan dibayar</h3><span class="meta js-ejobs2">4</span></div>
+        <div class="js-jobs"></div>
+        <div class="sumrow"><span class="t2" data-en="Total November">Total November</span><span class="price js-etotal">Rp1.330.000</span></div>
+      </div>
+    </div>
+  </article></div>
+
+  <!-- 12 · Pengaturan -->
+  <div><p class="cap">12 · <span>Pengaturan</span> — theme · mode · language · Halloween</p>
+  <article class="phone js-settings" data-nav="owner" data-active="0" data-user="rina" id="s-pengaturan">
+    <div class="sb">9:41<span>5G · 100%</span></div>
+    <div class="hd">
+      <div class="brand"><img class="logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang"><img class="logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang"><span class="demo">DEMO</span></div>
+      <button class="av s40 me js-me" aria-label="Akun">R</button>
+    </div>
+    <div class="scr stack">
+      <div><h2 class="t1" data-en="Settings">Pengaturan</h2><p class="meta" data-en="Saved on this device">Disimpan di perangkat ini</p></div>
+      <div>
+        <p class="lblh" data-en="Theme">Tema</p>
+        <div class="themes">
+          <button class="on" aria-pressed="true"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><span class="sw" style="background:#5B21B6"></span><span>Violet</span></button>
+          <button aria-pressed="false"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><span class="sw" style="background:#1E3A5F"></span><span>Navy</span></button>
+          <button aria-pressed="false"><span class="tick"><svg class="i s16" style="stroke-width:3"><use href="#i-check"/></svg></span><span class="sw" style="background:#111827"></span><span data-en="High Contrast">Kontras Tinggi</span></button>
+        </div>
+      </div>
+      <div>
+        <p class="lblh" data-en="Display mode">Mode tampilan</p>
+        <div class="seg js-mode">
+          <button class="on" aria-pressed="true" style="display:flex;align-items:center;justify-content:center;gap:6px"><svg class="i s20"><use href="#i-sun"/></svg><span data-en="Light">Terang</span></button>
+          <button aria-pressed="false" style="display:flex;align-items:center;justify-content:center;gap:6px"><svg class="i s20"><use href="#i-moon"/></svg><span data-en="Dark">Gelap</span></button>
+        </div>
+      </div>
+      <div class="card" style="padding:8px 16px">
+        <div class="set"><span class="ic"><svg class="i s20"><use href="#i-languages"/></svg></span><span data-en="Language">Bahasa</span><button class="langbtn js-lang" aria-label="Bahasa / Language"><span class="js-lang-label">ID</span></button></div>
+        <div class="set"><span class="ic"><svg class="i s20"><use href="#i-sparkles"/></svg></span><span data-en="Halloween mode">Mode Halloween</span><button class="sw2 js-sw-hw" role="switch" aria-checked="false" aria-label="Halloween"></button></div>
+        <div class="set"><span class="ic"><svg class="i s20"><use href="#i-bell"/></svg></span><span data-en="Notifications">Notifikasi</span><button class="sw2 js-sw-notif" role="switch" aria-checked="true" aria-label="Notifikasi"></button></div>
+      </div>
+      <div>
+        <p class="lblh" data-en="Account">Akun</p>
+        <div class="card" style="padding:8px 16px">
+          <button class="set" style="width:100%;text-align:left"><span class="ic"><svg class="i s20"><use href="#i-user"/></svg></span><span data-en="Profile">Profil</span><svg class="i chev"><use href="#i-chevron-right"/></svg></button>
+          <button class="set" style="width:100%;text-align:left"><span class="ic"><svg class="i s20"><use href="#i-map-pin"/></svg></span><span data-en="Address">Alamat</span><svg class="i chev"><use href="#i-chevron-right"/></svg></button>
+          <button class="set" style="width:100%;text-align:left"><span class="ic"><svg class="i s20"><use href="#i-message-circle"/></svg></span><span data-en="Help">Bantuan</span><svg class="i chev"><use href="#i-chevron-right"/></svg></button>
+          <button class="set" style="width:100%;text-align:left"><span class="ic"><svg class="i s20"><use href="#i-info"/></svg></span><span data-en="About">Tentang</span><svg class="i chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </article></div>
   </div>
 </section>
 
 <!-- ================= BOTTOM NAV ================= -->
 <section class="sec" id="nav">
-  <h2>Bottom nav — floating pill with labels (our own version)</h2>
-  <p>A dark pill (#1A1033; #221544 in dark mode) floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs, each with an icon and a 12 px label. Active tab: white filled icon and a 700 white label inside a lighter #5B21B6 capsule. Inactive tabs: grey outline icon and a 500 label (#9CA3AF on #1A1033 = 7.09:1; in dark mode #D1D5DB on #221544 = 11.32:1, because #9CA3AF would only reach 6.57:1). Active: white on #5B21B6 = 8.98:1. In Halloween mode the active capsule gets a 2 px pumpkin-orange ring and the bat flies on a tab switch.</p>
+  <h2>Bottom nav — floating pill, icons only (owner decision)</h2>
+  <p>A dark pill (#1A1033; #221544 in dark mode) floats 16 px from the sides and 22 px above the bottom with a soft shadow. It has 4 tabs and no text labels: owner mode Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); tukang mode Beranda, Permintaan, Pesanan (badge 1), Chat (badge 2). Each tab names itself to screen readers with an aria-label in the current language. The icons are the final 24 px files from assets/icons/. Active tab: the filled icon (dark/*.svg, primary #DDD6FE = 6.46:1 on the capsule) inside a lighter #5B21B6 capsule. Inactive tabs: the outlined icon (dark/*-outline.svg, #9CA3AF: 7.09:1 on #1A1033, 6.57:1 on #221544). The filled/outlined shape change plus the capsule mark the state, so colour is never the only signal. In Halloween mode the active icon switches to halloween/*.svg, the capsule gets a 2 px pumpkin-orange ring, and the bat flies on a tab switch.</p>
 </section>
 
 <!-- ================= HALLOWEEN ================= -->
@@ -868,11 +1004,11 @@ body.hw-on .nohw{display:none!important}
   <h2>Halloween theme variant — 6 local assets</h2>
   <p>Halloween ON darkens every phone (murky violet/orange fog), adds the orange ring on the active nav capsule, and shows each icon at 48–80 px in one place. Icons never sit on buttons, prices or warnings. Turn it off from the Akun drawer or the toggle at the top.</p>
   <div class="legend">
-    <div class="lg"><div class="art"><img src="assets/halloween/pumpkin-colored.png" alt="Pumpkin" onerror="this.closest('.lg').classList.add('miss')"></div><b>Pumpkin · 72–80 px</b><small>Beranda greeting + Login · (1) flicker, (2) grin when the deposit is paid</small><span class="st">pumpkin-colored.png</span></div>
-    <div class="lg"><div class="art"><img src="assets/halloween/ghost-colored.png" alt="Ghost" onerror="this.closest('.lg').classList.add('miss')"></div><b>Ghost · 56–64 px</b><small>Chat composer + Pesanan › Riwayat empty state · (3) float, (4) peek on new message</small><span class="st">ghost-colored.png</span></div>
+    <div class="lg"><div class="art"><img src="assets/halloween/pumpkin-colored.svg" alt="Pumpkin" onerror="this.closest('.lg').classList.add('miss')"></div><b>Pumpkin · 72–80 px</b><small>Beranda greeting + Login · (1) flicker, (2) grin when the deposit is paid</small><span class="st">pumpkin-colored.svg</span></div>
+    <div class="lg"><div class="art"><img src="assets/halloween/ghost-colored.svg" alt="Ghost" onerror="this.closest('.lg').classList.add('miss')"></div><b>Ghost · 56–64 px</b><small>Chat composer + Pesanan › Riwayat empty state · (3) float, (4) peek on new message</small><span class="st">ghost-colored.svg · ghost-peek.svg</span></div>
     <div class="lg"><div class="art light"><img src="assets/halloween/cat-redeye.svg" alt="Black cat with red eye" onerror="this.closest('.lg').classList.add('miss')"></div><b>Black cat · 60–64 px</b><small>Cari Tukang title + Akun drawer · (5) eye pulse while searching</small><span class="st">cat-redeye.svg</span></div>
-    <div class="lg"><div class="art"><img src="assets/halloween/bat-filled.png" alt="Bat" onerror="this.closest('.lg').classList.add('miss')"></div><b>Bat · 56 px</b><small>Header of Beranda + Pesanan · (6) flies on a tab switch</small><span class="st">bat-filled.png</span></div>
-    <div class="lg"><div class="art light"><img src="assets/halloween/cobweb-colored.png" alt="Cobweb" onerror="this.closest('.lg').classList.add('miss')"></div><b>Cobweb · 48 px</b><small>Main card top-left on Beranda / Cari Tukang / Pesanan · (8) sway on load</small><span class="st">cobweb-colored.png</span></div>
+    <div class="lg"><div class="art"><img src="assets/halloween/bat-filled.svg" alt="Bat" onerror="this.closest('.lg').classList.add('miss')"></div><b>Bat · 56 px</b><small>Header of Beranda + Pesanan · (6) flies on a tab switch</small><span class="st">bat-filled.svg</span></div>
+    <div class="lg"><div class="art"><img src="assets/halloween/cobweb-colored.svg" alt="Cobweb" onerror="this.closest('.lg').classList.add('miss')"></div><b>Cobweb · 48 px</b><small>Main card top-left on Beranda / Cari Tukang / Pesanan · (8) sway on load</small><span class="st">cobweb-colored.svg</span></div>
     <div class="lg"><div class="art"><img src="assets/halloween/moon-crescent-gold.svg" alt="Gold crescent moon" onerror="this.closest('.lg').classList.add('miss')"></div><b>Gold moon · 48 px</b><small>Login + Selesai header · (7) halo pulse</small><span class="st">moon-crescent-gold.svg</span></div>
   </div>
 </section>
@@ -881,7 +1017,8 @@ body.hw-on .nohw{display:none!important}
   <h2>Self-check</h2>
   <ul class="checks">
     <li><b>Photo-led:</b> every phone opens with a local photo (hero, worker card, job photo or bleed portrait).</li>
-    <li><b>Numbers:</b> Budi 95% Rp133.000 · Agus 78% Rp109.200 · Rudi 100% Rp140.000 per day; 3 days × Rp133.000 = Rp399.000; deposit 25% = Rp99.750 (min Rp50.000, max Rp1.000.000); first job fee Rp0.</li>
+    <li><b>Numbers:</b> Budi 95% Rp133.000 · Agus 78% Rp109.200 · Rudi 100% Rp140.000 per day. Budi: labour 3 × Rp133.000 = Rp399.000 + materials Rp351.000 = total Rp750.000; deposit 40% of the total = Rp300.000 (min Rp150.000, max Rp1.500.000), the same on Estimasi, Pesanan, Bayar Deposit and the toast. First job fee Rp0.</li>
+    <li><b>Penghasilan:</b> 10 paid days × Rp133.000 = Rp1.330.000 = the month total = the sum of the 4 paid jobs (Rp399.000 + Rp133.000 + Rp532.000 + Rp266.000).</li>
     <li><b>Header:</b> logo + one DEMO badge left, one avatar right (opens Akun). Language: one ID/EN toggle button.</li>
     <li><b>Offline:</b> all images, icons and fonts are files in this repo; no external requests.</li>
   </ul>
@@ -909,7 +1046,7 @@ body.hw-on .nohw{display:none!important}
         <div class="set"><span class="ic"><svg class="i s20"><use href="#i-settings"/></svg></span><span data-en="Settings">Pengaturan</span><svg class="i" style="color:var(--mut)"><use href="#i-chevron-right"/></svg></div>
       </div>
       <button class="set" style="width:100%;text-align:left"><span class="ic" style="background:var(--bad-bg);color:var(--bad-ink)"><svg class="i s20"><use href="#i-log-out"/></svg></span><span data-en="Sign out">Keluar</span></button>
-      <span class="hw hw-catw" style="right:20px;bottom:20px;width:64px;height:64px"><img src="assets/halloween/cat-redeye.svg" alt="" onerror="this.parentNode.classList.add('missing')"><i class="eye"></i></span>
+      <span class="hw hw-catw" style="right:20px;bottom:20px;width:64px;height:64px"><img src="assets/halloween/cat-redeye.svg" alt="" onerror="this.parentNode.classList.add('missing')"><i class="eye"></i><i class="eye r"></i></span>
     </div>
   </div>
 </template>
@@ -917,10 +1054,15 @@ body.hw-on .nohw{display:none!important}
 <script>
 (function(){
   'use strict';
+  // Nav tabs: [icon file in assets/icons/, ID label, EN label, badge]. Icons only; the labels become aria-labels.
   var NAV = {
-    owner:[['house','Beranda','Home'],['search','Cari Tukang','Find Tukang'],['clipboard-list','Pesanan','Orders',1],['message-circle','Chat','Chat',2]]
+    owner:[['beranda','Beranda','Home'],['cari-tukang','Cari Tukang','Find Tukang'],['pesanan','Pesanan','Orders',1],['chat','Chat','Chat',2]],
+    tukang:[['beranda','Beranda','Home'],['permintaan','Permintaan','Requests'],['pesanan','Pesanan','Orders',1],['chat','Chat','Chat',2]]
   };
-  var USERS = {rina:{i:'R',n:'Rina Wijaya',id:'Pemilik rumah · Bandung',en:'Homeowner · Bandung'}};
+  var USERS = {
+    rina:{i:'R',n:'Rina Wijaya',id:'Pemilik rumah · Bandung',en:'Homeowner · Bandung'},
+    budi:{i:'B',n:'Budi Santoso',id:'Tukang Cat · Bandung',en:'Paint tukang · Bandung',tukang:true}
+  };
   var lang = 'id';
   var rp = function(n){return 'Rp'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');};
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -928,25 +1070,49 @@ body.hw-on .nohw{display:none!important}
   function T(el, id, en){ el.dataset.id = id; el.dataset.en = en; el.textContent = lang==='en'?en:id; }
   function once(el, cls, ms){ if(!el||reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function(){el.classList.remove(cls);}, ms); }
 
-  // Floating pill bottom nav (icon + label on every tab)
+  // Final icon files (assets/icons/, see SYSTEM.md). The nav pill is always dark, so tabs use the dark set:
+  // active = filled dark/<name>.svg (halloween/<name>.svg in Halloween), inactive = dark/<name>-outline.svg.
+  // Category icons follow the phone: light ./, dark dark/, Halloween halloween/.
+  function hwOn(){ return document.body.classList.contains('hw-on'); }
+  function navSrc(name, on){ return 'assets/icons/' + (on ? (hwOn()?'halloween/':'dark/') + name : 'dark/' + name + '-outline') + '.svg'; }
+  function catSrc(name, ph){ return 'assets/icons/' + (hwOn() ? 'halloween/' : ph.classList.contains('dark') ? 'dark/' : '') + name + '.svg'; }
+  function setSrc(img, src){ if(img.getAttribute('src') !== src) img.setAttribute('src', src); }
+  function refreshIcons(ph){
+    ph.querySelectorAll('img[data-icon]').forEach(function(img){ setSrc(img, catSrc(img.dataset.icon, ph)); });
+    ph.querySelectorAll('.tab').forEach(function(b){ setSrc(b.querySelector('.ico'), navSrc(b.dataset.icon, b.classList.contains('on'))); });
+  }
+
+  // Floating pill bottom nav: icons only, badge on Pesanan (1) and Chat (2)
   phones.forEach(function(ph){
     var mode = ph.getAttribute('data-nav'); if(!mode) return;
     var act = +ph.getAttribute('data-active');
     var nav = document.createElement('nav'); nav.className = 'nav'; nav.setAttribute('aria-label','Navigasi');
+    nav.dataset.alId = 'Navigasi'; nav.dataset.alEn = 'Navigation';
     NAV[mode].forEach(function(t, k){
       var b = document.createElement('button'); b.className = 'tab' + (k===act?' on':'');
+      b.dataset.icon = t[0]; b.dataset.alId = t[1] + (t[3] ? ', ' + t[3] + ' baru' : ''); b.dataset.alEn = t[2] + (t[3] ? ', ' + t[3] + ' new' : '');
+      b.setAttribute('aria-label', b.dataset.alId);
       if(k===act) b.setAttribute('aria-current','page');
-      b.innerHTML = '<span class="ti"><svg class="i"><use href="#i-'+t[0]+'"/></svg>' + (t[3]?'<b class="dotn">'+t[3]+'</b>':'') + '</span><span class="tl" data-en="'+t[2]+'">'+t[1]+'</span>';
+      b.innerHTML = '<span class="ti"><img class="ico" src="' + navSrc(t[0], k===act) + '" alt="">' + (t[3]?'<b class="dotn" aria-hidden="true">'+t[3]+'</b>':'') + '</span>';
       nav.appendChild(b);
     });
     nav.addEventListener('click', function(e){
       var b = e.target.closest('.tab'); if(!b || b.classList.contains('on')) return;
       nav.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on'); x.removeAttribute('aria-current');});
       b.classList.add('on'); b.setAttribute('aria-current','page');
-      if(document.body.classList.contains('hw-on')) ph.querySelectorAll('.hw-bat').forEach(function(bat){ once(bat,'fly',1700); });
+      refreshIcons(ph);
+      if(hwOn()) ph.querySelectorAll('.hw-bat').forEach(function(bat){ once(bat,'fly',1700); });
     });
     ph.appendChild(nav);
   });
+
+  // Dark mode per phone (Akun drawer switch and the Pengaturan "Mode tampilan" control stay in sync)
+  function setDark(ph, on){
+    ph.classList.toggle('dark', on);
+    ph.querySelectorAll('.js-sw-dark').forEach(function(s){ s.setAttribute('aria-checked', on); });
+    ph.querySelectorAll('.js-mode button').forEach(function(b, k){ var sel = (k===1)===on; b.classList.toggle('on', sel); b.setAttribute('aria-pressed', sel); });
+    refreshIcons(ph);
+  }
 
   // Akun drawer (one template, cloned per phone)
   var tpl = document.getElementById('drawer-tpl');
@@ -957,7 +1123,15 @@ body.hw-on .nohw{display:none!important}
     me.addEventListener('click', function(){ d.classList.add('open'); });
     d.addEventListener('click', function(e){ if(e.target===d || e.target.closest('.js-close')) d.classList.remove('open'); });
     d.querySelector('.js-sw-tukang').addEventListener('click', function(){ this.setAttribute('aria-checked', this.getAttribute('aria-checked')==='true'?'false':'true'); });
-    d.querySelector('.js-sw-dark').addEventListener('click', function(){ var on = this.getAttribute('aria-checked')!=='true'; this.setAttribute('aria-checked', on); ph.classList.toggle('dark', on); });
+    d.querySelector('.js-sw-dark').addEventListener('click', function(){ setDark(ph, this.getAttribute('aria-checked')!=='true'); });
+    var u = USERS[ph.getAttribute('data-user')];
+    if(u){
+      var dav = d.querySelector('.js-dav'); dav.textContent = u.i;
+      if(u.tukang){ dav.classList.add('ph-budi'); dav.insertAdjacentHTML('afterbegin','<img src="assets/photos/tukang-1.jpg" alt="" onerror="this.remove()">'); }
+      d.querySelector('.js-dname').textContent = u.n;
+      T(d.querySelector('.js-drole'), u.id, u.en);
+      d.querySelector('.js-sw-tukang').setAttribute('aria-checked', !!u.tukang);
+    }
     if(ph.hasAttribute('data-open-drawer')) d.classList.add('open');
   });
 
@@ -968,6 +1142,7 @@ body.hw-on .nohw{display:none!important}
     hwBtn.setAttribute('aria-pressed', on); hwBtn.querySelector('span').textContent = 'Halloween: ' + (on?'ON':'OFF');
     document.querySelectorAll('.js-sw-hw').forEach(function(s){ s.setAttribute('aria-checked', on); });
     if(on) document.querySelectorAll('.hw-web').forEach(function(w){ once(w,'sway',1500); });
+    phones.forEach(refreshIcons);
     document.querySelectorAll('.js-search').forEach(runSearch);
   }
   hwBtn.addEventListener('click', function(){ setHw(!document.body.classList.contains('hw-on')); });
@@ -981,6 +1156,7 @@ body.hw-on .nohw{display:none!important}
       el.textContent = l==='en' ? el.dataset.en : el.dataset.id;
     });
     document.querySelectorAll('.js-lang-label').forEach(function(s){ s.textContent = l.toUpperCase(); });
+    document.querySelectorAll('[data-al-en]').forEach(function(el){ el.setAttribute('aria-label', l==='en' ? el.dataset.alEn : el.dataset.alId); });
     document.querySelectorAll('.js-est').forEach(function(ph){ ph._upd && ph._upd(); });
   }
   document.addEventListener('click', function(e){ if(e.target.closest('.js-lang')) setLang(lang==='id'?'en':'id'); });
@@ -1013,17 +1189,32 @@ body.hw-on .nohw{display:none!important}
     });
   });
 
-  // Estimasi: tier -> total (3 days), deposit 25% (min 50k, max 1M), rate light marker
+  // One price formula for the same job everywhere (Keputusan Final v1.1):
+  // labour = day rate × 3 days; total = labour + materials; deposit = 40% of the TOTAL, min Rp150.000, max Rp1.500.000.
+  // Integer rupiah only (×40/100 on an integer, then rounded), so the sums close exactly.
+  var JOB = {days:3, mat:351000, depPct:40, depMin:150000, depMax:1500000};
+  function price(r){
+    var lab = r*JOB.days, tot = lab + JOB.mat;
+    var dep = Math.min(JOB.depMax, Math.max(JOB.depMin, Math.round(tot*JOB.depPct/100)));
+    return {r:r, lab:lab, mat:JOB.mat, tot:tot, dep:dep};
+  }
+  function fillPrice(root, p){
+    root.querySelectorAll('.js-days').forEach(function(el){ T(el, 'Upah ' + JOB.days + ' × ' + rp(p.r), 'Labour ' + JOB.days + ' × ' + rp(p.r)); });
+    [['.js-lab',p.lab],['.js-mat',p.mat],['.js-total',p.tot],['.js-total2',p.tot],['.js-dep',p.dep]].forEach(function(x){
+      root.querySelectorAll(x[0]).forEach(function(el){ el.textContent = rp(x[1]); });
+    });
+  }
+  // Booking CTA and Pesanan show Budi's job (Fair tier, Rp133.000/day) from the same formula
+  document.querySelectorAll('.js-job').forEach(function(el){ fillPrice(el, price(+el.dataset.r)); });
+
+  // Estimasi: the selected tier recalculates labour, total, deposit, CTA and the rate light
   document.querySelectorAll('.js-est').forEach(function(ph){
     function pos(p){ // 4 equal segments: <70, 70-80, 80-120, 120-200
       if(p<70) return p/70*25; if(p<80) return 25+(p-70)/10*25; if(p<=120) return 50+(p-80)/40*25; return 75+Math.min(p-120,80)/80*25;
     }
     function upd(){
-      var t = ph.querySelector('.js-tier.on'); var r = +t.dataset.r, p = +t.dataset.pct, tot = r*3;
-      var dep = Math.min(1000000, Math.max(50000, tot*0.25));
-      ph.querySelector('.js-days').textContent = '3 × ' + rp(r);
-      ph.querySelector('.js-total').textContent = rp(tot); ph.querySelector('.js-total2').textContent = rp(tot);
-      ph.querySelector('.js-dep').textContent = rp(dep);
+      var t = ph.querySelector('.js-tier.on'); var r = +t.dataset.r, p = +t.dataset.pct;
+      fillPrice(ph, price(r));
       ph.querySelector('.js-marker').style.left = pos(p) + '%';
       var bl = ph.querySelector('.js-bandlbl');
       if(p<80){ bl.className='band y js-bandlbl'; T(bl,'Diskon · '+p+'%','Discount · '+p+'%'); } else { bl.className='band g js-bandlbl'; T(bl,'Wajar · '+p+'%','Fair · '+p+'%'); }
@@ -1033,6 +1224,59 @@ body.hw-on .nohw{display:none!important}
       t.addEventListener('click', function(){ ph.querySelectorAll('.js-tier').forEach(function(x){x.classList.remove('on');}); t.classList.add('on'); upd(); });
     });
     upd();
+  });
+
+  // Penghasilan: November 2026 earnings calendar. Every day amount, job amount and the month total
+  // come from this one list, so day tiles = job rows = month total by construction.
+  var EARN = {
+    year:2026, month:10, today:19, // month is 0-based (10 = November); 1 Nov 2026 is a Sunday
+    jobs:[
+      {id:'Cat Kamar Anak · Wulan', en:'Kids’ room paint · Wulan', days:[2,3,4], r:133000, ic:'paint-roller'},
+      {id:'Tambal Plamir · Dewi', en:'Filler patching · Dewi', days:[6], r:133000, ic:'wrench'},
+      {id:'Cat Rumah · Hendra', en:'House painting · Hendra', days:[9,10,11,12], r:133000, ic:'house'},
+      {id:'Cat Pagar · Sari', en:'Fence painting · Sari', days:[16,17], r:133000, ic:'paint-roller'}
+    ]
+  };
+  function shortRp(n, l){ return n%1000 ? rp(n) : (n/1000) + (l==='en' ? 'k' : 'rb'); }
+  function dayRange(d){ var a = d[0], b = d[d.length-1]; return a===b ? [a+' Nov', 'Nov '+a] : [a+'–'+b+' Nov', 'Nov '+a+'–'+b]; }
+  document.querySelectorAll('.js-earn').forEach(function(ph){
+    var perDay = {}, total = 0, nDays = 0;
+    EARN.jobs.forEach(function(j){ j.days.forEach(function(d){ perDay[d] = (perDay[d]||0) + j.r; }); j.amt = j.r * j.days.length; total += j.amt; });
+    Object.keys(perDay).forEach(function(){ nDays++; });
+    var sumDays = Object.keys(perDay).reduce(function(s, d){ return s + perDay[d]; }, 0);
+    if(sumDays !== total) console.error('Penghasilan: day tiles do not add up to the month total');
+    var cal = ph.querySelector('.js-cal'), wd = [['Sen','Mon'],['Sel','Tue'],['Rab','Wed'],['Kam','Thu'],['Jum','Fri'],['Sab','Sat'],['Min','Sun']];
+    wd.forEach(function(w){ var s = document.createElement('span'); s.className = 'wd'; T(s, w[0], w[1]); cal.appendChild(s); });
+    var first = (new Date(EARN.year, EARN.month, 1).getDay() + 6) % 7, last = new Date(EARN.year, EARN.month+1, 0).getDate();
+    for(var k=0; k<first; k++){ var pad = document.createElement('span'); pad.className = 'd pad'; cal.appendChild(pad); }
+    for(var d=1; d<=last; d++){
+      var c = document.createElement('div'); c.className = 'd' + (perDay[d]?' paid':'') + (d===EARN.today?' today':'');
+      c.setAttribute('role','gridcell');
+      c.innerHTML = '<span>'+d+'</span>';
+      if(perDay[d]){ var sm = document.createElement('small'); T(sm, shortRp(perDay[d],'id'), shortRp(perDay[d],'en')); c.appendChild(sm); c.setAttribute('aria-label', d+' Nov · '+rp(perDay[d])); }
+      cal.appendChild(c);
+    }
+    var list = ph.querySelector('.js-jobs');
+    EARN.jobs.forEach(function(j){
+      var row = document.createElement('div'); row.className = 'jobrow';
+      var dr = dayRange(j.days), n = j.days.length;
+      row.innerHTML = '<span class="ic"><svg class="i s20"><use href="#i-'+j.ic+'"/></svg></span><div class="grow"><p class="t2" style="font-size:15px;line-height:1.3"></p><p class="meta"></p></div><p class="price"></p>';
+      T(row.querySelector('.t2'), j.id, j.en);
+      T(row.querySelector('.meta'), dr[0]+' · '+n+' hari', dr[1]+' · '+n+(n>1?' days':' day'));
+      row.setAttribute('aria-label', j.id+' · '+dr[0]+' · '+n+' × '+rp(j.r)+' = '+rp(j.amt));
+      row.querySelector('.price').textContent = rp(j.amt);
+      list.appendChild(row);
+    });
+    ph.querySelectorAll('.js-etotal').forEach(function(el){ el.textContent = rp(total); });
+    T(ph.querySelector('.js-edays'), nDays+' hari kerja', nDays+' days worked');
+    T(ph.querySelector('.js-ejobs'), EARN.jobs.length+' pekerjaan', EARN.jobs.length+' jobs');
+    ph.querySelector('.js-ejobs2').textContent = EARN.jobs.length;
+  });
+
+  // Pengaturan: display mode switches this phone; notifications switch; theme tiles are a static showcase
+  document.querySelectorAll('.js-settings').forEach(function(ph){
+    ph.querySelector('.js-mode').addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) setDark(ph, b === this.lastElementChild); });
+    ph.querySelector('.js-sw-notif').addEventListener('click', function(){ this.setAttribute('aria-checked', this.getAttribute('aria-checked')!=='true'); });
   });
 
   // Pesanan: Aktif/Riwayat; pay deposit (SIMULASI) -> toast + pumpkin grin
