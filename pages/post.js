@@ -4,7 +4,7 @@
 import { TRADES, tradeById } from "../data/trades.js";
 import {
   PACKAGES, REDIRECTS, ROOMS, FLOORS, MATERIAL_TIERS, PAY_SYSTEMS, TEAM_SIZES, WINDOWS, ACCESS, LOCATIONS, MEALS,
-  DESIGNS, FIELD_LIMITS, SIZE_PRESETS, LEGACY_REDIRECTS, jobById, jobsFor, materialKey,
+  DESIGNS, EXTRAS, FIELD_LIMITS, SIZE_PRESETS, LEGACY_REDIRECTS, jobById, jobsFor, materialKey,
 } from "../data/catalog.js";
 import { DEMO_HOMEOWNER } from "../data/account.js";
 import { POSTING } from "../lib/config.js";
@@ -12,8 +12,9 @@ import { estimateJob, quantity } from "../lib/estimate.js";
 import {
   RENO_KEYS, getDraft, openDraft, answer, setStep, clearDraft, publish, stepsFor, stepError, firstIncomplete,
   renoOutcome, surveyReasons, surveyMandatory, surveyRequired, photoRequired, boronganAllowed, effectiveType,
-  typesOf, conditionsOf, estimateFor, dateChips, dateRange, validDate, searchJobs,
+  typesOf, conditionsOf, estimateFor, dateChips, dateRange, validDate, searchJobs, ahspFor, ahspTierOf, draftTotal,
 } from "../lib/posting.js";
+import { ahspBreakdown } from "../components/ahsp-card.js";
 import { readPhoto } from "../lib/photo.js";
 import { getTheme, isHalloween } from "../lib/theme.js";
 import { icon } from "../components/icons.js";
@@ -196,7 +197,9 @@ const materialStep = (d, job) => job.materials.map((m) => {
 }).join("") + `<p class="meta with-ic">${icon("info", { size: 16 })}${t("gp.tier.note")}</p>`;
 
 const designStep = (d, job) => DESIGNS[job.design].map((v) => opt("design", v, d.design === v, t(`gp.design.${job.design}.${v}`),
-  v === "unknown" ? t("gp.design.unknownHint") : "")).join("");
+  v === "unknown" ? t("gp.design.unknownHint") : "")).join("")
+  + (job.extras || []).map((k) => group(t(`gp.extra.${k}`), EXTRAS[k].map((v) => opt(k, v, d[k] === v, t(`gp.extra.${k}.${v}`),
+    t(`gp.extra.${k}.${v}.hint`))).join(""))).join("");
 
 const payStep = (d) => {
   const ok = boronganAllowed(d);
@@ -210,7 +213,8 @@ const payStep = (d) => {
 const teamStep = (d, job) => {
   const e = estimateFor(d);
   return TEAM_SIZES.map((n) => {
-    const days = estimateJob(job, { size: d.size, floor: d.floor, materials: d.materials, team: n }).days;
+    // Mapped jobs: whole working days from the AHSP labour; others: demo productivity.
+    const days = ahspFor(d, { team: n })?.team.days ?? estimateJob(job, { size: d.size, floor: d.floor, materials: d.materials, team: n }).days;
     return opt("team", n, e.team === n, teamText(n), esc(tf("gp.team.takes", { days: daysText(days) })),
       { num: true, tag: n === e.suggestedTeam ? ` <span class="tag">${t("gp.team.suggested")}</span>` : "" });
   }).join("") + `<p class="meta with-ic">${icon("info", { size: 16 })}${t("gp.team.note")}</p>`;
@@ -253,10 +257,13 @@ const sumRow = (label, value, detail, change) => `<details class="sum">
 <div class="more">${detail}${change ? `<a class="link" href="${href(change)}">${icon("pencil", { size: 16 })}${t("gp.change")}</a>` : ""}</div>
 </details>`;
 
-export const summaryRows = (d, job, e) => {
+// x: AHSP estimate (mapped job) or null; its figures then replace the demo ones.
+export const summaryRows = (d, job, e, x = null) => {
   const range = (lo, hi) => tf("gp.range", { low: rupiah(lo), high: rupiah(hi) });
   const type = effectiveType(d);
   const steps = stepsFor(d);
+  const tier = ahspTierOf(d);
+  const pay = d.pay === "borongan" ? "borongan" : "harian";
   const mats = `<ul class="mats">${e.items.map((i) => `<li><span>${esc(tr("price.item", i.price))} · ${esc(i.qty)} ${esc(tr("price.unit", i.unit))} · ${t("gp.tier." + i.tier)}</span><span class="nowrap">${i.low === i.high ? rupiah(i.mid) : esc(range(i.low, i.high))}</span></li>`).join("")}${e.unpriced.map((u) => `<li><span>${esc(t("gp.mat." + u.item))} · ${t("gp.tier." + u.tier)}</span><span>${t("gp.sum.notListed")}</span></li>`).join("")}</ul>`;
   const design = d.design ? `<p class="meta">${t("gp.sum.design")}: ${t(`gp.design.${job.design}.${d.design}`)}</p>` : "";
   return [
@@ -266,11 +273,15 @@ export const summaryRows = (d, job, e) => {
     [t("gp.sum.type"), esc(t("gp.type." + type)), `<p class="meta">${t(d.photo ? "gp.sum.photoYes" : "gp.sum.photoNo")}</p>`, steps.includes("type") ? "type" : "photo"],
     [t("gp.sum.size"), esc(sizeText(job, d.size)), `<p class="meta">${esc(tf(e.sizeAssumed ? "gp.sum.qtyAssumed" : "gp.size.qty", { q: qtyText(job, e.units) }))}</p>`, "size"],
     [t("gp.sum.class"), esc(t("gp.class." + e.workClass)), `<p class="meta">${t("gp.cond." + d.condition)}</p><p class="meta">${t("gp.sum.classNote")}</p>`, "condition"],
-    [t("gp.sum.duration"), esc(daysText(e.days)), `<p class="meta">${esc(tf("gp.sum.durationNote", { n: formatNumber(e.personDays), team: teamText(e.team) }))}</p>`, ""],
-    [t("gp.sum.materials"), job.materials.length ? `<span class="nowrap">${rupiah(e.materialsMid)}</span>` : esc(t("gp.sum.noMaterials")), `${job.materials.length ? mats : ""}${design}`, steps.includes("material") ? "material" : steps.includes("design") ? "design" : ""],
+    x ? [t("gp.sum.duration"), esc(daysText(x.team.days)), `<p class="meta">${esc(tf("ahsp.teamNote", { tukang: x.team.tukang, kenek: x.team.kenek, days: x.team.days }))}</p>`, ""]
+      : [t("gp.sum.duration"), esc(daysText(e.days)), `<p class="meta">${esc(tf("gp.sum.durationNote", { n: formatNumber(e.personDays), team: teamText(e.team) }))}</p>`, ""],
+    x ? [t("gp.sum.materials"), `<span class="nowrap">${rupiah(x.goodsTotal[tier])}</span>`, `<p class="meta">${esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) }))}</p>${design}`, steps.includes("material") ? "material" : steps.includes("design") ? "design" : ""]
+      : [t("gp.sum.materials"), job.materials.length ? `<span class="nowrap">${rupiah(e.materialsMid)}</span>` : esc(t("gp.sum.noMaterials")), `${job.materials.length ? mats : ""}${design}`, steps.includes("material") ? "material" : steps.includes("design") ? "design" : ""],
     [t("gp.sum.team"), esc(teamText(e.team)), `<p class="meta">${esc(tf("gp.sum.teamNote", { n: teamText(e.suggestedTeam) }))}</p>`, "team"],
-    [t("gp.sum.wage"), esc(range(e.wageLow, e.wageHigh)), `<p class="meta">${t("gp.pay." + d.pay)}</p><p class="meta">${esc(tf("gp.sum.wageNote", { days: e.days, team: e.team }))}</p>`, "pay"],
-    [t("gp.sum.total"), `<span class="price nowrap">${rupiah(e.totalMid)}</span>`, `<p class="meta">${esc(tf("gp.sum.totalRange", { range: range(e.totalLow, e.totalHigh) }))}</p>`, ""],
+    x ? [t("gp.sum.wage"), esc(range(x.labour[pay].low, x.labour[pay].high)), `<p class="meta">${t("gp.pay." + d.pay)}</p><p class="meta">${t("ahsp.wageNote")}</p>`, "pay"]
+      : [t("gp.sum.wage"), esc(range(e.wageLow, e.wageHigh)), `<p class="meta">${t("gp.pay." + d.pay)}</p><p class="meta">${esc(tf("gp.sum.wageNote", { days: e.days, team: e.team }))}</p>`, "pay"],
+    x ? [t("gp.sum.total"), `<span class="price nowrap">${rupiah(x.totals[pay][tier].mid)}</span>`, `<p class="meta">${esc(tf("gp.sum.totalRange", { range: range(x.totals[pay][tier].low, x.totals[pay][tier].high) }))}</p><p class="meta">${esc(t("ahsp.title"))} · ${esc(x.codes.join(", "))}</p>`, ""]
+      : [t("gp.sum.total"), `<span class="price nowrap">${rupiah(e.totalMid)}</span>`, `<p class="meta">${esc(tf("gp.sum.totalRange", { range: range(e.totalLow, e.totalHigh) }))}</p>`, ""],
     [t("gp.sum.schedule"), esc(whenText(d)), `<p class="meta">${esc(`${t("gp.access." + d.access)} · ${t("gp.location." + d.location)}`)}</p>${d.meals ? `<p class="meta">${t("gp.meals." + d.meals)}</p>` : ""}`, "schedule"],
   ];
 };
@@ -280,6 +291,7 @@ const reviewStep = (d, job) => {
   if (missing) return `<section class="card warn-card" role="alert">${icon("info")}<div class="body"><strong>${t("gp.review.incomplete")}</strong><p class="meta">${t(stepError(d, missing))}</p>
 <a class="link" href="${href(missing)}">${t("gp.review.goFix")}${icon("chevron-right", { size: 16 })}</a></div></section>`;
   const e = estimateFor(d);
+  const x = ahspFor(d);
   return `<section class="card summary">
 ${bat(40, { hanging: true, cls: "peek-bat" })}
 <div class="phead">
@@ -290,10 +302,11 @@ ${tradeIcon(tradeById(d.trade).file, 40)}
 </div>
 ${d.photo ? `<img class="thumb" src="${esc(d.photo)}" alt="${t("gp.photo.alt")}" width="56" height="56">` : ""}
 </div>
-<div class="sumlist">${summaryRows(d, job, e).map((r) => sumRow(...r)).join("\n")}</div>
+<div class="sumlist">${summaryRows(d, job, e, x).map((r) => sumRow(...r)).join("\n")}</div>
 </section>
+${x ? ahspBreakdown(x, { tier: ahspTierOf(d), pay: d.pay }) : ""}
 ${surveyRequired(d) ? surveyCard(d) : ""}
-<p class="sim-note">${esc(tf("gp.review.simNote", { date: e.pricesUpdatedAt ? formatDate(e.pricesUpdatedAt) : "—", city: tr("city", DEMO_HOMEOWNER.city) }))}</p>`;
+${x ? "" : `<p class="sim-note">${esc(tf("gp.review.simNote", { date: e.pricesUpdatedAt ? formatDate(e.pricesUpdatedAt) : "—", city: tr("city", DEMO_HOMEOWNER.city) }))}</p>`}`;
 };
 
 const BODY = {
@@ -322,7 +335,7 @@ export const render = (route = {}) => {
   const what = job ? t("gp.job." + job.id) : d.package ? t("gp.pkg." + d.package) : "";
   const cta = step === "review"
     ? (firstIncomplete(d) ? `<a class="btn" href="${href(firstIncomplete(d))}">${t("gp.review.goFix")}</a>`
-      : `<div class="cta-sum"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong>${rupiah(estimateFor(d).totalMid)}</strong></div>
+      : `<div class="cta-sum"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong>${rupiah(draftTotal(d))}</strong></div>
 <button type="button" class="btn" data-action="publish">${t("gp.publish")}</button>`)
     : `<button type="button" class="btn" data-action="next">${t(step === steps[steps.length - 2] ? "gp.next.review" : "gp.next")}</button>`;
   return `<div data-post data-step="${step}">
@@ -394,6 +407,8 @@ export const mount = (root, rerender) => {
       }
       pendingFocus = btn.dataset.key || "";
       rerender();
+    } else if (btn.dataset.ahspTier) {
+      save({ ahspTier: btn.dataset.ahspTier }, btn.dataset.key);
     } else if (btn.dataset.preset) {
       const [l, w] = btn.dataset.preset.split(",").map(Number);
       save({ size: { length: l, width: w } }, btn.dataset.key);

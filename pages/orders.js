@@ -5,7 +5,8 @@ import { byId } from "../data/tukang.js";
 import { jobById } from "../data/catalog.js";
 import { tradeById } from "../data/trades.js";
 import { getBookings } from "../lib/booking.js";
-import { getPosts } from "../lib/posting.js";
+import { getPosts, postTotal } from "../lib/posting.js";
+import { ahspCodes } from "../components/ahsp-card.js";
 import { getRole } from "../lib/store.js";
 import { avatar } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
@@ -48,7 +49,8 @@ ${tradeIcon(tradeById(p.trade).file, 40)}
 </div>
 </div>
 <p class="tags">${statusTag(p)}</p>
-<div class="card-foot"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong class="price nowrap">${rupiah(p.estimate.totalMid)}</strong></div>
+${p.ahsp ? `<p class="meta">${t("ahsp.title")} · ${ahspCodes(p.ahsp.result)}</p>` : ""}
+<div class="card-foot"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong class="price nowrap">${rupiah(postTotal(p))}</strong></div>
 </a>`;
 };
 

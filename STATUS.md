@@ -1,9 +1,52 @@
 # STATUS
 
-Last updated: 2026-11-19 (P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-19 (P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### AHSP estimate engine, P4 (`.kiro/specs/ahsp-estimate/`, branch `feat/ahsp-estimate`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
+- Pure engine in `lib/pricing/` (`map.js`, `wages.js`, `engine.js`, `traffic.js`). Coefficients
+  come only from `data/ahsp-se47-2026.json` (loaded by `data/ahsp.js`, never copied or edited).
+  Breakdown: labour per item and role (OH = coefficient x volume, cost = OH x daily wage),
+  kenek as its own line, transport line, materials (coefficient x volume, rounded up to whole
+  packs: cement 50 kg bag, paint 5 kg pail; bricks by the piece; sand per m3), equipment when
+  listed, totals per tier (Hemat / Standar / Premium) and wage band (low / mid / high).
+- Harian and Borongan are both computed from AHSP (Borongan = sum of OH x wage; Harian =
+  whole working days for the team on site + supervision OH). Fixes "Borongan reuses the
+  Harian demo figure" for mapped jobs.
+- Wages from seed tukang only: builders with a matching skill (else all builders), head
+  builders, foreman; low = min, mid = median, high = max, reason shown. Kenek = seed helper
+  rate clamped to 65-85% of the builder wage (floor 65%).
+- Traffic light (D-03): green 80-120%, yellow 70-<80%, red <70% blocked, premium >120% up to
+  200%, above 200% blocked; bands shown as rupiah ranges on the estimate.
+- Prices older than 30 days are marked "belum terverifikasi", left out of the total, and the
+  excluded amount is shown.
+- Screens: summary step shows the AHSP card (codes, volume, tier chips, labour, materials,
+  excluded, both totals, bands); sticky total = chosen pay system + tier. Design step asks
+  "ceiling list?" (ceiling_new / ceiling_damaged) and "wood or metal?" (paint_wood_metal).
+  The published job stores an AHSP snapshot; the job page and the Pesanan card show it.
+  Unmapped jobs keep the SIMULASI demo estimate.
+- Mapped jobs: paint_interior (3.8.11.1 / 3.8.10.1, + 3.8.2 when the condition is faded,
+  peeling or damp/mould), paint_exterior (3.8.11.2 / 3.8.10.2), ceiling_paint (3.8.20.1, or
+  3.8.20.2 for terrace / yard), paint_wood_metal on wood (3.8.4), brick_wall and fence_wall
+  (3.6.1.8), wall_plaster and wall_crack (3.7.4 + 3.7.8), floor_tiles and broken_tiles
+  (3.9.8.4, or 3.9.8.6 for 40x40), bathroom_tiles (3.10.1.4), ceiling_new and ceiling_damaged
+  (3.5.2.2.1, + 3.5.2.6 per metre of perimeter with a list), door_install (3.11.1.11 + 3.11.3.4).
+- Belum terverifikasi (no verified AHSP item; demo estimate, never in an AHSP total):
+  floor_screed, door_repair, window_repair, wall_shelf, damp_wall, tile_grout,
+  gypsum_partition, small_repairs, debris_hauling, furniture_assembly, and paint_wood_metal
+  on metal.
+- Worked example (verified in the browser): paint_interior, one 3 x 4 m room, old wall ->
+  42 m2 of wall, 3.8.11.1 labour 0.0500 / 0.0500 / 0.0050 / 0.0017 OH per m2 (2.1 / 2.1 /
+  0.21 / 0.0714 OH), materials 0.120 kg primer (5.04 kg) + 0.180 kg interior paint (7.56 kg
+  -> 2 x 5 kg pails).
+- `sw.js` cache `v11`. Tests: `node --test` 41/41 (new `tests/pricing.test.mjs`: 5 seeded
+  properties x 200 iterations, also checked with 40 other seeds; unit pins for 3.6.1.8 and
+  3.8.11.1; worked example); gate 7 now also scans AHSP screens in id and en; smoke 184/184.
+  Headless Chromium at 390px, id and en, light and dark: full posting to Pesanan, zero
+  console messages, no horizontal scroll.
+
 ### Guided posting, revised P3 (`.kiro/specs/guided-posting/`, branch `feat/guided-posting-revised`)
 - Spec revised Requirements-First (requirements.md, design.md, tasks.md); v1 stays
   in `.kiro/specs/archive/guided-posting-v1/`. Only the tasks of the revised spec
@@ -146,8 +189,13 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 ## Next
 - Reviewer: review PR `feat/guided-posting-revised` on a real phone (390px), light,
   dark and Halloween; approve or change the demo catalog and brand examples.
-- AHSP session: replace the demo productivity figures with Permen PUPR 8/2023 +
-  SE 47/SE/Dk/2026 coefficients, the real Borongan price and the scored work class.
+- Reviewer: review PR `feat/ahsp-estimate`; decide the transport rate per person per day
+  (`PRICING.transportPerPersonDay`, null now) and the open AHSP decisions below.
+- Seed prices are dated 2026-11-10..2026-11-19, so they start to go stale from 2026-12-11
+  (all but p03 are stale after 2026-12-19). Refresh them before any demo after that, and add
+  example prices for primer, exterior / ceiling paint, coloured cement, nails, wood glue,
+  GRC board and gypsum list, so mapped jobs get a complete material total.
+- Scored work class (0-100) from AHSP; verified items for the "belum terverifikasi" jobs.
 - Send a published job to tukang ("Saya bisa"), edit or cancel a published job,
   chat unread counts for the Chat badge, Akun drawer, bat flight on tab switch.
 - Reviewer: visual QA on a real 390px phone against the brief (screenshots of
@@ -169,6 +217,21 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- Needs approval (AHSP): "painted before" is derived from the condition (faded, peeling,
+  damp/mould = painted; unknown = old wall, no washing), no extra question.
+- Needs approval (AHSP): door geometry 0.80 x 2.10 m leaf (1.68 m2) + 5.0 m frame per door;
+  one wood item = one door-sized leaf painted on both sides (3.36 m2) (`AHSP_GEOMETRY`).
+- Needs approval (AHSP): 60x60 and wood-look tiles use the 30x30 item 3.9.8.4 (the brief's
+  default); 3.5.2.2.1 (GRC board) is used for every ceiling design incl. gypsum and PVC;
+  3.11.1.11 is "making a panel door leaf" and is used for every door design.
+- AHSP median for the traffic light = mid-wage total of the chosen pay system and tier.
+  Harian team split: kenek count = round(team x kenek OH share), at least 1 tukang.
+- Seed price dates (data/prices.js): every row moved to a mid-November 2026 spread
+  (2026-11-10..2026-11-19), because the demo list was made then. Prices are unchanged.
+  Exception: p03 (red brick) stays at 2026-10-15 as the one deliberate stale example, so the
+  "belum terverifikasi, left out of the total" path stays visible on the brick wall / fence
+  wall estimate (3.6.1.8). It was chosen because it is not a painting price.
+- Transport per person per day is null (no seed figure exists; no number invented).
 - Revised posting: one draft at a time (`mytukang:postDraft`), posts in
   `mytukang:jobPosts`; v1 drafts/posts are ignored. Class Ringan/Sedang/Berat is
   the demo scale of the estimate until the AHSP session.
@@ -221,10 +284,20 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Material tiers show a drawn tier picture, not a product photo (no licensed
   product photos in the repo). Timber, door sets, hardware and gypsum board are
   not in the example price list and show "not in the example price list".
-- Borongan uses the same demo estimate as Harian until the AHSP session.
+- Borongan still uses the demo estimate for unmapped jobs (mapped jobs use AHSP).
+- AHSP data gaps (data/ahsp-se47-2026.json, not edited): 3.9.8.4 / 3.9.8.6 / 3.10.1.4 list no
+  tile, 3.5.2.2.1 lists no board or frame, 3.11.1.11 / 3.11.3.4 list no timber. The extract
+  may be missing the main material rows; check against the official PDF.
+- Most AHSP materials have no example price (primer, soap, exterior/ceiling paint, nails,
+  wood glue, coloured cement, gypsum list), so material totals are partial; the lines show
+  "not in the example price list".
+- Example cement brand "Local cement 40 kg" conflicts with the 50 kg bag used for rounding.
+- Work class, team suggestion and meals/survey gate still use the demo productivity figures.
+- `data/ahsp-se47-2026.json` says extracted "2026-11-20", one day after this session.
 - "Tersedia Hari Ini" and the Home tukang cards still use initials avatars, and
   the Home trade grid still uses Lucide icons (posting trade cards use the final icons).
-- Total JavaScript is 286 KB (budget 300 KB).
+- Total JavaScript is about 330 KB raw (budget 300 KB; it was 286 KB before P4). Gzipped it
+  is about 116 KB. Needs a decision: lazy-load the AHSP card and copy, trim, or measure gzip.
 - Guided-posting estimates use simple demo productivity figures, not AHSP.
 - Home's search bar no longer takes typing (it opens Cari). Typed search is one
   tap away on Cari.
