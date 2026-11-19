@@ -1,0 +1,745 @@
+{
+ "source": "SE Direktur Jenderal Bina Konstruksi Nomor 47/SE/Dk/2026, Lampiran VI (AHSP Bidang Cipta Karya)",
+ "source_url": "https://binakonstruksi.pu.go.id/?sdm_process_download=1&download_id=10904",
+ "regulation": "Permen PUPR Nomor 8 Tahun 2023 + SE 47/SE/Dk/2026",
+ "extracted": "2026-11-20",
+ "verification": "Coefficients extracted from the official PDF text layer; items 3.6.1.8 and 3.8.11.1 spot-checked digit-for-digit against the official tables.",
+ "note": "The official AHSP document publishes coefficients only, never prices. Prices come from data/prices.js (demo store prices, labelled with city + date).",
+ "items": [
+  {
+   "code": "3.8.2",
+   "title": "Pencucian 1 m2 Bidang Permukaan Tembok yang Pernah Dicat",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.15
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0075
+    }
+   ],
+   "materials": [
+    {
+     "name": "Sabun",
+     "unit": "kg",
+     "coef": 0.05
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.8.4",
+   "title": "Pengecatan 1 m2 Bidang Kayu Baru (1 Lapis Plamuur, 1 Lapis Cat Dasar, 2 Lapis Cat Penutup)",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.07
+    },
+    {
+     "name": "Tukang Cat/Pelitur",
+     "unit": "OH",
+     "coef": 0.009
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.0009
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0003
+    }
+   ],
+   "materials": [
+    {
+     "name": "Meni Kayu",
+     "unit": "kg",
+     "coef": 0.2
+    },
+    {
+     "name": "Plamur Kayu",
+     "unit": "kg",
+     "coef": 0.15
+    },
+    {
+     "name": "Cat Dasar Kayu",
+     "unit": "kg",
+     "coef": 0.17
+    },
+    {
+     "name": "Cat Penutup Kayu",
+     "unit": "kg",
+     "coef": 0.26
+    },
+    {
+     "name": "Kuas",
+     "unit": "buah",
+     "coef": 0.01
+    },
+    {
+     "name": "Pengencer",
+     "unit": "kg",
+     "coef": 0.03
+    },
+    {
+     "name": "Ampelas",
+     "unit": "lembar",
+     "coef": 0.2
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.8.10.1",
+   "title": "Pengecatan 1 m2 Tembok Baru Interior (1 Lapis Cat Dasar, 2 Lapis Cat Penutup)",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.0667
+    },
+    {
+     "name": "Tukang Cat/Pelitur",
+     "unit": "OH",
+     "coef": 0.0667
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.0067
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0022
+    }
+   ],
+   "materials": [
+    {
+     "name": "Cat Dasar Tembok",
+     "unit": "kg",
+     "coef": 0.1
+    },
+    {
+     "name": "Cat Tembok Interior",
+     "unit": "kg",
+     "coef": 0.26
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.8.10.2",
+   "title": "Pengecatan 1 m2 Tembok Baru Eksterior (1 Lapis Cat Dasar, 2 Lapis Cat Penutup)",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.0769
+    },
+    {
+     "name": "Tukang Cat/Pelitur",
+     "unit": "OH",
+     "coef": 0.0769
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.0077
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0026
+    }
+   ],
+   "materials": [
+    {
+     "name": "Cat Dasar Tembok",
+     "unit": "kg",
+     "coef": 0.1
+    },
+    {
+     "name": "Cat Tembok Eksterior",
+     "unit": "kg",
+     "coef": 0.26
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.8.11.1",
+   "title": "Pengecatan 1 m2 Tembok Lama Interior (1 Lapis Cat Dasar, 2 Lapis Cat Penutup)",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.05
+    },
+    {
+     "name": "Tukang Cat/Pelitur",
+     "unit": "OH",
+     "coef": 0.05
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.005
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0017
+    }
+   ],
+   "materials": [
+    {
+     "name": "Cat Dasar Tembok",
+     "unit": "kg",
+     "coef": 0.12
+    },
+    {
+     "name": "Cat Tembok Interior",
+     "unit": "kg",
+     "coef": 0.18
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.8.11.2",
+   "title": "Pengecatan 1 m2 Tembok Lama Eksterior (1 Lapis Cat Dasar, 2 Lapis Cat Penutup)",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.05
+    },
+    {
+     "name": "Tukang Cat/Pelitur",
+     "unit": "OH",
+     "coef": 0.05
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.005
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0017
+    }
+   ],
+   "materials": [
+    {
+     "name": "Cat Dasar Tembok",
+     "unit": "kg",
+     "coef": 0.12
+    },
+    {
+     "name": "Cat Tembok Eksterior",
+     "unit": "kg",
+     "coef": 0.18
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.8.20.1",
+   "title": "Pengecatan 1 m2 Plafond Interior (1 Lapis Cat Dasar dan 2 Lapis Cat Penutup)",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.0625
+    },
+    {
+     "name": "Tukang Cat/Pelitur",
+     "unit": "OH",
+     "coef": 0.0625
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.0063
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0021
+    }
+   ],
+   "materials": [
+    {
+     "name": "Cat Dasar Plafond",
+     "unit": "kg",
+     "coef": 0.12
+    },
+    {
+     "name": "Cat Plafond Interior",
+     "unit": "kg",
+     "coef": 0.18
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.8.20.2",
+   "title": "Pengecatan 1 m2 Plafond Eksterior (1 Lapis Cat Dasar dan 2 Lapis Cat Penutup)",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.0625
+    },
+    {
+     "name": "Tukang Cat/Pelitur",
+     "unit": "OH",
+     "coef": 0.0625
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.0063
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0021
+    }
+   ],
+   "materials": [
+    {
+     "name": "Cat Dasar Plafond",
+     "unit": "kg",
+     "coef": 0.12
+    },
+    {
+     "name": "Cat Plafond Eksterior",
+     "unit": "kg",
+     "coef": 0.18
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.6.1.8",
+   "title": "Pemasangan 1 m2 Dinding Bata Merah Tebal ½ Batu dengan Mortar Tipe N,fc’ 5,2 MPa (Setara Campuran 1SP : 4PP)",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.2
+    },
+    {
+     "name": "Tukang",
+     "unit": "OH",
+     "coef": 0.1
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.01
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0033
+    }
+   ],
+   "materials": [
+    {
+     "name": "Bata Merah",
+     "unit": "buah",
+     "coef": 71.91
+    },
+    {
+     "name": "Semen Portland",
+     "unit": "kg",
+     "coef": 11.5
+    },
+    {
+     "name": "Pasir Pasang",
+     "unit": "m3",
+     "coef": 0.043
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.7.4",
+   "title": "Pemasangan 1 m2 Plesteran 1SP : 4PP Tebal 15 mm",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.2
+    },
+    {
+     "name": "Tukang",
+     "unit": "OH",
+     "coef": 0.1
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.01
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0033
+    }
+   ],
+   "materials": [
+    {
+     "name": "Semen Portland",
+     "unit": "kg",
+     "coef": 6.24
+    },
+    {
+     "name": "Pasir Pasang",
+     "unit": "m3",
+     "coef": 0.024
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.7.8",
+   "title": "Pemasangan 1 m2 Acian",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.2
+    },
+    {
+     "name": "Tukang",
+     "unit": "OH",
+     "coef": 0.1
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.01
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0033
+    }
+   ],
+   "materials": [
+    {
+     "name": "Semen Portland",
+     "unit": "kg",
+     "coef": 3.25
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.9.8.4",
+   "title": "Pemasangan 1 m2 Lantai Keramik Ukuran 30 cm x 30 cm (1SP : 2PP), Polished",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.1429
+    },
+    {
+     "name": "Tukang",
+     "unit": "OH",
+     "coef": 0.0714
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.0071
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0024
+    }
+   ],
+   "materials": [
+    {
+     "name": "Semen Portland",
+     "unit": "kg",
+     "coef": 13.632
+    },
+    {
+     "name": "Semen Warna",
+     "unit": "kg",
+     "coef": 1.5
+    },
+    {
+     "name": "Pasir Pasang",
+     "unit": "m3",
+     "coef": 0.027
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.9.8.6",
+   "title": "Pemasangan 1 m2 Lantai Keramik Ukuran 40 cm x 40 cm (1SP : 2PP), Polished",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.1538
+    },
+    {
+     "name": "Tukang",
+     "unit": "OH",
+     "coef": 0.0769
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.0077
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0026
+    }
+   ],
+   "materials": [
+    {
+     "name": "Semen Portland",
+     "unit": "kg",
+     "coef": 13.632
+    },
+    {
+     "name": "Semen Warna",
+     "unit": "kg",
+     "coef": 1.5
+    },
+    {
+     "name": "Pasir Pasang",
+     "unit": "m3",
+     "coef": 0.027
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.10.1.4",
+   "title": "Pemasangan 1 m2 Dinding Keramik 20 cm x 20 cm (1SP : 2PP)",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.4
+    },
+    {
+     "name": "Tukang",
+     "unit": "OH",
+     "coef": 0.2
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.02
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.007
+    }
+   ],
+   "materials": [
+    {
+     "name": "Semen Portland",
+     "unit": "kg",
+     "coef": 9.3
+    },
+    {
+     "name": "Pasir Pasang",
+     "unit": "m3",
+     "coef": 0.018
+    },
+    {
+     "name": "Semen Warna",
+     "unit": "kg",
+     "coef": 1.94
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.5.2.2.1",
+   "title": "Pemasangan 1 m2 Langit-langit (Plafon) Serat Semen/GRC, Tebal 4 mm",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.03
+    },
+    {
+     "name": "Tukang Kayu",
+     "unit": "OH",
+     "coef": 0.07
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.007
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0023
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paku Tripleks",
+     "unit": "kg",
+     "coef": 0.01
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.5.2.6",
+   "title": "Pemasangan 1 m’ List Langit-langit (Plafon) Gypsum",
+   "unit": "m",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.025
+    },
+    {
+     "name": "Tukang Kayu",
+     "unit": "OH",
+     "coef": 0.025
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.0025
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0008
+    }
+   ],
+   "materials": [
+    {
+     "name": "List Gypsum",
+     "unit": "m’",
+     "coef": 1.1
+    },
+    {
+     "name": "Paku",
+     "unit": "kg",
+     "coef": 0.01
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.11.1.11",
+   "title": "Pembuatan 1 m2 Daun Pintu Panel, Kayu Kelas I atau II",
+   "unit": "m2",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 1.0
+    },
+    {
+     "name": "Tukang Kayu",
+     "unit": "OH",
+     "coef": 3.0
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.3
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.1
+    }
+   ],
+   "materials": [
+    {
+     "name": "Lem Kayu",
+     "unit": "kg",
+     "coef": 0.5
+    }
+   ],
+   "equipment": []
+  },
+  {
+   "code": "3.11.3.4",
+   "title": "Pembuatan dan Pemasangan 1 m’ Kusen Pintu dan Kusen Jendela, Kayu Kelas II atau III Ukuran 6 cm x 12 cm",
+   "unit": "m",
+   "labour": [
+    {
+     "name": "Pekerja",
+     "unit": "OH",
+     "coef": 0.2857
+    },
+    {
+     "name": "Tukang Kayu",
+     "unit": "OH",
+     "coef": 0.1429
+    },
+    {
+     "name": "Kepala Tukang",
+     "unit": "OH",
+     "coef": 0.0143
+    },
+    {
+     "name": "Mandor",
+     "unit": "OH",
+     "coef": 0.0048
+    }
+   ],
+   "materials": [
+    {
+     "name": "Paku 10 cm",
+     "unit": "kg",
+     "coef": 0.1276
+    },
+    {
+     "name": "Lem Kayu",
+     "unit": "kg",
+     "coef": 1.0
+    }
+   ],
+   "equipment": []
+  }
+ ]
+}
