@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Gold crescent moon">
-<!-- MyTukang Halloween family: 64 grid, live area 4-60, flat fills, one hue in opacity tiers (1 / .45). Craters are holes filled by the .45 tier. -->
-<path fill="#FACC15" fill-opacity=".45" d="M11,36A3,3 0 1 0 17,36A3,3 0 1 0 11,36Z M21.5,50A2.5,2.5 0 1 0 26.5,50A2.5,2.5 0 1 0 21.5,50Z M13,23A2,2 0 1 0 17,23A2,2 0 1 0 13,23Z"/>
-<path fill="#FACC15" fill-rule="evenodd" d="M26.24,6.64A26,26 0 1 0 57.36,37.76A22,22 0 0 1 26.24,6.64Z M11,36A3,3 0 1 0 17,36A3,3 0 1 0 11,36Z M21.5,50A2.5,2.5 0 1 0 26.5,50A2.5,2.5 0 1 0 21.5,50Z M13,23A2,2 0 1 0 17,23A2,2 0 1 0 13,23Z"/>
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gold crescent moon">
+  <!-- MyTukang original drawing in the OpenMoji visual language (72 grid, flat fill, 2-unit round outline).
+       Crescent opening to the upper left: outer circle r28 at (37,36) cut by r24 at (27.5,27.5). One gold, no shade, no craters. -->
+  <path fill="#FACC15" d="M10.21,44.15A28,28 0 1 0 42.13,8.47A24,24 0 1 1 10.21,44.15Z"/>
+  <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.21,44.15A28,28 0 1 0 42.13,8.47A24,24 0 1 1 10.21,44.15Z"/>
 </svg>
