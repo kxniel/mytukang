@@ -389,8 +389,9 @@ button.chip{cursor:pointer}
 .sum{border-top:1px solid var(--border)}
 .sum summary{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 0;cursor:pointer;list-style:none}
 .sum summary::-webkit-details-marker{display:none}
-.sum .k{font-size:15px;color:var(--text-2)}
-.sum .v{overflow-wrap:anywhere}
+.sum summary .body{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
+.sum .k{flex:none;font-size:15px;color:var(--text-2)}
+.sum .v{flex:1;min-width:0;overflow-wrap:anywhere}
 .sum[open] .chev{transform:rotate(90deg)}
 .sum .chev{flex:none;color:var(--text-2)}
 .sum .more{padding:0 0 12px}
