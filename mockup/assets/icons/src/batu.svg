@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill-rule="evenodd" role="img" aria-label="batu">
+<path fill="@body" d="M2,9H22V22H2Z M4,14H20V15.5H15.5V18.5H20V20H4V18.5H8.5V15.5H4Z M9,12H10.5V14H9Z"/>
+<polygon fill="@primary" points="12,3 22,7.5 22,11 2,11 2,7.5"/>
+<polygon fill="@glow" points="12,4.3 14.1,5.8 9.9,5.8"/>
+</svg>

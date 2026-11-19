@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill-rule="evenodd" role="img" aria-label="cat">
-<path fill="#C4B5FD" d="M2,3H20V11H2Z M5,5.5H17V7H5Z"/>
+<path fill="#EDE9FE" d="M2,3H20V11H2Z M5,5.5H17V7H5Z"/>
 <path fill="#F97316" d="M19,3H22V13.5H13.5V16H14.5V22H9.5V16H10.5V10.5H19Z"/>
-<polygon fill="#F59E0B" points="19.7,4.8 21.3,4.8 19.7,7.6"/>
+<polygon fill="#FEF08A" points="19.4,4.3 21.8,4.3 19.4,8.5"/>
 </svg>
