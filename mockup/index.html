@@ -236,7 +236,7 @@ body.hw-on .sheet{background:#0E0A1C}
 .hw{position:absolute;display:none;pointer-events:none;user-select:none;z-index:5}
 body.hw-on .hw{display:block}
 .hw.missing{display:none!important}
-body.hw-on .brandtxt{display:none}
+body.hw-on .brandtxt,body.hw-on img.brandtxt{display:none!important}
 .hw-pumpkin{width:72px;height:72px;object-fit:contain;animation:flicker 2.6s ease-in-out infinite}
 .hw-pumpkin.grin{animation:grin .9s ease-out 1}
 .hw-ghost{width:56px;height:56px;object-fit:contain}
@@ -479,7 +479,7 @@ body.hw-on .brandtxt{display:none}
   <article class="phone" data-user="rina">
     <div class="sb">9:41<span>5G · 100%</span></div>
     <div class="hd" style="justify-content:flex-end">
-      <img class="hw hw-moon" style="left:16px;top:4px" src="assets/halloween/moon-crescent-gold.svg" alt="" onerror="this.classList.add('missing')">
+      <img class="hw hw-moon" style="left:96px;top:4px" src="assets/halloween/moon-crescent-gold.svg" alt="" onerror="this.classList.add('missing')">
       <span class="demo" style="margin-right:auto;margin-left:0" data-hwhide>DEMO</span>
       <button class="langbtn js-lang" aria-label="Bahasa / Language"><svg class="i"><use href="#i-languages"/></svg><span class="js-lang-label">ID</span></button>
     </div>
@@ -488,7 +488,7 @@ body.hw-on .brandtxt{display:none}
         <img class="hw hw-pumpkin" style="position:relative;margin:0 auto 8px;width:80px;height:80px" src="assets/halloween/pumpkin-colored.svg" alt="" onerror="this.classList.add('missing')">
         <div class="js-nohw-ic" style="width:112px;height:112px;margin:0 auto 16px;border-radius:32px;display:grid;place-items:center;background:radial-gradient(circle,var(--tint) 0%,transparent 70%)"><img src="assets/mytukang-icon.svg" alt="MyTukang" width="80" height="80" style="border-radius:20px;box-shadow:0 12px 28px rgba(91,33,182,.35)"></div>
         <img class="logo-hw" src="assets/mytukang-logo-halloween.svg" alt="MyTukang Halloween" style="height:48px;margin:0 auto;display:none">
-        <p class="t2 brandtxt" style="color:var(--p)">MyTukang</p><h2 class="t1" style="margin-top:4px" data-en="Trusted tukang, fair price">Tukang terpercaya, harga wajar</h2>
+        <img class="brandtxt logo-l" src="assets/mytukang-logo-light.svg" alt="MyTukang" style="height:40px;margin:0 auto"><img class="brandtxt logo-d" src="assets/mytukang-logo-dark.svg" alt="MyTukang" style="height:40px;margin:0 auto"><h2 class="t1" style="margin-top:4px" data-en="Trusted tukang, fair price">Tukang terpercaya, harga wajar</h2>
       </div>
       <div class="list">
         <div class="field"><b>+62</b><span>812-3456-7890</span></div>
