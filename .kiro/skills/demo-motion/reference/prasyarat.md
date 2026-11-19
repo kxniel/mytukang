@@ -13,4 +13,4 @@ Notes:
 - WhisperX works best with a GPU/CUDA. On CPU it is slower; tell the user the expected cost.
 - Check with `node -v`, `python --version`, `ffmpeg -version`. Report what is missing instead of guessing.
 - Network access is needed for `npx skills add`, package installs, model downloads and Openverse.
-- Source: https://www.remotion.dev/docs, https://github.com/m-bain/whisperX (checked 19 Nov 2026)
+- Source: https://github.com/m-bain/whisperX (verified 19 Nov 2026: README CUDA toolkit step, `--hf_token` for diarization, CPU supported). Node.js, headless Chrome and FFmpeg requirements come from the project brief and were not re-verified (remotion.dev fetch blocked with HTTP 403 on 19 Nov 2026).
