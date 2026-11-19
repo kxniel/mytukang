@@ -35,7 +35,7 @@ Every screen opens with a large local photo. Layout follows reference 02 (Handym
 
 ### Bottom nav: floating pill, icons only
 
-The dark pill (#1A1033, #221544 in dark mode) floats 16 px from the sides and 22 px above the bottom, with a soft shadow. It has 4 tabs and no text labels: Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); in tukang mode Beranda, Permintaan, Pesanan (1), Chat (2). Each tab has an `aria-label` in the current language. Active tab: filled `dark/<name>.svg` inside a lighter #5B21B6 capsule. Inactive: `dark/<name>-outline.svg`. Contrast is measured with `lib/contrast.js`, not assumed:
+A frosted violet pill, 64 px tall with 6 px padding (rgba(26,16,51,0.60); rgba(34,21,68,0.60) in dark mode; rgba(26,16,51,0.65) in Halloween; backdrop blur 18 px, saturate 1.4, 1 px white hairline at 7%), floats 16 px from the sides and 22 px above the bottom, with a soft shadow. It has 4 tabs and no text labels: Beranda, Cari Tukang, Pesanan (badge 1), Chat (badge 2); in tukang mode Beranda, Permintaan, Pesanan (1), Chat (2). Each tab has an `aria-label` in the current language. Active tab: filled `dark/<name>.svg` at 22 px inside a fitted 56 × 44 px solid #5B21B6 capsule; the rest of the tab stays transparent. Inactive: `dark/<name>-outline.svg`. Contrast is measured with `lib/contrast.js`, not assumed:
 
 - Inactive outline #9CA3AF on #1A1033 = 7.09:1; on #221544 = 6.57:1.
 - Active primary #DDD6FE on #5B21B6 = 6.46:1. The active icon's body layer #7C3AED is only 1.57:1 on the capsule, so on the capsule the icon reads mainly by its primary layer (see the PR notes).
