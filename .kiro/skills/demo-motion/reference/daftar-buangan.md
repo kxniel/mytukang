@@ -1,5 +1,7 @@
 # Discarded list / Daftar buangan
 
+Note: the project brief says this list has 13 items but names only 12 distinct items. This file lists the 12 named items. No 13th item has been invented.
+
 These items are NOT in the core stack. Reasons as of 19 Nov 2026. Do not add them unless the stated condition applies.
 
 1. **Blender**: no built-in skill in any agent (the opposite claim is false). Only a conditional branch if real 3D modeling is needed, and then via a third-party package + Blender 5.2+.
@@ -15,4 +17,4 @@ These items are NOT in the core stack. Reasons as of 19 Nov 2026. Do not add the
 11. **Tweakpane**: tuning panel during development; does not appear in the final video.
 12. **motiondivision/motion**: recorded as a library, not a skill (the /motion skill lives in the separate motiondivision/ai-kit repo). Motion itself remains usable in the core stack as a library (see [stack-inti.md](stack-inti.md)).
 
-Source for all entries: the project brief for this skill, checked 19 Nov 2026.
+Source for all entries: the project brief for this skill (dated 19 Nov 2026). These reasons were not independently verified, except the last: motiondivision/motion was verified as an MIT animation library, and the separate motiondivision/ai-kit repo was verified to document a `/motion` command.
