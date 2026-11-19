@@ -198,6 +198,25 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
       const leak = other.filter((v) => !/[{}]/.test(v) && (word(v).test(main) || word(v).test(nav)));
       assert.deepEqual(leak, [], `${lang} ${h}`);
     }
+    // AHSP breakdown (spec ahsp-estimate) for mapped jobs: no leak, no raw key or slug.
+    const mapped = [["painting", "paint_interior", { type: "repair", condition: "faded", design: "warm", materials: { p05: "premium" } }],
+      ["masonry", "brick_wall", { type: "install", condition: "new_area", materials: { p03: "standard", p01: "standard", p02: "economy" } }],
+      ["carpentry", "door_install", { type: "install", condition: "new_area", design: "panel", materials: { door_set: "standard" } }],
+      ["ceiling", "ceiling_new", { type: "install", condition: "new_area", design: "flat", cornice: "yes", materials: { gypsum_board: "standard", p07: "standard" } }],
+      ["painting", "paint_wood_metal", { type: "repair", condition: "faded", design: "white", surface: "wood", materials: { p05: "economy" } }]];
+    for (const [trade, job, extra] of mapped) {
+      PO.clearDraft();
+      PO.answer({ package: job === "brick_wall" ? "renovation" : "finishing", reno: { structure: "no", addFloor: "no", large: "no", oneRoom: "yes" } }); PO.answer({ trade }); PO.answer({ job });
+      PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, pay: "borongan", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false, ...extra });
+      for (const h of ["#/post?step=review", "#/post?step=design"]) {
+        const { main } = page(h);
+        if (h.endsWith("review")) assert.ok(main.includes('class="card ahsp"'), `${lang} ${job} AHSP card`);
+        const word = (v) => new RegExp(`(^|[^\\p{L}])${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "u");
+        assert.deepEqual(other.filter((v) => !/[{}]/.test(v) && word(v).test(main)), [], `${lang} ${job} ${h}`);
+        assert.ok(!/ahsp\.|gp\.extra|[a-z]+_[a-z]+(?![^<]*>)/.test(main.replace(/<[^>]*>/g, " ")), `${lang} ${job} ${h}: raw key or slug`);
+      }
+    }
+    fullDraft();
   }
   I.setLang("id");
   delete store["mytukang:bookings"];

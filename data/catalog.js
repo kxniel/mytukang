@@ -21,6 +21,8 @@ export const WORK_TYPES = ["install", "repair", "replace", "demolish"];
 // materials: { price: <data/prices.js id>, per: <units per work unit> } or
 //            { item: <gp.mat.<item>> } when the item is not in the example price list.
 // design: null | paint | tile | ceiling | door.
+// extras (optional): extra answers on the design step that pick the AHSP item
+//   (EXTRAS below; spec .kiro/specs/ahsp-estimate/).
 // common: shown first; the rest sit under "See all".
 export const JOBS = [
   // Masonry (Batu)
@@ -63,7 +65,7 @@ export const JOBS = [
     types: ["repair"], basis: "wall", perDay: 10, design: null, defaults: { length: 3, width: 2, points: 1 },
     materials: [{ price: "p05", per: 0.04 }, { price: "p01", per: 0.1 }] },
   { id: "paint_wood_metal", trade: "painting", packages: ["finishing", "repair"], common: false, skills: ["painting"],
-    types: ["repair", "replace"], basis: "points", perDay: 3, design: "paint", defaults: { length: 1, width: 1, points: 2 },
+    types: ["repair", "replace"], basis: "points", perDay: 3, design: "paint", extras: ["surface"], defaults: { length: 1, width: 1, points: 2 },
     materials: [{ price: "p05", per: 0.2 }] },
   // Tiling (Keramik)
   { id: "broken_tiles", trade: "tiling", packages: ["repair"], common: true, skills: ["tiling", "basic_tiling", "flooring"],
@@ -80,10 +82,10 @@ export const JOBS = [
     materials: [{ price: "p01", per: 0.05 }] },
   // Ceiling (Plafon)
   { id: "ceiling_damaged", trade: "ceiling", packages: ["repair"], common: true, skills: ["ceilings", "gypsum"],
-    types: ["repair", "replace"], basis: "area", perDay: 10, design: "ceiling", defaults: { length: 3, width: 3, points: 1 },
+    types: ["repair", "replace"], basis: "area", perDay: 10, design: "ceiling", extras: ["cornice"], defaults: { length: 3, width: 3, points: 1 },
     materials: [{ item: "gypsum_board" }, { price: "p07", per: 0.15 }] },
   { id: "ceiling_new", trade: "ceiling", packages: ["renovation", "finishing"], common: true, skills: ["ceilings", "gypsum"],
-    types: ["install", "replace", "demolish"], basis: "area", perDay: 8, design: "ceiling", defaults: { length: 4, width: 3, points: 1 },
+    types: ["install", "replace", "demolish"], basis: "area", perDay: 8, design: "ceiling", extras: ["cornice"], defaults: { length: 4, width: 3, points: 1 },
     materials: [{ item: "gypsum_board" }, { price: "p07", per: 0.3 }] },
   { id: "ceiling_paint", trade: "ceiling", packages: ["finishing", "repair"], common: false, skills: ["ceilings", "painting"],
     types: ["install", "repair"], basis: "area", perDay: 30, design: "paint", defaults: { length: 4, width: 3, points: 1 },
@@ -135,6 +137,13 @@ export const DESIGNS = {
   tile: ["plain_40", "plain_60", "wood_look", "unknown"],
   ceiling: ["flat", "drop", "pvc", "unknown"],
   door: ["panel", "flush", "glass", "unknown"],
+};
+
+// Extra design-step answers (gp.extra.<key>.<value>).
+// cornice: a ceiling list along the walls (AHSP 3.5.2.6); surface: wood or metal.
+export const EXTRAS = {
+  cornice: ["yes", "no"],
+  surface: ["wood", "metal"],
 };
 
 export const ROOMS = ["living", "bedroom", "kitchen", "bathroom", "terrace", "yard", "other"];

@@ -6,7 +6,8 @@ import { tradeById } from "../data/trades.js";
 import { tukangCardAt } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { pumpkin, peekGhost, stage } from "../components/halloween.js";
-import { getPost, matchTukang, canBook, paySurvey, finishSurvey } from "../lib/posting.js";
+import { getPost, matchTukang, canBook, paySurvey, finishSurvey, postTotal } from "../lib/posting.js";
+import { ahspSummary } from "../components/ahsp-card.js";
 import { stateOf } from "../lib/availability.js";
 import { tradeIcon, sizeText, daysText, teamText, whenText } from "./post.js";
 import { backLink } from "./worker.js";
@@ -71,13 +72,14 @@ ${tradeIcon(tradeById(post.trade).file, 40)}
 <p class="tags">${statusTag(post)}</p>
 <dl class="rows">
 <div><dt>${t("gp.sum.size")}</dt><dd>${esc(sizeText(job, a.size))}</dd></div>
-<div><dt>${t("gp.sum.duration")}</dt><dd>${esc(daysText(e.days))} · ${esc(teamText(e.team))}</dd></div>
+<div><dt>${t("gp.sum.duration")}</dt><dd>${esc(daysText(post.ahsp ? post.ahsp.result.team.days : e.days))} · ${esc(teamText(e.team))}</dd></div>
 <div><dt>${t("gp.sum.schedule")}</dt><dd>${esc(whenText(a))}</dd></div>
 <div><dt>${t("gp.sum.wage")}</dt><dd>${t("gp.pay." + a.pay)}</dd></div>
-<div class="total"><dt>${t("gp.estTotal")} ${sim()}</dt><dd><strong class="price nowrap">${rupiah(e.totalMid)}</strong></dd></div>
+<div class="total"><dt>${t("gp.estTotal")} ${sim()}</dt><dd><strong class="price nowrap">${rupiah(postTotal(post))}</strong></dd></div>
 </dl>
-<p class="meta">${t("gp.review.demoNote")}</p>
+${post.ahsp ? "" : `<p class="meta">${t("gp.review.demoNote")}</p>`}
 </section>
+${post.ahsp ? ahspSummary(post.ahsp.result, { tier: post.ahsp.tier, pay: a.pay }) : ""}
 ${surveyBox(post)}
 <h2>${t("posted.matchTitle")}</h2>
 ${book ? "" : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("posted.bookAfterSurvey")}</p>`}
