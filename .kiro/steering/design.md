@@ -50,6 +50,10 @@
 ## Language and modes
 - The app is bilingual: Indonesian + English. The language control is ONE toggle button (shows "ID" or "EN" and switches on tap) — NOT two separate pills. It is on the login screen AND in the Akun drawer/Settings. The choice is saved on the device and applies to all screens. ALL UI text must exist in both languages — labels, buttons, error messages, status, placeholders, notifications. English mode = 100% English, with no Indonesian text leaking in. Untranslated text is a blocking bug.
 - The app MUST have light mode and dark mode. The toggle is in the Akun drawer/Settings and applies to all screens and all themes.
+## Variant usage rules (icon pack, `mockup/assets/icons/SYSTEM.md`)
+- Nav icons: the pill is always a dark surface, so the DARK set is used in all modes. Active tab = filled `dark/<name>.svg`, inactive tab = `dark/<name>-outline.svg`. In Halloween mode the ACTIVE icon uses the HALLOWEEN variant `halloween/<name>.svg`; inactive stays dark outline.
+- Category icons follow the surface theme: light phone → LIGHT set; dark phone → DARK set; Halloween mode → HALLOWEEN set.
+- All other UI glyphs use the inline sprite in the theme colour; they are not part of the 3-variant pack.
 ## Imagery and copy
 - Visual-first, minimal text: labels 2–3 words. No paragraphs on cards.
 - Use REAL photos for tukang avatars and job photos (free licence, e.g. Unsplash), downloaded and self-hosted — never hotlinked. Until a photo exists, use a gradient avatar with initials and a tinted placeholder tile with a Lucide icon.
