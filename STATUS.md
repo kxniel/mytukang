@@ -1,10 +1,58 @@
 # STATUS
 
-Last updated: 2026-11-18 (spec "guided-posting"; before it session "midnight-violet" 1,
-P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
+Last updated: 2026-11-19 (P3 "guided-posting" revised; before it "guided-posting" v1,
+session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
-### Guided posting (`.kiro/specs/guided-posting/`)
+### Guided posting, revised P3 (`.kiro/specs/guided-posting/`, branch `feat/guided-posting-revised`)
+- Spec revised Requirements-First (requirements.md, design.md, tasks.md); v1 stays
+  in `.kiro/specs/archive/guided-posting-v1/`. Only the tasks of the revised spec
+  were built.
+- Flow `#/post?step=...`: screen 0 Paket (Renovasi / Finishing / Perbaikan; "build
+  from scratch" opens a referral to the SBU partner directory, Phase 2) -> Renovasi
+  check (Three-Question Test + One Room, One Floor; one yes = referral) -> 6 trade
+  cards with the final icons and an example line -> job catalog (`data/catalog.js`,
+  24 jobs, common first, "See all" + search) -> work type -> photo (required for
+  repair / replace / demolish / don't know) -> room and floor -> size (diagram,
+  presets, "don't know — ask the tukang to measure") -> trade-specific condition ->
+  material tier per material (example brands + drawn tier picture) -> design (only
+  where it matters) -> Harian / Borongan (Borongan locked unless type, size and
+  condition are known) -> team 1/2/3 with "Saran sistem" -> date (tomorrow..+60 days)
+  and arrival window -> access and location -> meals and survey (Medium/Heavy only)
+  -> 12-line expandable summary (SIMULASI, demo estimate, not AHSP) -> publish.
+- Leaking roof -> Phase 2 Roofing, clogged drain -> Phase 2 Plumbing, power out ->
+  certified partner directory. They are redirect rows and search hits only; they
+  never become a draft job or a post (property-tested). Old v1 links redirect too.
+- Survey (Rp50.000 proposal, prepaid, deducted if the job goes ahead, still paid if
+  a load-bearing wall is found) is mandatory for Renovasi and for any "don't know"
+  on type, size, condition or the Renovasi check. Booking from that job is blocked
+  until the survey is done (simulated "Pay survey" then "Mark survey done").
+- Published jobs (`mytukang:jobPosts`) are listed in Pesanan with their status
+  (Menunggu survei / Survei dijadwalkan / Mencari tukang) and counted in the
+  Pesanan badge. Auto-save: one draft in `mytukang:postDraft`, saved on every tap.
+- Nav: floating frosted pill per mockup, 4 tabs with icon + label per role
+  (Beranda / Cari / Pesanan / Chat; tukang Beranda / Permintaan / Pesanan / Chat),
+  final icons copied to `assets/icons/`. Owner correction applied in the app, the
+  mockup and design.md: bar 64px, padding 6px, indicator 56x32, icons 24px. Akun
+  opens from the header avatar. New tab `#/requests` (matching open jobs, read-only).
+- Availability (JK-04, `lib/availability.js`): Tersedia / Bekerja automatic, Libur
+  manual only (switch on tukang Home). Libur hides the tukang from "Tersedia Hari
+  Ini" (new Home row) and from matching; Libur switched on during a job waits for
+  handover. Booking detail has "Start work" / "Handover done" (SIMULASI) to drive it.
+- `sw.js` cache `v10`. Tests: smoke 180/180; `node --test` 26/26.
+- Browser QA (headless Chromium via Playwright, real OTP login 123456, real file
+  upload): full posting Perbaikan > Cat > Cat dinding ruangan to the summary,
+  reload restores the step, publish, job listed in Pesanan with "Mencari tukang"
+  and badge 1; the 3 problems searched and redirected; nav measured against the
+  mockup in light, dark and Halloween (same computed height, padding, background,
+  blur, indicator size and colour, icon size and file, label size/weight/colour,
+  badge); availability walk-through (Tersedia -> Libur -> hidden from the row and
+  Requests notice; start work -> Bekerja; Libur during the job -> still Bekerja
+  with the pending note; handover -> Libur; switch off -> Tersedia); English and
+  320/390px on 10 routes: no Indonesian words, no horizontal scroll, no label wider
+  than its tab. Zero console errors or warnings in every run.
+
+### Guided posting v1 (superseded, `.kiro/specs/archive/guided-posting-v1/`)
 - Tap the Home search bar, the Cari tab or any "Cari tukang" button: Cari opens
   with 8 everyday problems as big icon choices (leaking roof, wall needs
   painting, clogged drain, broken door, cracked wall, broken tiles, damaged
@@ -96,6 +144,12 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Reviewer: review PR `feat/guided-posting-revised` on a real phone (390px), light,
+  dark and Halloween; approve or change the demo catalog and brand examples.
+- AHSP session: replace the demo productivity figures with Permen PUPR 8/2023 +
+  SE 47/SE/Dk/2026 coefficients, the real Borongan price and the scored work class.
+- Send a published job to tukang ("Saya bisa"), edit or cancel a published job,
+  chat unread counts for the Chat badge, Akun drawer, bat flight on tab switch.
 - Reviewer: visual QA on a real 390px phone against the brief (screenshots of
   this session are in the PR description list). Merge only after that.
 - Steps 3–4 (later sessions, Sonnet 5.5 against these tokens): worker-mode nav
@@ -115,6 +169,19 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- Revised posting: one draft at a time (`mytukang:postDraft`), posts in
+  `mytukang:jobPosts`; v1 drafts/posts are ignored. Class Ringan/Sedang/Berat is
+  the demo scale of the estimate until the AHSP session.
+- Needs approval: the job catalog (24 jobs), condition lists, design options and
+  example brands in `data/catalog.js` / i18n are proposals.
+- Needs approval: nav badge number is 12px, not the mockup's 11px, because
+  design.md and gate 5 set 12px as the minimum text size.
+- Needs approval: sticky action bars sit 102px above the bottom (16px clear of the
+  corrected 64px bar); the brief only gave bar/indicator/icon numbers.
+- Needs approval: a tukang who is Bekerja stays visible in matching; only Libur
+  hides (the rule says Libur takes effect after the job).
+- Tests: gate 4 now scans app code only (it failed on main because of the approved
+  mockup's own `build-preview.mjs`); gate 8 allows the final trade icon images.
 - Guided posting: one draft per problem in `mytukang:postDrafts`, posts in
   `mytukang:posts`; the photo is a 640px JPEG data URL in localStorage (IndexedDB
   later). The summary needs every line ticked; the Publish button is never
@@ -127,7 +194,8 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 - Design source of truth: `.kiro/steering/design.md` (Midnight Violet). Green
   is never a brand colour. No mascot. Atkinson Hyperlegible rejected.
 - Fonts and icons are self-hosted files in the repo. No CDN.
-- Nav order Beranda · Cari · Pesanan · Chat · Akun; no centre FAB.
+- Nav (revised P3, replaces the 5-item nav): 4 tabs per role, Beranda · Cari · Pesanan · Chat
+  (tukang: Beranda · Permintaan · Pesanan · Chat); Akun from the header avatar; no centre FAB.
 - Role switch lives in Akun with a confirmation sheet (was a one-tap switch on
   Home and Profile in P2; the brief wins).
 - Theme, display mode and language moved from the header to Settings. The
@@ -148,18 +216,22 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
   label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
-- Published jobs are only reachable right after publishing (`#/posted/<id>`);
-  they are not listed in Pesanan yet.
-- Guided-posting estimates use simple demo productivity figures, not AHSP; the
-  price list has no timber, door hardware or gypsum board, so those problems
-  show "some materials are not in the example price list".
+- The Chat badge never shows: there is no chat thread or unread count yet.
+- The mockup's bat flight on a tab switch is not ported to the app nav.
+- Material tiers show a drawn tier picture, not a product photo (no licensed
+  product photos in the repo). Timber, door sets, hardware and gypsum board are
+  not in the example price list and show "not in the example price list".
+- Borongan uses the same demo estimate as Harian until the AHSP session.
+- "Tersedia Hari Ini" and the Home tukang cards still use initials avatars, and
+  the Home trade grid still uses Lucide icons (posting trade cards use the final icons).
+- Total JavaScript is 286 KB (budget 300 KB).
+- Guided-posting estimates use simple demo productivity figures, not AHSP.
 - Home's search bar no longer takes typing (it opens Cari). Typed search is one
   tap away on Cari.
-- Pressing Back from the success screen opens a new empty draft of that problem
-  at the photo step, because the finished draft was deleted.
+- Pressing Back from the success screen opens a new empty draft at the package
+  step, because the finished draft was deleted.
 - The photo was tested with a generated JPEG; the real phone camera and gallery
   picker are not checked.
-- Worker mode still shows the customer nav. The worker nav is a later session.
 - Chat rows open no thread yet, because the chat thread is a later screen.
 - The booking date cannot be changed yet (no date/slot picker).
 - Brief 5.4 asks for "one HTML file per main screen", but the locked

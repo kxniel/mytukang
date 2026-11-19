@@ -1,11 +1,12 @@
 // Worker profile, customer view (hero screen). Primary action, sticky:
 // "Pesan tukang ini". Shows work area by city only, never a home address.
 import { byId } from "../data/tukang.js";
-import { avatar, ratingLine, priceBadge, verifiedTag } from "../components/tukang-card.js";
+import { avatar, ratingLine, priceBadge, verifiedTag, availTag } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { isBeginner, isVerified, statsFor, leaderboardRank } from "../lib/profile.js";
 import { mainTrade } from "../lib/search.js";
-import { getPost } from "../lib/posting.js";
+import { getPost, canBook } from "../lib/posting.js";
+import { stateOf } from "../lib/availability.js";
 import { esc, rupiah, formatDate, formatTime } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
@@ -47,7 +48,7 @@ ${avatar(x.name, "lg")}
 <p class="meta">${icon("map-pin", { size: 16 })} ${esc(tr("city", x.city))}</p>
 </div>
 </div>
-<p class="tags">${isVerified(x) ? verifiedTag() : ""}${isBeginner(x) ? `<span class="tag">${esc(tr("badge", x.badge))}</span>` : ""}</p>
+<p class="tags">${availTag(stateOf(x).state)}${isVerified(x) ? verifiedTag() : ""}${isBeginner(x) ? `<span class="tag">${esc(tr("badge", x.badge))}</span>` : ""}</p>
 <dl class="stats">
 <div><dt>${t("tp.rating")}</dt><dd>${ratingLine(s)}</dd></div>
 <div><dt>${t("worker.reviews")}</dt><dd>${esc(s.reviewCount)}</dd></div>
@@ -101,7 +102,10 @@ ${works.length ? `<ul class="works">${works.map((p) => `<li>
 <p class="note">${t("home.note")}</p>
 
 <div class="sticky-cta">
-<div class="cta-sum"><span class="meta">${t("worker.from")}</span><strong>${rupiah(x.dailyRate)}${t("card.perDay")}</strong></div>
-<a class="btn" href="#/book/${esc(x.id)}">${t("worker.book")}</a>
+${post && !canBook(post)
+  ? `<p class="meta with-ic">${icon("lock", { size: 16 })}${t("worker.surveyFirst")}</p>
+<a class="btn" href="#/posted/${esc(post.id)}">${t("worker.toSurvey")}</a>`
+  : `<div class="cta-sum"><span class="meta">${t("worker.from")}</span><strong>${rupiah(x.dailyRate)}${t("card.perDay")}</strong></div>
+<a class="btn" href="#/book/${esc(x.id)}">${t("worker.book")}</a>`}
 </div>`;
 };
