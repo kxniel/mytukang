@@ -16,6 +16,8 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
 });
 const FILES = walk(ROOT);
 const CODE = FILES.filter((f) => /\.(css|js|mjs|html)$/.test(f));
+// App code only: the approved mockup and its icon build scripts are not app code.
+const APP_CODE = CODE.filter((f) => !relative(ROOT, f).startsWith("mockup"));
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const CSS = read("css/app.css");
 
@@ -27,17 +29,25 @@ const ST = await import(at("lib/store.js"));
 const BK = await import(at("lib/booking.js"));
 const { contrast } = await import(at("lib/contrast.js"));
 const { SHARED, PALETTE, PALETTES, MODES } = await import(at("lib/tokens.js"));
-const { NAV_ITEMS } = await import(at("components/bottom-nav.js"));
+const { NAV } = await import(at("components/bottom-nav.js"));
+const PO = await import(at("lib/posting.js"));
 const { TUKANG } = await import(at("data/tukang.js"));
 const { default: id } = await import(at("lib/i18n/id.js"));
 const { default: en } = await import(at("lib/i18n/en.js"));
 
 const ROUTES = ["#/home", "#/search", "#/search?trade=tiling", "#/search?q=zzzz", "#/orders", "#/chat", "#/account",
   "#/settings", "#/worker/t03", "#/book/t03",
-  "#/post/leaking_roof?step=photo", "#/post/leaking_roof?step=measure", "#/post/wall_painting?step=measure", "#/post/leaking_roof?step=review"];
+  "#/requests", "#/redirect/leaking_roof", "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review"];
+// A complete draft (Perbaikan > Cat > damp wall) so every post route renders its own step.
+const fullDraft = () => {
+  PO.clearDraft();
+  PO.answer({ package: "repair" }); PO.answer({ trade: "painting" }); PO.answer({ job: "damp_wall" });
+  PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, condition: "peeling", materials: { p05: "standard", p01: "unknown" } });
+  PO.answer({ pay: "daily", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
+};
 const html = () => els.main.innerHTML;
 const page = (hash) => { location.hash = hash; R.render(); return { main: els.main.innerHTML, top: els.top.innerHTML, nav: els.nav.innerHTML }; };
-const login = () => { A.requestOtp("0812 0000 0000"); A.verifyOtp("123456"); };
+const login = () => { A.requestOtp("0812 0000 0000"); A.verifyOtp("123456"); fullDraft(); };
 R.start();
 
 // Retired palette, split so this file does not contain the literal values itself.
@@ -61,22 +71,48 @@ test("Gate 2: filled buttons use the primary token only", () => {
   for (const f of CODE.filter((f) => /\.(js|html)$/.test(f))) assert.ok(!/class="btn[^"]*"[^>]*style=/.test(readFileSync(f, "utf8")), relative(ROOT, f));
 });
 
-test("Gate 3: five-item bottom nav in the locked order, icon + label each", () => {
+test("Gate 3: four-tab floating nav per role, icon + label each, Akun from the header avatar", () => {
   login();
-  assert.deepEqual(NAV_ITEMS.map((i) => i.id), ["home", "search", "orders", "chat", "account"]);
-  assert.deepEqual(NAV_ITEMS.map((i) => id["nav." + i.id]), ["Beranda", "Cari", "Pesanan", "Chat", "Akun"]);
-  assert.deepEqual(NAV_ITEMS.map((i) => en["nav." + i.id]), ["Home", "Search", "Orders", "Chat", "Account"]);
-  assert.deepEqual(NAV_ITEMS.map((i) => i.icon), ["house", "search", "clipboard-list", "message-circle", "user"]);
-  const { nav } = page("#/home");
-  const items = nav.split("<a ").slice(1);
-  assert.equal(items.length, 5);
-  items.forEach((it) => assert.ok(it.includes("<svg") && /<span class="label">[^<]+<\/span>/.test(it)));
+  assert.deepEqual(NAV.homeowner.map((i) => i.id), ["home", "search", "orders", "chat"]);
+  assert.deepEqual(NAV.tukang.map((i) => i.id), ["home", "requests", "orders", "chat"]);
+  assert.deepEqual(NAV.homeowner.map((i) => id["nav." + i.id]), ["Beranda", "Cari", "Pesanan", "Chat"]);
+  assert.deepEqual(NAV.homeowner.map((i) => en["nav." + i.id]), ["Home", "Search", "Orders", "Chat"]);
+  assert.deepEqual(NAV.tukang.map((i) => id["nav." + i.id]), ["Beranda", "Permintaan", "Pesanan", "Chat"]);
+  assert.deepEqual(NAV.tukang.map((i) => en["nav." + i.id]), ["Home", "Requests", "Orders", "Chat"]);
+  T.setHalloween(false);
+  const { nav, top } = page("#/home");
+  const items = nav.split('<a class="tab"').slice(1);
+  assert.equal(items.length, 4);
+  items.forEach((it) => assert.ok(/<img class="ico" src="assets\/icons\/dark\/[a-z-]+\.svg"/.test(it) && /<span class="tl">[^<]+<\/span>/.test(it)));
   assert.equal((nav.match(/aria-current="page"/g) || []).length, 1);
-  for (const bad of ["Obrolan", "Peringkat", "Profil<"]) assert.ok(!nav.includes(bad), bad);
+  assert.ok(nav.includes("dark/beranda.svg") && nav.includes("dark/cari-tukang-outline.svg"), "filled active, outlined inactive");
+  assert.ok(!nav.includes("#/account") && top.includes('href="#/account"'), "Akun is the header avatar");
+  for (const f of ["beranda", "cari-tukang", "permintaan", "pesanan", "chat"]) {
+    for (const v of [`dark/${f}.svg`, `dark/${f}-outline.svg`, `halloween/${f}.svg`]) assert.ok(statSync(join(ROOT, "assets/icons", v)).size > 0, v);
+  }
+  // Mockup numbers with the owner correction (bar 64px, padding 6px, indicator 56x32, icons 24px).
+  assert.match(CSS, /--nav-h:64px/);
+  assert.match(CSS, /nav#nav\{[^}]*height:var\(--nav-h\)[^}]*padding:6px[^}]*background:rgba\(26,16,51,0\.60\)[^}]*backdrop-filter:blur\(18px\) saturate\(1\.4\)/);
+  assert.match(CSS, /:root\[data-theme="dark"\] nav#nav\{background:rgba\(34,21,68,0\.60\)/);
+  assert.match(CSS, /:root\[data-halloween="on"\] nav#nav\{background:rgba\(26,16,51,0\.65\)\}/);
+  assert.match(CSS, /nav#nav \.ti\{[^}]*width:56px;height:32px/);
+  assert.match(CSS, /nav#nav \.ico\{width:24px;height:24px;filter:drop-shadow\(0 1px 2px rgba\(0,0,0,0\.35\)\)/);
+  assert.match(CSS, /\.tab\[aria-current="page"\] \.ti\{background:#46335E\}/);
+  assert.match(CSS, /\[data-halloween="on"\] nav#nav \.tab\[aria-current="page"\] \.ti\{background:#54331A\}/);
+  assert.match(CSS, /nav#nav \.tl\{margin-top:4px;font:500 12px\/16px[^}]*color:#9CA3AF;white-space:nowrap\}/);
+  assert.match(CSS, /\.tab\[aria-current="page"\] \.tl\{font-weight:600;color:#E8DEF8\}/);
+  assert.match(CSS, /nav#nav \.dotn\{[^}]*height:16px[^}]*background:#FF3B30;color:#FFFFFF/);
+  for (const bad of ["Obrolan", "Peringkat", "Profil<", "Akun<"]) assert.ok(!nav.includes(bad), bad);
+  T.setHalloween(true);
+  const hw = page("#/home").nav;
+  assert.ok(hw.includes("halloween/beranda.svg") && hw.includes("dark/chat-outline.svg"), "Halloween active icon, dark outline inactive");
+  ST.setRole("tukang");
+  assert.ok(page("#/requests").nav.includes('href="#/requests" aria-label="Permintaan" aria-current="page"'));
+  ST.setRole("homeowner");
 });
 
 test("Gate 4: no thin or faded text", () => {
-  for (const f of CODE) {
+  for (const f of APP_CODE) {
     const s = readFileSync(f, "utf8");
     assert.ok(!/font-weight\s*:\s*(100|200|300|400|normal|lighter)\b/i.test(s), `${relative(ROOT, f)} thin weight`);
     assert.ok(!/font\s*:\s*(100|200|300|400|normal)\s/i.test(s), `${relative(ROOT, f)} thin font shorthand`);
@@ -157,7 +193,9 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
     const other = lang === "id" ? enOnly : idOnly;
     for (const h of [...ROUTES, "#/booking/" + bid]) {
       const { main, nav } = page(h);
-      const leak = other.filter((v) => !/[{}]/.test(v) && (main.includes(v) || nav.includes(v)));
+      // Whole words only: English "Standard" contains Indonesian "Standar" but is not a leak.
+      const word = (v) => new RegExp(`(^|[^\\p{L}])${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "u");
+      const leak = other.filter((v) => !/[{}]/.test(v) && (word(v).test(main) || word(v).test(nav)));
       assert.deepEqual(leak, [], `${lang} ${h}`);
     }
   }
@@ -170,7 +208,8 @@ test("Gate 8: initials avatars on tonal containers, no grey placeholders", () =>
   assert.match(CSS, /\.avatar\{[^}]*background:var\(--primary-tint\)/);
   for (const h of ROUTES) {
     const { main } = page(h);
-    assert.ok(!main.includes('class="photo"') && !/<img\b/.test(main), h);
+    // The only images allowed are the final trade icons (design.md category grid) and the user's own photo.
+    assert.ok(!main.includes('class="photo"') && !/<img\b(?![^>]*class="(cat-ic|thumb|photo-preview)")/.test(main), h);
   }
   assert.match(page("#/worker/t03").main, /<span class="avatar lg" aria-hidden="true">JS<\/span>/);
 });
@@ -233,9 +272,8 @@ test("Gate 12: SIMULASI label on every simulation screen", () => {
   assert.ok(book.includes('<span class="tag sim">SIMULASI</span>') && book.includes(id["escrow.notReal"]));
   assert.ok(page("#/worker/t03").main.includes('<span class="tag sim">SIMULASI</span>'));
   assert.ok(page("#/home").main.includes('<span class="tag sim">SIMULASI</span>'));
-  assert.ok(page("#/post/leaking_roof?step=review").main.includes('<span class="tag sim">SIMULASI</span>'), "summary estimate");
-  const mine = ST.get("postDrafts");
-  assert.ok(mine && mine.leaking_roof);
+  assert.ok(page("#/post?step=review").main.includes('<span class="tag sim">SIMULASI</span>'), "summary estimate");
+  assert.ok(ST.get("postDraft")?.job === "damp_wall");
 });
 
 test("Gate 13: at most one filled button per screen; exactly one where a button is the main action", () => {
@@ -248,9 +286,9 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   for (const h of [...ROUTES]) counts[h] = filled(page(h).main);
   console.log(JSON.stringify(counts));
   for (const [h, n] of Object.entries(counts)) assert.ok(n <= 1, `${h}: ${n}`);
-  for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz",
-    "#/post/leaking_roof?step=photo", "#/post/leaking_roof?step=measure", "#/post/leaking_roof?step=review"]) assert.equal(counts[h], 1, h);
-  assert.equal(counts["#/search"], 0, "Cari shows the problem choices and the search bar, no filled button");
+  for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/requests", "#/redirect/leaking_roof",
+    "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review"]) assert.equal(counts[h], 1, h);
+  assert.equal(counts["#/search"], 0, "Cari shows the post-a-job card and the search bar, no filled button");
   // Home and search results: the search bar is the primary action.
   for (const h of ["#/home", "#/search"]) assert.ok(page(h).main.includes('class="search"'), h);
   A.logout();

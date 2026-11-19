@@ -1,6 +1,6 @@
 // Booking confirmed (success screen): pumpkin face lights up + small ghost.
 import { byId } from "../data/tukang.js";
-import { getBooking } from "../lib/booking.js";
+import { getBooking, startWork, handover } from "../lib/booking.js";
 import { avatar } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { pumpkin, peekGhost } from "../components/halloween.js";
@@ -32,7 +32,7 @@ ${avatar(x.name)}
 <h3>${esc(x.name)}</h3>
 <p class="meta">${esc(tr("skill", b.skill))} · ${esc(when)}</p>
 </div>
-<span class="tag ok">${icon("circle-check", { size: 16 })}${t("status.active")}</span>
+<span class="tag ok">${icon("circle-check", { size: 16 })}${t("status." + b.status)}</span>
 </div>
 <dl class="rows">
 <div><dt>${t("book.total")}</dt><dd><strong class="price nowrap">${rupiah(b.total)}</strong></dd></div>
@@ -46,6 +46,22 @@ ${avatar(x.name)}
 <p class="sim-note">${t("escrow.notReal")}</p>
 </section>
 
+<section class="card work-state">
+<h2>${t("work.title")} ${sim()}</h2>
+<p><strong>${t("work.state." + b.status)}</strong></p>
+<p class="meta">${t("work.note")}</p>
+${b.status === "active" ? `<button type="button" class="btn tonal block" data-action="start-work">${icon("hammer", { size: 20 })}${t("work.start")}</button>` : ""}
+${b.status === "in_progress" ? `<button type="button" class="btn tonal block" data-action="handover">${icon("circle-check", { size: 20 })}${t("work.handover")}</button>` : ""}
+</section>
+
 <a class="btn block" href="#/orders">${t("booked.cta")}</a>
 <a class="btn block outline" href="#/home">${t("booked.home")}</a>`;
+};
+
+export const mount = (root, rerender, route = {}) => {
+  root.querySelectorAll("[data-action]").forEach((btn) => btn.addEventListener("click", () => {
+    if (btn.dataset.action === "start-work") startWork(route.id);
+    if (btn.dataset.action === "handover") handover(route.id);
+    rerender();
+  }));
 };

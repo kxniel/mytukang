@@ -18,12 +18,16 @@ top of Account. Theme (Violet, Navy, High contrast), light/dark, language
 and the Halloween theme are in Account → Settings. All names and numbers
 are fictional.
 
-Guided posting: tap the search bar on Home (or the Cari tab), pick an everyday
-problem (leaking roof, wall painting, clogged drain, broken door and more),
-add a photo, set the size with big buttons, tick each line of the summary and
-publish; the app then shows the matching tukang. The draft is saved on every
-tap, so closing the app loses nothing. Estimates are simulations from example
-prices (spec: `.kiro/specs/guided-posting/`).
+Guided posting: tap the search bar on Home or the Cari tab, then "Post a job".
+Choose a package (Renovation, Finishing, Repair), a trade, an everyday job, then
+answer one question per screen with big cards (photo, room, size, condition,
+materials, design, daily or lump-sum pay, team, schedule, access). The summary
+has 12 lines; published jobs appear in Orders with their status. Leaking roofs,
+clogged drains and power outages are redirected to Phase 2 or certified partners.
+Renovations and "don't know" answers need a survey before booking. Tukang have
+three states: Available and Working are automatic, Off is their own switch.
+Estimates are demo simulations from example prices, not AHSP
+(spec: `.kiro/specs/guided-posting/`).
 
 Design system: Midnight Violet (`.kiro/steering/design.md`). Fonts (Plus
 Jakarta Sans, Inter; SIL OFL, `fonts/`) and icons (Lucide, ISC,

@@ -13,6 +13,8 @@
 //   text: portfolio.title.<id> / portfolio.note.<id>.
 // references: confirmed offline references { name, phone, portfolioId, confirmed }.
 // jobs: completed platform jobs { date, rating } (used for the beginner rule).
+// seedStatus (optional): demo availability of OTHER tukang (lib/availability.js):
+//   "working" = a demo job is in progress; "off" = this tukang chose a day off.
 
 export const ROLE_LADDER = ["foreman", "head_builder", "builder", "semi_skilled", "helper"];
 
@@ -20,7 +22,7 @@ const H8 = { start: "08:00", end: "16:00" };
 
 export const TUKANG = [
   {
-    id: "t01", name: "Sugeng Raharjo", role: "foreman",
+    id: "t01", name: "Sugeng Raharjo", role: "foreman", seedStatus: "working",
     skills: ["full_renovation", "structure", "supervision"],
     dailyRate: 450000, overtimeRate: 70000, hours: H8,
     city: "bekasi", areas: ["bekasi", "east_jakarta"], rating: 4.9, reviewCount: 87,
@@ -114,7 +116,7 @@ export const TUKANG = [
     jobs: [],
   },
   {
-    id: "t09", name: "Bambang Susilo", role: "builder",
+    id: "t09", name: "Bambang Susilo", role: "builder", seedStatus: "off",
     skills: ["roofing", "roof_tiles", "light_steel_truss"],
     dailyRate: 330000, overtimeRate: 50000, hours: H8,
     city: "south_tangerang", areas: ["south_tangerang", "tangerang"], rating: 4.6, reviewCount: 33,
