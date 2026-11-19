@@ -100,7 +100,7 @@ Active tab = filled icon + tinted pill + bold label. Inactive tab = `*-outline.s
 
 ## Halloween characters (`../halloween/`)
 
-The six characters use the OpenMoji visual language. Two are OpenMoji files copied verbatim; the other four are original MyTukang drawings in the same style.
+The six characters use the OpenMoji visual language. Two are OpenMoji files copied verbatim. The cobweb is adapted from halloween.js (MIT). The other three (cat, bats, moon) are original MyTukang drawings in the same style.
 
 - 72 x 72 grid (`viewBox="0 0 72 72"`, the OpenMoji grid). The 24 x 24 grid applies only to the 13 standard icons and 5 outline variants, which are unchanged.
 - Flat fills. No gradient, glow, 3D, texture or shading.
@@ -108,13 +108,14 @@ The six characters use the OpenMoji visual language. Two are OpenMoji files copi
 - One hue per character, with no third colour. The only exception is the cat's red eyes, its signature feature.
 - No details beyond what the OpenMoji references carry: no teeth, ribs, tongue, arms, craters or shine.
 
-### Visibility rule for dark characters (cat, bats, cobweb)
+### Visibility rule for dark characters (cat, bats, cobweb threads)
 
 The OpenMoji black outline vanishes on the Halloween background `#0B0716`, and so does a near-black body (`#0B0B0F` is 1.01:1). Dark characters therefore use:
 
 - Fill: night violet `#33245A`, 1.45:1 on `#0B0716` and 12.19:1 on the light gallery card `#F5F0FF`. It still reads as black.
 - Outline: lavender `#C4B5FD`, 10.76:1 on `#0B0716` and 7.38:1 on the fill.
 - Only the outline colour changes. Its weight stays at 2 grid units, the OpenMoji weight.
+- The cobweb is threads only (no fill), so it uses just the lavender stroke at 2 units.
 
 Bright characters (moon) keep the black OpenMoji outline: `#000` on gold `#FACC15` is 13.71:1, and gold is 12.98:1 on `#0B0716`.
 
@@ -124,7 +125,7 @@ Bright characters (moon) keep the black OpenMoji outline: `#000` on gold `#FACC1
 | `ghost-colored.svg` | OpenMoji U+1F47B, verbatim | Ghost | Chat (peeking) + empty states, 56-64px |
 | `cat-redeye.svg` | MyTukang original | Front-facing sitting black cat with red eyes | Cari Tukang corner + Akun drawer, 60-64px |
 | `bat-filled.svg` | MyTukang original | Flock of three bats flying up to the right | Header of Beranda and Pesanan, 56px, flies on tab switch |
-| `cobweb-colored.svg` | MyTukang original | Spider web anchored top-left | Main-card corner on Beranda / Pesanan / Cari Tukang, 48-56px |
+| `cobweb-colored.svg` | Adapted from halloween.js `WEB_SVG` (MIT) | Corner spider web hanging from the top-left | Main-card corner on Beranda / Pesanan / Cari Tukang, 48-56px |
 | `moon-crescent-gold.svg` | MyTukang original | Gold crescent moon | Dark-mode header + Login, 48-56px |
 
 ### What each file is, and why
@@ -132,12 +133,14 @@ Bright characters (moon) keep the black OpenMoji outline: `#000` on gold `#FACC1
 - **Pumpkin and ghost (OpenMoji, verbatim).** These are byte-identical copies of `openmoji-reference/pumpkin-1F383.svg` and `openmoji-reference/ghost-1F47B.svg`; `cmp` reports no difference and the SHA-256 hashes match. Do not redraw, rescale or recolour them. They set the style for the other four. The earlier MyTukang drawings of both (64 grid, opacity tiers) were dropped.
 - **Cat.** Front-facing, so it reads at 48px; the old profile pose did not. It has pointed ears, a round head, a pear-shaped sitting body with one short line between the front legs, and a tail curling up on the right. The face is two red `#EF4444` eyes (7.2 x 8.2 units, 3.62:1 on the body) with violet slit pupils, plus a small "w" mouth. No nose and no whiskers, matching the face level of the pumpkin and ghost. The eye midpoint is (36, 25.06) = 50% / 34.8%, the position of the eye-pulse overlay in `mockup/index.html`. Style reference: `openmoji-reference/cat-1F408-200D-2B1B.svg`; that file is not copied (it is a walking profile cat).
 - **Bats.** One bat is drawn once and placed three times with `<use>`: large in front at the lower left (scale .95), medium (.7), and small at the top right (.52), climbing to the right across the header. Each bat has an arched leading edge, a pointed wingtip, three scallops on the trailing edge, two ears, a body and two lavender eyes. The eyes use the outline colour, so no third colour is added. The stroke width is 2 / scale, so every outline is 2 grid units after scaling. At 48px the small bat is about 15px wide. Its eyes are about 1px dots, so it reads as a bat by its silhouette. The file name and the 56px header placement are unchanged, so the header shows the flock automatically. Shape reference: `openmoji-reference/bat-1F987.svg`, not copied.
-- **Cobweb.** Follows `openmoji-reference/cobweb-1F578.svg`: straight spokes, two rings of threads that sag between the spokes, and one flat fill inside the outer ring, all with the 2-unit round outline. The reference is a centred full web. Here the web is a quarter web anchored in the top-left corner, because the placement is the top-left corner of the main card and a centred web would cover the card title. There are five spokes, at 0, 22.5, 45, 67.5 and 90 degrees from the corner, 54 units long. The old thin black web (1.6-unit lines) disappeared on the dark background and did not match the family weight.
+- **Cobweb (adapted from halloween.js `WEB_SVG`).** Source: `WEB_SVG` in `src/svg.ts` of halloween.js (https://github.com/rogulia/halloween.js, MIT, Copyright (c) 2026 Iurii Rogulia), kept verbatim as `../halloween/halloween-js-reference/web.svg` with its `NOTICE.md`. The source is a 60 x 60 corner web: 4 straight threads plus 3 curved rings, `stroke="currentColor"`, `stroke-width="1"`, opacity .4-.6, hanging from the top-right corner. Adaptation: (1) redrawn on the 72 grid to match the other five characters; (2) every stroke lavender `#C4B5FD`, 10.76:1 on `#0B0716`; (3) `stroke-width="2"`, the OpenMoji outline weight (the source 1 is too thin); (4) opacity 1 (the source .4-.6 is too faint; Halloween characters must be luminous); (5) hanging from the TOP-LEFT corner, because the placement is the top-left corner of the main card. No fill, no spider and no third ring were added. Why redrawn rather than only scaled x1.2 and mirrored: in the source the 4 straight threads are parallel diagonals that do not meet at the corner. Scaled and mirrored (pass 1 of the verification loop), they read as diagonal hatching, not a web, at 48px. In this version the 4 radii all start at the corner (0,0) at 18, 36, 54 and 72 degrees, 72 units long. The 3 rings sit at radius 22, 42 and 62, run from the top edge to the left edge, and sag 14% toward the corner between threads, like the source curves. This replaces the previous OpenMoji-style quarter web (5 spokes, 2 rings, violet fill). Placement is unchanged: `img.hw-web`, 48px, top-left of the main card on Beranda, Pesanan and Cari Tukang. Over the photo on the Pesanan order card the threads sit on a light image, so they read less strongly there than on the dark card.
 - **Moon.** Follows `openmoji-reference/moon-1F319.svg`: a chunky crescent opening to the upper left. It is an outer circle (r 28) cut by an inner circle (r 24, offset 12.75 units up and left), giving 16.75 units at the thickest point. The gold `#FACC15` identity is kept as one flat fill with the black 2-unit outline. The reference's second, darker shade is dropped (no shading), and so are the old craters (not in the reference).
 
 ### Licence and attribution
 
-`pumpkin-colored.svg` and `ghost-colored.svg` are from **OpenMoji** (https://openmoji.org), the open-source emoji project, licensed **CC-BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/). They are unmodified. Credit "OpenMoji, CC-BY-SA 4.0" wherever these two files are shipped. Share-alike applies to any change made to them. `cat-redeye.svg`, `bat-filled.svg`, `cobweb-colored.svg` and `moon-crescent-gold.svg` are original MyTukang drawings that match the OpenMoji style; no OpenMoji paths were copied into them. The six reference files and their notice stay in `../halloween/openmoji-reference/` (`NOTICE.md`).
+`cobweb-colored.svg` is adapted from **halloween.js** `WEB_SVG` (https://github.com/rogulia/halloween.js), **MIT License**, Copyright (c) 2026 Iurii Rogulia. The MIT notice and the unmodified source SVGs are in `../halloween/halloween-js-reference/` (`NOTICE.md`). The other four halloween.js SVGs there (`drop-spider.svg`, `eyes.svg`, `tombstone.svg`, `witch.svg`) are reference only and are not part of the six-character set.
+
+`pumpkin-colored.svg` and `ghost-colored.svg` are from **OpenMoji** (https://openmoji.org), the open-source emoji project, licensed **CC-BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/). They are unmodified. Credit "OpenMoji, CC-BY-SA 4.0" wherever these two files are shipped. Share-alike applies to any change made to them. `cat-redeye.svg`, `bat-filled.svg` and `moon-crescent-gold.svg` are original MyTukang drawings that match the OpenMoji style; no OpenMoji paths were copied into them. The six reference files and their notice stay in `../halloween/openmoji-reference/` (`NOTICE.md`).
 
 ## Logo
 
@@ -145,4 +148,4 @@ The four master files in `../` are unchanged: `mytukang-icon.svg` (violet `#5B21
 
 ## Usage and accessibility
 
-Use as `<img src="...">`. Next to a visible label use `alt=""`. Alone, give an `aria-label` or `alt` (the generated icons and the four MyTukang Halloween drawings carry `role="img"` and an `aria-label`; the two verbatim OpenMoji files do not, so give them `alt`). Do not recolour outside the token map; measure and record contrast before adding any hex. Red, green and amber are functional colours and never appear in standard icons. Halloween icons stay luminous; only the background gets darker.
+Use as `<img src="...">`. Next to a visible label use `alt=""`. Alone, give an `aria-label` or `alt` (the generated icons and the cat, bats, cobweb and moon carry `role="img"` and an `aria-label`; the two verbatim OpenMoji files do not, so give them `alt`). Do not recolour outside the token map; measure and record contrast before adding any hex. Red, green and amber are functional colours and never appear in standard icons. Halloween icons stay luminous; only the background gets darker.
