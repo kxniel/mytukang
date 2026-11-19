@@ -58,13 +58,13 @@
 - "SIMULASI": every simulation screen (OTP, escrow, KTP verification, payment) carries a visible "SIMULASI" label. Escrow is labelled "SIMULASI — bukan escrow bank sungguhan" (Indonesian UI string; English UI: "SIMULATION — not a real bank escrow"). OTP is labelled "SIMULASI — kode OTP demo: 123456" (Indonesian UI string; English UI: "SIMULATION — demo OTP code: 123456").
 ## Halloween (Costume Contest — FINAL plan, theme variant, no mascot)
 - Halloween is a THEME VARIANT, not tiny icons on the normal theme. When Halloween is ON: darker, murkier background (near-black #0B0716 with violet and pumpkin-orange fog gradients), dark surfaces, pumpkin-orange accent #F97316 used sparingly alongside violet (e.g. the active-nav indicator), and the 6 icons LARGE (40–80px) and clearly visible. Toggle in Profile / Akun drawer turns it off. NO mascot.
-- The 6 icons are professional assets ONLY, stored in `assets/halloween/` and referenced locally. NEVER hand-draw a replacement:
-  1. Pumpkin (orange jack-o-lantern) — `pumpkin-colored.png` — Illust Center, Colored (rdesign_17800).
-  2. Ghost (white, red tongue) — `ghost-colored.png` — Illust Center, Colored (rdesign_17811).
-  3. Black cat (sitting silhouette, glowing red eye) — `cat-redeye.svg` — SVG Repo "Sitting Cat" + red-eye group, copied verbatim.
-  4. Bat (dark, large, filled) — `bat-filled.png` — Illust Center, No Outline (rdesign_17801).
-  5. Cobweb (thin black web) — `cobweb-colored.png` — Illust Center, Colored (rdesign_17793).
-  6. Gold crescent moon — `moon-crescent-gold.svg` — SVG Repo "Moon Waxing Crescent" (370363) with fill #000000 changed to #FACC15.
+- The 6 icons are ONE drawn SVG family in the Bold Hierarchical system (icons v3 revision), stored in `assets/halloween/` and referenced locally. Family rules: 64 x 64 grid, live area 4–60, flat fills, one hue per character in opacity tiers (1 / .7 / .45), at most one accent colour for a feature, dark characters carry a lavender #C4B5FD rim so they stay luminous. Palette only: orange #F97316, lavender #C4B5FD, gold #FACC15, red #EF4444 (cat eye and ghost tongue), white #F9FAFB (ghost), near-black #0B0B0F (cat, bat, web). Do not mix in outside artwork; change a character only by editing its SVG within these rules:
+  1. Pumpkin (carved jack-o-lantern, triangle eyes, jagged mouth) — `pumpkin-colored.svg`.
+  2. Ghost (white, red tongue) — `ghost-colored.svg`.
+  3. Black cat (sitting silhouette, glowing red eye) — `cat-redeye.svg`. The eye sits at 70.5% / 16.9% of the box, where the mockup's eye-pulse overlay is placed.
+  4. Bat (dark, large, filled) — `bat-filled.svg`.
+  5. Cobweb (thin black web, anchored top-left) — `cobweb-colored.svg`.
+  6. Gold crescent moon (#FACC15) — `moon-crescent-gold.svg`.
 - Placement — one home per icon: Pumpkin: Beranda header + Login/splash, 64–80px. Ghost: Chat (peeking from behind the composer) + empty states, 48–64px. Black cat: Cari Tukang (corner next to the title) + Akun drawer, 48–64px, on a soft warm glow so the silhouette reads on dark. Bat: header of Beranda and Pesanan, 48–64px. Cobweb: top-left corner of the main card on Beranda / Pesanan / Cari Tukang, 40–56px. Gold crescent moon: dark-mode header + Login, 40–56px.
 - 8 animations, each tied to a function: (1) pumpkin candle flicker (Beranda, continuous, subtle); (2) pumpkin grin flash (booking/order or deposit confirmed); (3) ghost float (empty state); (4) ghost peek (new chat message arrives); (5) cat eye pulse (Cari Tukang searching/loading); (6) bat fly (bottom-nav tab switch); (7) moon halo pulse (dark mode on); (8) cobweb sway (card/screen load). Subtle and short; never block reading or buttons; all disabled under `prefers-reduced-motion: reduce` and when Halloween is off.
 - Rules: NEVER put a Halloween icon on (or overlapping) a button, a price, or a warning. Never change functional colours (red problem, green match) into Halloween colours.
