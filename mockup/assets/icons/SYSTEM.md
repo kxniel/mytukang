@@ -1,34 +1,76 @@
 # MyTukang icon system: Bold Hierarchical
 
-Direction A, "Ridge Cap". Each icon is one bold silhouette: a primary ridge cap (the steep upper pitch breaking into wide, shallow eaves of the Atap M logo) overlaps a lighter body, with at most one notch (a real hole). Depth comes from the value step between the two overlapping shapes, like SF Symbols hierarchical rendering. No mask cut, gradient, glass, blur or shadow.
+Direction A, "Ridge Cap". Each icon is one bold silhouette: a primary ridge cap (the steep upper pitch breaking into the wide, shallow eaves of the Atap M logo) overlaps a lighter body, with at most one notch (a real hole). Depth comes from the value step between the two overlapping shapes, like SF Symbols hierarchical rendering. One hue per icon. No two-hue cut, mask cut, gradient, glass, blur or shadow.
 
 ## Files
 
-| Path | Content |
-|---|---|
-| `*.svg` (13) | Standard set, light mode, active |
-| `*-outline.svg` (5) | Nav inactive state: beranda, cari-tukang, pesanan, chat, permintaan (2px stroke, round caps and joins) |
-| `dark/` | Dark-mode twins of all 13 plus the 5 outlines |
-| `halloween/` | 13 Halloween variants (same names and geometry) |
-| `phase1/` | Phase 1 direction A/B/C sketches (beranda, batu, posting), kept because `preview.html` references them |
-| `preview.html` | Review page: all sets at 24px and 48px, light and dark, pill nav, Phase 1 |
+| Path | Content | Count |
+|---|---|---|
+| `src/*.svg` | Role templates, the source of truth (13 standard + 5 outline) | 18 |
+| `icon-tokens.mjs` | Token map: 3 themes x light, dark, Halloween | 1 |
+| `build-icons.mjs` | Writes every variant from `src/` + tokens, measures contrast, refreshes the table below | 1 |
+| `build-preview.mjs` | Writes `preview.html` and `preview-mandiri.html` | 1 |
+| `*.svg`, `dark/`, `halloween/` | Violet: 13 + 5 light, 13 + 5 dark, 13 Halloween | 49 |
+| `navy/light/`, `navy/dark/`, `navy/halloween/` | Navy: 13 + 5, 13 + 5, 13 | 49 |
+| `contrast/light/`, `contrast/dark/`, `contrast/halloween/` | High Contrast: 13 + 5, 13 + 5, 13 | 49 |
+| `phase1/` | Phase 1 direction A/B/C sketches (beranda, batu, posting), unchanged | 18 |
+| `preview.html` | Review page with relative references (for the repo) | 1 |
+| `preview-mandiri.html` | The same page with every asset inlined as a data URI; opens alone | 1 |
 
-Icons: batu (masonry), kayu (carpentry), cat (painting), keramik (tiling), plafon (ceiling), serabutan (handyman), beranda, cari-tukang, posting, pesanan, akun, chat, permintaan.
+Generated icons: 147 (3 themes x 49). With the 18 templates and 18 Phase 1 sketches the folder holds 183 SVGs.
 
-## Tokens (only these)
+Icons: batu (masonry), kayu (carpentry), cat (painting), keramik (tiling), plafon (ceiling), serabutan (handyman), beranda, cari-tukang, posting, pesanan, akun, chat, permintaan. Outline variants: beranda, cari-tukang, pesanan, chat, permintaan.
 
-| State | Primary | Body | Measured contrast |
+## Build
+
+From the repo root, no network and no dependencies:
+
+```
+node mockup/assets/icons/build-icons.mjs     # all 147 SVGs + the contrast table in this file
+node mockup/assets/icons/build-preview.mjs   # preview.html + preview-mandiri.html
+```
+
+Edit geometry only in `src/` and colours only in `icon-tokens.mjs`, then rebuild. Never hand-edit a generated SVG.
+
+Template roles: `@primary` (ridge cap), `@body` (overlapped body), `@glow` (Halloween highlight, removed outside Halloween), `@inactive` (outline icons). `posting` uses `@sheet` (back sheet), `@tile` (front tile) and `@plus` (the plus sign), so the plus can stay white on a dark enough tile in every mode.
+
+## Theme tokens
+
+Primaries follow `lib/tokens.js` (`PALETTE`). Outline tones follow `SHARED.muted`: `#4B5563` light, `#9CA3AF` dark, the same in all three themes. In the app, pick the folder from the theme (`data-palette`) and mode (`data-theme`, Halloween switch):
+
+| Theme | Light | Dark | Halloween |
 |---|---|---|---|
-| Light, active | `#5B21B6` | `#8B5CF6` | 8.98:1 and 4.23:1 on #FFFFFF |
-| Dark, active | `#C4B5FD` | `#8B5CF6` | 10.77:1 on #0B0716 for #C4B5FD (10.97:1 on #060510) |
-| Light, inactive | `#4B5563` | `#9CA3AF` | |
-| Dark, inactive | `#9CA3AF` | `#4B5563` | |
-| Halloween, active | `#F97316` | `#C4B5FD` | 7.09:1 and 10.77:1 on #0B0716 |
-| Halloween glow | `#F59E0B` | small highlight on the primary only | 9.26:1 on #0B0716 |
+| Violet (default) | `./` | `dark/` | `halloween/` |
+| Navy `#1E3A5F` | `navy/light/` | `navy/dark/` | `navy/halloween/` |
+| High Contrast | `contrast/light/` | `contrast/dark/` | `contrast/halloween/` |
 
-Value step between primary and body, measured: light `#5B21B6` on `#8B5CF6` is 2.12:1, dark `#C4B5FD` on `#8B5CF6` is 2.29:1. The light step is faint at 24px. No new token was added to strengthen it. The Halloween glow on its orange primary is 1.31:1, so it reads as a texture at 48px and a faint tint at 24px. It is not a carrier of meaning.
+Halloween keeps the orange primary `#F97316` in every theme; only the body takes the theme's lightest tone (Violet `#EDE9FE`, Navy `#DBEAFE`, High Contrast `#F9FAFB`).
 
-`posting.svg` uses a white plus on the primary tile in light mode. In dark mode the plus is a hole in the `#C4B5FD` tile (white on `#C4B5FD` fails contrast), so the background shows through. Red, green and amber are functional colours and never appear in standard icons.
+### Measured contrast
+
+Measured with `lib/contrast.js` (WCAG 2.x) and rounded down, so no number overstates. Value step = primary on body. Backgrounds: light `#FFFFFF`; dark `#111827` (app) and `#060510` (mockup); Halloween `#0B0716`.
+
+<!-- contrast:start (generated by build-icons.mjs) -->
+| Theme | Mode | Primary / body | Value step | Primary on background | Body on background | Posting and glow |
+|---|---|---|---|---|---|---|
+| Violet | light | `#5B21B6` / `#A78BFA` | **3.30:1** | 8.98 on #FFFFFF | 2.72 on #FFFFFF | plus on tile 8.98; tile on sheet 3.30 |
+| Violet | dark | `#DDD6FE` / `#7C3AED` | **4.10:1** | 12.77 on #111827, 14.58 on #060510 | 3.11 on #111827, 3.55 on #060510 | plus on tile 7.10; tile on sheet 5.11 |
+| Violet | halloween | `#F97316` / `#EDE9FE` | **2.36:1** | 7.09 on #0B0716 | 16.74 on #0B0716 | plus on tile 5.17; tile on sheet 4.36; glow on primary 2.40; glow on tile 4.44 |
+| Navy | light | `#1E3A5F` / `#93C5FD` | **6.37:1** | 11.50 on #FFFFFF | 1.80 on #FFFFFF | plus on tile 11.50; tile on sheet 6.37 |
+| Navy | dark | `#BFDBFE` / `#2563EB` | **3.63:1** | 12.48 on #111827, 14.25 on #060510 | 3.43 on #111827, 3.91 on #060510 | plus on tile 5.16; tile on sheet 3.63 |
+| Navy | halloween | `#F97316` / `#DBEAFE` | **2.29:1** | 7.09 on #0B0716 | 16.29 on #0B0716 | plus on tile 5.17; tile on sheet 4.24; glow on primary 2.40; glow on tile 4.44 |
+| High Contrast | light | `#111827` / `#9CA3AF` | **6.98:1** | 17.73 on #FFFFFF | 2.53 on #FFFFFF | plus on tile 17.73; tile on sheet 6.98 |
+| High Contrast | dark | `#F9FAFB` / `#6B7280` | **4.62:1** | 16.97 on #111827, 19.37 on #060510 | 3.66 on #111827, 4.18 on #060510 | plus on tile 7.55; tile on sheet 7.23 |
+| High Contrast | halloween | `#F97316` / `#F9FAFB` | **2.68:1** | 7.09 on #0B0716 | 19.02 on #0B0716 | plus on tile 5.17; tile on sheet 4.95; glow on primary 2.40; glow on tile 4.44 |
+<!-- contrast:end -->
+
+### Notes on the numbers
+
+- Value step (light and dark): 3:1 or more in all three themes. Violet light went from 2.12:1 (`#5B21B6` / `#8B5CF6`) to 3.30:1 (`#5B21B6` / `#A78BFA`); Violet dark from 2.29:1 to 4.10:1 (`#DDD6FE` / `#7C3AED`).
+- Halloween step: 3:1 is not reachable with the primary fixed at `#F97316`. A white body caps the step at 2.80:1. The body moved from `#C4B5FD` (1.52:1) to `#EDE9FE`, so the best value with the palette intact is 2.36:1 (Violet); Navy 2.29:1, High Contrast 2.68:1. Deepening the primary to `#EA580C` would give exactly 3.00:1 against `#EDE9FE`; rejected, because the Halloween orange is fixed at `#F97316`. Trade-off: the Halloween body now reads close to white, and its lavender tint is faint.
+- Glow: `#FEF08A` on `#F97316` is 2.40:1, up from 1.31:1 (`#F59E0B`). The glow shapes are 1.5x larger so they read at 24px. A light glow cannot reach 3:1 on `#F97316` (white caps at 2.80:1), and a dark glow would break the luminous rule. On the posting tile `#C2410C` the glow is 4.44:1. The glow is decoration, never a carrier of meaning.
+- Posting plus: white in every mode, on a tile chosen for it: light uses the primary (8.98:1 Violet); dark uses `#6D28D9` / `#2563EB` / `#4B5563` (7.10, 5.16, 7.55:1); Halloween uses `#C2410C` (5.17:1). The dark-mode notch is gone.
+- Body on background is below 3:1 in some light sets (Navy 1.80:1, High Contrast 2.53:1). The silhouette is carried by the primary (8.98:1 or more), so the body is a depth layer, not the only edge.
 
 ## Grid, keylines, pixel grid
 
@@ -38,10 +80,35 @@ Value step between primary and body, measured: light `#5B21B6` on `#8B5CF6` is 2
 
 Category icons are designed at 48px, nav icons at 24px, then checked at the other size. At 24px: thicken, drop interior detail, enlarge counters. If one geometry cannot serve both sizes, add `<name>-24.svg`. No icon needed one in this release.
 
+Revision fixes: `plafon` is a panelled ceiling plate (20 x 8, the dominant shape) with a pendant lamp whose shade is the Ridge Cap; it no longer reads as a CCTV dome. `batu` is a running-bond brick wall with the Ridge Cap reduced to a thin coping; it no longer reads as a house.
+
 ## Nav toggle
 
-Active tab = filled icon + tinted pill + bold label. Inactive tab = `*-outline.svg` in the muted tone. The shape change is the state signal. `posting` and `akun` are not tabs and stay filled.
+Active tab = filled icon + tinted pill + bold label. Inactive tab = `*-outline.svg` in the muted tone. The shape change is the state signal. `posting` and `akun` are not tabs and stay filled. The 6 category icons are always filled.
+
+## Halloween characters (`../halloween/`)
+
+One drawn SVG family, replacing the earlier mix of Illust Center PNGs and SVG Repo files:
+
+- 64 x 64 grid, live area 4 to 60, flat fills only.
+- One hue per character in opacity tiers 1 / .7 / .45, at most one accent for a feature.
+- Dark characters (cat, bat, cobweb) carry a lavender `#C4B5FD` rim so they stay luminous on the night background.
+- Palette: orange `#F97316`, lavender `#C4B5FD`, gold `#FACC15`, red `#EF4444`, white `#F9FAFB`, near-black `#0B0B0F`.
+- Same visual weight at 48 to 80px; the cobweb is lighter by nature (line art).
+
+| File | Character | Placement |
+|---|---|---|
+| `pumpkin-colored.svg` | Carved pumpkin, gold triangle eyes, jagged mouth | Beranda header + Login/splash, 64-80px |
+| `ghost-colored.svg` | White ghost, red tongue | Chat (peeking) + empty states, 48-64px |
+| `cat-redeye.svg` | Sitting black cat, red eye (at 70.5% / 16.9%, under the eye-pulse overlay) | Cari Tukang corner + Akun drawer, 48-64px |
+| `bat-filled.svg` | Large dark bat, gold eyes | Header of Beranda and Pesanan, 48-64px, flies on tab switch |
+| `cobweb-colored.svg` | Thin black web, anchored top-left | Main-card corner on Beranda / Pesanan / Cari Tukang, 40-56px |
+| `moon-crescent-gold.svg` | Gold crescent, craters in the .45 tier | Dark-mode header + Login, 40-56px |
+
+## Logo
+
+The four master files in `../` are unchanged: `mytukang-icon.svg` (violet `#5B21B6` tile rx=56, white M stroke 28), `mytukang-logo-light.svg`, `mytukang-logo-dark.svg`, `mytukang-logo-halloween.svg` (bare M stroke 34 + Plus Jakarta Sans 700 wordmark as paths). Use: light lockup in light headers, dark lockup in dark and Halloween headers, Halloween lockup only on Login/splash, the tile icon wherever an app-icon mark appears.
 
 ## Usage and accessibility
 
-Use as `<img src="...">`. Next to a visible label use `alt=""`. Alone, give an `aria-label` or `alt` (the SVGs carry `role="img"` and an `aria-label`). Swap to `dark/` in dark mode. Do not recolour outside the token table; measure and record contrast before adding any hex.
+Use as `<img src="...">`. Next to a visible label use `alt=""`. Alone, give an `aria-label` or `alt` (the SVGs carry `role="img"` and an `aria-label`). Do not recolour outside the token map; measure and record contrast before adding any hex. Red, green and amber are functional colours and never appear in standard icons. Halloween icons stay luminous; only the background gets darker.
