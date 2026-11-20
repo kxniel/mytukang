@@ -488,3 +488,60 @@ h2 .ic{margin-right:8px;color:var(--primary)}
 .wc-mm summary::-webkit-details-marker{display:none}
 .wc-mm form,.wc-mm .photo-preview,.wc-mm .btn{margin-top:12px}
 .wc-mm .photo-preview[hidden]{display:none}
+/* ---- Find a tukang (spec find-tukang): mockup "2 · Cari Tukang" photo cards ---- */
+:root{--ok-bg:#DCFCE7;--ok-ink:#14532D;--warn-bg:#FEF3C7;--warn-ink:#78350F;--bad-bg:#FEE2E2;--bad-ink:#7F1D1D;--raise:0 8px 24px rgba(91,33,182,0.12)}
+:root[data-theme="dark"]{--ok-bg:#0F2E1C;--ok-ink:#86EFAC;--warn-bg:#3A2A06;--warn-ink:#FCD34D;--bad-bg:#3B1111;--bad-ink:#FCA5A5;--raise:0 8px 24px rgba(0,0,0,0.5)}
+.title-cat{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chips-scroll{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:4px 16px;scrollbar-width:none}
+.chips-scroll::-webkit-scrollbar{display:none}
+.chips-scroll .chip{flex:none;white-space:nowrap}
+.wk-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 12px}
+.wk-list{margin:0 0 12px}
+.wk{position:relative;min-width:0}
+.wk-ph{position:relative;overflow:hidden;display:grid;place-items:center;height:150px;border-radius:20px;background:var(--primary-tint)}
+.wk.big .wk-ph{height:216px}
+.tk-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wk-av{display:grid;place-items:center;width:64px;height:64px;margin-bottom:28px;border-radius:50%;background:var(--surface);color:var(--on-tint);font:700 22px/1 var(--font-head)}
+.wk.big .wk-av{margin-bottom:40px}
+.wk-flag{position:absolute;top:8px;left:8px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:var(--pill);background:#FFFFFF;color:#111827;font:700 13px/1 var(--font-body);box-shadow:0 2px 8px rgba(17,24,39,0.18);white-space:nowrap}
+.wk-flag .ic{color:#5B21B6}
+.wk.big .wk-flag{top:12px;left:auto;right:12px}
+.wk-info{position:relative;z-index:2;margin:-28px 6px 0;padding:12px;border-radius:16px;background:var(--surface);box-shadow:var(--raise)}
+.wk.big .wk-info{margin:-40px 12px 0;padding:16px}
+.wk-nm{display:flex;align-items:center;gap:4px;min-width:0;font-size:17px}
+.ell{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vf{flex:none;display:inline-flex;color:var(--primary)}
+.wk-info p{margin:2px 0}
+.wk-plate{display:flex;align-items:center;gap:4px}
+.wk-skills{font-size:15px;color:var(--text)}
+.wk-trust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:15px}
+.wk-trust .meta,.wk-rate{display:inline-flex;align-items:center;gap:4px}
+.wk-work{display:flex;align-items:center;gap:6px;margin:8px 0 4px}
+.wk-work .meta{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tk-sample,.wk-tile{flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover}
+.wk-tile{display:grid;place-items:center;background:var(--primary-tint);color:var(--on-tint)}
+.wk-info .price{margin-top:6px;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.wk:not(.big) .wk-info .price{font-size:15px}
+.per{margin-left:2px;font:500 15px var(--font-body);color:var(--text-2)}
+.wk-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.wk:not(.big) .wk-foot{flex-direction:column;align-items:stretch}
+.wk:not(.big) .wk-foot .band{align-self:flex-start}
+.band{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:var(--pill);font:700 12px/1 var(--font-body);white-space:nowrap}
+.band.g{background:var(--ok-bg);color:var(--ok-ink)}
+.band.y{background:var(--warn-bg);color:var(--warn-ink)}
+.band.r{background:var(--bad-bg);color:var(--bad-ink)}
+.band.p{background:var(--primary-tint);color:var(--on-tint)}
+.wk-pick{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;background:var(--primary-tint);color:var(--on-tint);font:700 15px var(--font-head);text-decoration:none}
+.wk-pick:active{box-shadow:0 0 0 2px var(--primary)}
+.wk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.hol-card h2{display:flex;align-items:center;gap:8px}
+.req-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px}
+.req-actions .btn{margin-top:0}
+.naf summary{list-style:none;cursor:pointer}
+.naf summary::-webkit-details-marker{display:none}
+.naf[open]{flex-basis:100%}
+/* 2-up cards are narrow: area, plate and skills wrap instead of being cut; the name keeps one line. */
+.wk:not(.big) .wk-info p.ell,.wk:not(.big) .wk-plate .ell{white-space:normal;overflow-wrap:anywhere}
+.wk:not(.big) .wk-plate{align-items:flex-start}
+.wk:not(.big) .wk-plate .ic{margin-top:3px}
+.wk:not(.big) .wk-work .meta{display:none}

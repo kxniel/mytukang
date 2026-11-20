@@ -33,7 +33,7 @@ const { AUTH } = await import(at("lib/config.js"));
 const { readFileSync } = await import("node:fs");
 const T = await import(at("lib/theme.js"));
 const { hasIcon } = await import(at("components/icons.js"));
-const { formatDate, rupiah: rupiahFmt } = await import(at("lib/format.js"));
+const { formatDate, formatDay, rupiah: rupiahFmt } = await import(at("lib/format.js"));
 
 let ok = true;
 const check = (name, cond) => { console.log(cond ? "OK  " : "FAIL", name); ok = ok && cond; };
@@ -124,7 +124,7 @@ check("OTP challenge cleared after login", !("mytukang:otp" in store));
 const A2 = await import(at("lib/auth.js") + "?reopen");
 check("reopened app is still logged in without OTP", A2.isLoggedIn() && A2.getAccount().phone === "+6281200000000");
 location.hash = "#/home"; R.render();
-check("reopened app shows Home with seeded tukang", els.main.innerHTML.includes(TUKANG[0].name) && els.nav.innerHTML.includes('aria-current="page"'));
+check("reopened app shows Home with seeded tukang (nearest first: Bandung cluster)", els.main.innerHTML.includes(TUKANG.find((x) => x.id === "t13").name) && els.nav.innerHTML.includes('aria-current="page"'));
 
 // One account, two roles
 location.hash = "#/profile"; R.render();
@@ -160,7 +160,7 @@ check("logout asks for confirmation naming the account",
 
 // Req 1 (homeowner): name, desa/kecamatan, job history, ratings given
 check("homeowner profile: name, desa and kecamatan",
-  prof.includes(`<h2>${DEMO_HOMEOWNER.name}</h2>`) && prof.includes("Desa Sukamaju, Kecamatan Cibitung"));
+  prof.includes(`<h2>${DEMO_HOMEOWNER.name}</h2>`) && prof.includes("Desa Margahayu Utara, Kecamatan Babakan Ciparay"));
 check("homeowner profile: job history with tukang names and sim label",
   prof.includes(`${id["hp.jobsTitle"]} ${SIM}`) && DEMO_HOMEOWNER.jobs.every((j) => prof.includes(byId(j.tukangId).name)));
 check("homeowner profile: ratings given (average ★ 4,7 of 6) with sim label",
@@ -181,7 +181,7 @@ check("every tukang has 2+ skills, all from the catalog", TUKANG.every((x) => x.
 check("tukang profile: work area, daily rate, hours, overtime rate",
   tp.includes("Jakarta Timur, Bekasi") && tp.includes("Rp300.000") && tp.includes("08.00–17.00") && tp.includes("Rp45.000") && tp.includes(id["card.perHour"]));
 check("tukang profile: rating and leaderboard rank (sim)",
-  tp.includes("<strong>4,8</strong>") && tp.includes(`${id["tp.rank"]} ${SIM}`) && tp.includes("#3 dari 11"));
+  tp.includes("<strong>4,8</strong>") && tp.includes(`${id["tp.rank"]} ${SIM}`) && tp.includes(`#5 dari ${TUKANG.filter((x) => x.rating != null).length}`));
 // Req 4
 check("role ladder has 5 steps, current one marked",
   ROLE_LADDER.length === 5 && ["Mandor", "Kepala Tukang", "Tukang", "Setengah tukang"].every((r) => tp.includes(r)) && tp.includes("Kenek")
@@ -194,7 +194,7 @@ check("BPJS Ketenagakerjaan BPU (JKK+JKM) status", tp.includes("BPJS Ketenagaker
 check("offline portfolio: past work photos and confirmed references",
   tp.includes(id["tp.offline"]) && tp.includes("3 foto") && tp.includes("2 foto") && !tp.includes('class="photo"') && tp.includes(id["portfolio.title.t03-2"])
   && tp.includes(`${id["tp.refsTitle"]} ${SIM}`) && tp.includes("0812 •••• 1301") && !tp.includes("0812-0000-1301") && tp.includes(id["tp.confirmed"]));
-check("demo profile picker is labelled sim and lists all 12", tp.includes(`${id["tp.pickerLabel"]} ${SIM}`) && count(tp, "<option ") === 12);
+check(`demo profile picker is labelled sim and lists all ${TUKANG.length}`, tp.includes(`${id["tp.pickerLabel"]} ${SIM}`) && count(tp, "<option ") === TUKANG.length);
 check("team lead is not a beginner", !tp.includes(beginnerTag(id)) && !tp.includes(id["tp.beginnerTitle"]));
 check("no raw-array markers on tukang profile", !/\['|\["|\[object|undefined|NaN/.test(tp));
 
@@ -244,9 +244,9 @@ check("reset brings the beginner label back (Profile data and card)", PR.isBegin
 ST.setRole("tukang"); PR.setProfileTukangId("t03"); location.hash = "#/profile"; R.render();
 click("lang"); tp = els.main.innerHTML;
 check("tukang profile in English", tp.includes("Experienced Verified") && tp.includes(en["tp.teamTitle"]) && tp.includes("08:00–17:00")
-  && tp.includes("#3 of 11") && tp.includes("<li>Tiling</li>") && !tp.includes(id["tp.teamTitle"]) && !tp.includes(id["tp.pickerNote"]));
+  && tp.includes(`#5 of ${TUKANG.filter((x) => x.rating != null).length}`) && tp.includes("<li>Tiling</li>") && !tp.includes(id["tp.teamTitle"]) && !tp.includes(id["tp.pickerNote"]));
 ST.setRole("homeowner"); R.render();
-check("homeowner profile in English", els.main.innerHTML.includes("Sukamaju village, Cibitung district") && els.main.innerHTML.includes(en["hp.jobsTitle"])
+check("homeowner profile in English", els.main.innerHTML.includes("Margahayu Utara village, Babakan Ciparay district") && els.main.innerHTML.includes(en["hp.jobsTitle"])
   && !els.main.innerHTML.includes(id["hp.jobsTitle"]));
 click("lang");
 
@@ -281,12 +281,12 @@ const cardSkillsCheck = (lang, dict) => {
   check(`card skills (${lang}) have no raw-array markers`, !/\['|\["|\[object|undefined/.test(html));
 };
 const { rankNearby } = await import(at("lib/search.js"));
-check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.home"]) && els.main.innerHTML.includes(id["role.foreman"]));
+check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.home"]) && els.main.innerHTML.includes(id["role.builder"]));
 cardSkillsCheck("id", id);
 click("lang");
 check("toggle -> en, saved", root.lang === "en" && store["mytukang:lang"] === '"en"' && els.nav.innerHTML.includes("Home")
-  && els.main.innerHTML.includes(en["home.ask"]) && els.main.innerHTML.includes("Foreman") && els.main.innerHTML.includes("Tiling"));
-check("home en shows English city", els.main.innerHTML.includes("Bekasi") && !els.main.innerHTML.includes(id["city.east_jakarta"]));
+  && els.main.innerHTML.includes(en["home.ask"]) && els.main.innerHTML.includes(en["role.builder"]) && els.main.innerHTML.includes(en["skill.painting"]));
+check("home en shows English city", els.main.innerHTML.includes(en["city.kota_bandung"]) && !els.main.innerHTML.includes(id["city.kota_bandung"]));
 cardSkillsCheck("en", en);
 for (const h of ["#/orders", "#/account", "#/settings", "#/search", "#/chat", "#/worker/t03", "#/book/t03"]) {
   location.hash = h; R.render();
@@ -305,8 +305,11 @@ A.requestOtp(PHONE); A.verifyOtp(AUTH.demoOtpCode);
 check("session expires after 12 months", A.isLoggedIn() && !A.isLoggedIn(Date.now() + 13 * 31 * 24 * 60 * MIN) && !("mytukang:session" in store));
 
 // Seed data
-check("12 tukang, 1 beginner, 1 team pair",
-  TUKANG.length === 12 && TUKANG.filter((t) => t.badge).length === 1 && TUKANG.filter((t) => t.team.length).length === 1
+check("12 first seeds kept + 6 or more Bandung seeds in 2 domiciles (one on mudik), 1 beginner, 1 team pair",
+  Array.from({ length: 12 }, (_, i) => "t" + String(i + 1).padStart(2, "0")).every((x) => TUKANG.some((t) => t.id === x))
+  && TUKANG.filter((t) => ["kota_bandung", "kab_bandung"].includes(t.city)).length >= 6
+  && new Set(TUKANG.filter((t) => ["kota_bandung", "kab_bandung"].includes(t.city)).map((t) => t.city)).size === 2
+  && TUKANG.filter((t) => t.mudikUntil).length === 1 && TUKANG.filter((t) => t.badge).length === 1 && TUKANG.filter((t) => t.team.length).length === 1
   && TUKANG.filter((t) => t.teamWith).length === 1);
 check(`stores ${S.STORES.length}, prices ${P.PRICES.length}, holidays ${H.HOLIDAYS.length}`,
   S.STORES.length === 3 && P.PRICES.every((p) => p.updatedAt && P.TIERS.every((t) => p[t]))
@@ -347,6 +350,8 @@ const ES = await import(at("lib/estimate.js"));
 const C = await import(at("data/catalog.js"));
 const AV = await import(at("lib/availability.js"));
 const BK = await import(at("lib/booking.js"));
+const IN = await import(at("lib/interest.js"));
+const MT = await import(at("lib/matching/index.js"));
 const { TRADES } = await import(at("data/trades.js"));
 const { existsSync } = await import("node:fs");
 const go = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
@@ -450,7 +455,17 @@ check("work class: Pesanan shows the class and its reasons (mapped job, AHSP)", 
 check("the published job is listed in Pesanan with its status", h.includes(`href="#/posted/${post.id}"`) && h.includes(id["jobStatus.open"]) && h.includes(id["gp.job.paint_interior"]));
 check("Pesanan badge counts the published job", els.nav.innerHTML.includes('class="dotn" aria-hidden="true">1<') && els.nav.innerHTML.includes(tf_(id["nav.badgeAria"], { label: id["nav.full.orders"], n: 1 })));
 h = go("#/posted/" + post.id + "?new=1");
-check("success screen: matching tukang (painters), linked to their profile", PO.matchTukang(C.jobById("paint_interior")).every((x) => h.includes(`#/worker/${x.id}?post=${post.id}`)) && h.includes("hw-pumpkin"));
+check("success screen: nobody said Saya bisa yet; SIMULASI replies button", h.includes(id["posted.noneTitle"]) && h.includes('data-action="sim-replies"') && h.includes("hw-pumpkin"));
+const replied = IN.simulateReplies(post);
+const cand = IN.candidatesFor(PO.getPost(post.id));
+h = go("#/posted/" + post.id);
+check("job page: interested tukang ranked, max 5, best choice first, Pilih books for the job",
+  replied >= 1 && cand.list.length >= 1 && cand.list.length <= 5 && cand.list.every((x) => h.includes(`href="#/book/${x.tukang.id}?post=${post.id}"`))
+  && h.includes(id["match.best"]) && count(h, 'class="wk') - count(h, 'class="wk-') === cand.list.length && h.includes(tf_(id["match.said"], { n: cand.passed })));
+check("job page cards: photo or initials, plate label, Bayesian rating, jobs done, sample work, range + light, no home address",
+  h.includes(tf_(id["match.plate"], { plate: "D", city: id["city.kota_bandung"] })) && h.includes('class="tk-photo"') && h.includes('class="wk-work"') && h.includes('class="band ')
+  && !h.includes(DEMO_HOMEOWNER.village) && !/Jl\.|Jalan /.test(h));
+check("Saya bisa is once per job (simulating again adds nobody)", IN.simulateReplies(post) === 0);
 check("job page shows the AHSP summary (codes, total) from the stored snapshot", post.ahsp && h.includes('class="card ahsp"') && h.includes("3.8.11.1")
   && h.includes(rupiahFmt(PO.postTotal(post))) && !h.includes(id["gp.review.demoNote"]));
 check("Pesanan card cites the AHSP items and shows the AHSP total", go("#/orders").includes("3.8.11.1") && els.main.innerHTML.includes(rupiahFmt(PO.postTotal(post))));
@@ -515,13 +530,14 @@ check("booking is blocked until the survey is done", !PO.canBook(reno) && go(`#/
 PO.paySurvey(reno.id);
 check("paying the survey -> 'Survei dijadwalkan', still blocked", PO.getPost(reno.id).status === "survey_scheduled" && !PO.canBook(PO.getPost(reno.id)) && go("#/orders").includes(id["jobStatus.survey_scheduled"]));
 PO.finishSurvey(reno.id);
-check("survey done -> open, booking allowed", PO.getPost(reno.id).status === "open" && PO.canBook(PO.getPost(reno.id)) && go(`#/worker/t03?post=${reno.id}`).includes('href="#/book/t03"'));
+check("survey done -> open, booking allowed", PO.getPost(reno.id).status === "open" && PO.canBook(PO.getPost(reno.id)) && go(`#/worker/t03?post=${reno.id}`).includes(`href="#/book/t03?post=${reno.id}"`));
 
 // C: three availability states (JK-04)
 const jk = TUKANG.find((x) => x.id === "t03");
 check("seed states: one Working, one Off, the rest Available", AV.stateOf(TUKANG.find((x) => x.id === "t01")).state === "working" && AV.stateOf(TUKANG.find((x) => x.id === "t09")).state === "off" && AV.stateOf(jk).state === "available");
 h = go("#/home");
-check("'Tersedia Hari Ini' shows only Available tukang (max 8)", h.includes(id["avail.todayTitle"]) && count(h, 'class="story-ring"') <= 8 && !h.includes('href="#/worker/t09"><span class="story-ring"') && !h.includes('href="#/worker/t01"><span class="story-ring"') && h.includes('href="#/worker/t03"><span class="story-ring"'));
+check("'Tersedia Hari Ini' shows only Available tukang (max 8)", h.includes(id["avail.todayTitle"]) && count(h, 'class="story-ring"') <= 8 && !h.includes('href="#/worker/t09"><span class="story-ring"') && !h.includes('href="#/worker/t01"><span class="story-ring"') && !h.includes('href="#/worker/t19"><span class="story-ring"')
+  && h.includes(`href="#/worker/${AV.availableNow(rankNearby(TUKANG, DEMO_HOMEOWNER.city))[0].id}"><span class="story-ring"`));
 ST.setRole("tukang");
 h = go("#/home");
 check("tukang Home: status Tersedia and the manual Libur switch", h.includes(id["avail.myTitle"]) && h.includes(id["avail.available"]) && h.includes('data-off="t03"'));
@@ -545,6 +561,49 @@ check("the system never sets Libur: only setOff writes it", !/setOff\(/.test(rea
 check("tukang nav: Beranda / Permintaan / Pesanan / Chat", (go("#/requests"), (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Beranda,Permintaan,Pesanan,Chat"));
 ST.setRole("homeowner");
 
+// Find a tukang (spec .kiro/specs/find-tukang/)
+{
+  const day = BK.addDays(BK.isoDay(Date.now()), 7);
+  let hs = go(`#/search?trade=painting&date=${day}`);
+  const r = MT.rankFor(TUKANG, MT.searchJob("painting", day), IN.matchCtx());
+  check("Cari: at most 5 ranked cards, best choice first, exploration at 3 when 3+ pass",
+    r.list.length <= 5 && count(hs, "<article class=\"wk") === r.list.length && hs.includes(`data-tukang="${r.list[0].tukang.id}" data-position="1"`)
+    && (r.passed < 3 || hs.includes('data-position="3" data-explore')) && hs.includes(id["match.best"]) && hs.includes(tf_(id["match.count"], { n: r.passed })));
+  check("Cari: no tukang from outside the radius (Bekasi painters t07, t12)", !hs.includes('data-tukang="t07"') && !hs.includes('data-tukang="t12"'));
+  check("Cari: Pilih books for the chosen date", hs.includes(`href="#/book/${r.list[0].tukang.id}?date=${day}"`));
+  click("lang"); hs = go(`#/search?trade=painting&date=${day}`);
+  check("Cari cards in English", hs.includes(en["match.best"]) && !hs.includes(id["match.best"]) && !hs.includes(id["match.pick"] + "<") && hs.includes(tf_(en["match.plate"], { plate: "D", city: en["city.kota_bandung"] })) && !hs.includes(id["card.perDay"]));
+  click("lang");
+  // Holiday and emergency rates, before booking, only on the holiday
+  hs = go("#/book/t13?date=2026-12-25");
+  check("holiday date: +25% and +50% shown separately before booking, tukang may decline",
+    hs.includes(tf_(id["match.hol.holiday"], { pct: 25 })) && hs.includes(tf_(id["match.hol.emergency"], { pct: 50 })) && hs.includes(rupiahFmt(287500)) && hs.includes(rupiahFmt(345000)) && hs.includes(id["match.hol.decline"]) && hs.includes('data-action="confirm-booking"'));
+  check("normal date: no holiday rates", !go("#/book/t13?date=2026-12-24").includes(id["match.hol.title"]));
+  // Calendar lock: a booking on that date removes the tukang from matching and blocks a second booking
+  const b = BK.saveBooking(BK.makeBooking(byId("t13"), { date: day, now: Date.now() }));
+  check("calendar lock: a booked tukang never appears for that date", !MT.rankFor(TUKANG, MT.searchJob("painting", day), IN.matchCtx()).list.some((x) => x.tukang.id === "t13") && !go(`#/search?trade=painting&date=${day}`).includes('data-tukang="t13"'));
+  check("calendar lock: a second booking on that date is refused", !go(`#/book/t13?date=${day}`).includes('data-action="confirm-booking"') && els.main.innerHTML.includes(tf_(id["book.notFree"], { name: "Budi", day: formatDay(day) })));
+  BK.saveBooking({ ...b, status: "done" });
+  // Saya bisa: 10 per day, the 11th refused, nothing stored
+  const before = IN.getInterest().length;
+  const okCount = Array.from({ length: 10 }, (_, i) => IN.sayYes("limit-" + i, "t14").ok).filter(Boolean).length;
+  const eleventh = IN.sayYes("limit-10", "t14");
+  check("Saya bisa: 10 per day per tukang, the 11th is refused", okCount === 10 && !eleventh.ok && eleventh.reason === "limit" && IN.getInterest().length === before + 10 && id["req.refused.limit"].includes("{max}"));
+  // Tukang feed: Budi sees the published painting job and has already said Saya bisa
+  ST.setRole("tukang"); PR.setProfileTukangId("t13");
+  hs = go("#/requests");
+  check("Permintaan: jobs I pass the filter for, Saya bisa sent, Tidak cocok with reasons", hs.includes(`data-post="${post.id}"`) && hs.includes(id["req.sent"]) && hs.includes(`data-naf="${post.id}"`) && hs.includes(id["req.nafReason.schedule"]));
+  PR.setProfileTukangId("t15");
+  check("Permintaan: a mason never sees the painting job", !go("#/requests").includes(`data-post="${post.id}"`));
+  // Tidak cocok: excluded for that job, P(accept) unchanged
+  const pa = MT.pAccept(byId("t16").track, null);
+  IN.notAFit(post.id, "t16", "price");
+  check("Tidak cocok: stored, excluded from that job, P(accept) unchanged", IN.getNotAFit().some((f) => f.tukangId === "t16" && f.reason === "price") && !IN.candidatesFor(PO.getPost(post.id)).list.some((x) => x.tukang.id === "t16") && MT.pAccept(byId("t16").track, null) === pa
+    && (PR.setProfileTukangId("t16"), !go("#/requests").includes(`data-post="${post.id}"`)));
+  check("Tidak cocok needs a reason", IN.notAFit(post.id, "t13", "") === false);
+  PR.setProfileTukangId("t03"); ST.setRole("homeowner");
+}
+
 // English: no Indonesian leaking on the new screens
 click("lang");
 for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/posted/" + demoPost.id, "#/redirect/leaking_roof", "#/home"]) {
@@ -552,7 +611,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
   check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
 }
 click("lang");
-check("guided-posting, AHSP and work-class files are cached offline (v12)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v12"') && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v13)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v13"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 process.exit(ok ? 0 : 1);

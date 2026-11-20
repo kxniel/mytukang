@@ -1,9 +1,43 @@
 # STATUS
 
-Last updated: 2026-11-19 (P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-20 (P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Find a tukang, P6 (`.kiro/specs/find-tukang/`, branch `feat/find-tukang`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
+  There is no `AGENTS.md` in the repo; steering + STATUS were the sources.
+- Pure module `lib/matching/` (filter, inputs, score, rank, calendar, geo, risk, holiday, interest, job).
+  Hard filter in order: skill -> service radius (kecamatan centre, `data/places.js`) -> availability on
+  every job day (Libur hides entirely; mudik = Libur up to and including the return date; Bekerja =
+  unavailable) -> competence for risky work (height / structure / electrical) -> calendar lock
+  (active bookings + seed calendar) -> "Tidak cocok" for that job.
+- Score (E-11, exact weights) with every input computed from raw seed facts: P(accept) / P(complete)
+  per work class and Response smoothed to the 0.5 prior; Bayesian rating (stars + 3.5x5)/(reviews+5);
+  Proximity from ETA; FairPrice from the P4 traffic light vs the P4 median; idle +0.10 / busy -0.05;
+  clamped to 0..1. Max 5; position 1 "Pilihan terbaik"; position 3 = exploration slot (newer tukang,
+  else the fewest jobs) whenever 3+ pass.
+- Cards (`components/match-card.js`) per mockup "2 · Cari Tukang": big photo card first, then 2-up
+  cards; per-trade photo (self-hosted copies of the mockup photos in `assets/photos/`, tukang-4 shrunk
+  to 800 px / 63 KB; trades without a photo show initials), name, kecamatan + km, plate label
+  "Plat D · Kota Bandung", skills, Bayesian rating, jobs done, sample work, day-rate range + traffic pill,
+  tonal "Pilih". Kecamatan level only, never a home address.
+- Screens: Cari (`#/search`: trade + 7 date chips, max 5 for direct booking), job page (interested
+  tukang who still pass, ranked; SIMULASI "Simulasikan jawaban tukang"), Permintaan (only jobs I pass;
+  "Saya bisa" once per job, 10 per day, the 11th refused with a message; "Tidak cocok" with a reason
+  hides the job and never touches P(accept)), booking (`#/book/<id>?post=|date=` uses the job date and
+  days, refuses a booked day, shows holiday +25% and emergency +50% (provisional) separately, only for
+  the holiday day, "may decline without penalty"). Worker profile shows the plate label.
+- Seeds: 12 kept; 10 new Bandung tukang t13-t22 (Kota Bandung + Kab. Bandung, plate D), raw facts only;
+  t19 on mudik until 2026-11-24; t17 has seeded booked days (20-22 and 26-27 Nov); t18 is brand new.
+  Demo homeowner moved to Margahayu Utara, Babakan Ciparay, Kota Bandung (product.md first cluster).
+- `sw.js` cache `v13`. Tests: `node --test` 56/56 (new `tests/find-tukang.test.mjs`: 4 properties x 200
+  seeded iterations, also run with seeds 1, 7, 42, 99, 2026, and mutation-checked; units: Bayesian,
+  holiday rule, mudik, filter order); smoke 215/215; `node --check` clean on 88 files. Headless Chromium
+  at 390px (real OTP login): Cari and a published job's candidate list in id + en, light + dark, the
+  holiday booking, the tukang feed and "Tidak cocok": zero console messages, no horizontal scroll, no
+  text under 12px or weight 500, no card borders, every photo loaded.
+
 ### Automatic work class, P5 (`.kiro/specs/work-class/`, branch `feat/work-class`)
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
 - Pure classifier in `lib/work-class/` (`classify.js`, `inputs.js`, `lock.js`, `index.js`). Class =
@@ -215,6 +249,13 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Reviewer: review PR `feat/find-tukang` on a 390px phone; approve or change the matching proposals in
+  `MATCHING` (lib/config.js): prior weight 5, default radius 10 km, ETA 1.4 x road / 20 km/h / 60 min,
+  load window +-7 days (busy = 4+ days), exploration < 10 jobs, FairPrice yellow/premium 0.5, risky jobs.
+- Seed calendar (t17) and mudik (t19) dates are fixed in Nov 2026; move them before a later demo.
+- "Saya bisa" on the job page needs the tukang side or the SIMULASI button; no push/notification yet.
+- Leaderboard is still one national list (profile rank); per-domicile leaderboard is a later session.
+- Collusion cap (3 jobs per owner-tukang pair / 90 days) is not applied to the rating yet.
 - Reviewer: review PR `feat/work-class`. Decide the calibration below (team size vs the 3 x 4 m room)
   and the proposals in `WORK_CLASS` (walk +10%, heavy-condition list).
 - Steering: tech.md "Work class (automatic)" still describes the 0-100 score; P5 implements the brief's
@@ -252,6 +293,15 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- P6: Bekerja on the requested date = unavailable (replaces the earlier "needs approval: Bekerja stays
+  visible"). Mudik = the tukang's own dated Libur, bookable from the day after the return date.
+- P6: availability, competence and the calendar lock are checked on every day of a multi-day job.
+- P6 needs approval: "Tidak cocok" is the tukang's answer in Permintaan (P(accept) is the tukang's
+  acceptance); the homeowner has no "Tidak cocok" on the cards.
+- P6 needs approval: the day-rate range is `dailyRate`..`rateMax` (seed); the traffic light uses its
+  midpoint against the P4 median. Holiday/emergency amounts use `dailyRate` and are not added to the total.
+- P6 needs approval: job location = the homeowner's home kecamatan (no address picker yet); "other
+  location" uses the same point.
 - Needs decision (work class calibration): the 3 x 4 m room repaint (42 m2, 4.48 OH) is Sedang only
   with a team of 3 (1.49 days). With the suggested team of 2 it is 2.24 days = Berat; with a faded or
   peeling wall (3.8.2 washing, +6.6 OH) it is Berat for any team. The unit pin uses a team of 3.
@@ -325,6 +375,11 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
+- P6: adding the Bandung seeds moved the P4 wage medians for painting (230k), tiling and carpentry
+  estimates (brick wall stays 300k). Total JavaScript is now about 418 KB raw (budget 300 KB).
+- P6: many seeds have no booked days, so the idle boost puts the best ones at the 1.0 cap; ties are
+  broken by completed jobs, then id.
+- P6: the 2-up cards hide the "n work photos" text (thumbnails stay; the count is in the aria-label).
 - The Chat badge never shows: there is no chat thread or unread count yet.
 - The mockup's bat flight on a tab switch is not ported to the app nav.
 - Material tiers show a drawn tier picture, not a product photo (no licensed
