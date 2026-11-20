@@ -1,6 +1,7 @@
 // Pesanan: the homeowner's published jobs (with their status) and the bookings.
 // Empty: the Halloween stage (all six details) + one action.
-// (Tabs Aktif/Selesai/Dibatalkan and order detail come in a later session.)
+// Orders (spec booking-chat) show their escrow state, approvals and the Scope
+// of Work (expandable). (Tabs Aktif/Selesai/Dibatalkan come in a later session.)
 import { byId } from "../data/tukang.js";
 import { jobById } from "../data/catalog.js";
 import { tradeById } from "../data/trades.js";
@@ -13,6 +14,9 @@ import { icon } from "../components/icons.js";
 import { stage } from "../components/halloween.js";
 import { statusTag } from "./posted.js";
 import { workClassLine } from "../components/work-class.js";
+import { scopeCard } from "../components/scope-card.js";
+import { isOrder } from "../lib/order.js";
+import { stateTag } from "./booking.js";
 import { tradeIcon, sizeText, whenText } from "./post.js";
 import { esc, rupiah, formatDay, formatTime } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
@@ -21,9 +25,32 @@ export const titleKey = "nav.orders";
 
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
 
+const orderItem = (o, x) => {
+  const n = [o.approvals.tukang, o.approvals.owner].filter(Boolean).length;
+  return `<section class="card order" data-order="${esc(o.id)}">
+<a class="phead" href="#/booking/${esc(o.id)}">
+${avatar(x.name)}
+<span class="body">
+<strong class="h3">${esc(x.name)}</strong>
+<span class="meta">${esc(tr("skill", o.skill))}</span>
+<span class="meta with-ic">${icon("calendar", { size: 16 })}${esc(formatDay(o.date))}, ${esc(formatTime(o.start))}</span>
+</span>
+${icon("chevron-right", { size: 20 })}
+</a>
+<p class="tags">${stateTag(o.escrow.state)}</p>
+<dl class="rows">
+<div><dt>${t("scope.price.total")}</dt><dd><strong class="price nowrap">${rupiah(o.total)}</strong></dd></div>
+<div><dt>${t("order.approvalsRow")}</dt><dd>${esc(tf("order.approvals", { n }))}</dd></div>
+<div><dt>${t("escrow.heldNow")} ${sim()}</dt><dd class="nowrap">${rupiah(o.escrow.held)}</dd></div>
+</dl>
+${scopeCard(o.scope, { nested: true })}
+</section>`;
+};
+
 const item = (b) => {
   const x = byId(b.tukangId);
   if (!x) return "";
+  if (isOrder(b)) return orderItem(b, x);
   return `<a class="card order" href="#/booking/${esc(b.id)}">
 <div class="phead">
 ${avatar(x.name)}
