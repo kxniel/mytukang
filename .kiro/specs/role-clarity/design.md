@@ -20,8 +20,9 @@ enforced there, once, for every caller.
 - The memory fallback (storage blocked) uses the same physical keys, so the
   scope holds there too.
 
-Migration (`migrateScopes()`, run lazily on the first scoped access, flag
-`mytukang:scopes` = 1):
+Migration (`migrateKey(key)`, run lazily on every scoped access whenever a
+legacy unscoped value exists, so data written by an old cached app version is
+moved too; `migrateScopes()` runs it for every key):
 
 | legacy key | goes to |
 |---|---|
@@ -90,10 +91,11 @@ two totals visible; everything else moves inside `<details>`
 
 - New plain copy for every default-view string that used a term (state tags,
   deposit card, Pesanan rows, job page, chat warning, work class reasons).
-- Terms stay only in detail layers. Each layer that uses a term starts with the
-  one-line explanation: `plain.ahsp`, `plain.oh`, `plain.escrow`,
-  `plain.coefficient`, `plain.bayesian` (shown once per screen by a small
-  helper `explain(terms)`).
+- Terms stay only in detail layers. `explainLayers(html)` (components/summary-card.js),
+  run by the router on every screen, inserts the one-line explanation
+  (`plain.ahsp`, `plain.oh`, `plain.escrow`, `plain.coefficient`,
+  `plain.bayesian`) right after the summary of the first layer that contains the
+  term, once per screen; on the money screen (`detailScreen`) under its title.
 - Gate test: every route (both roles, id + en) is rendered; `<details>` blocks
   are cut out; the rest must not contain the terms (word match, case
   insensitive, `OH` case sensitive); each detail block that contains a term must
@@ -109,7 +111,9 @@ two totals visible; everything else moves inside `<details>`
   `.photo-preview` 4 / 3, `.thumb` / `.tk-sample` 1 / 1).
 - Bottom clearance: `--nav-clear` 102 px (64 + 22 + 16) on the body; sticky bar
   screens add the bar height.
-- Browser check (Playwright, headless Chromium): widths 360 / 390 / 412; for each
+- Exception: the nav pill keeps its owner-locked `padding:6px` (64 = 6 + 52 + 6);
+  the grid gate names it; STATUS.md asks for the decision.
+- Browser check (`tests/browser-check.mjs`, Playwright, headless Chromium, serves the repo itself): widths 360 / 390 / 412; for each
   route: `scrollWidth <= clientWidth`; every visible tappable element >= 48 x 48;
   last content element bottom <= nav top; with every font size doubled, no text
   element is clipped by an ancestor with `overflow` other than visible and no

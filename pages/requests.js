@@ -7,7 +7,7 @@ import { jobById } from "../data/catalog.js";
 import { tradeById } from "../data/trades.js";
 import { MATCHING } from "../lib/config.js";
 import { getProfileTukang } from "../lib/profile.js";
-import { getPosts, postTotal } from "../lib/posting.js";
+import { samplePosts, postTotal } from "../lib/posting.js";
 import { stateOf } from "../lib/availability.js";
 import { getInterest, matchCtx, sayYes, notAFit } from "../lib/interest.js";
 import { checkTukang, jobFor, usedOn, hasSaid, NOT_A_FIT_REASONS } from "../lib/matching/index.js";
@@ -24,10 +24,12 @@ export const titleKey = "nav.requests";
 // Message after a refused "Saya bisa" (shown once, on the next render).
 let notice = null;
 
-// Open jobs this tukang passes the filter for, with the matched date.
+// Open jobs this tukang passes the filter for, with the matched date. The jobs
+// are sample jobs of sample homeowners, never this account's own homeowner
+// posts (spec role-clarity A2, A7).
 export const feedFor = (me, now = Date.now()) => {
   const ctx = matchCtx(now);
-  return getPosts().filter((p) => p.status === "open").map((p) => ({ p, job: jobFor(p, { today: ctx.today }) }))
+  return samplePosts(now).filter((p) => p.status === "open").map((p) => ({ p, job: jobFor(p, { today: ctx.today }) }))
     .filter(({ job }) => job && checkTukang(me, job, ctx).pass);
 };
 

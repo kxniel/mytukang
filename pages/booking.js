@@ -90,7 +90,6 @@ const gateCard = (o, x) => {
   const draft = o.escrow.state === "DRAFT";
   return `<section class="card gate" data-gate>
 <h2>${icon("shield-check", { size: 24 })}${t("gate.title")}</h2>
-<p class="meta">${t("gate.lead")}</p>
 <h3>${esc(tf("gate.tukang", { name: firstName(x.name) }))}</h3>
 ${a.tukang ? approvedLine("tukang", a.tukang) : `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("gate.due", { when: stampOf(o.due.tukang), h: ORDER.approveHours.tukang }))}</p>
 ${draft ? `<button type="button" class="btn tonal block" data-action="approve-tukang">${icon("hammer", { size: 20 })}${t("gate.simTukang")} ${sim()}</button>` : ""}`}
@@ -107,10 +106,8 @@ const depositCard = (o) => {
   return `<section class="card escrow">
 <h2>${t("order.depositTitle")} ${sim()}</h2>
 <p class="escrow-state">${icon("lock", { size: 20 })}<strong>${esc(tf("order.depositAmount", { amount: rupiah(o.escrow.deposit) }))}</strong></p>
-<p class="meta">${esc(o.escrow.full ? t("scope.price.full") : t("scope.price.rule"))}</p>
 ${ok ? `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("order.payBefore", { when: stampOf(o.due.deposit), h: ORDER.depositHours }))}</p>` : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("order.depositLocked")}</p>`}
 <button type="button" class="btn block" data-action="to-escrow"${ok ? "" : " disabled"} aria-disabled="${!ok}">${icon(ok ? "wallet" : "lock", { size: 20 })}${esc(tf("order.payDeposit", { amount: rupiah(o.escrow.deposit) }))}</button>
-<p class="sim-note">${t("escrow.notReal")}</p>
 </section>`;
 };
 
@@ -215,19 +212,13 @@ ${peekGhost(40)}
 <p class="lead">${esc(tf("order.newText", { name: firstName(x.name) }))}</p>
 </section>` : `${backLink("#/orders", "posted.backToOrders")}
 <h1>${t("order.title")}</h1>`;
+  // Layered (spec role-clarity B3): the 5-line Scope summary first, then the
+  // one card for the decision of this state (approve, pay, work).
   return `${head}
-<section class="card">
-<div class="phead">${avatar(x.name)}<div class="body"><h3>${esc(x.name)}</h3>
-<p class="meta">${esc(tr("skill", o.skill))} · ${esc(formatDay(o.date))}, ${esc(formatTime(o.start))}</p></div></div>
 <p class="tags">${stateTag(s)}${o.lock ? `<span class="tag">${icon("calendar", { size: 16 })}${t("order.locked")}</span>` : ""}</p>
-<dl class="rows">
-${row(`<strong>${t("scope.price.total")}</strong>`, `<strong class="price nowrap">${rupiah(o.total)}</strong>`, "total")}
-${row(t("scope.price.deposit"), `<span class="nowrap">${rupiah(o.escrow.deposit)}</span>`)}
-</dl>
-</section>
+${scopeCard(o.scope)}
 ${endedCard(o)}
 ${pre ? gateCard(o, x) : ""}
-${scopeCard(o.scope, { open: s === "DRAFT" })}
 ${pre ? depositCard(o) : ""}
 ${["HELD", "IN_PROGRESS", "SUBMITTED", "RELEASED", "PAID"].includes(s) ? heldCard(o) : ""}
 ${["HELD", "IN_PROGRESS", "SUBMITTED", "DISPUTED", "RELEASED", "PAID"].includes(s) ? workCard(o) : ""}
