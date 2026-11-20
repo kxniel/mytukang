@@ -8,12 +8,15 @@ export const DEMO_REPUTATION = {
 
 // Demo homeowner profile. Fictional person. Village (desa) and district
 // (kecamatan) are place names (proper nouns); city is an i18n key.
+// place: data/places.js id of the home kecamatan (job location for matching,
+// spec .kiro/specs/find-tukang/). Babakan Ciparay is the first cluster (product.md).
 // jobs: past jobs with the tukang hired and the rating this homeowner gave.
 export const DEMO_HOMEOWNER = {
   name: "Rina Kusuma",
-  village: "Sukamaju",
-  district: "Cibitung",
-  city: "bekasi",
+  village: "Margahayu Utara",
+  district: "Babakan Ciparay",
+  city: "kota_bandung",
+  place: "babakan_ciparay",
   jobs: [
     { id: "h1", tukangId: "t03", skill: "tiling", date: "2026-06-18", days: 3, ratingGiven: 5 },
     { id: "h2", tukangId: "t04", skill: "tiling_helper", date: "2026-06-18", days: 3, ratingGiven: 5 },

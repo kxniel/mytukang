@@ -12,6 +12,12 @@ const { searchTukang, rankNearby, inTrade, normalize } = await import(at("lib/se
 const { TUKANG } = await import(at("data/tukang.js"));
 const { TRADES } = await import(at("data/trades.js"));
 const { HOLIDAYS } = await import(at("data/holidays.js"));
+const C = await import(at("data/catalog.js"));
+const { JOBS, FIELD_LIMITS } = C;
+const { estimateJob, normalizeSize, quantity } = await import(at("lib/estimate.js"));
+const PO = await import(at("lib/posting.js"));
+const AV = await import(at("lib/availability.js"));
+const { store } = await import("./stub-dom.mjs");
 
 const N = 200;
 const r = rng();
@@ -134,4 +140,127 @@ test("Property 7: formatDay and greetingKey", () => {
   assert.equal(greetingKey(13), "greet.midday");
   assert.equal(greetingKey(16), "greet.afternoon");
   assert.equal(greetingKey(21), "greet.evening");
+});
+
+// Random answers, including junk: strings, NaN, huge, negative, missing.
+const junk = () => [undefined, null, "", "abc", NaN, -5, 0, 0.3, 1e9, int(-3, 40) / 2, int(1, 12), true, {}, "yes", "unknown"][int(0, 14)];
+const one = (list) => list[int(0, list.length - 1)];
+const rawSize = () => Object.fromEntries(["length", "width", "points", "unknown"].filter(() => r() < 0.8).map((k) => [k, k === "unknown" ? r() < 0.3 : junk()]));
+const tierOf = () => one([...C.MATERIAL_TIERS, junk()]);
+const answersFor = (job) => ({
+  size: rawSize(), floor: one([1, 2, 3, junk()]), team: one([1, 2, 3, junk()]),
+  materials: Object.fromEntries(job.materials.map((m) => [C.materialKey(m), tierOf()])),
+});
+
+// Feature: guided-posting (revised), Property 1: any size input is normalised to a valid, idempotent size
+test("Property 1 (guided-posting): normalizeSize is total, in range, idempotent", () => {
+  for (let i = 0; i < N; i++) {
+    const job = one(JOBS);
+    const sz = normalizeSize(job, rawSize());
+    for (const k of ["length", "width", "points"]) {
+      const lim = FIELD_LIMITS[k];
+      assert.ok(Number.isFinite(sz[k]) && sz[k] >= lim.min && sz[k] <= lim.max, `${job.id} ${k}=${sz[k]}`);
+      assert.ok(Math.abs(sz[k] / lim.step - Math.round(sz[k] / lim.step)) < 1e-9, `${k} off step`);
+    }
+    assert.equal(typeof sz.unknown, "boolean");
+    assert.deepEqual(normalizeSize(job, sz), sz);
+  }
+});
+
+// Feature: guided-posting (revised), Property 2: whole rupiah, low <= mid <= high, total = materials + wage, team 1..3
+test("Property 2 (guided-posting): estimateJob invariants", () => {
+  for (let i = 0; i < N; i++) {
+    const job = one(JOBS);
+    const e = estimateJob(job, answersFor(job));
+    assert.ok(Number.isInteger(e.days) && e.days >= 1);
+    assert.ok(e.units > 0 && e.personDays > 0);
+    // The class now comes only from lib/work-class/ (spec work-class G1); the estimate keeps its scale.
+    assert.ok(["small", "medium", "large"].includes(e.scale) && !("workClass" in e));
+    assert.ok([1, 2, 3].includes(e.team) && [1, 2, 3].includes(e.suggestedTeam));
+    for (const k of ["materialsLow", "materialsMid", "materialsHigh", "wageLow", "wageMid", "wageHigh", "totalLow", "totalMid", "totalHigh"]) assert.ok(Number.isInteger(e[k]) && e[k] >= 0, k);
+    assert.ok(e.materialsLow <= e.materialsMid && e.materialsMid <= e.materialsHigh);
+    assert.ok(e.wageLow <= e.wageMid && e.wageMid <= e.wageHigh);
+    assert.ok(e.totalLow <= e.totalMid && e.totalMid <= e.totalHigh);
+    assert.equal(e.totalMid, e.materialsMid + e.wageMid);
+    assert.equal(e.items.length + e.unpriced.length, job.materials.length);
+  }
+});
+
+// Feature: guided-posting (revised), Property 3: a bigger job never takes fewer person-days or less material; a bigger team never takes longer
+test("Property 3 (guided-posting): estimate grows with size and floor; team shortens the job", () => {
+  for (let i = 0; i < N; i++) {
+    const job = one(JOBS);
+    const a = { ...answersFor(job), size: { ...normalizeSize(job, rawSize()), unknown: false } };
+    const bigger = { ...a, size: { ...a.size } };
+    for (const k of ["length", "width", "points"]) if (r() < 0.6) bigger.size[k] = Math.min(FIELD_LIMITS[k].max, a.size[k] + FIELD_LIMITS[k].step * int(1, 4));
+    const e1 = estimateJob(job, a);
+    const e2 = estimateJob(job, bigger);
+    assert.ok(quantity(job, bigger.size) >= quantity(job, a.size));
+    assert.ok(e2.personDays >= e1.personDays - 1e-9);
+    assert.ok(e2.materialsMid >= e1.materialsMid);
+    const up = estimateJob(job, { ...a, floor: 3 });
+    assert.ok(up.personDays >= estimateJob(job, { ...a, floor: 1 }).personDays - 1e-9);
+    const t1 = estimateJob(job, { ...a, team: 1 }).days, t3 = estimateJob(job, { ...a, team: 3 }).days;
+    assert.ok(t3 <= t1);
+  }
+});
+
+// Feature: guided-posting (revised), Property 4: whatever is stored, a draft reads back valid; rules hold for any draft
+test("Property 4 (guided-posting): drafts are sanitised; survey, Borongan, photo and referral rules hold", () => {
+  const ids = (list) => [...list, junk()];
+  for (let i = 0; i < N; i++) {
+    const job = one(JOBS);
+    const raw = {
+      step: one([...PO.ALL_STEPS, junk()]), package: one(ids(C.PACKAGES.map((p) => p.id))), trade: r() < 0.8 ? job.trade : junk(),
+      job: r() < 0.9 ? job.id : one(["leaking_roof", "clogged_drain", "power_out", junk()]),
+      reno: Object.fromEntries(PO.RENO_KEYS.map((k) => [k, one(["yes", "no", "unknown", junk()])])),
+      type: one([...C.WORK_TYPES, "unknown", junk()]), photo: one([null, "data:image/jpeg;base64,AA", "javascript:x", junk()]),
+      room: one(ids(C.ROOMS)), floor: one(ids(C.FLOORS)), size: rawSize(), condition: one([...C.CONDITIONS[job.trade], "unknown", "new_area", junk()]),
+      materials: answersFor(job).materials, design: job.design ? one(ids(C.DESIGNS[job.design])) : junk(),
+      pay: one(ids(C.PAY_SYSTEMS)), team: one(ids(C.TEAM_SIZES)), date: one(["flex", "1999-01-01", PO.dateChips()[int(0, 13)], junk()]),
+      window: one(ids(C.WINDOWS)), access: one(ids(C.ACCESS)), location: one(ids(C.LOCATIONS)), meals: one(ids(C.MEALS)), surveyOptIn: one([true, false, null, junk()]),
+    };
+    store["mytukang:homeowner:postDraft"] = JSON.stringify(raw);
+    const d = PO.getDraft();
+    assert.ok(d && PO.stepsFor(d).includes(d.step));
+    assert.ok(d.photo === null || d.photo.startsWith("data:image/"));
+    assert.ok(!["leaking_roof", "clogged_drain", "power_out"].includes(d.job), "a redirect never becomes a job");
+    assert.ok(d.date === null || PO.validDate(d.date));
+    if (d.job) assert.equal(C.jobById(d.job).trade, d.trade);
+    if (d.pay === "borongan") assert.ok(PO.boronganAllowed(d), "Borongan only for a clear, measured scope");
+    if (d.condition === "unknown" || d.size?.unknown) assert.ok(!PO.boronganAllowed(d) && PO.surveyRequired(d));
+    if (d.package === "renovation") assert.ok(PO.surveyRequired(d), "Renovasi is always surveyed");
+    if (d.job && PO.effectiveType(d) && PO.effectiveType(d) !== "install") assert.ok(PO.photoRequired(d));
+    if (d.package === "renovation" && ["structure", "addFloor", "large"].some((k) => d.reno[k] === "yes")) assert.equal(PO.renoOutcome(d), "refer");
+    const before = PO.getPosts().length;
+    const post = PO.publish();
+    if (post) {
+      assert.equal(PO.firstIncomplete({ ...d }), null);
+      assert.equal(post.survey.required, PO.surveyRequired(d));
+      assert.equal(post.status, post.survey.required ? "survey_needed" : "open");
+      assert.equal(PO.canBook(post), !post.survey.required);
+      assert.equal(PO.getPosts().length, before + 1);
+    } else {
+      assert.ok(PO.firstIncomplete(d) || (d.package === "renovation" && PO.renoOutcome(d) !== "ok"));
+    }
+  }
+  delete store["mytukang:homeowner:postDraft"];
+  delete store["mytukang:homeowner:jobPosts"];
+});
+
+// Feature: guided-posting (revised), Property 5: availability. Working wins over Off; Off is only ever the manual flag
+// (find-tukang: a mudik trip is the tukang's own dated Libur; it is cleared here and pinned in tests/find-tukang.test.mjs)
+test("Property 5 (guided-posting): three availability states", () => {
+  for (let i = 0; i < N; i++) {
+    const x = { ...one(TUKANG), seedStatus: undefined, mudikUntil: undefined };
+    const offIds = r() < 0.5 ? [x.id] : [];
+    const bookings = Array.from({ length: int(0, 3) }, () => ({ tukangId: r() < 0.5 ? x.id : "other", status: one(["active", "in_progress", "done"]) }));
+    const s = AV.availabilityOf(x, { offIds, bookings });
+    const running = bookings.some((b) => b.tukangId === x.id && b.status === "in_progress");
+    assert.ok(AV.STATES.includes(s.state));
+    if (running) assert.equal(s.state, "working");
+    else assert.equal(s.state, offIds.length ? "off" : "available");
+    assert.equal(s.offPending, running && offIds.length > 0);
+    if (!offIds.length) assert.notEqual(s.state, "off", "the system never forces a day off");
+  }
 });

@@ -1,0 +1,5 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gold crescent moon">
+  <!-- MyTukang Halloween character, owner's standard (standard-reference/ghost-standard.png): one bold silhouette,
+       minimal features, flat fill, no outline, 72 grid. Moon: one chunky crescent (circle r28 cut by r23) with round tips, gold #FACC15, no face. -->
+  <path fill="#FACC15" d="M11.8,47.61A28,28 0 1 0 44.55,9.4A1.58,1.58 0 0 0 44.49,12.57A23,23 0 0 1 14.92,47.07A1.58,1.58 0 0 0 11.8,47.61Z"/>
+</svg>

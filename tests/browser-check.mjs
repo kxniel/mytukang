@@ -1,0 +1,283 @@
+// Browser check (spec .kiro/specs/role-clarity/ D1-D6, E5). Not part of
+// `node --test`: it needs a headless Chromium and a static server.
+// Run: PW=<path to the playwright package> node tests/browser-check.mjs
+// (it serves the repo itself on a free local port; BASE=<url> uses another server).
+// It logs in through the real OTP screen, builds one job, one order and one
+// chat through the app's own modules, then checks every screen at 360, 390 and
+// 412 px: no horizontal scroll, every tappable element >= 48 x 48, the last
+// content clear of the floating nav and of the sticky bar, no text clipped at
+// 200% text size. Then it switches roles end to end (both directions, id and
+// en, 390 px) and checks that no item, status, draft or badge leaks across.
+// Exit code 1 on any failure or console error.
+const PW = process.env.PW || "/inner_container/opt/toolchains/.nvm/versions/node/v22.23.4/lib/node_modules/@playwright/mcp/node_modules/playwright/index.js";
+const { createServer } = await import("node:http");
+const { readFile } = await import("node:fs/promises");
+const { extname, join, normalize } = await import("node:path");
+const ROOT = new URL("..", import.meta.url).pathname;
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
+const server = createServer(async (req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
+  try {
+    const body = await readFile(join(ROOT, path.endsWith("/") ? path + "index.html" : path));
+    res.writeHead(200, { "content-type": TYPES[extname(path)] || "application/octet-stream" });
+    res.end(body);
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+const BASE = process.env.BASE || `http://127.0.0.1:${server.address().port}/`;
+const pw = await import(PW);
+const chromium = pw.chromium || pw.default.chromium;
+
+let fails = 0;
+const check = (name, ok, extra = "") => {
+  console.log(ok ? "OK  " : "FAIL", name, ok ? "" : extra);
+  if (!ok) fails++;
+};
+
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+const page = await context.newPage();
+const consoleMsgs = [];
+page.on("console", (m) => { if (["error", "warning"].includes(m.type())) consoleMsgs.push(`${m.type()}: ${m.text()}`); });
+page.on("pageerror", (e) => consoleMsgs.push("pageerror: " + e.message));
+
+const go = async (hash) => {
+  await page.evaluate((h) => { location.hash = h; }, hash);
+  await page.waitForTimeout(60);
+};
+const app = (fn, arg) => page.evaluate(fn, arg);
+
+// ---- Login through the real screens ----------------------------------------
+await page.goto(BASE + "index.html");
+await page.evaluate(() => localStorage.clear());
+await page.reload();
+await page.fill("#phone", "081200000000");
+await page.press("#phone", "Enter");
+await page.waitForSelector("#otp");
+await page.fill("#otp", "123456");
+// Six digits submit by themselves; Enter only if the form is still there.
+if (await page.$("#otp")) await page.press("#otp", "Enter").catch(() => {});
+await page.waitForSelector("nav#nav:not([hidden])");
+check("real OTP login opens the app", await page.isVisible("nav#nav"));
+
+// ---- Seed: one job (homeowner), simulated answers, one order, one chat line --
+const ids = await app(async () => {
+  const PO = await import("./lib/posting.js");
+  const IN = await import("./lib/interest.js");
+  const OR = await import("./lib/order.js");
+  const CH = await import("./lib/chat.js");
+  const { byId } = await import("./data/tukang.js");
+  PO.clearDraft();
+  PO.answer({ package: "finishing" }); PO.answer({ trade: "painting" }); PO.answer({ job: "paint_interior" });
+  PO.answer({ type: "repair", photo: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==", room: "bedroom", floor: 1, size: { length: 3, width: 4 }, condition: "faded", materials: { p05: "standard" }, design: "white" });
+  PO.answer({ pay: "daily", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
+  const post = PO.publish();
+  IN.simulateReplies(post);
+  const o = OR.bookOrder({ tukang: byId("t13"), postId: post.id });
+  CH.simulateReply(o.id);
+  // A fresh draft so the posting screens render.
+  PO.answer({ package: "repair" }); PO.answer({ trade: "painting" }); PO.answer({ job: "damp_wall" });
+  return { post: post.id, order: o.id };
+});
+
+const ROUTES = ["#/home", "#/search", "#/search?trade=painting", "#/orders", "#/chat", "#/chat/" + ids.order, "#/account", "#/settings",
+  "#/worker/t13", "#/book/t13?post=" + ids.post, "#/booking/" + ids.order, "#/escrow/" + ids.order, "#/posted/" + ids.post,
+  "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=photo", "#/post?step=room", "#/post?step=floor",
+  "#/post?step=size", "#/post?step=condition", "#/post?step=material", "#/post?step=pay", "#/post?step=team", "#/post?step=schedule",
+  "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey"];
+const TUKANG_ROUTES = ["#/home", "#/requests", "#/orders", "#/chat", "#/account"];
+
+// Measures one screen. Opens every detail layer first, so the deep views are measured too.
+const audit = () => page.evaluate(() => {
+  const out = { hscroll: 0, small: [], n: 0 };
+  document.querySelectorAll("main details").forEach((d) => { d.open = true; });
+  const doc = document.documentElement;
+  out.hscroll = doc.scrollWidth - doc.clientWidth;
+  const vis = (el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && !el.closest("[hidden]") && !el.closest(".sr-only");
+  };
+  // Tappable: links, buttons, summaries, option labels; a hidden input counts through its label.
+  for (const el of document.querySelectorAll("a[href], button, summary, label.opt, label.photo-pick, input.switch, select, input:not([type=radio]):not([type=checkbox]):not([type=file]):not([type=hidden])")) {
+    if (!vis(el)) continue;
+    out.n++;
+    const r = el.getBoundingClientRect();
+    // A switch is tapped through its whole labelled row.
+    const row = el.matches("input.switch") ? el.closest(".switch-row") : null;
+    const h = row ? row.getBoundingClientRect().height : r.height;
+    const w = row ? row.getBoundingClientRect().width : r.width;
+    if (Math.round(h) < 48 || Math.round(w) < 48) out.small.push(`${el.tagName.toLowerCase()}.${el.className || ""} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}" ${Math.round(w)}x${Math.round(h)}`);
+  }
+  return out;
+});
+
+// Last content above the nav (and above the sticky bar when there is one).
+const clearance = () => page.evaluate(() => {
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  const main = document.querySelector("main");
+  const kids = [...main.querySelectorAll(":scope > *")].filter((el) => !el.matches(".sticky-cta, .sheet-wrap") && el.getBoundingClientRect().height > 0);
+  const last = kids[kids.length - 1];
+  if (!last) return 0;
+  const nav = document.querySelector("nav#nav");
+  const bar = main.querySelector(":scope .sticky-cta");
+  const limit = Math.min(nav && !nav.hidden ? nav.getBoundingClientRect().top : innerHeight, bar ? bar.getBoundingClientRect().top : innerHeight);
+  return Math.round(last.getBoundingClientRect().bottom - limit);
+});
+
+// 200% text: every font size and px line height doubled; no text may be clipped.
+const bigText = () => page.evaluate(() => {
+  document.querySelectorAll("main details").forEach((d) => { d.open = true; });
+  const all = [...document.querySelectorAll("body *")];
+  const sizes = all.map((el) => [el, getComputedStyle(el)]).map(([el, s]) => [el, parseFloat(s.fontSize), s.lineHeight]);
+  for (const [el, fs, lh] of sizes) {
+    el.style.fontSize = fs * 2 + "px";
+    if (/px$/.test(lh)) el.style.lineHeight = parseFloat(lh) * 2 + "px";
+  }
+  const clipped = [];
+  for (const el of document.querySelectorAll("main *, nav#nav *")) {
+    const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!text || el.closest(".sr-only, [hidden], .ell, .wk-work, svg")) continue;
+    const s = getComputedStyle(el);
+    if (s.display === "none" || s.visibility === "hidden") continue;
+    if (/(hidden|clip)/.test(s.overflow + s.overflowY) && el.scrollHeight > el.clientHeight + 2) clipped.push(`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 30)}"`);
+    // A fixed-height parent that the text spills out of.
+    const p = el.parentElement;
+    if (p && /px$/.test(getComputedStyle(p).height) && p.style.height === "" && /(hidden|clip)/.test(getComputedStyle(p).overflow) && el.getBoundingClientRect().bottom > p.getBoundingClientRect().bottom + 2) clipped.push(`in ${p.className}: "${el.textContent.trim().slice(0, 30)}"`);
+  }
+  return clipped;
+});
+
+for (const width of [360, 390, 412]) {
+  await page.setViewportSize({ width, height: 800 });
+  for (const role of ["homeowner", "tukang"]) {
+    await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+    for (const h of role === "homeowner" ? ROUTES : TUKANG_ROUTES) {
+      await go(h);
+      const a = await audit();
+      check(`${width}px ${role} ${h}: no horizontal scroll`, a.hscroll <= 0, `${a.hscroll}px`);
+      check(`${width}px ${role} ${h}: ${a.n} tappable elements, all >= 48x48`, a.n > 0 && a.small.length === 0, a.small.slice(0, 6).join(" | "));
+      const c = await clearance();
+      check(`${width}px ${role} ${h}: last content clear of the nav / sticky bar`, c <= 0, `${c}px under`);
+    }
+  }
+  await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
+}
+
+// 200% text at 390 px (fresh render per screen).
+await page.setViewportSize({ width: 390, height: 800 });
+for (const h of ["#/home", "#/orders", "#/booking/" + ids.order, "#/book/t13?post=" + ids.post, "#/posted/" + ids.post, "#/post?step=room", "#/chat/" + ids.order, "#/search?trade=painting"]) {
+  await go(h);
+  const clipped = await bigText();
+  check(`200% text ${h}: no clipped text`, clipped.length === 0, clipped.slice(0, 5).join(" | "));
+  await page.evaluate(() => { location.hash = "#/settings"; });
+  await page.waitForTimeout(40);
+}
+
+// The doubled sizes sit on the shell elements too: start clean.
+await page.reload();
+await page.waitForSelector("nav#nav:not([hidden])");
+
+// ---- Summary-only posting walk: the 5 lines are enough to publish -------------
+await app(async () => {
+  const PO = await import("./lib/posting.js");
+  PO.answer({ photo: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==", room: "bedroom", floor: 1, condition: "peeling", materials: { p05: "standard", p01: "unknown" } });
+  PO.answer({ pay: "daily", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
+});
+await go("#/post?step=review");
+const sum = await page.evaluate(() => {
+  const card = document.querySelector("[data-summary-card]");
+  const lines = card ? [...card.querySelectorAll(":scope > .sum-lines > div")].map((d) => d.textContent.replace(/\s+/g, " ").trim()) : [];
+  const layer = card?.querySelector("details.layer");
+  return { lines, closed: layer ? !layer.open : false, publish: Boolean(document.querySelector('[data-action="publish"]')) };
+});
+check("posting summary: 5 plain lines, detail closed, Publish reachable", sum.lines.length === 5 && sum.closed && sum.publish, JSON.stringify(sum));
+for (const width of [360, 390, 412]) {
+  await page.setViewportSize({ width, height: 800 });
+  await go("#/settings");
+  await go("#/post?step=review");
+  const a = await audit();
+  check(`${width}px #/post?step=review: no horizontal scroll, ${a.n} tappable >= 48x48`, a.hscroll <= 0 && a.n > 0 && a.small.length === 0, `${a.hscroll} ${a.small.slice(0, 4).join(" | ")}`);
+  const c = await clearance();
+  check(`${width}px #/post?step=review: last content clear of the sticky bar`, c <= 0, `${c}px under`);
+}
+await page.setViewportSize({ width: 390, height: 844 });
+// Screenshots for the visual check (SHOTS=<dir>), default view and opened layers.
+if (process.env.SHOTS) {
+  for (const [name, h] of [["review", "#/post?step=review"], ["book", "#/book/t13?post=" + ids.post], ["order", "#/booking/" + ids.order], ["job", "#/posted/" + ids.post], ["orders", "#/orders"], ["room", "#/post?step=room"]]) {
+    await go("#/settings");
+    await go(h);
+    await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true });
+    await page.evaluate(() => document.querySelectorAll("main details.layer").forEach((d) => { d.open = true; }));
+    await page.screenshot({ path: `${process.env.SHOTS}/${name}-open.png`, fullPage: true });
+  }
+}
+
+// ---- Role switch end to end, both directions, id + en, 390 px ----------------
+const navBadges = () => page.evaluate(() => [...document.querySelectorAll("nav#nav .tab")].map((a) => a.getAttribute("aria-label")).join(" | "));
+const switchRole = async () => {
+  await go("#/account");
+  await page.click('[data-open-sheet="role-sheet"]');
+  await page.click('[data-confirm="switch-role"]');
+  await page.waitForTimeout(60);
+};
+const roleNow = () => app(async () => (await import("./lib/store.js")).getRole());
+for (const lang of ["id", "en"]) {
+  await app(async (l) => { (await import("./lib/i18n.js")).setLang(l); }, lang);
+  await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
+  await go("#/orders");
+  const ownerOrders = await page.innerHTML("main");
+  const ownerBadges = await navBadges();
+  check(`${lang}: homeowner Pesanan lists the job and the order, badges set`, ownerOrders.includes(ids.post) && ownerOrders.includes(ids.order) && /\d/.test(ownerBadges), ownerBadges);
+  await go("#/home");
+  const ownerDraft = (await page.innerHTML("main")).includes("draft-card");
+  // homeowner -> tukang
+  await switchRole();
+  check(`${lang}: switched to tukang through Akun`, (await roleNow()) === "tukang");
+  const tBadges = await navBadges();
+  check(`${lang}: tukang nav has no badge from the homeowner`, !/\d/.test(tBadges), tBadges);
+  await go("#/orders");
+  let m = await page.innerHTML("main");
+  check(`${lang}: tukang Pesanan shows none of the homeowner's jobs or orders`, !m.includes(ids.post) && !m.includes(ids.order));
+  await go("#/chat");
+  m = await page.innerHTML("main");
+  check(`${lang}: tukang Chat shows none of the homeowner's threads`, !m.includes(ids.order));
+  await go("#/home");
+  m = await page.innerHTML("main");
+  check(`${lang}: tukang Home has no homeowner draft`, !m.includes("draft-card"));
+  await go("#/requests");
+  m = await page.innerHTML("main");
+  check(`${lang}: Permintaan never lists the account's own post`, !m.includes(ids.post));
+  // tukang acts: Libur on and off again would be neutral; switch Libur on to test status isolation.
+  await go("#/home");
+  await page.click("#off-switch");
+  await page.waitForTimeout(60);
+  const off = await app(async () => (await import("./lib/availability.js")).offIds());
+  check(`${lang}: tukang Libur set in the tukang role`, off.length === 1);
+  // tukang -> homeowner
+  await switchRole();
+  check(`${lang}: switched back to homeowner`, (await roleNow()) === "homeowner");
+  await go("#/orders");
+  m = await page.innerHTML("main");
+  check(`${lang}: homeowner items intact after the round trip`, m.includes(ids.post) && m.includes(ids.order) && (await navBadges()) === ownerBadges, await navBadges());
+  const hOff = await app(async () => (await import("./lib/availability.js")).offIds());
+  check(`${lang}: the tukang's Libur status never shows in the homeowner role`, hOff.length === 0);
+  await go("#/home");
+  check(`${lang}: homeowner draft still there`, (await page.innerHTML("main")).includes("draft-card") === ownerDraft);
+  // tidy the tukang role for the next language
+  await app(async () => {
+    const S = await import("./lib/store.js");
+    S.setRole("tukang");
+    (await import("./lib/availability.js")).setOff((await import("./lib/profile.js")).getProfileTukangId(), false);
+    S.setRole("homeowner");
+  });
+}
+
+check("zero console errors or warnings", consoleMsgs.length === 0, consoleMsgs.slice(0, 5).join(" | "));
+await browser.close();
+server.close();
+console.log(fails ? `${fails} FAILED` : "ALL OK");
+process.exit(fails ? 1 : 0);
