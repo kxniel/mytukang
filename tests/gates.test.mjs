@@ -227,8 +227,10 @@ test("Gate 8: initials avatars on tonal containers, no grey placeholders", () =>
   assert.match(CSS, /\.avatar\{[^}]*background:var\(--primary-tint\)/);
   for (const h of ROUTES) {
     const { main } = page(h);
-    // The only images allowed are the final trade icons (design.md category grid) and the user's own photo.
-    assert.ok(!main.includes('class="photo"') && !/<img\b(?![^>]*class="(cat-ic|thumb|photo-preview)")/.test(main), h);
+    // The only images allowed are the final trade icons (design.md category grid), the user's own photo
+    // and the self-hosted tukang / sample-work photos (design.md "Imagery and copy"; spec find-tukang D1).
+    assert.ok(!main.includes('class="photo"') && !/<img\b(?![^>]*class="(cat-ic|thumb|photo-preview|tk-photo|tk-sample)")/.test(main), h);
+    for (const m of main.matchAll(/<img class="tk-(?:photo|sample)" src="([^"]+)"/g)) assert.match(m[1], /^assets\/photos\/[a-z0-9-]+\.jpg$/, `${h}: self-hosted photo`);
   }
   assert.match(page("#/worker/t03").main, /<span class="avatar lg" aria-hidden="true">JS<\/span>/);
 });

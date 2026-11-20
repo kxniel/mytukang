@@ -1,22 +1,26 @@
 // A published job: success (pumpkin + ghost) right after publishing (?new=1),
 // its status, the survey card when a survey is mandatory (booking is blocked
-// until it is done), and the matching tukang (never one who is Libur).
+// until it is done), and the tukang who said "Saya bisa" and still pass the
+// filter, ranked (spec .kiro/specs/find-tukang/ G4-G5): at most 5, best choice
+// first, exploration slot at position 3.
 import { jobById, FIELD_LIMITS } from "../data/catalog.js";
 import { tradeById } from "../data/trades.js";
-import { tukangCardAt } from "../components/tukang-card.js";
+import { matchList } from "../components/match-card.js";
 import { icon } from "../components/icons.js";
 import { pumpkin, peekGhost, stage } from "../components/halloween.js";
 import {
-  getPost, matchTukang, canBook, canContinue, paySurvey, finishSurvey, postTotal, currentSize, pendingMismatch, reportMismatch, seeMismatch,
+  getPost, canBook, canContinue, paySurvey, finishSurvey, postTotal, currentSize, pendingMismatch, reportMismatch, seeMismatch,
 } from "../lib/posting.js";
 import { ahspSummary } from "../components/ahsp-card.js";
 import { workClassCard, oldNew, changeList, historyList } from "../components/work-class.js";
 import { PARTIES } from "../lib/work-class/index.js";
 import { readPhoto } from "../lib/photo.js";
-import { stateOf } from "../lib/availability.js";
+import { candidatesFor, simulateReplies } from "../lib/interest.js";
+import { jobDays } from "../lib/matching/index.js";
+import { holidayNotice, countHead } from "./search.js";
 import { tradeIcon, sizeText, daysText, teamText, whenText } from "./post.js";
 import { backLink } from "./worker.js";
-import { esc, rupiah } from "../lib/format.js";
+import { esc, rupiah, formatDay } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 
 export const titleKey = "posted.title";
@@ -99,7 +103,7 @@ export const render = (route = {}) => {
   const a = post.answers;
   const name = t("gp.job." + job.id);
   const fresh = route.query?.new === "1";
-  const matches = matchTukang(job);
+  const cand = candidatesFor(post);
   const book = canBook(post);
   const pending = book && !canContinue(post);
   const head = fresh ? `<section class="card success">
@@ -135,14 +139,17 @@ ${historyList(post)}
 <h2>${t("posted.matchTitle")}</h2>
 ${book ? "" : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("posted.bookAfterSurvey")}</p>`}
 ${pending ? `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("wc.mm.blocked")}</p>` : ""}
-${matches.length
-  ? `<p class="meta" role="status">${esc(tf("posted.matchCount", { n: matches.length }))}</p>
-${matches.map((x) => tukangCardAt(x, `#/worker/${x.id}?post=${post.id}`, stateOf(x).state)).join("\n")}`
+${cand.job ? `<p class="meta with-ic">${icon("calendar", { size: 16 })}${esc(tf("posted.matchDate", { date: formatDay(cand.job.date) }))}</p>` : ""}
+${cand.job ? holidayNotice(jobDays(cand.job.date, cand.job.days)) : ""}
+${cand.list.length
+  ? `${countHead("match.said", cand.passed)}
+${matchList(cand.list, (x) => (book && !pending ? `#/book/${x.id}?post=${post.id}` : `#/worker/${x.id}?post=${post.id}`))}`
   : `<section class="card empty stage-card">
 ${stage()}
 <h2>${t("posted.noneTitle")}</h2>
 <p class="meta">${t("posted.noneText")}</p>
 </section>`}
+${post.status === "open" ? `<button type="button" class="btn tonal block" data-action="sim-replies">${icon("users", { size: 20 })}${t("posted.simReplies")} <span class="tag sim">${t("sim")}</span></button>` : ""}
 ${post.survey.required && post.survey.status !== "done" ? "" : `<a class="btn block" href="#/orders">${t("posted.toOrders")}</a>`}
 <p class="note">${t("home.note")}</p>`;
 };
@@ -155,6 +162,7 @@ export const mount = (root, rerender, route = {}) => {
   root.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.action === "pay-survey") paySurvey(route.id);
     if (b.dataset.action === "finish-survey") finishSurvey(route.id);
+    if (b.dataset.action === "sim-replies") simulateReplies(getPost(route.id));
     rerender();
   }));
   root.querySelectorAll("[data-see]").forEach((b) => b.addEventListener("click", () => {
