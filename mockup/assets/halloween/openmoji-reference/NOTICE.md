@@ -1,7 +1,7 @@
 # OpenMoji reference files
 
 The 6 SVG files in this folder are from **OpenMoji** (https://openmoji.org),
-licensed **CC-BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/).
+licensed **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/).
 Copyright the OpenMoji project.
 
 - `pumpkin-1F383.svg` — Jack-o'-lantern (U+1F383)
@@ -11,9 +11,14 @@ Copyright the OpenMoji project.
 - `cobweb-1F578.svg` — Spider web (U+1F578)
 - `moon-1F319.svg` — Crescent moon (U+1F319)
 
-Use in MyTukang: the pumpkin and ghost files are copied verbatim into
-`mockup/assets/halloween/pumpkin-colored.svg` and `ghost-colored.svg`
-(they are the proven characters). The other four files are style reference
-only — the cat, bat, cobweb, and moon are redrawn as original MyTukang
-drawings in the same visual language, not copies. Attribution for the two
-used files is recorded in `mockup/assets/icons/SYSTEM.md`.
+## Status: reference material only
+
+This folder is reference material only. None of these files is used by the
+app or the mockup, and none of their artwork is copied into any shipped file.
+
+The Halloween characters used by the app and the mockup
+(`mockup/assets/halloween/*.svg`, including `ghost-peek.svg`) are original
+project drawings built to the MyTukang icon system. Their specification,
+standard and provenance are recorded in `mockup/assets/icons/SYSTEM.md`
+("Halloween characters"), which governs. If this notice and SYSTEM.md ever
+disagree, SYSTEM.md wins.
