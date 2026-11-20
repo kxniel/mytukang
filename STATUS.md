@@ -5,6 +5,22 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 
 ## Done
 ### Leaderboard, stage escrow and earnings, P9 (`.kiro/specs/leaderboard-escrow/`, branch `feat/leaderboard-escrow`)
+- Correction round (Keputusan Final v1.1 E-22, same PR #23): a tukang is RANKED only with >= 5 completed + paid
+  jobs in that skill from >= 3 different homeowners inside the 90-day window. Jobs of one homeowner-tukang pair
+  beyond the collusion cap (3 per pair per 90 days) count for nothing: not the gate, not any score part. The cap is
+  the review module's rule, extracted as `capPairs` in `lib/review.js` (`countedEntries` = valid stars + `capPairs`,
+  P8 behaviour unchanged), applied in `lib/leaderboard.js` (`cappedFacts`, `gateOf`, `LEADERBOARD.gate`). Facts now
+  carry `ownerId`. Below the gate a tukang is not on the board; the tukang / worker profile shows "Belum masuk papan
+  peringkat — 3 dari 5 pekerjaan selesai, 2 dari 3 pemilik berbeda." (en "Not on the leaderboard yet — ...") with the
+  capped counts; zero eligible jobs keeps "Tukang Baru" + "Nilai awal 50". The leaderboard screen states the gate.
+  Seeds (`data/sample-history.js`): 5-8 paid jobs in the main skill from 3-4 homeowners per reviewed tukang, so the
+  top tukang of all 18 seeded boards passes; t19 (Iwan) is the below-gate demo (3 jobs, 2 homeowners); t13, t20, t03
+  each have one homeowner over the pair cap. Tests: `node --test` 110/110 (new units E-22 (a)-(e) + seeded boards;
+  Property 4 also checks "on the board exactly when the gate passes" and the pair cap on every input set;
+  mutation-checked: no cap, no gate, no owner rule each fail); smoke 295/295; browser 990/990; `node --check` clean.
+  Assertions changed (they encoded "a new tukang sits on the board at 50"): Property 4 and the Kota Bandung board
+  unit now check the tukang's own standing (50, "Tukang Baru") and that it is off the board; the leaderboard screen
+  unit and smoke check expect no "Tukang Baru" row and the gate line.
 - Task 0: `.kiro/steering/design.md` gained "Mobile sizing standard (binding)" (48x48 dp hit areas, 4/8 dp grid,
   360 dp reference, checked at 360/390/412 px with no horizontal scroll, nav clearance 64 + 22 + 16, text grows at
   200%, one locked photo ratio per card type). Nothing else in design.md changed. No `AGENTS.md` exists.
@@ -505,6 +521,9 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 
 ## Decisions locked
 - P9 needs approval: stage plan (stage 1 = deposit; then 1 stage for 1-2 work days, 2 stages from 3 days; max 3).
+- P9 E-22: the pair cap for the gate runs over the pair's whole history and across skills (it is about the
+  homeowner-tukang pair, as for ratings in P8); the gate itself counts jobs in the board's skill. A tukang with zero
+  eligible jobs is off the board too (it is below the gate) and shows "Tukang Baru" + 50 on its profile.
 - P9 needs approval: leaderboard smoothing 3 pseudo-jobs per component; responsiveness = Scope approval delay (full
   marks at once, 0 at 24 h); honesty = paid out <= agreed price + funded change orders and no open change order;
   warranty/disputes = no dispute and no claim; "Tukang Baru" = never a paid job (any skill, any time).

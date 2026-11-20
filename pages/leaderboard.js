@@ -6,7 +6,7 @@
 import { getRole } from "../lib/store.js";
 import { getProfileTukang } from "../lib/profile.js";
 import { DEMO_HOMEOWNER } from "../data/account.js";
-import { LEADERBOARD } from "../lib/config.js";
+import { LEADERBOARD, ORDER } from "../lib/config.js";
 import { COMPONENTS } from "../lib/leaderboard.js";
 import { leaderboardFor, boardCities, boardSkills } from "../lib/standing.js";
 import { boardHref, newTag } from "../components/rank.js";
@@ -39,6 +39,7 @@ const meaning = () => `<section class="card lb-meaning">
 <h2>${t("lb.meaningTitle")}</h2>
 <ul class="lb-parts">${COMPONENTS.map((c) => `<li><strong>${t("lb.c." + c)}</strong><span class="meta">${t("lb.m." + c)}</span></li>`).join("")}</ul>
 <p class="meta">${esc(tf("lb.rule", { days: LEADERBOARD.windowDays, start: LEADERBOARD.startScore }))}</p>
+<p class="meta" data-gate>${esc(tf("lb.gate", { jobs: LEADERBOARD.gate.minJobs, owners: LEADERBOARD.gate.minOwners, days: LEADERBOARD.windowDays, cap: ORDER.collusion.maxJobs }))}</p>
 </section>`;
 
 const row = (r) => `<li class="card lb-row" data-tukang="${esc(r.tukang.id)}" data-score="${r.score.toFixed(4)}"${r.isNew ? ' data-new="1"' : ""}>

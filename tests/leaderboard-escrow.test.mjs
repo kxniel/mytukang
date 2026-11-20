@@ -209,7 +209,7 @@ const STATUSES = [
 const randomFact = (tukang, now, j) => {
   const st = pick(STATUSES);
   return {
-    id: `f${j}`, tukangId: pick(tukang).id, skill: pick(["painting", "tiling", "carpentry"]),
+    id: `f${j}`, tukangId: pick(tukang).id, ownerId: r() < 0.95 ? `o${int(0, 4)}` : undefined, skill: pick(["painting", "tiling", "carpentry"]),
     doneAt: "doneAt" in st ? st.doneAt : now - int(-5, 140) * DAY,
     completed: st.completed, paid: st.paid,
     stars: r() < 0.8 ? int(1, 5) : null, onTime: r() < 0.7, honest: r() < 0.8, clean: r() < 0.85, responseHours: r() < 0.9 ? int(0, 48) : null,
@@ -237,6 +237,12 @@ test("Property 4: leaderboard inputs never include an unpaid or incomplete job; 
         const inputs = LB.inputsFor(facts, t.id, skill, now);
         assert.ok(inputs.every((f) => f.completed === true && f.paid === true && Number.isFinite(f.doneAt)), "only completed, paid jobs");
         assert.ok(inputs.every((f) => f.doneAt > now - 90 * DAY && f.doneAt <= now), "90-day window");
+        // E-22: the pair cap holds on every input set (at most 3 per homeowner in the 90-day window).
+        const perPair = inputs.reduce((m, f) => m.set(f.ownerId, (m.get(f.ownerId) || 0) + 1), new Map());
+        assert.ok([...perPair.values()].every((c) => c <= ORDER.collusion.maxJobs), "pair cap");
+        const g = LB.gateOf(inputs);
+        const onBoard = LB.board({ city: t.city, skill, tukang: pool, facts, now }).some((x) => x.tukang.id === t.id);
+        assert.equal(onBoard, g.jobs >= 5 && g.owners >= 3, "on the board exactly when the gate passes");
         const s = LB.scoreOf(inputs);
         assert.ok(s.score >= 0 && s.score <= 100);
         if (!inputs.length) assert.equal(s.score, 50, "no counted job: exactly 50");
@@ -245,10 +251,15 @@ test("Property 4: leaderboard inputs never include an unpaid or incomplete job; 
         newSeen++;
         assert.equal(LB.isNew(facts, t.id), true);
         for (const skill of t.skills) {
-          const row = LB.board({ city: t.city, skill, tukang: pool, facts, now }).find((x) => x.tukang.id === t.id);
-          assert.equal(row.score, 50);
-          assert.equal(row.isNew, true);
-          assert.ok(Object.values(row.components).every((c) => c === 50));
+          // E-22: below the gate, so not on the board; its own standing is exactly 50 + "Tukang Baru".
+          const own = LB.standingOf(t, skill, facts, now);
+          assert.equal(own.score, 50);
+          assert.equal(own.isNew, true);
+          assert.equal(own.ranked, false);
+          assert.ok(Object.values(own.components).every((c) => c === 50));
+          assert.ok(!LB.board({ city: t.city, skill, tukang: pool, facts, now }).some((x) => x.tukang.id === t.id));
+          const rk = LB.rankOf(t, { tukang: pool, facts, now, skill });
+          assert.ok(rk.isNew && !rk.ranked && rk.score === 50);
         }
       } else assert.equal(LB.isNew(facts, t.id), false);
     }
@@ -347,8 +358,12 @@ test("Unit: boards are per kabupaten/kota and per skill only; seed board in Kota
   const rows = LB.board({ city: "kota_bandung", skill: "painting", tukang: TUKANG, facts, now });
   assert.ok(rows.length >= 2 && rows.every((x) => x.tukang.city === "kota_bandung" && x.tukang.skills.includes("painting")));
   assert.deepEqual(rows.map((x) => x.rank), rows.map((_, i) => i + 1));
-  const cecep = rows.find((x) => x.tukang.id === "t18");
-  assert.ok(cecep && cecep.isNew && cecep.score === 50);
+  // E-22: every row passes the gate; Cecep (new) is not on the board; Iwan (3 jobs, 2 homeowners) is off the Kab. Bandung board.
+  assert.ok(rows.every((x) => x.gate.jobs >= 5 && x.gate.owners >= 3));
+  assert.ok(!rows.some((x) => ["t18"].includes(x.tukang.id)));
+  const cecep = LB.rankOf(TUKANG.find((x) => x.id === "t18"), { tukang: TUKANG, facts, now });
+  assert.ok(cecep.isNew && !cecep.ranked && cecep.score === 50);
+  assert.deepEqual([LB.rankOf(TUKANG.find((x) => x.id === "t19"), { tukang: TUKANG, facts, now }).progress.jobs, LB.rankOf(TUKANG.find((x) => x.id === "t19"), { tukang: TUKANG, facts, now }).progress.owners], [3, 2]);
   assert.equal(LB.board({ city: null, skill: "painting", tukang: TUKANG, facts, now }).length, 0, "no national board");
   // The sample data holds unpaid and open jobs, and none of them is an input.
   assert.ok(facts.some((f) => !f.paid) && facts.some((f) => !f.completed));
@@ -366,7 +381,12 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
     I.setLang(lang);
     const D = lang === "id" ? id : en;
     const lb = page("#/leaderboard?city=kota_bandung&skill=painting");
-    assert.ok(lb.includes('class="card lb-row"') && lb.includes(D["lb.new"]) && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
+    assert.ok(lb.includes('class="card lb-row"') && !lb.includes('data-new="1"') && lb.includes("data-gate") && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
+    // Below the gate: off the board; the worker profile shows the progress, or "Tukang Baru" + 50.
+    assert.ok(!page("#/leaderboard?city=kab_bandung&skill=painting").includes('data-tukang="t19"') && !lb.includes('data-tukang="t18"'));
+    assert.ok(page("#/worker/t19").includes(D["lb.progress"].replace("{jobs}", "3").replace("{needJobs}", "5").replace("{owners}", "2").replace("{needOwners}", "3")));
+    const w18 = page("#/worker/t18");
+    assert.ok(w18.includes(D["lb.new"]) && w18.includes(D["lb.startScore"].replace("{score}", "50")));
     assert.ok(!/national|nasional/i.test(lb));
     const es = page(`#/escrow/${o.id}`);
     assert.ok(es.includes(D["escrow.notReal"]) && es.includes('data-m="held"') && es.includes('data-m="released"') && es.includes('data-m="remaining"') && es.includes('data-m="retention"'));
@@ -382,4 +402,88 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
   }
   I.setLang("id");
   delete store["mytukang:homeowner:bookings"];
+});
+
+// ---- E-22 gate (Keputusan Final v1.1): >= 5 jobs from >= 3 homeowners, after the pair cap ----
+const G_T = { id: "g1", name: "Gate", city: "kota_bandung", skills: ["painting"] };
+const G_OTHERS = [1, 2, 3].map((k) => ({ id: `g-o${k}`, name: `Other ${k}`, city: "kota_bandung", skills: ["painting"] }));
+// jobs: owner ids in time order (oldest first), all completed + paid, 5 stars, in the window.
+const gateFacts = (owners, tukangId = G_T.id) => owners.map((o, j) => ({
+  id: `${tukangId}-j${j}`, tukangId, ownerId: o, skill: "painting", doneAt: T0 - (80 - j * 10) * DAY,
+  completed: true, paid: true, stars: 5, onTime: true, honest: true, clean: true, responseHours: 1,
+}));
+const onBoardOf = (facts) => LB.board({ city: "kota_bandung", skill: "painting", tukang: [G_T, ...G_OTHERS], facts, now: T0 });
+
+test("Unit E-22 (a): 4 jobs from 3 homeowners -> not ranked", () => {
+  const facts = gateFacts(["A", "B", "C", "A"]);
+  assert.deepEqual(LB.gateOf(LB.inputsFor(facts, G_T.id, "painting", T0)), { jobs: 4, owners: 3, needJobs: 5, needOwners: 3, ranked: false });
+  assert.equal(onBoardOf(facts).length, 0);
+  assert.equal(LB.rankOf(G_T, { tukang: [G_T], facts, now: T0 }).ranked, false);
+});
+
+test("Unit E-22 (b): 5 jobs from only 2 homeowners -> not ranked", () => {
+  const facts = gateFacts(["A", "B", "A", "B", "A"]);
+  const g = LB.gateOf(LB.inputsFor(facts, G_T.id, "painting", T0));
+  assert.equal(g.jobs, 5);
+  assert.equal(g.owners, 2);
+  assert.equal(g.ranked, false);
+  assert.equal(onBoardOf(facts).length, 0);
+});
+
+test("Unit E-22 (c): 5 jobs from 3 homeowners -> ranked", () => {
+  const facts = gateFacts(["A", "B", "C", "A", "B"]);
+  const rows = onBoardOf(facts);
+  assert.deepEqual(rows.map((x) => [x.tukang.id, x.rank, x.gate.jobs, x.gate.owners]), [["g1", 1, 5, 3]]);
+  assert.ok(rows[0].score > 50);
+  const rk = LB.rankOf(G_T, { tukang: [G_T, ...G_OTHERS], facts, now: T0 });
+  assert.ok(rk.ranked && rk.rank === 1 && rk.total === 1);
+});
+
+test("Unit E-22 (d): 6 jobs, 4 from the same homeowner -> only 3 of that pair count; the gate runs on the capped set", () => {
+  const facts = gateFacts(["A", "A", "B", "A", "C", "A"]);
+  const inputs = LB.inputsFor(facts, G_T.id, "painting", T0);
+  assert.equal(inputs.length, 5, "the 4th job of pair A is dropped");
+  assert.equal(inputs.filter((f) => f.ownerId === "A").length, 3);
+  assert.ok(!inputs.some((f) => f.id === "g1-j5"), "the latest job of the pair (over the cap) counts for nothing");
+  assert.deepEqual(LB.gateOf(inputs), { jobs: 5, owners: 3, needJobs: 5, needOwners: 3, ranked: true });
+  assert.equal(onBoardOf(facts)[0].jobs, 5);
+  // The dropped job adds no score: a bad 4th job of the pair changes nothing.
+  const worse = facts.map((f) => (f.id === "g1-j5" ? { ...f, stars: 1, onTime: false, honest: false, clean: false, responseHours: 24 } : f));
+  assert.equal(onBoardOf(worse)[0].score, onBoardOf(facts)[0].score);
+  // Without the cap it would also pass: show that a pair over the cap cannot carry the gate on its own.
+  const gaming = gateFacts(["A", "A", "A", "A", "A", "B", "C"]);
+  assert.deepEqual(LB.gateOf(LB.inputsFor(gaming, G_T.id, "painting", T0)), { jobs: 5, owners: 3, needJobs: 5, needOwners: 3, ranked: true });
+  const gaming2 = gateFacts(["A", "A", "A", "A", "A", "A", "B", "C"].slice(0, 7).map((o, i) => (i < 6 ? "A" : "B")));
+  assert.equal(LB.gateOf(LB.inputsFor(gaming2, G_T.id, "painting", T0)).ranked, false, "6 jobs of one pair + 1 other = 4 counted, 2 homeowners");
+});
+
+test("Unit E-22 (e): the progress text shows the capped counts (id + en)", async () => {
+  const { progressText, rankCell } = await import(at("components/rank.js"));
+  const facts = gateFacts(["A", "A", "A", "A", "B"]); // 5 jobs, 4 of pair A -> 4 counted, 2 homeowners
+  const rk = LB.rankOf(G_T, { tukang: [G_T], facts, now: T0 });
+  assert.deepEqual([rk.ranked, rk.progress.jobs, rk.progress.owners], [false, 4, 2]);
+  I.setLang("id");
+  assert.equal(progressText(rk.progress), "Belum masuk papan peringkat — 4 dari 5 pekerjaan selesai, 2 dari 3 pemilik berbeda.");
+  assert.ok(rankCell(rk).includes('data-progress="4/2"'));
+  I.setLang("en");
+  assert.equal(progressText(rk.progress), "Not on the leaderboard yet — 4 of 5 completed jobs, 2 of 3 different homeowners.");
+  // The brief's example values.
+  assert.equal(progressText({ jobs: 3, needJobs: 5, owners: 2, needOwners: 3 }), "Not on the leaderboard yet — 3 of 5 completed jobs, 2 of 3 different homeowners.");
+  I.setLang("id");
+  assert.equal(progressText({ jobs: 3, needJobs: 5, owners: 2, needOwners: 3 }), "Belum masuk papan peringkat — 3 dari 5 pekerjaan selesai, 2 dari 3 pemilik berbeda.");
+  // Zero eligible jobs keeps "Tukang Baru" + 50, not the progress line.
+  const fresh = LB.rankOf(G_T, { tukang: [G_T], facts: [], now: T0 });
+  assert.ok(fresh.isNew && fresh.score === 50 && rankCell(fresh).includes(id["lb.new"]) && !rankCell(fresh).includes("data-progress"));
+});
+
+test("Unit E-22: the top tukang of every seeded board passes the gate", () => {
+  const facts = sampleHistory(T0);
+  const boards = new Set(facts.map((f) => `${TUKANG.find((t) => t.id === f.tukangId).city}|${f.skill}`));
+  for (const b of boards) {
+    const [city, skill] = b.split("|");
+    const rows = LB.board({ city, skill, tukang: TUKANG, facts, now: T0 });
+    assert.ok(rows.length > 0 && rows[0].gate.jobs >= 5 && rows[0].gate.owners >= 3, b);
+  }
+  assert.equal(LEADERBOARD.gate.minJobs, 5);
+  assert.equal(LEADERBOARD.gate.minOwners, 3);
 });
