@@ -5,13 +5,19 @@
 // From a job (?post=) or Cari (?date=) the booking takes that date and the job
 // days, and is refused when the tukang is not free on one of them (calendar
 // lock, spec find-tukang A6). Holiday and emergency rates show before booking (E1-E3).
+// Money (Keputusan Final v1.1 A-05..A-07, §2.1): the real platform fee and
+// the total the homeowner pays are shown here and frozen by the booking.
+// "Tawar harga" (§3.4, G-04) happens HERE, before the tukang is chosen: the
+// team wage offered stays within the traffic light against the median (never
+// below 70%); the tukang accepts by approving the Scope; nothing re-plans later.
 import { byId } from "../data/tukang.js";
-import { FEES } from "../lib/config.js";
+import { FEES, ORDER } from "../lib/config.js";
 import { icon } from "../components/icons.js";
 import { backLink } from "./worker.js";
-import { createOrder, bookOrder } from "../lib/order.js";
+import { createOrder, bookOrder, orderContext, ownerIdNow, offerBounds } from "../lib/order.js";
 import { scopeCard } from "../components/scope-card.js";
-import { getPost, canContinue } from "../lib/posting.js";
+import { bypassWarning } from "../components/chat-message.js";
+import { getPost, canContinue, canBook } from "../lib/posting.js";
 import { jobById } from "../data/catalog.js";
 import { matchCtx } from "../lib/interest.js";
 import { jobFor, jobDays, statusOn } from "../lib/matching/index.js";
@@ -32,10 +38,16 @@ const target = (x, route = {}, now = Date.now()) => {
   return { post, date: job ? job.date : route.query?.date, days: job ? job.days : undefined, skill };
 };
 
+// The homeowner's "Tawar harga" on this screen (a team wage), per tukang + job.
+let offer = { key: "", amount: null, error: "" };
+const keyOf = (x, route) => `${x.id}|${route.query?.post || ""}|${route.query?.date || ""}`;
+const offerOf = (x, route) => (offer.key === keyOf(x, route) ? offer.amount : null);
+
 // Draft order shown on screen; the same function builds the record that is saved.
 export const draft = (x, now = Date.now(), route = {}) => {
   const g = target(x, route, now);
-  return createOrder({ tukang: x, now, post: g.post, date: g.date, days: g.days, skill: g.skill });
+  const ownerId = ownerIdNow(now);
+  return createOrder({ tukang: x, now, post: g.post, date: g.date, days: g.days, skill: g.skill, ownerId, offer: offerOf(x, route), ctx: orderContext(ownerId) });
 };
 
 // Days of the booking on which the tukang is not free (Libur, mudik, Bekerja, booked).
@@ -62,26 +74,47 @@ export const render = (route = {}, now = Date.now()) => {
   // everything else one tap deeper. The deposit rule, the cancellation and
   // change rules are said once, in the Scope parts; the approval gate on the
   // order screen, where it is decided.
+  const d = b.deal;
   const priceRows = `<section class="scope-part book-price"><h3>${t("book.priceTitle")}</h3><dl class="rows">
-${b.deal.source === "rate" ? `${row(t("tp.rate"), `<span class="nowrap">${rupiah(b.rate)}${t("card.perDay")}</span>`)}
-${row(esc(tf("book.subtotal", { days })), `<span class="nowrap">${rupiah(b.total)}</span>`)}` : row(t("scope.price.source"), esc(t("scope.source." + b.deal.source)))}
-${row(t("book.fee"), `<span class="meta">${FEES.platformFeePercent == null ? t("book.feeUndecided") : esc(FEES.platformFeePercent + "%")}</span>`)}
+${d.source === "rate" ? row(t("tp.rate"), `<span class="nowrap">${rupiah(b.rate)}${t("card.perDay")}</span>`) : row(t("scope.price.source"), esc(t("scope.source." + d.source)))}
+${row(esc(tf("book.subtotal", { days })), `<span class="nowrap">${rupiah(d.teamWage)}</span>`)}
+${d.price !== d.teamWage ? row(t("book.dealPrice"), `<span class="nowrap">${rupiah(d.price)}</span>`) : ""}
+${row(`${t("book.fee")}<span class="meta d-block">${esc(d.firstJob ? t("book.feeFirst") : tf("book.feeLine", { pct: FEES.platformPct, cap: rupiah(FEES.capRupiah) }))}</span>`, `<span class="nowrap" data-book-fee="${d.fee}">${rupiah(d.fee)}</span>`)}
+${row(`<strong>${t("book.total")}</strong>`, `<strong class="price nowrap" data-book-total="${d.buyerPrice}">${rupiah(d.buyerPrice)}</strong>`)}
+${d.materials.channel === "A" && d.materials.amount ? row(t("book.matOutside"), `<span class="nowrap">${rupiah(d.materials.amount)}</span>`) : ""}
+${row(t("scope.price.deposit"), `<span class="nowrap">${rupiah(d.deposit)}</span>`)}
 ${row(t("book.start"), `<span class="nowrap">${esc(time)}</span>`)}
 ${row(t("book.location"), esc(t("book.locationText")))}
 </dl>
 <p class="meta">${t(g.post ? "book.dateFromJob" : g.date ? "book.dateChosen" : "book.dateNote")}</p></section>`;
+  const bounds = offerBounds(d);
+  const offerBox = bounds ? `<details class="card offer-new"${offer.key === keyOf(x, route) && (offer.error || offer.amount) ? " open" : ""}>
+<summary><strong>${icon("wallet", { size: 20 })}${t("offer.title")}</strong></summary>
+<form data-offer-form novalidate>
+<p class="meta">${esc(tf("offer.leadBook", { median: rupiah(bounds.median), min: rupiah(bounds.min), max: rupiah(bounds.max), pct: ORDER.offer.minPct }))}</p>
+<label class="label" for="offer-amount">${t("offer.amountWage")}</label>
+<input class="input" id="offer-amount" name="amount" type="number" inputmode="numeric" min="${bounds.min}" max="${bounds.max}" step="1000" value="${d.teamWage}" required>
+${offer.key === keyOf(x, route) && offer.error ? `<p class="error" role="alert">${t(offer.error)}</p>` : ""}
+<button type="submit" class="btn tonal block">${t("offer.apply")}</button>
+${d.offer ? `<p class="meta" data-offer-on="${d.offer}">${esc(tf("offer.applied", { amount: rupiah(d.offer) }))}</p>` : ""}
+</form>
+</details>` : "";
+  const stop = d.blocked ? t("book.blocked." + d.blocked) : null;
   return `${back}
 <h1>${t("book.title")}</h1>
 <p class="lead">${esc(tf("book.question", { name: firstName(x.name), skill, rate: rupiah(b.rate), day, time }))}</p>
 ${holidayNotice(jobDays(b.date, b.days), b.rate)}
 ${scopeCard(b.scope, { extra: priceRows })}
+${offerBox}
+${bypassWarning()}
+<p class="meta" data-no-dp>${t("bypass.noDp")}</p>
 <p class="sim-note"><span class="tag sim">${t("sim")}</span> ${t("sim.noMoney")}</p>
 
 <div class="sticky-cta">
-${blocked || busy.length
-  ? `<p class="meta with-ic" role="alert">${icon("lock", { size: 16 })}${esc(blocked ? t("worker.mismatchFirst") : tf("book.notFree", { name: firstName(x.name), day: formatDay(busy[0]) }))}</p>
+${blocked || busy.length || stop
+  ? `<p class="meta with-ic" role="alert">${icon("lock", { size: 16 })}${esc(stop || (blocked ? t(canBook(g.post) ? "worker.mismatchFirst" : "posted.notPriced") : tf("book.notFree", { name: firstName(x.name), day: formatDay(busy[0]) })))}</p>
 <a class="btn" href="${g.post ? "#/posted/" + esc(g.post.id) : "#/search"}">${t(g.post ? "worker.toJob" : "book.otherTukang")}</a>`
-  : `<div class="cta-sum"><span class="meta">${t("book.total")}</span><strong>${rupiah(b.total)}</strong></div>
+  : `<div class="cta-sum"><span class="meta">${t("book.total")}</span><strong>${rupiah(d.buyerPrice)}</strong></div>
 <button type="button" class="btn" data-action="confirm-booking">${t("book.confirm")}</button>`}
 </div>`;
 };
@@ -89,6 +122,15 @@ ${blocked || busy.length
 export const mount = (root, _rerender, route = {}) => {
   const btn = root.querySelector('[data-action="confirm-booking"]');
   const x = byId(route.id);
+  const form = root.querySelector("[data-offer-form]");
+  if (form && x) form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const amount = Math.round(Number(form.querySelector("#offer-amount").value));
+    const bounds = offerBounds(draft(x, Date.now(), { ...route, query: { ...route.query } }).deal);
+    const ok = bounds && Number.isInteger(amount) && amount >= bounds.min && amount <= bounds.max;
+    offer = { key: keyOf(x, route), amount: ok ? amount : offerOf(x, route), error: ok ? "" : "offer.err.bounds" };
+    _rerender();
+  });
   if (!btn || !x) return;
   btn.addEventListener("click", () => {
     btn.disabled = true;
@@ -99,7 +141,12 @@ export const mount = (root, _rerender, route = {}) => {
       return;
     }
     const g = target(x, route);
-    const o = bookOrder({ tukang: x, postId: g.post?.id, date: g.date, days: g.days, skill: g.skill });
+    const o = bookOrder({ tukang: x, postId: g.post?.id, date: g.date, days: g.days, skill: g.skill, offer: offerOf(x, route) });
+    if (!o) {
+      _rerender();
+      return;
+    }
+    offer = { key: "", amount: null, error: "" };
     location.hash = "#/booking/" + o.id + "?new=1";
   });
 };

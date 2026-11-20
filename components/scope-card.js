@@ -1,7 +1,9 @@
-// Scope of Work (spec booking-chat B1-B4): the 10 parts of the stored scope
+// Scope of Work (spec booking-chat B1-B4; Keputusan Final §3.1): the 11 parts of the stored scope
 // data, in the current language. Rendering only: the data comes from lib/scope.js.
 // Shown on the booking confirmation, the order screen, Pesanan and pinned above the chat.
 import { jobById } from "../data/catalog.js";
+import { PARTS } from "../lib/scope.js";
+import { FEES } from "../lib/config.js";
 import { matName, unitName, itemName } from "./ahsp-card.js";
 import { className } from "./work-class.js";
 import { icon } from "./icons.js";
@@ -40,46 +42,54 @@ const materialText = (m) => {
   return `${itemLabel(m.item)}${tier}`;
 };
 
-const parts = (s) => {
-  const p = s.price;
-  const c = s.cancel;
-  const ch = s.changeRules;
-  return [
-    part(1, "header", `<dl class="rows">
-${row(t("scope.owner"), esc(s.header.owner))}
-${row(t("scope.tukang"), esc(s.header.tukang))}
-${row(t("scope.date"), esc(formatDate(s.header.date)))}
-${row(t("scope.orderId"), `<span class="mono">${esc(s.header.orderId)}</span>`)}
-</dl>`),
-    part(2, "tasks", `<ul class="checks">${s.tasks.map((x) => li(taskText(x))).join("")}</ul>`),
-    part(3, "notIncluded", `<ul class="checks">${s.notIncluded.map((k) => li(t("scope.no." + k), "x")).join("")}</ul>`),
-    part(4, "materials", `<p>${t("scope.mat.buyer." + s.materials.buyer)}</p>
-${s.materials.tier ? `<p class="meta">${esc(tf("scope.mat.tier", { tier: t("tier." + s.materials.tier) }))}</p>` : ""}
-${s.materials.items.length ? `<ul class="checks">${s.materials.items.map((m) => li(materialText(m), "package")).join("")}</ul>` : `<p class="meta">${t("scope.mat.none")}</p>`}`),
-    part(5, "team", `<p>${esc(tf("scope.team.line", { lead: s.team.lead, size: s.team.size, tukang: s.team.tukang, kenek: s.team.kenek }))}</p>`),
-    part(6, "schedule", `<dl class="rows">
-${row(t("scope.start"), `${esc(formatDay(s.schedule.date))}, ${esc(formatTime(s.schedule.start))}`)}
-${row(t("scope.end"), esc(formatDay(s.schedule.end)))}
-${row(t("scope.length"), esc(daysText(s.schedule.days)))}
-${s.schedule.window ? row(t("gp.window.title"), esc(t("gp.window." + s.schedule.window))) : ""}
-</dl>`),
-    part(7, "price", `<dl class="rows">
+const priceRows = (p) => `<dl class="rows">
+${row(t("scope.price.deal"), `<span class="nowrap">${rupiah(p.price)}</span>`)}
+${row(`${t("scope.price.fee")}<span class="meta d-block">${esc(p.firstJob ? t("scope.price.feeFirst") : tf("scope.price.feeRule", { pct: FEES.platformPct, cap: rupiah(FEES.capRupiah) }))}</span>`, `<span class="nowrap" data-fee="${p.fee}">${rupiah(p.fee)}</span>`)}
 ${row(`<strong>${t("scope.price.total")}</strong> <span class="tag">${icon("lock", { size: 16 })}${t("scope.locked")}</span>`, `<strong class="price nowrap">${rupiah(p.total)}</strong>`)}
 ${p.pay ? row(t("gp.sum.wage"), esc(t("gp.pay." + p.pay))) : ""}
 ${row(t("scope.price.source"), esc(t("scope.source." + p.source)))}
 ${row(t("scope.price.deposit"), `<span class="nowrap">${rupiah(p.deposit)}</span>`)}
 </dl>
-<p class="meta">${esc(p.full ? t("scope.price.full") : t("scope.price.rule"))}</p>
-<p class="meta">${t("scope.price.locks")}</p>`),
-    part(8, "completion", `<ul class="checks">${s.completion.items.map((k) => li(t("scope.done." + k))).join("")}</ul>
+<p class="meta">${esc(p.full ? t("scope.price.full") : tf("scope.price.rule", { base: rupiah(p.depositBase) }))}</p>
+<p class="meta">${t("scope.price.locks")}</p>`;
+
+const materialsPart = (m, p) => `<p>${t("scope.mat.buyer." + m.buyer)}</p>
+${m.channel === "A" && p?.materials?.amount ? `<p class="meta">${esc(tf("scope.mat.outside", { amount: rupiah(p.materials.amount) }))}</p>` : ""}
+${m.tier ? `<p class="meta">${esc(tf("scope.mat.tier", { tier: t("tier." + m.tier) }))}</p>` : ""}
+${m.items.length ? `<ul class="checks">${m.items.map((x) => li(materialText(x), "package")).join("")}</ul>` : `<p class="meta">${t("scope.mat.none")}</p>`}`;
+
+const warrantyPart = (w) => `<p>${esc(tf("scope.warranty.days", { days: w.days, cls: className(w.cls) }))}</p>
+${w.tradeDays ? `<p class="meta">${esc(tf("scope.warranty.longer", { classDays: w.classDays, tradeDays: w.tradeDays, trade: t("trade." + w.trade) }))}</p>` : ""}
+<p class="meta">${t("scope.warranty.guarantee")}</p>`;
+
+const parts = (s) => {
+  const p = s.price;
+  const c = s.cancel;
+  const ch = s.changeRules;
+  const d = s.dailySchedule;
+  const sf = s.safety;
+  const body = {
+    tasks: `<ul class="checks">${s.tasks.map((x) => li(taskText(x))).join("")}</ul>`,
+    notIncluded: `<ul class="checks">${s.notIncluded.map((k) => li(t("scope.no." + k), "x")).join("")}</ul>`,
+    materials: materialsPart(s.materials, p),
+    team: `<p>${esc(tf("scope.team.line", { lead: s.team.lead, size: s.team.size, tukang: s.team.tukang, kenek: s.team.kenek }))}</p>`,
+    schedule: `<dl class="rows">
+${row(t("scope.start"), `${esc(formatDay(s.schedule.date))}, ${esc(formatTime(s.schedule.start))}`)}
+${row(t("scope.end"), esc(formatDay(s.schedule.end)))}
+${row(t("scope.length"), esc(daysText(s.schedule.days)))}
+${s.schedule.window ? row(t("gp.window.title"), esc(t("gp.window." + s.schedule.window))) : ""}
+</dl>`,
+    price: priceRows(p),
+    completion: `<ul class="checks">${s.completion.items.map((k) => li(t("scope.done." + k))).join("")}</ul>
 ${s.completion.checklist?.length ? `<p><strong>${t("scope.done.listTitle")}</strong></p><ul class="checks">${s.completion.checklist.map((k) => li(t("cl." + k), "circle-dot")).join("")}</ul>` : ""}
-<p class="meta">${esc(tf("scope.done.inspection", { h: s.completion.inspectionHours }))}</p>`),
-    part(9, "warranty", `<p>${esc(tf("scope.warranty.days", { days: s.warranty.days, cls: className(s.warranty.cls) }))}</p>
-<p class="meta">${t("scope.warranty.guarantee")}</p>`),
-    part(10, "changeRules", `<ul class="checks">
+<p class="meta">${esc(tf("scope.done.inspection", { h: s.completion.inspectionHours }))}</p>`,
+    warranty: warrantyPart(s.warranty),
+    changeRules: `<ul class="checks">
 ${li(t("scope.change.formal"), "info")}
+${li(t("scope.change.system"), "info")}
 ${li(tf("scope.change.deMinimis", { rp: rupiah(ch.deMinimisRupiah), min: ch.deMinimisMinutes }), "info")}
 ${li(tf("scope.change.cap", { pct: ch.capPct }), "info")}
+${li(tf("scope.change.safety", { h: ch.safetyPauseHours }), "info")}
 ${li(t("scope.change.chat"), "info")}
 </ul>
 <h3>${t("scope.cancel.title")}</h3>
@@ -87,9 +97,26 @@ ${li(t("scope.change.chat"), "info")}
 ${li(tf("scope.cancel.free", { h: c.freeHours }), "info")}
 ${li(tf("scope.cancel.mid", { from: c.lateHours, to: c.freeHours, pct: c.midPct, max: rupiah(c.midMax) }), "info")}
 ${li(tf("scope.cancel.late", { h: c.lateHours, max: rupiah(c.lateMax) }), "info")}
-${li(tf("scope.cancel.split", { h: c.lateHours, pct: c.platformPct, max: rupiah(c.platformMax) }), "info")}
-</ul>`),
-  ].join("\n");
+${li(tf("scope.cancel.split", { pct: c.platformPct, max: rupiah(c.platformMax) }), "info")}
+${li(t("scope.cancel.tukang"), "info")}
+</ul>`,
+    dailySchedule: d ? `<dl class="rows">
+${row(t("scope.daily.days"), esc(t("scope.daily." + d.days)))}
+${row(t("scope.daily.hours"), esc(`${formatTime(d.start)}–${formatTime(d.end)}`))}
+${row(t("scope.daily.break"), esc(`${formatTime(d.breakStart)}–${formatTime(d.breakEnd)}`))}
+</dl>` : "",
+    safety: sf ? `<ul class="checks">${sf.checklist.map((k) => li(t("scope.safety." + k), "shield-check")).join("")}</ul>
+${sf.risks.length ? `<p class="meta">${esc(tf("scope.safety.risks", { risks: sf.risks.map((r) => t("scope.risk." + r)).join(", ") }))}</p>` : ""}
+${sf.heightGear ? `<p class="meta">${t("scope.safety.heightGear." + sf.heightGear)}</p>` : ""}
+<p class="meta">${t("scope.safety.note")}</p>` : "",
+  };
+  const header = `<section class="scope-part"><h3>${t("scope.p.header")}</h3><dl class="rows">
+${row(t("scope.owner"), esc(s.header.owner))}
+${row(t("scope.tukang"), esc(s.header.tukang))}
+${row(t("scope.date"), esc(formatDate(s.header.date)))}
+${row(t("scope.orderId"), `<span class="mono">${esc(s.header.orderId)}</span>`)}
+</dl></section>`;
+  return [header, ...PARTS.filter((k) => body[k]).map((k, i) => part(i + 1, k, body[k]))].join("\n");
 };
 
 // Short line for the summary: the job and its size (type, room, floor are in part 2).
@@ -113,7 +140,7 @@ export const scopeLines = (s) => {
   ];
 };
 
-// Layered (B3): the summary card first, the full 10-part document one tap
+// Layered (B3): the summary card first, the full 11-part document one tap
 // deeper ("Lihat rincian lengkap"). open: the detail starts expanded;
 // nested: inside another card (no card surface of its own); pinned: above the chat.
 // extra: more detail for this screen, shown inside the same layer.

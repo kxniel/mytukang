@@ -9,11 +9,10 @@ import { matchList } from "../components/match-card.js";
 import { icon } from "../components/icons.js";
 import { pumpkin, peekGhost, stage } from "../components/halloween.js";
 import {
-  getPost, canBook, canContinue, paySurvey, finishSurvey, postTotal, currentSize, pendingMismatch, reportMismatch, seeMismatch,
+  getPost, canBook, canContinue, paySurvey, finishSurvey, postMoney, isPriced, currentSize, pendingMismatch, reportMismatch, seeMismatch,
 } from "../lib/posting.js";
 import { ahspSummary } from "../components/ahsp-card.js";
 import { summaryCard } from "../components/summary-card.js";
-import { depositFor } from "../lib/escrow/deposit.js";
 import { workClassCard, oldNew, changeList, historyList } from "../components/work-class.js";
 import { PARTIES } from "../lib/work-class/index.js";
 import { readPhoto } from "../lib/photo.js";
@@ -118,11 +117,11 @@ ${peekGhost(40)}
   // this screen (survey, field mismatch, choose a tukang) by default; the work
   // class, the price breakdown and the history one tap deeper.
   const days = post.ahsp ? post.ahsp.result.team.days : e.days;
-  const total = postTotal(post);
+  const m = postMoney(post);
   const lines = [
     [t("sum.what"), esc(`${name} · ${sizeText(job, a.size)}`)],
-    [`${t("sum.total")} ${sim()}`, `<strong class="price nowrap">${rupiah(total)}</strong>`],
-    [t("sum.deposit"), `<span class="nowrap">${rupiah(depositFor(total).deposit)}</span>`],
+    [`${t("sum.total")} ${sim()}`, m ? `<strong class="price nowrap">${rupiah(m.buyerPrice)}</strong>` : `<strong>${t("money.unverified")}</strong>`],
+    [t("sum.deposit"), m ? `<span class="nowrap">${rupiah(m.deposit)}</span>` : t("money.unverifiedShort")],
     [t("sum.dates"), esc(`${whenText(a)} · ${daysText(days)}`)],
     [t("sum.who"), esc(teamText(e.team))],
   ];
@@ -130,7 +129,7 @@ ${peekGhost(40)}
 <div><dt>${t("gp.sum.package")}</dt><dd>${esc(`${t("gp.pkg." + post.package)} · ${t("trade." + post.trade)}`)}</dd></div>
 <div><dt>${t("gp.sum.wage")}</dt><dd>${t("gp.pay." + a.pay)}</dd></div>
 </dl>
-${post.ahsp ? "" : `<p class="meta">${t("gp.review.demoNote")}</p>`}
+${post.ahsp ? "" : `<p class="meta">${t("posted.unverifiedNote")}</p>`}
 ${workClassCard(post.workClass, { note: "posted" })}
 ${pendingMismatch(post) ? "" : mismatchBox(post, job)}
 ${post.ahsp ? ahspSummary(post.ahsp.result, { tier: post.ahsp.tier, pay: a.pay }) : ""}
@@ -141,7 +140,7 @@ ${summaryCard({ title: `${tradeIcon(tradeById(post.trade).file, 32)}${esc(name)}
 ${pendingMismatch(post) ? mismatchBox(post, job) : ""}
 ${surveyBox(post)}
 <h2>${t("posted.matchTitle")}</h2>
-${book ? "" : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("posted.bookAfterSurvey")}</p>`}
+${book ? "" : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t(isPriced(post) ? "posted.bookAfterSurvey" : "posted.notPriced")}</p>`}
 ${pending ? `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("wc.mm.blocked")}</p>` : ""}
 ${cand.job ? `<p class="meta with-ic">${icon("calendar", { size: 16 })}${esc(tf("posted.matchDate", { date: formatDay(cand.job.date) }))}</p>` : ""}
 ${cand.job ? holidayNotice(jobDays(cand.job.date, cand.job.days)) : ""}

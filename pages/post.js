@@ -12,12 +12,11 @@ import { estimateJob, quantity } from "../lib/estimate.js";
 import {
   RENO_KEYS, getDraft, openDraft, answer, setStep, clearDraft, publish, stepsFor, stepError, firstIncomplete,
   renoOutcome, surveyReasons, surveyMandatory, surveyRequired, photoRequired, boronganAllowed, effectiveType,
-  typesOf, conditionsOf, estimateFor, dateChips, dateRange, validDate, searchJobs, ahspFor, ahspTierOf, draftTotal,
+  typesOf, conditionsOf, estimateFor, dateChips, dateRange, validDate, searchJobs, ahspFor, ahspTierOf, draftTotal, draftMoney,
   roomsOf, workClassFor,
 } from "../lib/posting.js";
 import { ahspBreakdown } from "../components/ahsp-card.js";
 import { summaryCard } from "../components/summary-card.js";
-import { depositFor } from "../lib/escrow/deposit.js";
 import { workClassCard, className, reasonText } from "../components/work-class.js";
 import { readPhoto } from "../lib/photo.js";
 import { getTheme, isHalloween } from "../lib/theme.js";
@@ -287,9 +286,9 @@ export const summaryRows = (d, job, e, x = null, wc = workClassFor(d)) => {
       : [t("gp.sum.materials"), job.materials.length ? `<span class="nowrap">${rupiah(e.materialsMid)}</span>` : esc(t("gp.sum.noMaterials")), `${job.materials.length ? mats : ""}${design}`, steps.includes("material") ? "material" : steps.includes("design") ? "design" : ""],
     [t("gp.sum.team"), esc(teamText(e.team)), `<p class="meta">${esc(tf("gp.sum.teamNote", { n: teamText(e.suggestedTeam) }))}</p>`, "team"],
     x ? [t("gp.sum.wage"), esc(range(x.labour[pay].low, x.labour[pay].high)), `<p class="meta">${t("gp.pay." + d.pay)}</p><p class="meta">${t("ahsp.wageNote")}</p>`, "pay"]
-      : [t("gp.sum.wage"), esc(range(e.wageLow, e.wageHigh)), `<p class="meta">${t("gp.pay." + d.pay)}</p><p class="meta">${esc(tf("gp.sum.wageNote", { days: e.days, team: e.team }))}</p>`, "pay"],
+      : [t("gp.sum.wage"), esc(t("money.unverifiedShort")), `<p class="meta">${t("gp.pay." + d.pay)}</p><p class="meta">${t("posted.unverifiedNote")}</p>`, "pay"],
     x ? [t("gp.sum.total"), `<span class="price nowrap">${rupiah(x.totals[pay][tier].mid)}</span>`, `<p class="meta">${esc(tf("gp.sum.totalRange", { range: range(x.totals[pay][tier].low, x.totals[pay][tier].high) }))}</p><p class="meta">${esc(t("ahsp.title"))} · ${esc(x.codes.join(", "))}</p>`, ""]
-      : [t("gp.sum.total"), `<span class="price nowrap">${rupiah(e.totalMid)}</span>`, `<p class="meta">${esc(tf("gp.sum.totalRange", { range: range(e.totalLow, e.totalHigh) }))}</p>`, ""],
+      : [t("gp.sum.total"), esc(t("money.unverified")), `<p class="meta">${t("posted.unverifiedNote")}</p>`, ""],
     [t("gp.sum.schedule"), esc(whenText(d)), `<p class="meta">${esc(`${t("gp.access." + d.access)} · ${t("gp.location." + d.location)}`)}</p>${d.meals ? `<p class="meta">${t("gp.meals." + d.meals)}</p>` : ""}`, "schedule"],
   ];
 };
@@ -297,12 +296,12 @@ export const summaryRows = (d, job, e, x = null, wc = workClassFor(d)) => {
 // The 5 plain lines of the summary card (spec role-clarity B4): what work,
 // estimated total, deposit due, dates, who. Exported for the smoke walk.
 export const summaryLines = (d, job, e = estimateFor(d), x = ahspFor(d)) => {
-  const total = draftTotal(d, x);
+  const m = draftMoney(d, x);
   const days = x ? x.team.days : e.days;
   return [
     [t("sum.what"), esc(`${t("gp.job." + job.id)} · ${sizeText(job, d.size)}`)],
-    [t("sum.total"), `<strong class="price nowrap">${rupiah(total)}</strong>`],
-    [t("sum.deposit"), `<span class="nowrap">${rupiah(depositFor(total).deposit)}</span>`],
+    [t("sum.total"), m ? `<strong class="price nowrap">${rupiah(m.buyerPrice)}</strong>` : `<strong>${t("money.unverified")}</strong>`],
+    [t("sum.deposit"), m ? `<span class="nowrap">${rupiah(m.deposit)}</span>` : t("money.unverifiedShort")],
     [t("sum.dates"), esc(`${whenText(d)} · ${daysText(days)}`)],
     [t("sum.who"), esc(teamText(e.team))],
   ];
@@ -351,7 +350,7 @@ export const render = (route = {}) => {
   const what = job ? t("gp.job." + job.id) : d.package ? t("gp.pkg." + d.package) : "";
   const cta = step === "review"
     ? (firstIncomplete(d) ? `<a class="btn" href="${href(firstIncomplete(d))}">${t("gp.review.goFix")}</a>`
-      : `<div class="cta-sum"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong>${rupiah(draftTotal(d))}</strong></div>
+      : `<div class="cta-sum"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong>${draftTotal(d) == null ? t("money.unverifiedShort") : rupiah(draftTotal(d))}</strong></div>
 <button type="button" class="btn" data-action="publish">${t("gp.publish")}</button>`)
     : `<button type="button" class="btn" data-action="next">${t(step === steps[steps.length - 2] ? "gp.next.review" : "gp.next")}</button>`;
   return `<div data-post data-step="${step}">

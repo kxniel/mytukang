@@ -44,7 +44,7 @@ ${icon("chevron-right", { size: 20 })}
 <div><dt>${t("escrow.heldNow")} ${sim()}</dt><dd class="nowrap">${rupiah(o.escrow.held)}</dd></div>
 </dl>
 ${retentionLine(o)}
-${["IN_PROGRESS", "SUBMITTED", "DISPUTED"].includes(o.escrow.state) ? `<a class="link" href="#/complete/${esc(o.id)}">${icon("clipboard-list", { size: 16 })}${t("orders.toComplete")}</a>` : ""}
+${["IN_PROGRESS", "SUBMITTED", "NEGOSIASI", "DISPUTED"].includes(o.escrow.state) ? `<a class="link" href="#/complete/${esc(o.id)}">${icon("clipboard-list", { size: 16 })}${t("orders.toComplete")}</a>` : ""}
 ${o.reviews ? `<a class="link" href="#/review/${esc(o.id)}">${icon("star", { size: 16 })}${t(o.reviews.state === "hidden" ? "work.toReview" : "work.toReviews")}</a>` : ""}
 ${scopeCard(o.scope, { nested: true })}
 </section>`;
@@ -62,9 +62,8 @@ ${avatar(x.name)}
 <p class="meta">${esc(tr("skill", b.skill))}</p>
 <p class="meta with-ic">${icon("calendar", { size: 16 })}${esc(formatDay(b.date))}, ${esc(formatTime(b.start))}</p>
 </div>
-<span class="tag ok">${icon("circle-check", { size: 16 })}${t("status." + b.status)}</span>
 </div>
-<div class="card-foot"><span class="meta with-ic">${icon("lock", { size: 16 })}${esc(tf("escrow.held", { amount: rupiah(b.escrow.held) }))} ${sim()}</span></div>
+<div class="card-foot"><span class="meta with-ic">${icon("info", { size: 16 })}${t("booked.legacyShort")}</span></div>
 </a>`;
 };
 
@@ -81,7 +80,7 @@ ${tradeIcon(tradeById(p.trade).file, 40)}
 </div>
 <p class="tags">${statusTag(p)}</p>
 ${workClassLine(p.workClass)}
-<div class="card-foot"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong class="price nowrap">${rupiah(postTotal(p))}</strong></div>
+<div class="card-foot"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong class="price nowrap">${postTotal(p) == null ? t("money.unverified") : rupiah(postTotal(p))}</strong></div>
 </a>`;
 };
 
