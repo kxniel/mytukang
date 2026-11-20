@@ -31,6 +31,7 @@ const { contrast } = await import(at("lib/contrast.js"));
 const { SHARED, PALETTE, PALETTES, MODES } = await import(at("lib/tokens.js"));
 const { NAV } = await import(at("components/bottom-nav.js"));
 const PO = await import(at("lib/posting.js"));
+const OR = await import(at("lib/order.js"));
 const { TUKANG } = await import(at("data/tukang.js"));
 const { default: id } = await import(at("lib/i18n/id.js"));
 const { default: en } = await import(at("lib/i18n/en.js"));
@@ -186,12 +187,15 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
   login();
   BK.saveBooking(BK.makeBooking(TUKANG[2], { now: Date.UTC(2026, 10, 18, 3) }));
   const bid = BK.getBookings()[0].id;
+  // An order (spec booking-chat): its order, escrow and chat screens.
+  const oid = OR.bookOrder({ tukang: TUKANG[2] }).id;
+  const orderRoutes = ["#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid];
   const idOnly = Object.entries(id).filter(([k, v]) => v !== en[k] && v.length > 6 && !/^(city|portfolio|store|price|holiday)\./.test(k)).map(([, v]) => v);
   const enOnly = Object.entries(en).filter(([k, v]) => v !== id[k] && v.length > 6 && !/^(city|portfolio|store|price|holiday)\./.test(k)).map(([, v]) => v);
   for (const lang of ["id", "en"]) {
     I.setLang(lang);
     const other = lang === "id" ? enOnly : idOnly;
-    for (const h of [...ROUTES, "#/booking/" + bid]) {
+    for (const h of [...ROUTES, "#/booking/" + bid, ...orderRoutes]) {
       const { main, nav } = page(h);
       // Whole words only: English "Standard" contains Indonesian "Standar" but is not a leak.
       const word = (v) => new RegExp(`(^|[^\\p{L}])${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "u");
@@ -220,6 +224,7 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
   }
   I.setLang("id");
   delete store["mytukang:bookings"];
+  delete store["mytukang:chats"];
 });
 
 test("Gate 8: initials avatars on tonal containers, no grey placeholders", () => {
@@ -305,10 +310,15 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   };
   const counts = {};
   for (const h of [...ROUTES]) counts[h] = filled(page(h).main);
+  const oid = OR.bookOrder({ tukang: TUKANG[2] }).id;
+  for (const h of ["#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid]) counts[h] = filled(page(h).main);
+  delete store["mytukang:bookings"];
+  delete store["mytukang:chats"];
   console.log(JSON.stringify(counts));
   for (const [h, n] of Object.entries(counts)) assert.ok(n <= 1, `${h}: ${n}`);
   for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/requests", "#/redirect/leaking_roof",
-    "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review"]) assert.equal(counts[h], 1, h);
+    "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review",
+    "#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid]) assert.equal(counts[h], 1, h);
   assert.equal(counts["#/search"], 0, "Cari shows the post-a-job card and the search bar, no filled button");
   // Home and search results: the search bar is the primary action.
   for (const h of ["#/home", "#/search"]) assert.ok(page(h).main.includes('class="search"'), h);

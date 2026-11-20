@@ -30,7 +30,7 @@ const P = await import(at("data/prices.js"));
 const H = await import(at("data/holidays.js"));
 const A = await import(at("lib/auth.js"));
 const { AUTH } = await import(at("lib/config.js"));
-const { readFileSync } = await import("node:fs");
+const { readFileSync, readdirSync } = await import("node:fs");
 const T = await import(at("lib/theme.js"));
 const { hasIcon } = await import(at("components/icons.js"));
 const { formatDate, formatDay, rupiah: rupiahFmt } = await import(at("lib/format.js"));
@@ -604,6 +604,71 @@ ST.setRole("homeowner");
   PR.setProfileTukangId("t03"); ST.setRole("homeowner");
 }
 
+// Booking, Scope gate, escrow simulation, chat BETA (spec .kiro/specs/booking-chat/)
+{
+  const OR = await import(at("lib/order.js"));
+  const SC = await import(at("lib/scope.js"));
+  const CH = await import(at("lib/chat.js"));
+  const BOOK = await import(at("pages/book.js"));
+  const { stateOf } = AV;
+  const pick = IN.candidatesFor(PO.getPost(post.id)).list[0].tukang;
+  let hs = go(`#/book/${pick.id}?post=${post.id}`);
+  check("booking confirmation: Scope of Work preview (10 parts), deal price from the job estimate, deposit rule",
+    hs.includes("data-scope=") && count(hs, 'class="scope-part"') === 10 && hs.includes(rupiahFmt(PO.postTotal(post))) && hs.includes('data-action="confirm-booking"') && hs.includes(id["scope.price.rule"]));
+  const d = BOOK.draft(pick, Date.now(), { query: { post: post.id } });
+  const o = OR.bookOrder({ tukang: pick, postId: post.id, date: d.date, days: d.days, skill: d.skill });
+  check("booking locks the deal: price, class, team, schedule, warranty, scope and seller payout frozen",
+    o.total === PO.postTotal(post) && o.deal.source === "ahsp" && o.deal.cls === post.workClass.class && o.money.sellerPayout === o.total
+    && o.scope.tasks.some((x) => x.k === "ahsp" && x.v.code === "3.8.11.1") && o.deal.warrantyDays === 30 && o.escrow.state === "DRAFT" && o.lock === false);
+  hs = go(`#/booking/${o.id}?new=1`);
+  check("order screen: gate card, 3 questions, SIMULASI tukang approval, ask a human, deposit button DISABLED",
+    hs.includes("data-gate") && count(hs, 'class="group quiz-q"') === 3 && hs.includes('data-action="approve-tukang"') && hs.includes(id["gate.help"])
+    && /class="btn block" data-action="to-escrow" disabled/.test(hs) && count(hs, 'class="btn block"') + count(hs, 'class="btn"') === 1);
+  check("Pesanan lists the order with its escrow state and the Scope", go("#/orders").includes(`data-order="${o.id}"`) && els.main.innerHTML.includes(id["es.DRAFT"]) && els.main.innerHTML.includes(`data-scope="${o.id}"`));
+  check("before the tukang approves: no calendar lock", !MT.lockedOn(pick, o.date, IN.matchCtx()));
+  check("tukang approves (SIMULASI) -> calendar lock: no longer matched for that date", OR.approveTukangNow(o.id).ok && MT.lockedOn(pick, o.date, IN.matchCtx())
+    && !MT.rankFor(TUKANG, MT.searchJob("painting", o.date), IN.matchCtx()).list.some((x) => x.tukang.id === pick.id));
+  hs = go(`#/booking/${o.id}`);
+  check("one approval is not enough: deposit still disabled", /data-action="to-escrow" disabled/.test(hs) && go(`#/escrow/${o.id}`).includes('data-action="pay" disabled'));
+  const right = Object.fromEntries(SC.quizFor(o.scope).map((q) => [q.id, q.correct]));
+  check("wrong answer: homeowner approval refused", OR.approveOwnerNow(o.id, { ...right, extra: "chat" }).error === "quiz" && !OR.getOrder(o.id).approvals.owner);
+  check("Ask a human: request recorded, nothing approved", OR.requestHelpNow(o.id).ok && go(`#/booking/${o.id}`).includes(id["gate.helpSent"]) && !OR.bothApproved(OR.getOrder(o.id)));
+  check("right answers: both approved -> MENUNGGU_DEPOSIT, deposit enabled", OR.approveOwnerNow(o.id, right).ok && OR.getOrder(o.id).escrow.state === "MENUNGGU_DEPOSIT"
+    && /class="btn block" data-action="to-escrow" aria-disabled="false"/.test(go(`#/booking/${o.id}`)));
+  hs = go(`#/escrow/${o.id}`);
+  check("escrow screen: SIMULASI banner, status, audit log, pay enabled", hs.includes(id["escrow.notReal"]) && hs.includes('<span class="tag sim">SIMULASI</span>') && hs.includes('data-action="pay" aria-disabled="false"') && hs.includes(id["es.MENUNGGU_DEPOSIT"]));
+  CH.send(o.id, { text: "WA saya 0812 3456 7890 ya, transfer saja" });
+  hs = go(`#/chat/${o.id}`);
+  check("chat BETA before the deposit: number masked, warning shown, contact hidden, Scope pinned",
+    hs.includes(id["chat.beta"]) && !hs.includes("3456") && hs.includes(id["chat.masked"]) && hs.includes(id["chat.flag.warn"]) && hs.includes(id["chat.hidden"]) && hs.includes('class="card scope pinned"'));
+  CH.simulateReply(o.id);
+  go("#/orders");
+  check("Chat badge counts the tukang's unread reply; opening the thread reads it",
+    els.nav.innerHTML.includes(tf_(id["nav.badgeAria"], { label: id["nav.full.chat"], n: 1 })) && CH.markRead(o.id, "owner") && CH.unreadCount() === 0
+    && CH.getThread(o.id).some((m) => m.from === "owner" && m.readAt));
+  check("pay deposit -> HELD, one ledger row with its key, replay moves nothing", OR.payDepositNow(o.id).ok && OR.payDepositNow(o.id).replay
+    && OR.getOrder(o.id).escrow.state === "HELD" && OR.getOrder(o.id).escrow.ledger.length === 1 && OR.getOrder(o.id).escrow.ledger[0].key === `${o.id}:deposit`);
+  const held = OR.getOrder(o.id);
+  check("audit log: who / when / from / to for every transition", held.escrow.log.map((l) => `${l.from}>${l.to}:${l.by}`).join() === "DRAFT>MENUNGGU_DEPOSIT:owner,MENUNGGU_DEPOSIT>HELD:owner" && held.escrow.log.every((l) => Number.isFinite(l.at)));
+  hs = go(`#/chat/${o.id}`);
+  check("after the deposit: phone numbers shown in the chat", hs.includes("0812 3456 7890") && hs.includes("0812-0000-") && !hs.includes(id["chat.hidden"]));
+  check("deposit paid -> the tukang is Working on the start date (JK-04)", AV.availabilityOf(pick, { bookings: BK.getBookings(), today: o.date }).state === "working" && stateOf(pick).state !== "off");
+  hs = go(`#/booking/${o.id}`);
+  check("after the deposit: work steps, change orders, chat is the main action", hs.includes('data-action="start"') && hs.includes("data-co-form") && /class="btn block" href="#\/chat\//.test(hs));
+  click("lang");
+  const idOnly = Object.entries(id).filter(([k, v]) => /^(scope|gate|order|es|chat|co|offer|escrow|work\.es)\./.test(k) && v !== en[k] && v.length > 6 && !/[{}]/.test(v)).map(([, v]) => v);
+  for (const hh of [`#/book/${pick.id}?post=${post.id}`, `#/booking/${o.id}`, `#/escrow/${o.id}`, `#/chat/${o.id}`, "#/chat", "#/orders"]) {
+    const out = go(hh);
+    check(`${hh.split("?")[0]} in English: no Indonesian booking-chat copy`, idOnly.every((v) => !out.includes(v)) && (/escrow|#\/chat$/.test(hh) || out.includes(en["scope.title"])));
+  }
+  click("lang");
+  OR.cancelOrderNow(o.id);
+  check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
+  const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
+  check("every app module is cached offline (sw.js v14)", sw.includes('"v14"') && files.every((f) => sw.includes(`"${f}"`)));
+}
+
 // English: no Indonesian leaking on the new screens
 click("lang");
 for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/posted/" + demoPost.id, "#/redirect/leaking_roof", "#/home"]) {
@@ -611,7 +676,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
   check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
 }
 click("lang");
-check("guided-posting, AHSP, work-class and matching files are cached offline (v13)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v13"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v14)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v14"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 process.exit(ok ? 0 : 1);
