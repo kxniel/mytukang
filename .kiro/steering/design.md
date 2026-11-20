@@ -4,10 +4,11 @@
 - Violet is the brand. Violet is used ONLY for primary buttons and small accents — NEVER for paragraphs or long text.
 - Target feel: MODERN and PREMIUM, on the level of Gojek / Grab / Airbnb. Flat white cards with gray borders, crowded headers, and tiny decorations are REJECTED as "old-fashioned" (owner review of mockup PR #7).
 ## Themes (user chooses)
-- 3 curated themes × light/dark = 6 combinations. Default: Violet. Location: Profile → Settings → Theme. Choice is saved on the device and applies to all screens.
-- Violet (default): light #5B21B6 / dark #A78BFA. Navy (clearest): light #1E3A5F (11.50:1) / dark #93C5FD. High Contrast (simplest): light #111827 button with white text / dark #F9FAFB button with black text (~16:1).
+- 4 themes × 2 modes (light/dark) = 8 combinations. The 4 themes: Violet (default), Navy, High Contrast, and Halloween. Location: Profile → Settings → Theme (Halloween also has its toggle in the Akun drawer). Choice is saved on the device and applies to all screens.
+- Violet (default): light #5B21B6 / dark #A78BFA. Navy (clearest): light #1E3A5F (11.50:1) / dark #93C5FD. High Contrast (simplest): light #111827 button with white text (≈17.7:1) / dark #F9FAFB button with #111827 text (16.97:1).
+- Body-text contrast: #111827 on #FFFFFF = 17.74:1 (AAA). Measure with `lib/contrast.js` and record the result; do not assume it.
 - Functional amber #D97706: tiny functional accents only (rating stars, DEMO badge), with DARK text on top (5.31:1). NEVER a background or a large button. NEVER white text on amber (2.15:1, FAILS).
-- Halloween is a separate theme VARIANT on top of any theme (see "Halloween" below), toggled in Profile.
+- Halloween is the fourth theme (see "Halloween" below), toggled in Profile / Akun drawer.
 ## Bold and solid (FIXED rule — hierarchy from size and colour)
 - Headings, buttons, prices, names: weight 700. Body: minimum weight 500 — NEVER 300/400. Meta: minimum 500. "Solid" = opacity 100%, full colour, never transparent, never faded.
 - Hierarchy comes from SIZE and COLOUR, never from thin or faded text.
@@ -23,7 +24,7 @@
 - Dark: background #060510, card surface #1A1033, raised surface #221544, shadow 0 4px 16px rgba(0,0,0,0.4). NO border.
 - Selected state = 2px primary ring (box-shadow) + raised shadow, not a border colour swap.
 ## Colours (light mode, Violet default)
-- Primary #5B21B6; chip tint #EDE9FE with #5B21B6 text; card surface #F5F0FF; background #FFFFFF; text #111827 (16.1:1 AAA); secondary text #374151; muted text #4B5563 (min weight 500).
+- Primary #5B21B6; chip tint #EDE9FE with #5B21B6 text; card surface #F5F0FF; background #FFFFFF; text #111827 (17.74:1 AAA); secondary text #374151; muted text #4B5563 (min weight 500).
 - Status tints (pill with dark text, never colour alone): success #DCFCE7 / #14532D; warning #FEF3C7 / #78350F; danger #FEE2E2 / #7F1D1D.
 - Dark mode: primary #A78BFA (dark text #111827 on it); chip #2A1B4E with #A78BFA text; surface #1A1033; background #060510; text #F9FAFB; secondary text #D1D5DB; muted text #9CA3AF. Status tints: success #0F2E1C / #86EFAC; warning #3A2A06 / #FCD34D; danger #3B1111 / #FCA5A5.
 - Main text contrast minimum 7:1 (AAA) in both modes — check and record the result, do not assume it.
@@ -59,12 +60,12 @@
 - Use REAL photos for tukang avatars and job photos (free licence, e.g. Unsplash), downloaded and self-hosted — never hotlinked. Until a photo exists, use a gradient avatar with initials and a tinted placeholder tile with a Lucide icon.
 - UI icons: the MyTukang "Bold Hierarchical" set in `mockup/assets/icons/` (system, tokens and usage: `mockup/assets/icons/SYSTEM.md`). Draw new icons only inside that system and the `mytukang-icon-design` skill; do not mix in other icon libraries.
 ## Screens (24, one main action per screen)
-- 1 Login (phone number; language toggle; two doors: "Masuk sebagai pengguna baru" (Indonesian UI string; English UI: "Enter as a new user") / "Coba mode Beta" (Indonesian UI string; English UI: "Try Beta mode") with sample data + demo account Rina). 2 OTP (SIMULASI label, demo code 123456, 5-minute countdown). 3 Beranda (owner mode). 4 Posting screen 0 — Choose Package. 5 Posting — Choose trade (6 cards: Batu, Kayu, Cat, Keramik, Plafon, Serabutan). 6 Posting — Choose job (everyday language + icons; 3 out-of-scope problems redirected). 7 Posting — Type, photo, rooms, size. 8 Posting — Condition, materials, design. 9 Posting — Payment method, team, schedule, access. 10 Posting summary (12 lines to check; up/down-package rules). 11 Estimate detail (3 tiers + rate light). 12 Tukang list (maximum 5). 13 Tukang profile (plate label, rate light). 14 Booking confirmation (Scope of Work; deposit button inactive until both parties approve the scope). 15 Chat (BETA). 16 Active orders. 17 Complete and handover. 18 Double-blind review. 19 Leaderboard. 20 Owner profile. 21 Tukang profile (tukang mode). 22 Tukang Mode home — job feed ("Pekerjaan di dekatmu" (Indonesian UI string; English UI: "Jobs near you")). 23 Permintaan (incoming requests). 24 Penghasilan (drawer; monthly calendar).
+- 1 Login (phone number; language toggle; two doors: "Masuk sebagai pengguna baru" (Indonesian UI string; English UI: "Enter as a new user") / "Coba mode Beta" (Indonesian UI string; English UI: "Try Beta mode") with sample data + the seeded demo account). 2 OTP (SIMULASI label, demo code 123456, 5-minute countdown). 3 Beranda (owner mode). 4 Posting screen 0 — Choose Package. 5 Posting — Choose trade (6 cards: Batu, Kayu, Cat, Keramik, Plafon, Serabutan). 6 Posting — Choose job (everyday language + icons; 3 out-of-scope problems redirected). 7 Posting — Type, photo, rooms, size. 8 Posting — Condition, materials, design. 9 Posting — Payment method, team, schedule, access. 10 Posting summary (12 lines to check; up/down-package rules). 11 Estimate detail (3 tiers + rate light). 12 Tukang list (maximum 5). 13 Tukang profile (plate label, rate light). 14 Booking confirmation (Scope of Work, 11 parts including the daily schedule and safety; deposit button inactive until both parties approve the scope). 15 Chat (BETA). 16 Active orders. 17 Complete and handover. 18 Double-blind review. 19 Leaderboard. 20 Owner profile. 21 Tukang profile (tukang mode). 22 Tukang Mode home — job feed ("Pekerjaan di dekatmu" (Indonesian UI string; English UI: "Jobs near you")). 23 Permintaan (incoming requests). 24 Penghasilan (drawer; monthly calendar).
 ## DEMO and SIMULASI markers
 - "DEMO": sample data uses ONE "DEMO" marker per screen (a small badge in the header). NOT a label on every card. Tukang cards, job cards, and price cards do NOT carry their own "SIMULASI"/"sample data" labels.
 - "SIMULASI": every simulation screen (OTP, escrow, KTP verification, payment) carries a visible "SIMULASI" label. Escrow is labelled "SIMULASI — bukan escrow bank sungguhan" (Indonesian UI string; English UI: "SIMULATION — not a real bank escrow"). OTP is labelled "SIMULASI — kode OTP demo: 123456" (Indonesian UI string; English UI: "SIMULATION — demo OTP code: 123456").
-## Halloween (Costume Contest — FINAL plan, theme variant, no mascot)
-- Halloween is a THEME VARIANT, not tiny icons on the normal theme. When Halloween is ON: darker, murkier background (near-black #0B0716 with violet and pumpkin-orange fog gradients), dark surfaces, pumpkin-orange accent #F97316 used sparingly alongside violet (e.g. the active Halloween nav icon on its tonal #54331A indicator), and the 6 icons LARGE (40–80px) and clearly visible. Toggle in Profile / Akun drawer turns it off. NO mascot.
+## Halloween (Costume Contest — FINAL plan, the fourth theme, no mascot)
+- Halloween is a full THEME, not tiny icons on the normal theme. When Halloween is ON: darker, murkier background (near-black #0B0716 with violet and pumpkin-orange fog gradients), dark surfaces, pumpkin-orange accent #F97316 used sparingly alongside violet (e.g. the active Halloween nav icon on its tonal #54331A indicator), and the 6 icons LARGE (40–80px) and clearly visible. Toggle in Profile / Akun drawer turns it off. NO mascot.
 - The 6 characters are ONE drawn SVG family that follows the owner's standard (`assets/halloween/standard-reference/`), stored in `assets/halloween/` as `.svg` and referenced locally (no PNG). Family rules (full spec: `mockup/assets/icons/SYSTEM.md`, "Halloween characters"): 72 x 72 grid (`viewBox="0 0 72 72"`), one bold silhouette per character, minimal features, one flat fill and no outline. Exceptions: the cobweb is drawn in 3-unit threads, and the dark characters (black cat, dark-brown bats) carry a thin 2-unit lavender #C4B5FD outline so they separate from #0B0716. Do not mix in outside artwork; change a character only by editing its SVG within these rules:
   1. Pumpkin (carved jack-o-lantern, triangle eyes, jagged mouth) — `pumpkin-colored.svg`.
   2. Ghost (white, two black oval eyes) — `ghost-colored.svg`; the chat peek uses the same ghost tilted -10° — `ghost-peek.svg`.
@@ -79,12 +80,12 @@
 ## Accessibility (numbers to meet)
 - Main text contrast minimum 7:1 (AAA); large text minimum 3:1. Touch target minimum 48×48 dp, minimum 8 dp between targets. All images and functional icons have alt text or a label; decorative Halloween images use empty alt. Keyboard focus is clearly visible (2px primary-colour outline). Every action can be completed with the keyboard alone. Error messages use text, not colour alone. Text never smaller than 12px; main body minimum 17px. Font weight never below 500; opacity never below 100%.
 ## Mobile sizing standard (binding)
-- Tappable elements: hit area at least 48×48 dp.
+- Touch targets: at least 48×48 dp.
 - Spacing: on the 4/8 dp grid.
-- Design reference width 360 dp. Layout verified at 360 / 390 / 412 px with no horizontal scrolling.
-- Content clearance above the floating nav: at least nav height 64 + offset 22 + 16 (= 102 dp).
-- Text containers grow with their content at 200% system font scale (no fixed heights on text).
-- Card photos: one locked aspect ratio per card type.
+- Width: design reference width 360 dp; layout verified stable at 360 / 390 / 412 px with no horizontal scroll.
+- Floating navigation clearance: content clears the floating nav by at least 64 + 22 + 16 (pill height + bottom inset + gap).
+- Font scale: layout stays intact at 200% system font scale.
+- Images: loaded at display size, with locked aspect ratios.
 ## Verification loop (every design change)
-- Screenshot every changed screen at 390px wide (light, dark, Halloween on). Compare against the reference screenshots in `mockup/references/` on spacing, card depth, radius, shadow, type scale, colour use and bottom nav. List what still differs and fix it before showing the screen. Never present a screen that was not screenshot-checked.
-- Measurable checks: no horizontal overflow at 390px; no card with a border; no visible text under 12px or under weight 500; one primary button per screen; one DEMO badge per screen; no Halloween icon over a button, price or warning.
+- Screenshot every changed screen at 360, 390 and 412 px wide (light, dark, Halloween on; Indonesian and English). Compare against the reference screenshots in `mockup/references/` on spacing, card depth, radius, shadow, type scale, colour use and bottom nav. List what still differs and fix it before showing the screen. Never present a screen that was not screenshot-checked.
+- Measurable checks: no horizontal overflow at 360 / 390 / 412 px; zero console errors; no card with a border; no visible text under 12px or under weight 500; one primary button per screen; one DEMO badge per screen; no Halloween icon over a button, price or warning.

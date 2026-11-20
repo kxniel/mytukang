@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-11-20 (P9 "leaderboard-escrow"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-20 (P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
@@ -86,6 +86,27 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Assertions changed because they encoded the old behaviour (for the reviewer): P8 test/gates/smoke helpers now run
   the stages before the handover; P8 Property 4 counts stage releases in "the team gets the whole deal"; smoke
   profile checks expect the domicile rank ("#1 dari 1", Tukang Baru) instead of "#5 dari 20" / "unranked"; sw v17.
+
+### Repair R1, steering rebuild (`.kiro/specs/steering-rebuild/`, branch `repair/r1-steering`)
+- Source of truth: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.1, round 5). Steering only; no
+  app code changed (lib/, pages/, components/, data/ untouched). The branch was brought up to date with `main` first.
+- product.md rewritten: Three Materials Channels (no material advance); deposit 40% of the A-01 base, max
+  Rp1.500.000, no minimum, ≤Rp500.000 full escrow, cumulative per address (E-21); Stage-1 top-up; 90/10 forfeiture
+  split (platform ≤Rp50.000) at every homeowner-cancellation tier, exactly 24 h = <24 h tier; penalty cap B-07;
+  Jaminan MyTukang guarantee 2 = rework or retention back; "Disarankan" label; Quality = (rating − 1) ÷ 4; C-12
+  unsigned handover; F-18, §3.14 kill switch, A-16, A-19 refund gateway costs, A-18 failover, §3.28 Demo Mode,
+  E-25, F-27, the blanket legacy rule; personal attributions removed.
+- structure.md: 31 entities (MaterialPurchase replaces UangMukaBahan; Strike, PenilaianPemilik, AuditLog added);
+  §2.9 escrow state machine with NEGOSIASI, RETENSI_DITAHAN, LINGKUP_TIDAK_DAPAT_DILAKSANAKAN and RELEASED → HELD.
+  The folder list now names modules generically (the old list named `.html` pages that do not exist).
+- tech.md: eight §4.10 mechanisms, per-class timers (no flat 24 h), 8 SIMULASI screens, repository identifier removed.
+- design.md: 4 themes × 2 modes = 8; body text 17.74:1; High Contrast ≈17.7:1; Scope 11 parts; binding "Mobile
+  sizing standard"; seeded demo account without a name; verification at 360/390/412 px.
+- New steering: pricing-rules.md (fileMatch), anti-fraud.md (auto), testing.md (fileMatch).
+- `mockup/assets/halloween/openmoji-reference/NOTICE.md` now defers to `mockup/assets/icons/SYSTEM.md`: the Halloween
+  characters are original project drawings; the OpenMoji folder is reference only (CC BY-SA 4.0). Checked: no SVG
+  path in `mockup/assets/halloween/*.svg` matches an OpenMoji path.
+- Tests: `node --test` 93/93 pass; `node tests/smoke.mjs` exit 0, 278 OK, 0 failing.
 
 ### Role clarity, combined fix session (`.kiro/specs/role-clarity/`, branch `feat/role-clarity`)
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. No `AGENTS.md`
@@ -483,6 +504,8 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - P9 open: a homeowner silent on a stage before the last has no auto-release (only the last stage has the P8 timer);
   decide whether mid stages get the class window too.
 - P9 open: CSS is now about 53 KB (budget 50 KB; 47.5 KB before P9). Trim or accept.
+- Reviewer: review PR "R1: rebuild steering from Keputusan Final v1.1 round 5" (steering only). Next repair
+  session: bring app code in line with the R1 steering (see Known bugs, R1 list).
 - Reviewer: review PR `feat/role-clarity` at 390px (light, dark, Halloween). Decide the open points below.
 - Needs decision: the nav pill padding 6px (owner correction 2026-11-19) is off the new 4/8 grid; kept, and named as
   the one exception in gate RC-2. 4px would keep the 64px bar.
@@ -560,7 +583,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - P7 conflict resolved and closed in P8: product.md now states the Keputusan Final v1.1 split (90% team / 10% platform
   dues max Rp50.000 per incident; fee refunded in full; work pay and other compensation 100% to the tukang).
 - P8 (corrected, Keputusan Final C-01): the auto-release timer follows the work class (24/48/72 h), as product.md says.
-- P8 (corrected, B-12): mid-band cancellation compensation goes 100% to the team; the 10% platform dues (cap
+- (Superseded by Keputusan Final v1.1 round 2 / R1: 90/10 at every tier.) P8 (corrected, B-12): mid-band cancellation compensation goes 100% to the team; the 10% platform dues (cap
   Rp50.000 per incident, A-19) apply only to the late band (B-13) and ghosting / arrival forfeits (B-15).
 - P8 needs approval: the balance not yet in escrow (only the deposit is funded until stage funding exists) is
   recorded as funded at release (`balance` row, key `<id>:balance`), so the team gets the whole deal and the hold is
@@ -664,6 +687,17 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - P9: earnings sample penalties are fixed to days 10 / 15; in a month where those days come after today they are not
   shown. The tiles show amounts rounded to whole thousands (exact amounts in the label and the sheet).
 - P9: the long skill chip list on the leaderboard (Kota Bandung has 15 skills) pushes the board down.
+- R1 (app code drifts from the Final; NOT fixed in R1 because R1 is steering-only — next repair session):
+  - `lib/config.js` deposit `min: 150000`; the Final has no minimum (A-01).
+  - `lib/escrow/cancel.js` pays the 24–48 h band 100% to the team; the Final splits 90/10 at every tier (A-19, B-12).
+  - `lib/scope.js` builds 10 Scope parts; the Final has 11 (daily schedule + safety are separate parts, §3.1).
+  - `lib/i18n/id.js` / `en.js` key `match.best` = "Pilihan terbaik" / "Best choice"; the Final label is
+    "Disarankan" and "best" is a banned word (E-10, §4.8). Also in `components/match-card.js`,
+    `lib/matching/rank.js` comments, `mockup/`, and `.kiro/specs/find-tukang/`.
+  - `data/catalog.js` comment carries a personal attribution; reword to "decided in Keputusan Final v1.1".
+  - Themes: the app ships 3 palettes + a Halloween toggle; design.md now counts 4 themes × 2 modes = 8.
+- R1 note for the owner: A-18 names "main partner down >24 hours" as the DOKU trigger while §3.14 names "payout
+  delayed >3 working days"; product.md states both. Reported, not resolved (Edition note).
 - role-clarity: total JavaScript is about 625 KB raw (budget 300 KB). Lazy-load decision still open.
 - role-clarity: the booking confirmation lead still names the day rate even when the price comes from the job
   estimate (older copy, unchanged).
@@ -733,4 +767,4 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 ## Mockup redesign v2 (2026-11-18, branch `mockup/redesign-v2`)
 - Done: `mockup/index.html` rebuilt (10 screens at 390px, pilot Beranda + Cari Tukang first) on the v2 design system: tinted cards + soft shadow without borders, new bottom nav, avatar-only header, one ID/EN toggle, sticky action bars, Halloween as a theme variant with 8 function-tied animations. `.kiro/steering/design.md` extended with the v2 rules (spacing, radius, elevation, type, component recipes, final Halloween plan, verification loop). No app code changed.
 - Known gap: the sandbox had no external network, so the 5 reference screenshots, 4 Unsplash photos, 4 Illust Center PNGs and the SVG Repo crescent moon were NOT downloaded. Paths are wired (see `mockup/README.md` → Assets); drop the files in and they show without code changes. Only `cat-redeye.svg` (verbatim from the brief) is present.
-- Next: add the missing assets and references, re-screenshot and compare against the references, then get Kaniel's sign-off before porting to the app.
+- Next: add the missing assets and references, re-screenshot and compare against the references, then get the project owner's sign-off before porting to the app.
