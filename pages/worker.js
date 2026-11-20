@@ -1,10 +1,13 @@
 // Worker profile, customer view (hero screen). Primary action, sticky:
 // "Pesan tukang ini". Shows work area by city only, never a home address.
 import { byId } from "../data/tukang.js";
-import { avatar, ratingLine, priceBadge, verifiedTag } from "../components/tukang-card.js";
+import { avatar, ratingLine, priceBadge, verifiedTag, availTag } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
+import { plateLabel } from "../components/match-card.js";
 import { isBeginner, isVerified, statsFor, leaderboardRank } from "../lib/profile.js";
 import { mainTrade } from "../lib/search.js";
+import { getPost, canBook, canContinue } from "../lib/posting.js";
+import { stateOf } from "../lib/availability.js";
 import { esc, rupiah, formatDate, formatTime } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
@@ -34,17 +37,19 @@ export const render = (route = {}) => {
   const trade = mainTrade(x);
   const works = x.portfolio || [];
   const refs = (x.references || []).filter((r) => r.confirmed).length;
-  return `${backLink("#/home")}
+  // Opened from the matches of a published job: Back returns to them.
+  const post = route.query?.post && getPost(route.query.post);
+  return `${post ? backLink("#/posted/" + esc(post.id), "worker.backToMatches") : backLink("#/home")}
 <section class="card hero">
 <div class="phead">
 ${avatar(x.name, "lg")}
 <div class="body">
 <h1>${esc(x.name)}</h1>
 <p class="meta">${esc(tr("role", x.role))}${trade ? ` · ${esc(t("trade." + trade.id))}` : ""}</p>
-<p class="meta">${icon("map-pin", { size: 16 })} ${esc(tr("city", x.city))}</p>
+<p class="meta">${icon("map-pin", { size: 16 })} ${esc(plateLabel(x) || tr("city", x.city))}</p>
 </div>
 </div>
-<p class="tags">${isVerified(x) ? verifiedTag() : ""}${isBeginner(x) ? `<span class="tag">${esc(tr("badge", x.badge))}</span>` : ""}</p>
+<p class="tags">${availTag(stateOf(x).state)}${isVerified(x) ? verifiedTag() : ""}${isBeginner(x) ? `<span class="tag">${esc(tr("badge", x.badge))}</span>` : ""}</p>
 <dl class="stats">
 <div><dt>${t("tp.rating")}</dt><dd>${ratingLine(s)}</dd></div>
 <div><dt>${t("worker.reviews")}</dt><dd>${esc(s.reviewCount)}</dd></div>
@@ -98,7 +103,10 @@ ${works.length ? `<ul class="works">${works.map((p) => `<li>
 <p class="note">${t("home.note")}</p>
 
 <div class="sticky-cta">
-<div class="cta-sum"><span class="meta">${t("worker.from")}</span><strong>${rupiah(x.dailyRate)}${t("card.perDay")}</strong></div>
-<a class="btn" href="#/book/${esc(x.id)}">${t("worker.book")}</a>
+${post && !canContinue(post)
+  ? `<p class="meta with-ic">${icon("lock", { size: 16 })}${t(canBook(post) ? "worker.mismatchFirst" : "worker.surveyFirst")}</p>
+<a class="btn" href="#/posted/${esc(post.id)}">${t(canBook(post) ? "worker.toJob" : "worker.toSurvey")}</a>`
+  : `<div class="cta-sum"><span class="meta">${t("worker.from")}</span><strong>${rupiah(x.dailyRate)}${t("card.perDay")}</strong></div>
+<a class="btn" href="#/book/${esc(x.id)}${post ? "?post=" + esc(post.id) : ""}">${t("worker.book")}</a>`}
 </div>`;
 };

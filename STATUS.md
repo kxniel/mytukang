@@ -1,9 +1,346 @@
 # STATUS
 
-Last updated: 2026-11-18 (session "midnight-violet" 1: brief Steps 0–2; before it
-P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
+Last updated: 2026-11-20 (combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Role clarity, combined fix session (`.kiro/specs/role-clarity/`, branch `feat/role-clarity`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. No `AGENTS.md`
+  exists, and no file or commit in the repo has a "Standar ukuran mobile" section (whole tree + git history
+  searched); the sizing numbers came from the owner's order (they agree with design.md "Accessibility").
+- Role isolation (bug fix): `lib/store.js` scopes every per-user collection by the active role
+  (`mytukang:<role>:<key>`): jobPosts, postDraft, bookings, chats, interest, notAFit, availability, notifications.
+  Every caller is scoped without a code change. Shared by design (`SHARED_KEYS`): accounts, session, otp, role,
+  profileTukang, demoJobs (account identity + the tukang profile's reputation), lang, theme, palette, halloween.
+- Migration: any legacy unscoped value is moved on access (merged, scoped items win, legacy key removed):
+  jobPosts / postDraft / bookings / chats / notifications -> homeowner; notAFit / availability -> tukang; interest per
+  entry (alone at its job + time and by the account's tukang profile = tukang tap; the SIMULASI batch = homeowner).
+- Badges: `navBadges(role)` in the router; Chat counts unread from the other party read as that role
+  (`readerOf`). Chat page reads / marks as the active role.
+- Tukang feed: Permintaan lists sample jobs of sample homeowners (`data/sample-jobs.js`, built on the fly by
+  `samplePosts()` with the same pipeline as publish, `buildPost`; each carries its kecamatan), never the account's own
+  posts. s4 (tiling, East Jakarta) is for the default profile t03; s1 painting, s2 masonry, s3 carpentry in Bandung.
+- Simpler ordering: one decision per screen (room / floor, start date / arrival time, access / location, meals /
+  survey are separate steps); repeated notes removed (saved line only on the first screen; pay, team, photo, reno
+  notes folded into the lead or said where decided). Layered views: a 5-line summary card (what work, total,
+  deposit due, dates, who) + "Lihat rincian lengkap" on the posting summary, the booking confirmation, the order
+  screen, Pesanan, the chat pin (Scope of Work) and the job page; the AHSP card shows the chosen total and moves
+  every per-line figure behind "Rincian hitungan". Booking confirmation lost its price, money and rules cards
+  (facts are in the Scope parts or on the order screen where they are decided; rate, fee, start, location are in
+  the detail). Order screen: status, Scope summary, then the card of the current decision.
+- Plain language: no AHSP / OH / escrow / coefficient / Bayesian in default views (state tags, buttons, Pesanan,
+  Permintaan, job page, order, chat warning, change orders); `explainLayers()` (router, every screen) adds a one-line
+  plain explanation in the first detail layer containing each term; the money screen `#/escrow` is the detail
+  layer of the deposit (explained under its title, keeps the design.md SIMULASI escrow label). The booking
+  confirmation and survey card say "SIMULASI · Tidak ada uang sungguhan yang berpindah" instead.
+- Mobile sizing: every margin / padding / gap on the 4 px grid (gate RC-2; exception below); summary, buttons, chips,
+  links, option labels min 48 px; `.tag` min-height 24 (padding 0 12); fixed heights on text (`.band`, `.wk-flag`,
+  badge) -> min-height; card photos locked: big tukang card 5/3, 2-up 6/5, photo preview 4/3, thumbnail 1/1;
+  sticky-bar screens clear 144 px (the bar wraps at 360 px); body clearance 102 px (64 + 22 + 16).
+- `sw.js` cache `v16` (+ `components/summary-card.js`, `data/sample-jobs.js`).
+- Tests: `node --test` 93/93 (new `tests/role-clarity.test.mjs`: Properties 1-3 x 200 iterations, tagged
+  `// Feature: role-clarity, Property N`, mutation-checked against one shared scope and a fixed chat reader;
+  migration, shared-key, sample-feed and router-badge units; gates RC-1 plain language in default views for both
+  roles in id + en, RC-2 4 px grid, RC-3 photo ratios / no fixed text heights); smoke 278/278 (new: summary-only
+  posting walk that answers one decision per screen and publishes from the 5 lines, role switch both ways);
+  `node --check` clean. Browser (`tests/browser-check.mjs`, headless Chromium, serves the repo in-process): 356/356 -
+  30 homeowner + 5 tukang screens at 360 / 390 / 412 px (no horizontal scroll, every tappable >= 48 x 48, last content
+  above nav and sticky bar), 200% text on 8 screens (no clipped text), summary walk, role switch end to end through
+  Akun at 390 px in id and en both directions (Pesanan, Chat, Home draft, Permintaan, Libur, badges), zero console
+  errors or warnings.
+- Assertions changed because they encoded the old shared behaviour (listed for the reviewer): smoke "Permintaan:
+  jobs I pass" (now sample jobs), "the tukang sees the same held amount" (now: never), "Libur hidden from Tersedia
+  Hari Ini" (now: tukang-scoped), step order string, schedule windows (own screen), Pesanan AHSP codes / source
+  copy, sw v16; gates 12 (plain SIMULASI line on booking) and 13 (Permintaan has tonal buttons only); tests point
+  their raw storage keys at `mytukang:homeowner:<key>`.
+
+### Completion, handover and double-blind review, P8 (`.kiro/specs/completion-review/`, branch `feat/completion-review`)
+- Task 0: `.kiro/steering/product.md` cancellation line now follows Keputusan Final v1.1 (A-19, B-13, B-15): forfeited
+  money from owner cancellation / ghosting splits 90% team / 10% platform dues capped at Rp50.000 per incident; the
+  platform fee is refunded in full; work pay and other compensation stay 100% to the tukang. Nothing else changed.
+  (`lib/escrow/cancel.js` already implemented this split in P7.)
+- Correction round (Keputusan Final v1.1, same PR #21):
+  - C-01: the inspection + auto-release timer is one timer per work class, read from the job's locked class frozen
+    on the deal (`deal.cls`): Ringan 24 h, Sedang 48 h, Berat 72 h from the digital handover (the tukang's signature
+    at submission). `ORDER.inspectionHours` replaces the flat `autoReleaseHours`; `inspectionHoursOf()` in
+    `lib/completion.js`; copy no longer names "24 hours". Property 4 and the units use the class timer; a new unit pins
+    all three values (released exactly at the window, not 1 ms early).
+  - B-12 vs B-13 / B-15 / A-19: in `lib/escrow/cancel.js` the mid band (24-48 h) now pays 100% to the team, platform 0;
+    only the late band (< 24 h) splits 90% team / 10% platform dues capped at Rp50.000. `splitForfeit()` is the same
+    90/10 split for ghosting / arrival forfeits (B-15, no caller yet). The P7 unit expecting 10% in the mid band was
+    corrected; a new unit pins both bands and the cap. product.md's cancellation line now names the split per band;
+    Scope part 10 copy says the same.
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. No `AGENTS.md`
+  exists; steering + STATUS were the sources.
+- Core flow closed end to end: post -> match -> book -> approve x2 -> deposit -> work -> submit -> confirm -> paid ->
+  review both sides -> reveal.
+- Start (`#/complete/<id>`, HELD): at least one before photo, time + demo GPS stamped; the job post photo is before
+  photo 1. Start without a before photo is refused.
+- Submit (tukang, IN_PROGRESS -> SUBMITTED): one after photo per before photo shown side by side, each confirmed
+  "same spot and angle"; the per-trade result checklist from Scope part 8 (`data/checklists.js`: 2-3 trade items +
+  3 common items; older orders derive it from the skill); a note (1-500 chars). Tukang signs the handover; homeowner
+  notified (in-app notification on Pesanan, `lib/notify.js`, + a chat system line).
+- Confirm (homeowner): ticks the same list, sees the pairs and the note, signs -> SUBMITTED -> RELEASED (owner) ->
+  PAID (system). Handover record on the order: order id, tukang name + time, homeowner name + time (or the system
+  release time), checklist, pair count.
+- Warranty retention: exactly 10% of the team wage (deal.labour frozen at booking, scaled by an accepted offer,
+  never above the price) stays held for the class warranty (7/30/30 days); the sweep releases it with its own
+  idempotent ledger row when no claim exists. Amount + release date on the completion screen, the order screen and
+  Pesanan, for the homeowner and in tukang mode.
+- Auto-release: homeowner silent for the class window after the submission (Ringan 24 / Sedang 48 / Berat 72 h) ->
+  the sweep releases at the deadline (by system), the job counts as completed, the 48 h review window starts there.
+- Dispute entry: either party, before the confirmation (and before the class deadline), reason from a list + at least
+  one photo, before the confirmation and the class deadline -> DISPUTED with audit {by, at, from, to, reason "dispute"}; confirmation, auto-release and every money
+  movement are frozen. No resolution screens (out of scope).
+- Reviews (`lib/review.js`, `#/review/<id>`): only on PAID + completion. Homeowner: 1-5 stars + text (500). Tukang:
+  "Penilaian Pemilik" = automatic facts (deposit paid on time, no open/unfunded change order, meals term of the order)
+  + 2 yes/no (site ready on time, would work again) + 140 chars; no star/rating/average field exists. Text moderated
+  (phones and links masked, off-app words flagged). Both hidden until both are in or 48 h pass, then revealed at once;
+  hidden -> revealed only; one per side, never edited.
+- Rating + leaderboard inputs: revealed homeowner reviews feed the P6 Bayesian rating (`matchCtx().ratings` ->
+  `inputsFor`), collusion-capped greedily (at most 3 counted jobs of one pair in any 90-day window).
+  `leaderboardInputs()` gives completed / on-time / quality / disputes over 90 days for P9. Completion sets `lock:
+  false`; SUBMITTED onward the tukang is Tersedia (JK-04).
+- `sw.js` cache `v15`. Tests (after the correction round): `node --test` 83/83, smoke 269/269, `node --check` clean.
+  First round: `node --test` 81/81 (new `tests/completion-review.test.mjs`: Properties 1-4 x 200
+  iterations, also seeds 1, 5, 7, 13, 42, 99, 2026; mutation-checked: reversible reveal, review without payment,
+  cap of 4, early auto-release, hold not 10% each fail; units: handover record, no star field, dispute freeze, before
+  photo + checklist per trade, retention release, Tersedia + lock + ratings + leaderboard, screens); gates 7 and 13
+  cover the new routes; smoke 268/268 (full P8 flow through the router incl. auto-release and dispute, English leak
+  check); `node --check` clean on 110 files. Headless Chromium at 390px (Playwright, files served by route
+  interception): the full flow from the posting screen (real photo uploads) to the reveal in id + en, light + dark:
+  37/37 checks each run (no horizontal scroll, one filled button, no text under 12px / weight 500), zero console
+  messages; tukang mode sees the same hold.
+
+### Booking, Scope gate, escrow simulation, chat BETA, P7 (`.kiro/specs/booking-chat/`, branch `feat/booking-chat`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. No `AGENTS.md`
+  exists; steering + STATUS were the sources.
+- Core flow closed: post -> match -> book -> approve x2 -> deposit -> chat. "Ya, pesan" now creates an order
+  (`lib/order.js`, stored in `mytukang:bookings`, `v: 7`) with the deal frozen: price (job estimate total, AHSP or
+  demo; direct bookings rate x days), buyer price = seller payout, work class, tier, team, schedule, warranty and
+  inspection per class, cancellation rules, Scope. Chat never changes the price; only "Tawar harga" (formal offer,
+  70-200% of the booked price, only before both approvals; accepting resets both approvals and the lock) or a
+  change order after the deposit.
+- Scope of Work (`lib/scope.js`, `components/scope-card.js`): 10 parts stored as data (keys + values, both
+  languages), from the posting answers + AHSP/demo estimate. Shown on the confirmation, the order screen, in
+  Pesanan (expandable) and pinned above the chat.
+- Gate: deposit button `disabled` until BOTH approve. Tukang approval (SIMULASI button) within 24 h sets the
+  calendar lock (P6 `lockedOn` honours `lock`) and is refused when the day is already locked; homeowner within 48 h
+  after 3 understanding questions (price, a NOT-included item, what extra work needs); "Minta dijelaskan manusia"
+  records a demo request. Missed deadline -> CANCELLED by system, lock released. Deposit unpaid 24 h -> EXPIRED.
+  The router sweeps deadlines before every render.
+- Escrow (`lib/escrow/`): the 14 states and exact edges of structure.md, audit entry {by, at, from, to, reason} per
+  transition, append-only ledger with an idempotency key per movement (replay = no move), never negative. Deposit
+  40%, min 150.000, max 1.500.000, totals <= 500.000 full escrow. Escrow screen `#/escrow/<id>` (SIMULASI banner,
+  steps, amounts, ledger with keys, audit log). Deposit HELD -> tukang Bekerja on the start date (JK-04).
+- Work steps (SIMULASI): start -> handover (SUBMITTED) -> confirm + release (RELEASED -> PAID).
+- Change orders (`lib/change-order.js`): no effect until both approve; approved -> top-up -> funded (only funded
+  count); de minimis (< 50.000 AND < 15 min) = tukang notes, owner 1 tap (approve + top-up); total <= 50% of the price.
+- Cancellation: free before the deposit; after: > 48 h free, 24-48 h 50% of one day's team wage max 100.000,
+  < 24 h one day max 200.000; platform 10% of the forfeited money max 50.000, rest to the team; refund row (P8 correction: the 10% applies only to the < 24 h band; 24-48 h is 100% to the team).
+- Chat BETA (`pages/chat.js`, `lib/chat.js`, `lib/chat/filter.js`): one thread per order, text + photo, Sent/Read,
+  unread badge on the Chat tab, SIMULASI tukang reply. Phones (digits, +62/62/8 prefixes, Indonesian and English
+  digit words, mixed) masked until the deposit, also in the list preview; WA / WhatsApp / transfer / rekening flagged;
+  warning about losing escrow + warranty, live while typing. Demo contact number shown after the deposit.
+- `sw.js` cache `v14`. Tests: `node --test` 70/70 (new `tests/booking-chat.test.mjs`: Properties 1-5 x 200
+  iterations, also seeds 1, 7, 42, 99, 2026; each property mutation-checked: gate opened, extra edge, no
+  idempotency, no cap, no masking, quiz ignored, button never disabled all fail; units: deposit clamps, deadlines,
+  de minimis, cancellation split, no double booking, chat vs price, Working on start date, filter, Scope parts);
+  gates 7 and 13 also cover the order / escrow / chat screens; smoke 241/241 (full flow through the router, English
+  leak check, every module in sw.js); `node --check` clean on 102 files. Headless Chromium at 390px: the full flow
+  from posting (real photo upload) to chat in id + en, light + dark: 37/37 checks each run, zero console messages,
+  no horizontal scroll, no text under 12px / weight 500.
+
+### Find a tukang, P6 (`.kiro/specs/find-tukang/`, branch `feat/find-tukang`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
+  There is no `AGENTS.md` in the repo; steering + STATUS were the sources.
+- Pure module `lib/matching/` (filter, inputs, score, rank, calendar, geo, risk, holiday, interest, job).
+  Hard filter in order: skill -> service radius (kecamatan centre, `data/places.js`) -> availability on
+  every job day (Libur hides entirely; mudik = Libur up to and including the return date; Bekerja =
+  unavailable) -> competence for risky work (height / structure / electrical) -> calendar lock
+  (active bookings + seed calendar) -> "Tidak cocok" for that job.
+- Score (E-11, exact weights) with every input computed from raw seed facts: P(accept) / P(complete)
+  per work class and Response smoothed to the 0.5 prior; Bayesian rating (stars + 3.5x5)/(reviews+5);
+  Proximity from ETA; FairPrice from the P4 traffic light vs the P4 median; idle +0.10 / busy -0.05;
+  clamped to 0..1. Max 5; position 1 "Pilihan terbaik"; position 3 = exploration slot (newer tukang,
+  else the fewest jobs) whenever 3+ pass.
+- Cards (`components/match-card.js`) per mockup "2 · Cari Tukang": big photo card first, then 2-up
+  cards; per-trade photo (self-hosted copies of the mockup photos in `assets/photos/`, tukang-4 shrunk
+  to 800 px / 63 KB; trades without a photo show initials), name, kecamatan + km, plate label
+  "Plat D · Kota Bandung", skills, Bayesian rating, jobs done, sample work, day-rate range + traffic pill,
+  tonal "Pilih". Kecamatan level only, never a home address.
+- Screens: Cari (`#/search`: trade + 7 date chips, max 5 for direct booking), job page (interested
+  tukang who still pass, ranked; SIMULASI "Simulasikan jawaban tukang"), Permintaan (only jobs I pass;
+  "Saya bisa" once per job, 10 per day, the 11th refused with a message; "Tidak cocok" with a reason
+  hides the job and never touches P(accept)), booking (`#/book/<id>?post=|date=` uses the job date and
+  days, refuses a booked day, shows holiday +25% and emergency +50% (provisional) separately, only for
+  the holiday day, "may decline without penalty"). Worker profile shows the plate label.
+- Seeds: 12 kept; 10 new Bandung tukang t13-t22 (Kota Bandung + Kab. Bandung, plate D), raw facts only;
+  t19 on mudik until 2026-11-24; t17 has seeded booked days (20-22 and 26-27 Nov); t18 is brand new.
+  Demo homeowner moved to Margahayu Utara, Babakan Ciparay, Kota Bandung (product.md first cluster).
+- `sw.js` cache `v13`. Tests: `node --test` 56/56 (new `tests/find-tukang.test.mjs`: 4 properties x 200
+  seeded iterations, also run with seeds 1, 7, 42, 99, 2026, and mutation-checked; units: Bayesian,
+  holiday rule, mudik, filter order); smoke 215/215; `node --check` clean on 88 files. Headless Chromium
+  at 390px (real OTP login): Cari and a published job's candidate list in id + en, light + dark, the
+  holiday booking, the tukang feed and "Tidak cocok": zero console messages, no horizontal scroll, no
+  text under 12px or weight 500, no card borders, every photo loaded.
+
+### Automatic work class, P5 (`.kiro/specs/work-class/`, branch `feat/work-class`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
+- Pure classifier in `lib/work-class/` (`classify.js`, `inputs.js`, `lock.js`, `index.js`). Class =
+  duration: under 3 working hours Ringan, 3 h up to 2 working days Sedang, more than 2 days Berat;
+  1 day = 7 h. Duration = base person-days x floor/access factor / team. Base: AHSP-mapped jobs =
+  total labour OH of the P4 plan (all four roles); unmapped jobs = units / `perDay` (demo, SIMULASI,
+  never labelled AHSP). Heavy conditions make a job at least Sedang. Whole-house painting
+  (`paint_interior` / `paint_exterior`, new room answer "Seluruh rumah", not in Renovasi) is always Berat.
+- Output: class + hours + days + source + ordered reasons (deciding one first).
+- Shown on the review step (card + summary row), on the job page (locked card + history), in
+  Pesanan and in Permintaan (class, deciding reason, duration, source).
+- Lock: stored on the job at publish with a history entry. Jobs are read through a Proxy that throws
+  `WorkClassLockedError` on any edit of the class or history (also from sloppy code / the console);
+  every save is checked (`checkSave`): a changed class needs one system recalculation entry and must
+  equal what the classifier computes from the recorded inputs. Older jobs get a class once ("legacy").
+- Field mismatch (SIMULASI, job page): photo + corrected size -> recalculation appended to the history
+  (old record, new record, what changed, photo). Booking from the job is blocked until the homeowner
+  and the tukang both confirm they saw it. Survey, Three-Question Test and survey fee unchanged.
+- Gates: the meals/survey step follows Sedang/Berat from `lib/work-class/` only; `estimateJob` no
+  longer returns a class. A damp wall 3 x 2 m is now Sedang (4.2 h), so it gets the meals step.
+- `sw.js` cache `v12`. Tests: `node --test` 48/48 (new `tests/work-class.test.mjs`: 4 properties x 200
+  seeded iterations, also run with seeds 1, 7, 42, 99, 2026; unit pins Ringan / Sedang / Berat);
+  smoke 199/199. Headless Chromium at 390px: OTP login, mapped (paint_interior 3 x 4 m, team 3 ->
+  Sedang 10.5 h, AHSP 3.8.11.1) and unmapped (damp wall -> Sedang 5.3 h, demo, floor 2 + walk) jobs
+  on the review step and in Pesanan; mismatch with a real file upload, both confirmations, history;
+  direct edits refused from the console; English + dark job page; zero console messages, no
+  horizontal scroll.
+
+### AHSP estimate engine, P4 (`.kiro/specs/ahsp-estimate/`, branch `feat/ahsp-estimate`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
+- Pure engine in `lib/pricing/` (`map.js`, `wages.js`, `engine.js`, `traffic.js`). Coefficients
+  come only from `data/ahsp-se47-2026.json` (loaded by `data/ahsp.js`, never copied or edited).
+  Breakdown: labour per item and role (OH = coefficient x volume, cost = OH x daily wage),
+  kenek as its own line, transport line, materials (coefficient x volume, rounded up to whole
+  packs: cement 50 kg bag, paint 5 kg pail; bricks by the piece; sand per m3), equipment when
+  listed, totals per tier (Hemat / Standar / Premium) and wage band (low / mid / high).
+- Harian and Borongan are both computed from AHSP (Borongan = sum of OH x wage; Harian =
+  whole working days for the team on site + supervision OH). Fixes "Borongan reuses the
+  Harian demo figure" for mapped jobs.
+- Wages from seed tukang only: builders with a matching skill (else all builders), head
+  builders, foreman; low = min, mid = median, high = max, reason shown. Kenek = seed helper
+  rate clamped to 65-85% of the builder wage (floor 65%).
+- Traffic light (D-03): green 80-120%, yellow 70-<80%, red <70% blocked, premium >120% up to
+  200%, above 200% blocked; bands shown as rupiah ranges on the estimate.
+- Prices older than 30 days are marked "belum terverifikasi", left out of the total, and the
+  excluded amount is shown.
+- Screens: summary step shows the AHSP card (codes, volume, tier chips, labour, materials,
+  excluded, both totals, bands); sticky total = chosen pay system + tier. Design step asks
+  "ceiling list?" (ceiling_new / ceiling_damaged) and "wood or metal?" (paint_wood_metal).
+  The published job stores an AHSP snapshot; the job page and the Pesanan card show it.
+  Unmapped jobs keep the SIMULASI demo estimate.
+- Mapped jobs: paint_interior (3.8.11.1 / 3.8.10.1, + 3.8.2 when the condition is faded,
+  peeling or damp/mould), paint_exterior (3.8.11.2 / 3.8.10.2), ceiling_paint (3.8.20.1, or
+  3.8.20.2 for terrace / yard), paint_wood_metal on wood (3.8.4), brick_wall and fence_wall
+  (3.6.1.8), wall_plaster and wall_crack (3.7.4 + 3.7.8), floor_tiles and broken_tiles
+  (3.9.8.4, or 3.9.8.6 for 40x40), bathroom_tiles (3.10.1.4), ceiling_new and ceiling_damaged
+  (3.5.2.2.1, + 3.5.2.6 per metre of perimeter with a list), door_install (3.11.1.11 + 3.11.3.4).
+- Belum terverifikasi (no verified AHSP item; demo estimate, never in an AHSP total):
+  floor_screed, door_repair, window_repair, wall_shelf, damp_wall, tile_grout,
+  gypsum_partition, small_repairs, debris_hauling, furniture_assembly, and paint_wood_metal
+  on metal.
+- Worked example (verified in the browser): paint_interior, one 3 x 4 m room, old wall ->
+  42 m2 of wall, 3.8.11.1 labour 0.0500 / 0.0500 / 0.0050 / 0.0017 OH per m2 (2.1 / 2.1 /
+  0.21 / 0.0714 OH), materials 0.120 kg primer (5.04 kg) + 0.180 kg interior paint (7.56 kg
+  -> 2 x 5 kg pails).
+- `sw.js` cache `v11`. Tests: `node --test` 41/41 (new `tests/pricing.test.mjs`: 5 seeded
+  properties x 200 iterations, also checked with 40 other seeds; unit pins for 3.6.1.8 and
+  3.8.11.1; worked example); gate 7 now also scans AHSP screens in id and en; smoke 184/184.
+  Headless Chromium at 390px, id and en, light and dark: full posting to Pesanan, zero
+  console messages, no horizontal scroll.
+
+### Guided posting, revised P3 (`.kiro/specs/guided-posting/`, branch `feat/guided-posting-revised`)
+- Spec revised Requirements-First (requirements.md, design.md, tasks.md); v1 stays
+  in `.kiro/specs/archive/guided-posting-v1/`. Only the tasks of the revised spec
+  were built.
+- Flow `#/post?step=...`: screen 0 Paket (Renovasi / Finishing / Perbaikan; "build
+  from scratch" opens a referral to the SBU partner directory, Phase 2) -> Renovasi
+  check (Three-Question Test + One Room, One Floor; one yes = referral) -> 6 trade
+  cards with the final icons and an example line -> job catalog (`data/catalog.js`,
+  24 jobs, common first, "See all" + search) -> work type -> photo (required for
+  repair / replace / demolish / don't know) -> room and floor -> size (diagram,
+  presets, "don't know — ask the tukang to measure") -> trade-specific condition ->
+  material tier per material (example brands + drawn tier picture) -> design (only
+  where it matters) -> Harian / Borongan (Borongan locked unless type, size and
+  condition are known) -> team 1/2/3 with "Saran sistem" -> date (tomorrow..+60 days)
+  and arrival window -> access and location -> meals and survey (Medium/Heavy only)
+  -> 12-line expandable summary (SIMULASI, demo estimate, not AHSP) -> publish.
+- Leaking roof -> Phase 2 Roofing, clogged drain -> Phase 2 Plumbing, power out ->
+  certified partner directory. They are redirect rows and search hits only; they
+  never become a draft job or a post (property-tested). Old v1 links redirect too.
+- Survey (Rp50.000 proposal, prepaid, deducted if the job goes ahead, still paid if
+  a load-bearing wall is found) is mandatory for Renovasi and for any "don't know"
+  on type, size, condition or the Renovasi check. Booking from that job is blocked
+  until the survey is done (simulated "Pay survey" then "Mark survey done").
+- Published jobs (`mytukang:jobPosts`) are listed in Pesanan with their status
+  (Menunggu survei / Survei dijadwalkan / Mencari tukang) and counted in the
+  Pesanan badge. Auto-save: one draft in `mytukang:postDraft`, saved on every tap.
+- Nav: floating frosted pill per mockup, 4 tabs with icon + label per role
+  (Beranda / Cari / Pesanan / Chat; tukang Beranda / Permintaan / Pesanan / Chat),
+  final icons copied to `assets/icons/`. Owner correction applied in the app, the
+  mockup and design.md: bar 64px, padding 6px, indicator 56x32, icons 24px. Akun
+  opens from the header avatar. New tab `#/requests` (matching open jobs, read-only).
+- Availability (JK-04, `lib/availability.js`): Tersedia / Bekerja automatic, Libur
+  manual only (switch on tukang Home). Libur hides the tukang from "Tersedia Hari
+  Ini" (new Home row) and from matching; Libur switched on during a job waits for
+  handover. Booking detail has "Start work" / "Handover done" (SIMULASI) to drive it.
+- `sw.js` cache `v10`. Tests: smoke 180/180; `node --test` 26/26.
+- Browser QA (headless Chromium via Playwright, real OTP login 123456, real file
+  upload): full posting Perbaikan > Cat > Cat dinding ruangan to the summary,
+  reload restores the step, publish, job listed in Pesanan with "Mencari tukang"
+  and badge 1; the 3 problems searched and redirected; nav measured against the
+  mockup in light, dark and Halloween (same computed height, padding, background,
+  blur, indicator size and colour, icon size and file, label size/weight/colour,
+  badge); availability walk-through (Tersedia -> Libur -> hidden from the row and
+  Requests notice; start work -> Bekerja; Libur during the job -> still Bekerja
+  with the pending note; handover -> Libur; switch off -> Tersedia); English and
+  320/390px on 10 routes: no Indonesian words, no horizontal scroll, no label wider
+  than its tab. Zero console errors or warnings in every run.
+
+### Guided posting v1 (superseded, `.kiro/specs/archive/guided-posting-v1/`)
+- Tap the Home search bar, the Cari tab or any "Cari tukang" button: Cari opens
+  with 8 everyday problems as big icon choices (leaking roof, wall needs
+  painting, clogged drain, broken door, cracked wall, broken tiles, damaged
+  ceiling, power not working; Indonesian copy in `lib/i18n/id.js`).
+  Home's search bar is now a link bar; typed search stays on Cari
+  below the choices and works as before.
+- Steps (`#/post/<problem>?step=photo|measure|review`): photo of the work area
+  (optional, shrunk to a 640px JPEG on the device), then only the measurements
+  that matter for the problem (rooms, length x width or height, floors, number
+  of points) as steppers, quick picks and 3 big floor buttons, each with an
+  example picture and caption, and a live quantity line.
+- Checkable summary: 7 tick lines (job type, size, scale estimate, duration,
+  materials, wage range, total), `SIMULASI` tag, price date, "not a quote".
+  Publish stays enabled and shows an inline error until every line is ticked.
+  Changing a measurement clears the ticks of the lines that depend on it.
+- Auto-save: every tap writes the draft (answers, ticks, photo, step). One draft
+  per problem. Home and Cari show "Continue your job"; the problem opens at the
+  saved step. A draft is deleted only after a confirmation sheet. Corrupt stored
+  drafts are repaired on read.
+- Publish: `#/posted/<id>` with pumpkin + ghost, the job summary and the
+  matching tukang (by skill, nearest first) linked to the existing worker
+  profile (`?post=` makes its back link return to the matches) and one button to
+  the existing search for the same skill.
+- Estimate (`lib/estimate.js`, pure): quantity, scale, crew, working days,
+  materials from the seed price list (3 tiers), wage range from the matching
+  seed tukang rates plus helpers, total low/mid/high. All demo constants live in
+  `lib/config.js` (`POSTING`) and `data/problems.js`.
+- No change to login, the design system or the 5-item nav. Two routes added
+  (`post`, `posted`), both under the Cari tab. 14 Lucide icons added.
+- `sw.js` cache `v9`. Tests: smoke 149/149; `node --test` 25/25.
+- Browser QA (headless Chromium, real OTP login, real file upload): 222 checks
+  at 390 and 320px, id and en, light and dark, Halloween off, Violet and Navy:
+  zero console messages, no horizontal scroll, text weight >= 500 and opacity 1,
+  body text 17px, tap targets >= 48px, one filled button per screen, draft
+  restored in a freshly opened page.
+
 ### Midnight Violet rebuild, session 1 (`.kiro/specs/midnight-violet/`)
 - Step 0: `.kiro/steering/design.md` rewritten with the Midnight Violet system
   BEFORE any app code. Verified by reading the file back and grepping: all brief
@@ -59,13 +396,59 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Reviewer: review PR `feat/role-clarity` at 390px (light, dark, Halloween). Decide the open points below.
+- Needs decision: the nav pill padding 6px (owner correction 2026-11-19) is off the new 4/8 grid; kept, and named as
+  the one exception in gate RC-2. 4px would keep the 64px bar.
+- Needs approval: sample jobs for tukang mode (4 jobs, owners, places) and the plain-language copy / explanations.
+- A tukang-mode Pesanan / Chat stays empty in the demo until a real second party exists (by design now).
+- Reviewer: review PR `feat/completion-review` at 390px; approve or change the P8 proposals below (checklist items,
+  dispute reasons, Penilaian Pemilik questions and facts, balance-at-release).
+- Dispute resolution screens (RESOLVED_RELEASE / REFUND / SPLIT), warranty claims (`order.claim` is only read), and
+  the tukang-mode Pesanan view of completion and reviews as a real second device.
+- P9 leaderboard: consume `leaderboardInputs()` (price honesty and response still missing).
+- Reviewer: review PR `feat/booking-chat` at 390px; approve or change the P7 proposals below (quiz questions,
+  NOT-included list, offer range, demo contact number).
+- Stage funding: only the deposit is held; the rest ("Not yet in escrow") must be funded before each stage is
+  worked (product.md). Disputes (DISPUTED / RESOLVED_*) exist in `lib/escrow/` but have no screen yet.
+- Platform fee (10% of team wage, cap 500.000, first job 0%) is still "not decided" on screen (`FEES` null in config);
+  product.md has the binding numbers. Kenek sub-escrow, payout T+1, warranty retention: later sessions.
+- The tukang side of approvals, change-order approval and offers is simulated on the homeowner's screen; a real
+  tukang-mode view of orders is a later session. Review (double-blind) is next in the core flow.
+- Reviewer: review PR `feat/find-tukang` on a 390px phone; approve or change the matching proposals in
+  `MATCHING` (lib/config.js): prior weight 5, default radius 10 km, ETA 1.4 x road / 20 km/h / 60 min,
+  load window +-7 days (busy = 4+ days), exploration < 10 jobs, FairPrice yellow/premium 0.5, risky jobs.
+- Seed calendar (t17) and mudik (t19) dates are fixed in Nov 2026; move them before a later demo.
+- "Saya bisa" on the job page needs the tukang side or the SIMULASI button; no push/notification yet.
+- Leaderboard is still one national list (profile rank); per-domicile leaderboard is a later session.
+- Collusion cap (3 jobs per owner-tukang pair / 90 days) is not applied to the rating yet.
+- Reviewer: review PR `feat/work-class`. Decide the calibration below (team size vs the 3 x 4 m room)
+  and the proposals in `WORK_CLASS` (walk +10%, heavy-condition list).
+- Steering: tech.md "Work class (automatic)" still describes the 0-100 score; P5 implements the brief's
+  duration rule. Admin to update tech.md (not changed in this PR).
+- Suggest the team from the AHSP labour (not the demo scale), so the class and the team agree.
+- Recalculate the price snapshot after a field mismatch (only the class is recalculated now).
+- Use the class for the inspection timer, warranty and dispute days (product.md).
+- Reviewer: review PR `feat/guided-posting-revised` on a real phone (390px), light,
+  dark and Halloween; approve or change the demo catalog and brand examples.
+- Reviewer: review PR `feat/ahsp-estimate`; decide the transport rate per person per day
+  (`PRICING.transportPerPersonDay`, null now) and the open AHSP decisions below.
+- Seed prices are dated 2026-11-10..2026-11-19, so they start to go stale from 2026-12-11
+  (all but p03 are stale after 2026-12-19). Refresh them before any demo after that, and add
+  example prices for primer, exterior / ceiling paint, coloured cement, nails, wood glue,
+  GRC board and gypsum list, so mapped jobs get a complete material total.
+- Verified AHSP items for the "belum terverifikasi" jobs.
+- Send a published job to tukang ("Saya bisa"), edit or cancel a published job,
+  chat unread counts for the Chat badge, Akun drawer, bat flight on tab switch.
 - Reviewer: visual QA on a real 390px phone against the brief (screenshots of
   this session are in the PR description list). Merge only after that.
 - Steps 3–4 (later sessions, Sonnet 5.5 against these tokens): worker-mode nav
   (Beranda · Permintaan · Pesanan · Penghasilan · Akun) and its screens; full
   search (filters, sort, radius), category detail, reviews list, date and slot
   picker, promo, live tracking, order tabs and detail, cancel/reschedule, chat
-  thread; guided posting, AHSP estimate, work class (core flow gate 25 Nov).
+  thread; AHSP estimate and work class (core flow gate 25 Nov).
+- Guided posting follow-ups: send a published job to tukang as a request and
+  quotes, list published jobs in Pesanan, edit or cancel a published job,
+  start a booking from a post with its days and skill, photos in IndexedDB.
 - Remaining Halloween animations: pull-to-refresh ghost, chat typing ghost,
   leaderboard crown/bat/ghost, "lost ghost" error and offline screen.
 - Seeded real worker photos (self-hosted, free licence, fixed ratio,
@@ -75,12 +458,94 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- role-clarity: per-user state is role-scoped in `lib/store.js` only; shared keys are listed in `SHARED_KEYS`.
+- role-clarity: technical terms only inside detail layers, explained by the router's `explainLayers()`.
+- P7: the calendar lock starts at the tukang's approval (brief: "Approval sets the tukang's calendar lock") and ends
+  on cancel / expiry / an accepted offer. Two pending orders for the same day may exist; the second tukang approval
+  is refused.
+- P7 conflict resolved and closed in P8: product.md now states the Keputusan Final v1.1 split (90% team / 10% platform
+  dues max Rp50.000 per incident; fee refunded in full; work pay and other compensation 100% to the tukang).
+- P8 (corrected, Keputusan Final C-01): the auto-release timer follows the work class (24/48/72 h), as product.md says.
+- P8 (corrected, B-12): mid-band cancellation compensation goes 100% to the team; the 10% platform dues (cap
+  Rp50.000 per incident, A-19) apply only to the late band (B-13) and ghosting / arrival forfeits (B-15).
+- P8 needs approval: the balance not yet in escrow (only the deposit is funded until stage funding exists) is
+  recorded as funded at release (`balance` row, key `<id>:balance`), so the team gets the whole deal and the hold is
+  exactly 10% of the team wage. Remove when stages are funded before work.
+- P8 needs approval: checklist items per trade, dispute reasons, Penilaian Pemilik questions ("site ready", "work
+  again"), facts definitions, max 6 before / 4 dispute photos, note 500 chars, the tukang signs at submission.
+- P8: a dispute is only possible before the class deadline; the homeowner cannot confirm after it ("late").
+- P8: the collusion cap is greedy over counted jobs (any 90-day window <= 3 per pair); it applies to the rating
+  only, not to the completed-job count.
+- P7: EXPIRED and the RESOLVED_* states are terminal (no edge out); auto-cancel at an approval deadline is
+  DRAFT -> CANCELLED by `system` with no money movement.
+- P7 needs approval: "Tawar harga" only before both approvals (MENUNGGU_DEPOSIT -> DRAFT is not an allowed edge);
+  range 70-200% of the booked price; deadlines stay those of the booking.
+- P7 needs approval: change orders only in HELD / IN_PROGRESS; a de minimis 1-tap approval also tops up the escrow.
+- P7 needs approval: direct bookings (from Cari) get the class from duration (days x 7 h) for warranty / inspection.
+- P7: the deposit minimum (150.000) never applies with the 500.000 full-escrow rule (40% of 375.000 = 150.000);
+  tested with the rule switched off.
+- P6: Bekerja on the requested date = unavailable (replaces the earlier "needs approval: Bekerja stays
+  visible"). Mudik = the tukang's own dated Libur, bookable from the day after the return date.
+- P6: availability, competence and the calendar lock are checked on every day of a multi-day job.
+- P6 needs approval: "Tidak cocok" is the tukang's answer in Permintaan (P(accept) is the tukang's
+  acceptance); the homeowner has no "Tidak cocok" on the cards.
+- P6 needs approval: the day-rate range is `dailyRate`..`rateMax` (seed); the traffic light uses its
+  midpoint against the P4 median. Holiday/emergency amounts use `dailyRate` and are not added to the total.
+- P6 needs approval: job location = the homeowner's home kecamatan (no address picker yet); "other
+  location" uses the same point.
+- Needs decision (work class calibration): the 3 x 4 m room repaint (42 m2, 4.48 OH) is Sedang only
+  with a team of 3 (1.49 days). With the suggested team of 2 it is 2.24 days = Berat; with a faded or
+  peeling wall (3.8.2 washing, +6.6 OH) it is Berat for any team. The unit pin uses a team of 3.
+- Work class: "total labour OH" = all four AHSP roles (Pekerja, Tukang, Kepala Tukang, Mandor), as the
+  brief says. The P4 Harian days count only on-site roles (tukang + kenek), so the two day figures differ.
+- Needs approval: access "walk" adds 10% to the duration; cracks_large, rotten, many_broken, sagging
+  and heavy make a job at least Sedang; floor factor reuses the posting 15% per extra floor.
+- Needs approval: whole house is a room answer ("Seluruh rumah") for interior/exterior painting only,
+  never in Renovasi; the estimate still prices the measured walls.
+- The field-mismatch recalculation adopts the new class at once (recorded), and work is blocked until
+  both parties confirm. Booking is the "work continues" gate in the demo.
+- Needs approval (AHSP): "painted before" is derived from the condition (faded, peeling,
+  damp/mould = painted; unknown = old wall, no washing), no extra question.
+- Needs approval (AHSP): door geometry 0.80 x 2.10 m leaf (1.68 m2) + 5.0 m frame per door;
+  one wood item = one door-sized leaf painted on both sides (3.36 m2) (`AHSP_GEOMETRY`).
+- Needs approval (AHSP): 60x60 and wood-look tiles use the 30x30 item 3.9.8.4 (the brief's
+  default); 3.5.2.2.1 (GRC board) is used for every ceiling design incl. gypsum and PVC;
+  3.11.1.11 is "making a panel door leaf" and is used for every door design.
+- AHSP median for the traffic light = mid-wage total of the chosen pay system and tier.
+  Harian team split: kenek count = round(team x kenek OH share), at least 1 tukang.
+- Seed price dates (data/prices.js): every row moved to a mid-November 2026 spread
+  (2026-11-10..2026-11-19), because the demo list was made then. Prices are unchanged.
+  Exception: p03 (red brick) stays at 2026-10-15 as the one deliberate stale example, so the
+  "belum terverifikasi, left out of the total" path stays visible on the brick wall / fence
+  wall estimate (3.6.1.8). It was chosen because it is not a painting price.
+- Transport per person per day is null (no seed figure exists; no number invented).
+- Revised posting: one draft at a time (`mytukang:postDraft`), posts in
+  `mytukang:jobPosts`; v1 drafts/posts are ignored. Class Ringan/Sedang/Berat is
+  the demo scale of the estimate until the AHSP session.
+- Needs approval: the job catalog (24 jobs), condition lists, design options and
+  example brands in `data/catalog.js` / i18n are proposals.
+- Needs approval: nav badge number is 12px, not the mockup's 11px, because
+  design.md and gate 5 set 12px as the minimum text size.
+- Needs approval: sticky action bars sit 102px above the bottom (16px clear of the
+  corrected 64px bar); the brief only gave bar/indicator/icon numbers.
+- Needs approval: a tukang who is Bekerja stays visible in matching; only Libur
+  hides (the rule says Libur takes effect after the job).
+- Tests: gate 4 now scans app code only (it failed on main because of the approved
+  mockup's own `build-preview.mjs`); gate 8 allows the final trade icon images.
+- Guided posting: one draft per problem in `mytukang:postDrafts`, posts in
+  `mytukang:posts`; the photo is a 640px JPEG data URL in localStorage (IndexedDB
+  later). The summary needs every line ticked; the Publish button is never
+  styled disabled (faded text is forbidden), it shows an inline error instead.
+- Needs approval: guided-posting demo figures (productivity per day, scale
+  limits 1 and 5 person-days, crew 1/2/3, +15% per extra floor, 3 m wall height)
+  are proposals in `lib/config.js` and `data/problems.js`.
 - Stack unchanged: vanilla HTML/CSS/JS, ES modules, no build step, no
   framework, no npm dependency for the app, hash routing, static hosting.
 - Design source of truth: `.kiro/steering/design.md` (Midnight Violet). Green
   is never a brand colour. No mascot. Atkinson Hyperlegible rejected.
 - Fonts and icons are self-hosted files in the repo. No CDN.
-- Nav order Beranda · Cari · Pesanan · Chat · Akun; no centre FAB.
+- Nav (revised P3, replaces the 5-item nav): 4 tabs per role, Beranda · Cari · Pesanan · Chat
+  (tukang: Beranda · Permintaan · Pesanan · Chat); Akun from the header avatar; no centre FAB.
 - Role switch lives in Akun with a confirmation sheet (was a one-tap switch on
   Home and Profile in P2; the brief wins).
 - Theme, display mode and language moved from the header to Settings. The
@@ -101,8 +566,53 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
   label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
-- Worker mode still shows the customer nav. The worker nav is a later session.
-- Chat rows open no thread yet, because the chat thread is a later screen.
+- role-clarity: total JavaScript is about 625 KB raw (budget 300 KB). Lazy-load decision still open.
+- role-clarity: the booking confirmation lead still names the day rate even when the price comes from the job
+  estimate (older copy, unchanged).
+- P8: total JavaScript is about 601 KB raw (522 KB after P7; budget 300 KB), mostly i18n copy. Lazy-load decision
+  still open.
+- P8: order ids come from the booking millisecond (`makeBooking`), so two orders made in the same ms overwrite each
+  other; tests use distinct times. Use a random suffix later.
+- P8: before/after photos are 640 px JPEG data URLs in localStorage; many orders with photos can fill the storage.
+- P8: a real `capture` camera and GPS are not used; stamps are the time + the kecamatan centre (labelled demo).
+- P8: the browser check used Playwright route interception (no local web server could run in the sandbox), so the
+  Service Worker was not active during it.
+- P7: total JavaScript is about 481 KB raw (budget 300 KB; ~418 KB after P6). Needs the lazy-load decision.
+- P7: the Inter subset has no "→" glyph (it showed as a box); the audit log uses words instead. Check other
+  non-Latin-1 symbols in copy.
+- P7: the order screen in DRAFT is long (open Scope above the deposit card); a sticky deposit bar may read better.
+- P7: chat photos are data URLs in localStorage (IndexedDB later); a few large photos can fill the storage.
+- P6: adding the Bandung seeds moved the P4 wage medians for painting (230k), tiling and carpentry
+  estimates (brick wall stays 300k). Total JavaScript is now about 418 KB raw (budget 300 KB).
+- P6: many seeds have no booked days, so the idle boost puts the best ones at the 1.0 cap; ties are
+  broken by completed jobs, then id.
+- P6: the 2-up cards hide the "n work photos" text (thumbnails stay; the count is in the aria-label).
+- The mockup's bat flight on a tab switch is not ported to the app nav.
+- Material tiers show a drawn tier picture, not a product photo (no licensed
+  product photos in the repo). Timber, door sets, hardware and gypsum board are
+  not in the example price list and show "not in the example price list".
+- Borongan still uses the demo estimate for unmapped jobs (mapped jobs use AHSP).
+- AHSP data gaps (data/ahsp-se47-2026.json, not edited): 3.9.8.4 / 3.9.8.6 / 3.10.1.4 list no
+  tile, 3.5.2.2.1 lists no board or frame, 3.11.1.11 / 3.11.3.4 list no timber. The extract
+  may be missing the main material rows; check against the official PDF.
+- Most AHSP materials have no example price (primer, soap, exterior/ceiling paint, nails,
+  wood glue, coloured cement, gypsum list), so material totals are partial; the lines show
+  "not in the example price list".
+- Example cement brand "Local cement 40 kg" conflicts with the 50 kg bag used for rounding.
+- Team suggestion still uses the demo scale (it can grow with the area), so with the suggested team a
+  slightly bigger job can get a lower class; Property 2 holds for a fixed team.
+- `data/ahsp-se47-2026.json` says extracted "2026-11-20", one day after this session.
+- "Tersedia Hari Ini" and the Home tukang cards still use initials avatars, and
+  the Home trade grid still uses Lucide icons (posting trade cards use the final icons).
+- Total JavaScript is about 362 KB raw after P5 (budget 300 KB; 286 KB before P4, ~330 KB after P4). Gzipped it
+  is about 116 KB. Needs a decision: lazy-load the AHSP card and copy, trim, or measure gzip.
+- Guided-posting estimates use simple demo productivity figures, not AHSP.
+- Home's search bar no longer takes typing (it opens Cari). Typed search is one
+  tap away on Cari.
+- Pressing Back from the success screen opens a new empty draft at the package
+  step, because the finished draft was deleted.
+- The photo was tested with a generated JPEG; the real phone camera and gallery
+  picker are not checked.
 - The booking date cannot be changed yet (no date/slot picker).
 - Brief 5.4 asks for "one HTML file per main screen", but the locked
   architecture is one module per route in a single `index.html`. It was kept
@@ -115,3 +625,14 @@ P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
   check are still open.
 - Login state, bookings and preferences are per browser (localStorage).
 - Holidays marked `approximate: true` must be checked against the official SKB.
+
+## Step 0 — Steering rewrite v1.3 (2026-11-18)
+- Done: rewrote .kiro/steering/ (product.md, design.md, structure.md, tech.md) from Keputusan Final v1.0 (skill v1.3); archived .kiro/specs/guided-posting/ to .kiro/specs/archive/guided-posting-v1/ (superseded note on requirements.md).
+- PR: https://github.com/kxniel/mytukang/pull/6 — steering verified by Admin: pending.
+- Next: P3-revisi — only after Admin verifies the Step 0 steering PR.
+- Decisions locked: Keputusan Final v1.0 + skill v1.3.
+
+## Mockup redesign v2 (2026-11-18, branch `mockup/redesign-v2`)
+- Done: `mockup/index.html` rebuilt (10 screens at 390px, pilot Beranda + Cari Tukang first) on the v2 design system: tinted cards + soft shadow without borders, new bottom nav, avatar-only header, one ID/EN toggle, sticky action bars, Halloween as a theme variant with 8 function-tied animations. `.kiro/steering/design.md` extended with the v2 rules (spacing, radius, elevation, type, component recipes, final Halloween plan, verification loop). No app code changed.
+- Known gap: the sandbox had no external network, so the 5 reference screenshots, 4 Unsplash photos, 4 Illust Center PNGs and the SVG Repo crescent moon were NOT downloaded. Paths are wired (see `mockup/README.md` → Assets); drop the files in and they show without code changes. Only `cat-redeye.svg` (verbatim from the brief) is present.
+- Next: add the missing assets and references, re-screenshot and compare against the references, then get Kaniel's sign-off before porting to the app.

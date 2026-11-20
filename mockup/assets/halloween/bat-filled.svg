@@ -1,0 +1,20 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three bats flying">
+  <!-- MyTukang Halloween character, owner's standard (standard-reference/ghost-standard.png), 72 grid.
+       Bats: one bat silhouette (small body with two ears, wide wings with a mountain-shaped top edge and three scallops
+       below) placed three times at scale 0.9 / 0.68 / 0.5, climbing to the right. Fill dark brown #2E1B10.
+       Dark-character exception: a thin lavender #C4B5FD outline, round joins; stroke width = 2 / scale so it is 2 grid units on every bat.
+       Two red #FF5A5A eyes per bat (radius 2 bat units, scaled with the bat). -->
+  <defs><path id="bat" d="M0,-5L2,-5L3.6,-10.6L5.6,-4.6C9,-8 12.5,-11 16,-10.6C19.5,-10.2 23,-7.2 25.5,-3Q20.6,-1.6 20,3.6Q16.8,-0.6 13.4,4.2Q9.8,0.6 6.6,5.6C6,9.6 3,11.6 0,11.6C-3,11.6 -6,9.6 -6.6,5.6Q-9.8,0.6 -13.4,4.2Q-16.8,-0.6 -20,3.6Q-20.6,-1.6 -25.5,-3C-23,-7.2 -19.5,-10.2 -16,-10.6C-12.5,-11 -9,-8 -5.6,-4.6L-3.6,-10.6L-2,-5Z"/></defs>
+  <g transform="translate(27,50.5) rotate(-8) scale(0.9)">
+    <use href="#bat" fill="#2E1B10" stroke="#C4B5FD" stroke-width="2.22" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#FF5A5A"><circle cx="-2.6" cy="-0.9" r="2"/><circle cx="2.6" cy="-0.9" r="2"/></g>
+  </g>
+  <g transform="translate(48,29.5) rotate(-13) scale(0.68)">
+    <use href="#bat" fill="#2E1B10" stroke="#C4B5FD" stroke-width="2.94" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#FF5A5A"><circle cx="-2.6" cy="-0.9" r="2"/><circle cx="2.6" cy="-0.9" r="2"/></g>
+  </g>
+  <g transform="translate(58,12.5) rotate(-18) scale(0.5)">
+    <use href="#bat" fill="#2E1B10" stroke="#C4B5FD" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#FF5A5A"><circle cx="-2.6" cy="-0.9" r="2"/><circle cx="2.6" cy="-0.9" r="2"/></g>
+  </g>
+</svg>

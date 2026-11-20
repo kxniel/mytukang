@@ -13,6 +13,8 @@
 //   text: portfolio.title.<id> / portfolio.note.<id>.
 // references: confirmed offline references { name, phone, portfolioId, confirmed }.
 // jobs: completed platform jobs { date, rating } (used for the beginner rule).
+// seedStatus (optional): demo availability of OTHER tukang (lib/availability.js):
+//   "working" = a demo job is in progress; "off" = this tukang chose a day off.
 
 export const ROLE_LADDER = ["foreman", "head_builder", "builder", "semi_skilled", "helper"];
 
@@ -20,7 +22,7 @@ const H8 = { start: "08:00", end: "16:00" };
 
 export const TUKANG = [
   {
-    id: "t01", name: "Sugeng Raharjo", role: "foreman",
+    id: "t01", name: "Sugeng Raharjo", role: "foreman", seedStatus: "working",
     skills: ["full_renovation", "structure", "supervision"],
     dailyRate: 450000, overtimeRate: 70000, hours: H8,
     city: "bekasi", areas: ["bekasi", "east_jakarta"], rating: 4.9, reviewCount: 87,
@@ -114,7 +116,7 @@ export const TUKANG = [
     jobs: [],
   },
   {
-    id: "t09", name: "Bambang Susilo", role: "builder",
+    id: "t09", name: "Bambang Susilo", role: "builder", seedStatus: "off",
     skills: ["roofing", "roof_tiles", "light_steel_truss"],
     dailyRate: 330000, overtimeRate: 50000, hours: H8,
     city: "south_tangerang", areas: ["south_tangerang", "tangerang"], rating: 4.6, reviewCount: 33,
@@ -157,6 +159,159 @@ export const TUKANG = [
     verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
     portfolio: [{ id: "t12-1", date: "2026-09-20", photos: 2 }],
     references: [{ name: "Yuli Handayani", phone: "0812-0000-2201", portfolioId: "t12-1", confirmed: true }],
+    jobs: [],
+  },
+
+  // ---- Bandung cluster (plate D), spec .kiro/specs/find-tukang/ F1-F3 ----
+  // Raw facts only; every ranking input is computed in lib/matching/.
+  // base: domicile kecamatan (data/places.js), never a home address.
+  // radiusKm: service radius. rateMax: top of the day-rate range (dailyRate = bottom).
+  // track: platform history per work class { offered, accepted, completed } and
+  //   replies { total, fast } (fast = answered within 15 minutes).
+  // competences: risky-work competences { id: height | structure | electrical, validUntil }.
+  // mudikUntil: return date of a mudik trip (Libur until then, bookable after).
+  // calendar: days already booked outside the app's bookings { date, days } (demo).
+  {
+    id: "t13", name: "Budi Santoso", role: "builder",
+    skills: ["painting", "wall_putty", "waterproofing"],
+    dailyRate: 230000, rateMax: 260000, overtimeRate: 35000, hours: H8,
+    city: "kota_bandung", areas: ["kota_bandung"], base: "babakan_ciparay", radiusKm: 8,
+    rating: 4.9, reviewCount: 68,
+    track: { ringan: { offered: 30, accepted: 27, completed: 27 }, sedang: { offered: 45, accepted: 39, completed: 38 }, berat: { offered: 12, accepted: 9, completed: 9 }, replies: { total: 90, fast: 81 } },
+    competences: [{ id: "height", validUntil: "2028-06-30" }],
+    team: [], badge: null,
+    verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
+    portfolio: [{ id: "t13-1", date: "2026-10-04", photos: 4 }],
+    references: [{ name: "Neneng Rahayu", phone: "0812-0000-2301", portfolioId: "t13-1", confirmed: true }],
+    jobs: [],
+  },
+  {
+    id: "t14", name: "Agus Wijaya", role: "builder",
+    skills: ["carpentry", "door_frames"],
+    dailyRate: 260000, rateMax: 300000, overtimeRate: 40000, hours: H8,
+    city: "kota_bandung", areas: ["kota_bandung"], base: "bojongloa_kaler", radiusKm: 10,
+    rating: 4.7, reviewCount: 19,
+    track: { ringan: { offered: 10, accepted: 8, completed: 8 }, sedang: { offered: 12, accepted: 10, completed: 9 }, berat: { offered: 4, accepted: 3, completed: 3 }, replies: { total: 30, fast: 21 } },
+    competences: [],
+    team: [], badge: null,
+    verification: { path: "experience", status: "verified" }, bpjsBpu: "active",
+    portfolio: [{ id: "t14-1", date: "2026-08-21", photos: 3 }],
+    references: [{ name: "Euis Sumarni", phone: "0812-0000-2401", portfolioId: "t14-1", confirmed: true }],
+    jobs: [],
+  },
+  {
+    id: "t15", name: "Asep Rudiana", role: "builder",
+    skills: ["bricklaying", "plastering", "walls"],
+    dailyRate: 260000, rateMax: 280000, overtimeRate: 35000, hours: H8,
+    city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "margahayu", radiusKm: 10,
+    rating: 3.5, reviewCount: 4,
+    track: { ringan: { offered: 4, accepted: 3, completed: 3 }, sedang: { offered: 2, accepted: 1, completed: 1 }, replies: { total: 6, fast: 3 } },
+    competences: [],
+    team: [], badge: null,
+    verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
+    portfolio: [{ id: "t15-1", date: "2026-09-12", photos: 2 }],
+    references: [{ name: "Ujang Sutisna", phone: "0812-0000-2501", portfolioId: "t15-1", confirmed: true }],
+    jobs: [],
+  },
+  {
+    id: "t16", name: "Dadang Sunarya", role: "builder",
+    skills: ["painting", "wall_putty"],
+    dailyRate: 210000, rateMax: 240000, overtimeRate: 30000, hours: H8,
+    city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "margahayu", radiusKm: 12,
+    rating: 4.6, reviewCount: 41,
+    track: { ringan: { offered: 25, accepted: 20, completed: 20 }, sedang: { offered: 30, accepted: 22, completed: 21 }, berat: { offered: 5, accepted: 3, completed: 2 }, replies: { total: 55, fast: 30 } },
+    competences: [],
+    team: [], badge: null,
+    verification: { path: "experience", status: "verified" }, bpjsBpu: "active",
+    portfolio: [{ id: "t16-1", date: "2026-07-18", photos: 3 }],
+    references: [{ name: "Iis Suryani", phone: "0812-0000-2601", portfolioId: "t16-1", confirmed: true }],
+    jobs: [],
+  },
+  {
+    id: "t17", name: "Ujang Permana", role: "builder",
+    skills: ["painting", "waterproofing", "minor_repairs"],
+    dailyRate: 250000, rateMax: 290000, overtimeRate: 40000, hours: H8,
+    city: "kota_bandung", areas: ["kota_bandung"], base: "bandung_kulon", radiusKm: 10,
+    rating: 4.4, reviewCount: 18,
+    track: { ringan: { offered: 12, accepted: 9, completed: 9 }, sedang: { offered: 14, accepted: 10, completed: 9 }, berat: { offered: 3, accepted: 2, completed: 2 }, replies: { total: 28, fast: 20 } },
+    competences: [{ id: "height", validUntil: "2027-03-31" }],
+    calendar: [{ date: "2026-11-20", days: 3 }, { date: "2026-11-26", days: 2 }],
+    team: [], badge: null,
+    verification: { path: "experience", status: "verified" }, bpjsBpu: "inactive",
+    portfolio: [{ id: "t17-1", date: "2026-09-30", photos: 2 }],
+    references: [{ name: "Dede Kurniasih", phone: "0812-0000-2701", portfolioId: "t17-1", confirmed: true }],
+    jobs: [],
+  },
+  {
+    // New on the platform: no platform history yet (new-tukang priors).
+    id: "t18", name: "Cecep Hidayat", role: "builder",
+    skills: ["painting", "minor_repairs"],
+    dailyRate: 170000, rateMax: 190000, overtimeRate: 25000, hours: H8,
+    city: "kota_bandung", areas: ["kota_bandung"], base: "astanaanyar", radiusKm: 8,
+    rating: null, reviewCount: 0,
+    competences: [],
+    team: [], badge: null,
+    verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
+    portfolio: [{ id: "t18-1", date: "2026-10-25", photos: 2 }],
+    references: [{ name: "Yati Mulyati", phone: "0812-0000-2801", portfolioId: "t18-1", confirmed: true }],
+    jobs: [],
+  },
+  {
+    // On mudik (home-town trip) until the return date; bookable after it.
+    id: "t19", name: "Iwan Setiadi", role: "builder",
+    skills: ["painting", "wall_putty"],
+    dailyRate: 240000, rateMax: 270000, overtimeRate: 35000, hours: H8,
+    city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "dayeuhkolot", radiusKm: 12,
+    rating: 4.8, reviewCount: 57,
+    track: { ringan: { offered: 20, accepted: 18, completed: 18 }, sedang: { offered: 35, accepted: 30, completed: 30 }, berat: { offered: 10, accepted: 8, completed: 8 }, replies: { total: 60, fast: 50 } },
+    competences: [{ id: "height", validUntil: "2027-12-31" }],
+    mudikUntil: "2026-11-24",
+    team: [], badge: null,
+    verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
+    portfolio: [{ id: "t19-1", date: "2026-06-14", photos: 3 }],
+    references: [{ name: "Cucu Suhartini", phone: "0812-0000-2901", portfolioId: "t19-1", confirmed: true }],
+    jobs: [],
+  },
+  {
+    id: "t20", name: "Ade Kurnia", role: "builder",
+    skills: ["bricklaying", "plastering", "walls", "building"],
+    dailyRate: 340000, rateMax: 380000, overtimeRate: 50000, hours: H8,
+    city: "kota_bandung", areas: ["kota_bandung", "kab_bandung"], base: "babakan_ciparay", radiusKm: 10,
+    rating: 4.7, reviewCount: 33,
+    track: { ringan: { offered: 10, accepted: 9, completed: 9 }, sedang: { offered: 20, accepted: 17, completed: 17 }, berat: { offered: 10, accepted: 8, completed: 8 }, replies: { total: 40, fast: 30 } },
+    competences: [{ id: "structure", validUntil: "2028-01-31" }],
+    team: [], badge: null,
+    verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
+    portfolio: [{ id: "t20-1", date: "2026-05-09", photos: 3 }],
+    references: [{ name: "Entin Kartini", phone: "0812-0000-3001", portfolioId: "t20-1", confirmed: true }],
+    jobs: [],
+  },
+  {
+    id: "t21", name: "Yayan Sopyan", role: "builder",
+    skills: ["tiling", "flooring", "bathroom"],
+    dailyRate: 240000, rateMax: 270000, overtimeRate: 35000, hours: H8,
+    city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "margahayu", radiusKm: 10,
+    rating: 4.5, reviewCount: 27,
+    track: { ringan: { offered: 12, accepted: 10, completed: 10 }, sedang: { offered: 15, accepted: 12, completed: 12 }, berat: { offered: 6, accepted: 5, completed: 5 }, replies: { total: 35, fast: 22 } },
+    competences: [],
+    team: [], badge: null,
+    verification: { path: "experience", status: "verified" }, bpjsBpu: "active",
+    portfolio: [{ id: "t21-1", date: "2026-08-02", photos: 2 }],
+    references: [{ name: "Lilis Suryani", phone: "0812-0000-3101", portfolioId: "t21-1", confirmed: true }],
+    jobs: [],
+  },
+  {
+    id: "t22", name: "Engkos Kosasih", role: "builder",
+    skills: ["ceilings", "gypsum", "partitions"],
+    dailyRate: 260000, rateMax: 290000, overtimeRate: 40000, hours: H8,
+    city: "kota_bandung", areas: ["kota_bandung"], base: "bojongloa_kaler", radiusKm: 10,
+    rating: 4.6, reviewCount: 22,
+    track: { ringan: { offered: 8, accepted: 7, completed: 7 }, sedang: { offered: 14, accepted: 12, completed: 12 }, berat: { offered: 5, accepted: 4, completed: 4 }, replies: { total: 30, fast: 24 } },
+    competences: [{ id: "height", validUntil: "2027-08-31" }],
+    team: [], badge: null,
+    verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
+    portfolio: [{ id: "t22-1", date: "2026-10-11", photos: 2 }],
+    references: [{ name: "Oom Komariah", phone: "0812-0000-3201", portfolioId: "t22-1", confirmed: true }],
     jobs: [],
   },
 ];

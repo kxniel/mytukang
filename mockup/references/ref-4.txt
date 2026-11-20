@@ -1,0 +1,2 @@
+Ref 4 — Thumbtack (thumbtack.com). Copy: home-services marketplace layout, pro cards with rating + price.
+Status: NOT CAPTURED. The Kiro sandbox for this session has no external network (mode INTEGRATIONS_ONLY); Playwright returned net::ERR_TUNNEL_CONNECTION_FAILED for https://www.thumbtack.com/ on 2026-11-18. No screenshot was invented. To add it: save a 390px-wide screenshot as ref-4.png next to this file.
