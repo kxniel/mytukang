@@ -78,6 +78,13 @@
 - The Halloween logo variant (`mytukang-logo-halloween.svg`) is ONLY for the splash/login and Devpost — never the launcher icon.
 ## Accessibility (numbers to meet)
 - Main text contrast minimum 7:1 (AAA); large text minimum 3:1. Touch target minimum 48×48 dp, minimum 8 dp between targets. All images and functional icons have alt text or a label; decorative Halloween images use empty alt. Keyboard focus is clearly visible (2px primary-colour outline). Every action can be completed with the keyboard alone. Error messages use text, not colour alone. Text never smaller than 12px; main body minimum 17px. Font weight never below 500; opacity never below 100%.
+## Mobile sizing standard (binding)
+- Tappable elements: hit area at least 48×48 dp.
+- Spacing: on the 4/8 dp grid.
+- Design reference width 360 dp. Layout verified at 360 / 390 / 412 px with no horizontal scrolling.
+- Content clearance above the floating nav: at least nav height 64 + offset 22 + 16 (= 102 dp).
+- Text containers grow with their content at 200% system font scale (no fixed heights on text).
+- Card photos: one locked aspect ratio per card type.
 ## Verification loop (every design change)
 - Screenshot every changed screen at 390px wide (light, dark, Halloween on). Compare against the reference screenshots in `mockup/references/` on spacing, card depth, radius, shadow, type scale, colour use and bottom nav. List what still differs and fix it before showing the screen. Never present a screen that was not screenshot-checked.
 - Measurable checks: no horizontal overflow at 390px; no card with a border; no visible text under 12px or under weight 500; one primary button per screen; one DEMO badge per screen; no Halloween icon over a button, price or warning.
