@@ -593,3 +593,22 @@ h2 .ic{margin-right:8px;color:var(--primary)}
 .composer-warn{position:absolute;left:12px;right:12px;bottom:calc(100% + 8px)}
 .composer-warn:empty{display:none}
 .composer .hw-peek-ghost{position:absolute;top:-26px;right:72px}
+/* Completion + review (spec completion-review) */
+.pairs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:16px}
+.pair-n{margin:0 0 6px;font-weight:700}
+.pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair-ph{margin:0;min-width:0}
+.pair-ph figcaption{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:13px;color:var(--text-2)}
+.pair-ph figcaption strong{color:var(--text);font-size:15px}
+.pair-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:8px;border:2px dashed var(--border);border-radius:var(--radius);text-align:center;font-size:13px;color:var(--text-2)}
+.pair-empty .btn{width:100%;padding:0 8px;font-size:15px}
+.opt .radio.box{border-radius:8px}
+.input.area{min-height:96px;padding:12px 14px;line-height:1.5;resize:vertical}
+.quote{margin:8px 0;padding:8px 12px;border-left:4px solid var(--primary);background:var(--bg);border-radius:8px;overflow-wrap:anywhere}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.star-pick{display:flex;gap:4px}
+.star-opt{position:relative;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;cursor:pointer}
+.star-opt input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.star-opt:focus-within{outline:3px solid var(--primary);outline-offset:2px}
+.dispute-new summary{min-height:48px;display:flex;align-items:center;cursor:pointer}
+fieldset.group{border:0;padding:0;min-width:0}
