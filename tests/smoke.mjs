@@ -654,7 +654,7 @@ ST.setRole("homeowner");
   check("after the deposit: phone numbers shown in the chat", hs.includes("0812 3456 7890") && hs.includes("0812-0000-") && !hs.includes(id["chat.hidden"]));
   check("deposit paid -> the tukang is Working on the start date (JK-04)", AV.availabilityOf(pick, { bookings: BK.getBookings(), today: o.date }).state === "working" && stateOf(pick).state !== "off");
   hs = go(`#/booking/${o.id}`);
-  check("after the deposit: work steps, change orders, chat is the main action", hs.includes('data-action="start"') && hs.includes("data-co-form") && /class="btn block" href="#\/chat\//.test(hs));
+  check("after the deposit: work steps, change orders, chat is the main action", hs.includes(`href="#/complete/${o.id}"`) && hs.includes("data-co-form") && /class="btn block" href="#\/chat\//.test(hs));
   click("lang");
   const idOnly = Object.entries(id).filter(([k, v]) => /^(scope|gate|order|es|chat|co|offer|escrow|work\.es)\./.test(k) && v !== en[k] && v.length > 6 && !/[{}]/.test(v)).map(([, v]) => v);
   for (const hh of [`#/book/${pick.id}?post=${post.id}`, `#/booking/${o.id}`, `#/escrow/${o.id}`, `#/chat/${o.id}`, "#/chat", "#/orders"]) {
@@ -666,7 +666,96 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v14)", sw.includes('"v14"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v15)", sw.includes('"v15"') && files.every((f) => sw.includes(`"${f}"`)));
+}
+
+// Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
+{
+  const OR = await import(at("lib/order.js"));
+  const SC = await import(at("lib/scope.js"));
+  const CH = await import(at("lib/chat.js"));
+  const CP = await import(at("lib/completion.js"));
+  const NT = await import(at("lib/notify.js"));
+  const PHOTO = "data:image/jpeg;base64,AAAA";
+  const pick = IN.candidatesFor(PO.getPost(post.id)).list[0].tukang;
+  const o = OR.bookOrder({ tukang: pick, postId: post.id, date: BK.addDays(BK.isoDay(Date.now()), 3), days: 1, skill: pick.skills[0], now: Date.now() + 1001 });
+  const right = Object.fromEntries(SC.quizFor(o.scope).map((q) => [q.id, q.correct]));
+  OR.approveTukangNow(o.id);
+  OR.approveOwnerNow(o.id, right);
+  OR.payDepositNow(o.id);
+  check("Scope part 8 lists the per-trade result checklist", o.scope.completion.checklist.includes("paint_even") && go(`#/booking/${o.id}`).includes(id["cl.paint_even"]) && o.deal.inspectionHours === 24);
+  let hs = go(`#/booking/${o.id}`);
+  check("after the deposit the order links to the completion screen", hs.includes(`href="#/complete/${o.id}"`) && hs.includes(id["work.toStart"]));
+  hs = go(`#/complete/${o.id}`);
+  check("completion screen (HELD): before photos with the job photo first, start button, SIMULASI on the tukang side",
+    hs.includes('data-action="start"') && hs.includes(id["cp.start.fromJob"]) === Boolean(post.photo) && hs.includes('<span class="tag sim">SIMULASI</span>') && count(hs, 'class="btn block"') === 1);
+  check("start without a before photo is refused when the job has none", post.photo || OR.startWorkNow(o.id, []).error === "before");
+  check("start with a before photo -> IN_PROGRESS, tukang Working", OR.startWorkNow(o.id, [PHOTO]).ok && OR.getOrder(o.id).escrow.state === "IN_PROGRESS" && OR.getOrder(o.id).work.before.length >= 1
+    && AV.availabilityOf(pick, { bookings: BK.getBookings(), today: BK.isoDay(Date.now()) }).state === "working");
+  const w = OR.getOrder(o.id);
+  hs = go(`#/complete/${o.id}`);
+  check("completion screen (IN_PROGRESS): before/after pairs side by side, checklist, note, dispute entry",
+    count(hs, 'class="pair"') === w.work.before.length && hs.includes('class="pair-grid"') && count(hs, 'name="check"') === CP.checklistOf(w).length && hs.includes('id="cp-note"') && hs.includes("data-dispute") && count(hs, 'class="btn block"') === 1);
+  const after = w.work.before.map((b) => ({ beforeId: b.id, src: PHOTO, sameAngle: true }));
+  check("submit without the same-angle confirmation is refused", OR.submitCompletionNow(o.id, { after: after.map((a) => ({ ...a, sameAngle: false })), checks: CP.checklistOf(w), note: "ok" }).error === "angle");
+  check("submit with a missing checklist item is refused", OR.submitCompletionNow(o.id, { after, checks: CP.checklistOf(w).slice(1), note: "ok" }).error === "checklist");
+  check("submit -> SUBMITTED, homeowner notified (Pesanan + chat line), tukang Tersedia again",
+    OR.submitCompletionNow(o.id, { after, checks: CP.checklistOf(w), note: "Sudah rapi" }).ok && OR.getOrder(o.id).escrow.state === "SUBMITTED"
+    && NT.unreadFor("owner").some((n) => n.orderId === o.id && n.key === "nt.submitted") && go("#/orders").includes(id["nt.submitted"])
+    && CH.getThread(o.id).some((m) => m.key === "chat.sys.submitted") && AV.availabilityOf(pick, { bookings: BK.getBookings(), today: BK.isoDay(Date.now()) }).state === "available");
+  hs = go(`#/complete/${o.id}`);
+  check("homeowner check: same checklist unticked, pairs, note, auto-release time, confirm button, handover half signed",
+    count(hs, 'name="ocheck"') === CP.checklistOf(w).length && !/name="ocheck"[^>]*checked/.test(hs) && hs.includes("Sudah rapi") && hs.includes("data-confirm-form") && hs.includes(id["cp.ho.pending"]) && count(hs, 'class="btn block"') === 1);
+  check("opening the completion screen reads the notification", !NT.unreadFor("owner").some((n) => n.orderId === o.id));
+  check("confirm with a missing tick is refused", OR.confirmCompletionNow(o.id, CP.checklistOf(w).slice(0, -1)).error === "checklist");
+  check("confirm -> PAID; 10% of the team wage held until the warranty ends; lock freed",
+    OR.confirmCompletionNow(o.id, CP.checklistOf(w)).ok && OR.getOrder(o.id).escrow.state === "PAID" && OR.getOrder(o.id).retention.amount === Math.round((CP.teamWageOf(OR.getOrder(o.id)) * 10) / 100)
+    && OR.getOrder(o.id).escrow.held === OR.getOrder(o.id).retention.amount && OR.getOrder(o.id).lock === false && !MT.lockedOn(pick, o.date, IN.matchCtx()));
+  const paid = OR.getOrder(o.id);
+  hs = go(`#/complete/${o.id}`);
+  check("done screen: handover signed by both (names + times), retention amount + release date, review link",
+    hs.includes(paid.scope.header.owner) && hs.includes(paid.scope.header.tukang) && hs.includes('data-retention="held"') && hs.includes(rupiahFmt(paid.retention.amount)) && hs.includes(`href="#/review/${o.id}"`) && count(hs, 'class="btn block"') === 1);
+  ST.setRole("tukang");
+  check("the tukang sees the same held amount and date", go(`#/complete/${o.id}`).includes('data-retention="held"') && els.main.innerHTML.includes(rupiahFmt(paid.retention.amount)) && go(`#/booking/${o.id}`).includes(rupiahFmt(paid.retention.amount)));
+  ST.setRole("homeowner");
+  hs = go(`#/review/${o.id}`);
+  check("review screen: both forms, hidden state, Penilaian Pemilik without stars", hs.includes("data-rv-tukang") && hs.includes("data-rv-owner") && hs.includes('data-rv-state="hidden"')
+    && !hs.slice(hs.indexOf('data-rv="owner"')).includes('name="stars"') && hs.includes(id["rv.forOwner"]) && count(hs, 'class="btn block"') === 1);
+  check("homeowner review sent: still hidden from the tukang", OR.reviewTukangNow(o.id, { stars: 5, text: "Rapi dan tepat waktu" }).ok && OR.getOrder(o.id).reviews.state === "hidden"
+    && (ST.setRole("tukang"), !go(`#/review/${o.id}`).includes("Rapi dan tepat waktu")) && (ST.setRole("homeowner"), true));
+  check("Penilaian Pemilik sent -> both revealed at once, chat line", OR.reviewOwnerNow(o.id, { answers: { ready: "yes", again: "yes" }, text: "Pemilik ramah" }).ok
+    && OR.getOrder(o.id).reviews.state === "revealed" && CH.getThread(o.id).some((m) => m.key === "chat.sys.revealed"));
+  hs = go(`#/review/${o.id}`);
+  check("revealed: both reviews shown, the rating feeds matching", hs.includes("Rapi dan tepat waktu") && hs.includes("Pemilik ramah") && hs.includes('data-rv-state="revealed"') && IN.matchCtx().ratings[pick.id]?.n === 1);
+  check("a second review is refused (one per side, never edited)", OR.reviewTukangNow(o.id, { stars: 1 }).error === "already");
+  click("lang");
+  const idOnly = Object.entries(id).filter(([k, v]) => /^(cp|rv|cl|nt|work)\./.test(k) && v !== en[k] && v.length > 6 && !/[{}]/.test(v)).map(([, v]) => v);
+  for (const hh of [`#/complete/${o.id}`, `#/review/${o.id}`, `#/booking/${o.id}`, "#/orders"]) {
+    const out = go(hh);
+    check(`${hh} in English: no Indonesian completion/review copy`, idOnly.every((v) => !out.includes(v)));
+  }
+  click("lang");
+  // Auto-release: a second order, homeowner silent for 24 hours.
+  const o2 = OR.bookOrder({ tukang: pick, date: BK.addDays(BK.isoDay(Date.now()), 9), days: 1, skill: pick.skills[0], now: Date.now() + 1002 });
+  OR.approveTukangNow(o2.id); OR.approveOwnerNow(o2.id, Object.fromEntries(SC.quizFor(o2.scope).map((q) => [q.id, q.correct]))); OR.payDepositNow(o2.id);
+  OR.startWorkNow(o2.id, [PHOTO]);
+  const w2 = OR.getOrder(o2.id);
+  const t1 = Date.now();
+  OR.submitCompletionNow(o2.id, { after: w2.work.before.map((b) => ({ beforeId: b.id, src: PHOTO, sameAngle: true })), checks: CP.checklistOf(w2), note: "ok" }, t1);
+  OR.sweepOrders(t1 + 23 * 3600000);
+  check("homeowner silent < 24 h: still SUBMITTED", OR.getOrder(o2.id).escrow.state === "SUBMITTED");
+  OR.sweepOrders(t1 + 25 * 3600000);
+  check("homeowner silent 24 h: auto-released by the system, counts as completed, review window open",
+    OR.getOrder(o2.id).escrow.state === "PAID" && OR.getOrder(o2.id).completion.by === "system" && OR.getOrder(o2.id).reviews.closesAt === t1 + 24 * 3600000 + 48 * 3600000 && CH.getThread(o2.id).some((m) => m.key === "chat.sys.autoReleased"));
+  // Dispute: a third order, the homeowner disputes instead of confirming.
+  const o3 = OR.bookOrder({ tukang: pick, date: BK.addDays(BK.isoDay(Date.now()), 12), days: 1, skill: pick.skills[0], now: Date.now() + 1003 });
+  OR.approveTukangNow(o3.id); OR.approveOwnerNow(o3.id, Object.fromEntries(SC.quizFor(o3.scope).map((q) => [q.id, q.correct]))); OR.payDepositNow(o3.id);
+  OR.startWorkNow(o3.id, [PHOTO]);
+  const w3 = OR.getOrder(o3.id);
+  OR.submitCompletionNow(o3.id, { after: w3.work.before.map((b) => ({ beforeId: b.id, src: PHOTO, sameAngle: true })), checks: CP.checklistOf(w3), note: "ok" });
+  check("dispute (reason + photo) -> DISPUTED, release frozen, audit entry", OR.raiseDisputeNow(o3.id, { by: "owner", reason: "quality", photos: [PHOTO] }).ok
+    && OR.getOrder(o3.id).escrow.state === "DISPUTED" && OR.getOrder(o3.id).escrow.log.at(-1).reason === "dispute" && OR.confirmCompletionNow(o3.id, CP.checklistOf(w3)).ok === false
+    && (OR.sweepOrders(Date.now() + 100 * 3600000), OR.getOrder(o3.id).escrow.state === "DISPUTED") && go(`#/complete/${o3.id}`).includes(id["cp.dp.frozenTitle"]));
 }
 
 // English: no Indonesian leaking on the new screens
@@ -676,7 +765,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
   check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
 }
 click("lang");
-check("guided-posting, AHSP, work-class and matching files are cached offline (v14)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v14"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v15)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v15"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 process.exit(ok ? 0 : 1);

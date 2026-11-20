@@ -195,7 +195,8 @@ test("Property 3: replaying an idempotency key never moves money twice", () => {
 test("Property 4: change orders never take the total above the deal price + 50%", () => {
   for (let i = 0; i < N; i++) {
     let o = paidOrder();
-    if (r() < 0.5) o = O.startOrder(o, { now: T0 + 5 }).order;
+    // P8: work starts with at least one before photo (spec completion-review A1).
+    if (r() < 0.5) o = O.startOrder(o, { now: T0 + 5, before: [{ src: "data:image/jpeg;base64,AAAA", at: T0 + 5, gps: { lat: -6.94, lng: 107.58 } }] }).order;
     const limit = o.deal.price + Math.floor((o.deal.price * ORDER.changeOrders.capPct) / 100);
     for (let s = 0, n = int(1, 14); s < n; s++) {
       const a = pick(["propose", "propose", "approve", "fund", "reject"]);

@@ -17,6 +17,8 @@ import { workClassLine } from "../components/work-class.js";
 import { scopeCard } from "../components/scope-card.js";
 import { isOrder } from "../lib/order.js";
 import { stateTag } from "./booking.js";
+import { retentionLine } from "../components/handover.js";
+import { unreadFor } from "../lib/notify.js";
 import { tradeIcon, sizeText, whenText } from "./post.js";
 import { esc, rupiah, formatDay, formatTime } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
@@ -43,6 +45,9 @@ ${icon("chevron-right", { size: 20 })}
 <div><dt>${t("order.approvalsRow")}</dt><dd>${esc(tf("order.approvals", { n }))}</dd></div>
 <div><dt>${t("escrow.heldNow")} ${sim()}</dt><dd class="nowrap">${rupiah(o.escrow.held)}</dd></div>
 </dl>
+${retentionLine(o)}
+${["IN_PROGRESS", "SUBMITTED", "DISPUTED"].includes(o.escrow.state) ? `<a class="link" href="#/complete/${esc(o.id)}">${icon("clipboard-list", { size: 16 })}${t("orders.toComplete")}</a>` : ""}
+${o.reviews ? `<a class="link" href="#/review/${esc(o.id)}">${icon("star", { size: 16 })}${t(o.reviews.state === "hidden" ? "work.toReview" : "work.toReviews")}</a>` : ""}
 ${scopeCard(o.scope, { nested: true })}
 </section>`;
 };
@@ -83,6 +88,15 @@ ${p.ahsp ? `<p class="meta">${t("ahsp.title")} · ${ahspCodes(p.ahsp.result)}</p
 </a>`;
 };
 
+// Unread in-app notifications for the current role (spec completion-review B4).
+const notices = (role) => {
+  const list = unreadFor(role === "tukang" ? "tukang" : "owner");
+  if (!list.length) return "";
+  return `<section class="card notices" aria-live="polite"><h2>${icon("bell", { size: 24 })}${esc(tf("nt.title", { n: list.length }))}</h2>
+<ul class="checks">${list.slice(0, 5).map((n) => `<li>${icon("info", { size: 20 })}<a href="#/${n.key === "nt.revealed" || n.key === "nt.reviewIn" ? "review" : "complete"}/${esc(n.orderId)}">${esc(t(n.key))}</a></li>`).join("")}</ul>
+</section>`;
+};
+
 export const render = () => {
   const list = getBookings();
   const posts = getRole() === "homeowner" ? getPosts() : [];
@@ -94,6 +108,7 @@ ${stage()}
 <a class="btn" href="#/search">${t("orders.cta")}</a>
 </section>`;
   return `<h1>${t("orders.title")}</h1>
+${notices(getRole())}
 ${posts.length ? `<h2>${t("orders.postsTitle")}</h2>
 <p class="meta" role="status">${esc(tf("orders.postsCount", { n: posts.length }))}</p>
 ${posts.map(postItem).join("")}` : ""}

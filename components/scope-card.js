@@ -71,6 +71,7 @@ ${row(t("scope.price.deposit"), `<span class="nowrap">${rupiah(p.deposit)}</span
 <p class="meta">${esc(p.full ? t("scope.price.full") : t("scope.price.rule"))}</p>
 <p class="meta">${t("scope.price.locks")}</p>`),
     part(8, "completion", `<ul class="checks">${s.completion.items.map((k) => li(t("scope.done." + k))).join("")}</ul>
+${s.completion.checklist?.length ? `<p><strong>${t("scope.done.listTitle")}</strong></p><ul class="checks">${s.completion.checklist.map((k) => li(t("cl." + k), "circle-dot")).join("")}</ul>` : ""}
 <p class="meta">${esc(tf("scope.done.inspection", { h: s.completion.inspectionHours }))}</p>`),
     part(9, "warranty", `<p>${esc(tf("scope.warranty.days", { days: s.warranty.days, cls: className(s.warranty.cls) }))}</p>
 <p class="meta">${t("scope.warranty.guarantee")}</p>`),
