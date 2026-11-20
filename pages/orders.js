@@ -97,12 +97,14 @@ const notices = (role) => {
 export const render = () => {
   const list = getBookings();
   const posts = getRole() === "homeowner" ? getPosts() : [];
+  // Empty state per role: the homeowner finds a tukang; a tukang sees jobs near them (tukang home feed).
+  const tk = getRole() === "tukang";
   if (!list.length && !posts.length) return `<h1>${t("orders.title")}</h1>
-<section class="card empty stage-card">
+<section class="card empty stage-card" data-empty="${tk ? "tukang" : "owner"}">
 ${stage()}
-<h2>${t("orders.emptyTitle")}</h2>
-<p class="meta">${t("orders.emptyText")}</p>
-<a class="btn" href="#/search">${t("orders.cta")}</a>
+<h2>${t(tk ? "orders.tk.emptyTitle" : "orders.emptyTitle")}</h2>
+<p class="meta">${t(tk ? "orders.tk.emptyText" : "orders.emptyText")}</p>
+<a class="btn" href="${tk ? "#/home" : "#/search"}">${t(tk ? "orders.tk.cta" : "orders.cta")}</a>
 </section>`;
   return `<h1>${t("orders.title")}</h1>
 ${notices(getRole())}

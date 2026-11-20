@@ -867,7 +867,20 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   check("below the gate: the profile shows the progress in plain words", hs.includes(tfill(id["lb.progress"], { jobs: 3, needJobs: 5, owners: 2, needOwners: 3 })));
   hs = go("#/worker/t18");
   check("no paid job yet: Tukang Baru with the starting score 50", hs.includes(id["lb.new"]) && hs.includes(tfill(id["lb.startScore"], { score: 50 })));
+  hs = go("#/home");
+  check("owner Beranda: 'Tukang terbaik di kotamu' card opens the leaderboard", hs.includes('data-lb-entry="owner"') && hs.includes('href="#/leaderboard"') && hs.includes(id["home.lbOwnerTitle"]));
   STR.setRole("tukang");
+  hs = go("#/home");
+  check("tukang Beranda: 'Peringkatmu' card with the own standing, opens the board", hs.includes('data-lb-entry="tukang"') && hs.includes(id["home.lbTukangTitle"]) && hs.includes("#/leaderboard?city="));
+  {
+    // The tukang scope emptied for this check only, then restored.
+    const keep = Object.fromEntries(Object.keys(store).filter((k) => /^mytukang:tukang:(bookings|notifications)$/.test(k)).map((k) => [k, store[k]]));
+    for (const k of Object.keys(keep)) delete store[k];
+    hs = go("#/orders");
+    check("tukang Pesanan empty state: tukang copy + 'Lihat pekerjaan di dekatmu' to the tukang home, never 'Cari tukang'",
+      hs.includes('data-empty="tukang"') && hs.includes(id["orders.tk.emptyTitle"]) && hs.includes(id["orders.tk.emptyText"]) && hs.includes(`href="#/home">${id["orders.tk.cta"]}`) && !hs.includes(id["orders.cta"]) && !hs.includes('href="#/search"'));
+    Object.assign(store, keep);
+  }
   hs = go("#/account");
   check("Akun drawer (tukang): earnings link", hs.includes('href="#/earnings"'));
   hs = go("#/earnings");

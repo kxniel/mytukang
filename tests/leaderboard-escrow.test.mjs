@@ -487,3 +487,58 @@ test("Unit E-22: the top tukang of every seeded board passes the gate", () => {
   assert.equal(LEADERBOARD.gate.minJobs, 5);
   assert.equal(LEADERBOARD.gate.minOwners, 3);
 });
+
+// ---- Correction round: Orders empty state per role (item A), leaderboard entry cards (item B) ----
+test("Unit: Orders empty state is role-aware; tukang mode never shows the Find a tukang CTA (id + en)", () => {
+  A.requestOtp("0812 0000 0000");
+  A.verifyOtp("123456");
+  R.start();
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  const saved = {};
+  for (const k of Object.keys(store)) if (/^mytukang:(homeowner|tukang):(bookings|jobPosts|notifications)$/.test(k)) { saved[k] = store[k]; delete store[k]; }
+  for (const lang of ["id", "en"]) {
+    I.setLang(lang);
+    const D = lang === "id" ? id : en;
+    ST.setRole("homeowner");
+    const h = page("#/orders");
+    assert.ok(h.includes('data-empty="owner"') && h.includes(D["orders.emptyTitle"]) && h.includes(D["orders.emptyText"]) && h.includes(`<a class="btn" href="#/search">${D["orders.cta"]}</a>`));
+    ST.setRole("tukang");
+    const k = page("#/orders");
+    assert.ok(k.includes('data-empty="tukang"') && k.includes(D["orders.tk.emptyTitle"]) && k.includes(D["orders.tk.emptyText"]) && k.includes(`<a class="btn" href="#/home">${D["orders.tk.cta"]}</a>`));
+    assert.ok(!k.includes(D["orders.cta"]) && !k.includes('href="#/search"') && !k.includes(D["orders.emptyTitle"]), "no homeowner copy or CTA in tukang mode");
+  }
+  assert.equal(id["orders.tk.emptyTitle"], "Belum ada pekerjaan berjalan.");
+  assert.equal(en["orders.tk.cta"], "See jobs near you");
+  ST.setRole("homeowner");
+  I.setLang("id");
+  Object.assign(store, saved);
+});
+
+test("Unit: Beranda entry cards open the leaderboard; the tukang card shows the rank, the E-22 progress, or Tukang Baru", async () => {
+  const PR = await import(at("lib/profile.js"));
+  const { myRankLine } = await import(at("pages/home.js"));
+  const SD = await import(at("lib/standing.js"));
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  for (const lang of ["id", "en"]) {
+    I.setLang(lang);
+    const D = lang === "id" ? id : en;
+    ST.setRole("homeowner");
+    const h = page("#/home");
+    assert.ok(h.includes('data-lb-entry="owner"') && h.includes('href="#/leaderboard"') && h.includes(D["home.lbOwnerTitle"]));
+    ST.setRole("tukang");
+    for (const [tid, ranked] of [["t03", "1"], ["t19", "0"], ["t18", "0"]]) {
+      PR.setProfileTukangId(tid);
+      const k = page("#/home");
+      const x = TUKANG.find((y) => y.id === tid);
+      const line = myRankLine(SD.domicileRank(x)).replaceAll("&", "&amp;");
+      assert.ok(k.includes('data-lb-entry="tukang"') && k.includes(`data-ranked="${ranked}"`) && k.includes(D["home.lbTukangTitle"]) && k.includes(line), `${lang} ${tid}`);
+      assert.ok(k.includes(`href="#/leaderboard?city=${x.city}&amp;skill=${x.skills[0]}"`));
+    }
+    assert.ok(myRankLine(SD.domicileRank(TUKANG.find((y) => y.id === "t19"))).startsWith(lang === "id" ? "Belum masuk papan peringkat" : "Not on the leaderboard yet"));
+    assert.ok(myRankLine(SD.domicileRank(TUKANG.find((y) => y.id === "t18"))).includes(D["lb.new"]));
+    assert.ok(myRankLine(SD.domicileRank(TUKANG.find((y) => y.id === "t03"))).startsWith("#1"));
+  }
+  PR.setProfileTukangId("t03");
+  ST.setRole("homeowner");
+  I.setLang("id");
+});

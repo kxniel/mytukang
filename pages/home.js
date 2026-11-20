@@ -10,6 +10,8 @@ import { stateOf, availableNow, setOff, isOffSwitchOn } from "../lib/availabilit
 import { getRole } from "../lib/store.js";
 import { getProfileTukang, statsFor } from "../lib/profile.js";
 import { rankNearby, mainTrade } from "../lib/search.js";
+import { domicileRank } from "../lib/standing.js";
+import { boardHref, progressText } from "../components/rank.js";
 import { esc, greetingKey, firstName } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
@@ -59,6 +61,31 @@ const availableToday = () => {
   }).join("")}</ul>`;
 };
 
+// Leaderboard entry cards (spec leaderboard-escrow, correction round): one tap
+// to the board. The homeowner opens the board of their own city; the tukang
+// sees their own standing (rank past the E-22 gate, else the progress line).
+const lbCard = (href, title, line, attrs = "") => `<a class="card lb-entry" href="${esc(href)}"${attrs}>
+<span class="ic-box" aria-hidden="true">${icon("trophy", { size: 20 })}</span>
+<span class="body"><strong>${esc(title)}</strong><span class="meta">${esc(line)}</span></span>
+${icon("chevron-right", { size: 20, cls: "chev" })}
+</a>`;
+
+const ownerBoardCard = () => lbCard("#/leaderboard", t("home.lbOwnerTitle"), tf("home.lbOwnerText", { city: tr("city", DEMO_HOMEOWNER.city) }), ' data-lb-entry="owner"');
+
+export const myRankLine = (rank) => {
+  if (!rank) return t("tp.unranked");
+  const where = tf("tp.rankWhere", { skill: tr("skill", rank.skill), city: tr("city", rank.city) });
+  if (rank.ranked) return `${tf("tp.rankValue", rank)} · ${where}`;
+  if (rank.isNew) return `${t("lb.new")} · ${tf("lb.startScore", { score: Math.round(rank.score) })} · ${where}`;
+  return progressText(rank.progress);
+};
+
+const tukangBoardCard = (x) => {
+  const rank = domicileRank(x);
+  const href = rank ? boardHref(rank.city, rank.skill) : "#/leaderboard";
+  return lbCard(href, t("home.lbTukangTitle"), myRankLine(rank), ` data-lb-entry="tukang" data-ranked="${rank?.ranked ? "1" : "0"}"`);
+};
+
 const customer = (hour) => {
   const nearby = rankNearby(TUKANG, DEMO_HOMEOWNER.city).slice(0, NEARBY);
   return `<section class="hello">
@@ -72,6 +99,7 @@ ${availableToday()}
 <h2>${t("home.tradesTitle")}</h2>
 ${tradeGrid()}
 ${protection()}
+${ownerBoardCard()}
 <div class="section-head"><h2>${t("home.nearby")}</h2><a class="link" href="#/search">${t("home.seeAll")}</a></div>
 <p class="meta">${esc(tf("home.nearbyIn", { city: tr("city", DEMO_HOMEOWNER.city) }))}</p>
 ${nearby.map(tukangCard).join("")}
@@ -114,6 +142,7 @@ ${avatar(x.name)}
 </div>
 </div>
 ${statusCard(x)}
+${tukangBoardCard(x)}
 <p class="meta">${t("home.tukangNote")} <span class="tag sim">${t("sim")}</span></p>
 <a class="btn block" href="#/account">${t("home.tukangCta")}</a>`;
 };

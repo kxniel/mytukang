@@ -705,3 +705,9 @@ summary,label.opt,button,.chip,.link{min-height:48px}
 .sumrow.sub{border-top:1px solid var(--border);font-weight:500;color:var(--text-2)}
 .sheet .rows .ded dd{color:var(--on-pen)}
 .st-list .ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+/* Leaderboard entry cards on Beranda (one tap to #/leaderboard) */
+.lb-entry{display:flex;align-items:center;gap:12px;min-height:72px;text-decoration:none;color:var(--text)}
+.lb-entry .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lb-entry strong{font:700 17px/1.3 var(--font-head);overflow-wrap:anywhere}
+.lb-entry .meta{overflow-wrap:anywhere}
+.lb-entry .chev{color:var(--primary)}

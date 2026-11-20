@@ -307,9 +307,9 @@ const p9 = await app(async () => {
   };
   return { fund: mk("t13", 1, "fund"), proof: mk("t22", 2, "proof"), paid: mk("t14", 3, "paid") };
 });
-const P9_OWNER = ["#/leaderboard", "#/leaderboard?city=kab_bandung&skill=painting", "#/escrow/" + p9.fund, "#/escrow/" + p9.proof, "#/escrow/" + p9.paid,
+const P9_OWNER = ["#/home", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=painting", "#/escrow/" + p9.fund, "#/escrow/" + p9.proof, "#/escrow/" + p9.paid,
   "#/booking/" + p9.fund, "#/complete/" + p9.fund, "#/complete/" + p9.proof, "#/account"];
-const P9_TUKANG = ["#/earnings", "#/earnings?m=-1", "#/leaderboard", "#/account"];
+const P9_TUKANG = ["#/home", "#/orders", "#/earnings", "#/earnings?m=-1", "#/leaderboard", "#/account"];
 const style = () => page.evaluate(() => {
   const bad = [];
   // Native <option> rows are drawn by the system picker, not by the app's CSS.
@@ -347,6 +347,24 @@ for (const lang of ["id", "en"]) {
   }
 }
 await app(async () => { (await import("./lib/i18n.js")).setLang("id"); (await import("./lib/theme.js")).setTheme("light"); });
+// Beranda entry cards: one tap opens the leaderboard (both roles); tukang Pesanan empty state.
+for (const role of ["homeowner", "tukang"]) {
+  await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await go("#/home");
+  const card = await page.$("[data-lb-entry]");
+  const box = card ? await card.boundingBox() : null;
+  check(`P9 Beranda ${role}: leaderboard card present, >= 48 px tall, inside 360 px`, Boolean(box) && box.height >= 48 && box.x >= 0 && box.x + box.width <= 360, JSON.stringify(box));
+  if (card) {
+    await card.click();
+    await page.waitForTimeout(80);
+    check(`P9 Beranda ${role}: the card opens the leaderboard`, (await page.evaluate(() => location.hash)).startsWith("#/leaderboard") && Boolean(await page.$(".lb-list, .lb-pick")));
+  }
+}
+await go("#/orders");
+const emptyTk = await page.evaluate(() => { const e = document.querySelector("[data-empty]"); return e ? { who: e.dataset.empty, href: e.querySelector("a.btn")?.getAttribute("href") } : null; });
+check("P9 tukang Pesanan: tukang empty state with the link to the tukang home", !emptyTk || (emptyTk.who === "tukang" && emptyTk.href === "#/home"), JSON.stringify(emptyTk));
+await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
 // Escrow screens: the SIMULASI label, the four money lines, cash only behind a disclosure.
 await go("#/escrow/" + p9.fund);
 const es = await page.evaluate(() => ({
