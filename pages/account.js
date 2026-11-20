@@ -51,6 +51,8 @@ ${role === "tukang" ? tukangProfile() : homeownerProfile()}
 <p class="meta">${t("rep.note")}</p>
 </section>
 <ul class="card menu">
+${role === "tukang" ? `<li><a href="#/earnings">${icon("wallet")}<span class="body"><strong>${t("earn.title")}</strong><span class="meta">${t("earn.summary")}</span></span>${icon("chevron-right", { size: 20 })}</a></li>` : ""}
+<li><a href="#/leaderboard">${icon("trophy")}<span class="body"><strong>${t("lb.title")}</strong><span class="meta">${t("lb.summary")}</span></span>${icon("chevron-right", { size: 20 })}</a></li>
 <li><a href="#/settings">${icon("settings")}<span class="body"><strong>${t("settings.title")}</strong><span class="meta">${t("settings.summary")}</span></span>${icon("chevron-right", { size: 20 })}</a></li>
 </ul>
 <details class="card about">

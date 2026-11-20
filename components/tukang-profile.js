@@ -4,11 +4,13 @@ import { BEGINNER } from "../lib/config.js";
 import { esc, rupiah, decimal, formatDate, formatTime } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 import {
-  getProfileTukang, setProfileTukangId, statsFor, leaderboardRank, isBeginner, isVerified,
+  getProfileTukang, setProfileTukangId, statsFor, isBeginner, isVerified,
   goodJobCount, teamOf, maskPhone, addDemoJob, resetDemoJobs,
 } from "../lib/profile.js";
 import { initials, verifiedTag, ratingLine } from "./tukang-card.js";
 import { icon } from "./icons.js";
+import { domicileRank } from "../lib/standing.js";
+import { rankCell } from "./rank.js";
 
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
 
@@ -22,7 +24,7 @@ const picker = (cur) => `<div class="card">
 
 const head = (x) => {
   const s = statsFor(x);
-  const rank = leaderboardRank(x);
+  const rank = domicileRank(x);
   return `<div class="card">
 <div class="phead">
 <div class="avatar lg" role="img" aria-label="${esc(t("profile.photo"))}">${esc(initials(x.name))}</div>
@@ -35,7 +37,7 @@ const head = (x) => {
 </div>
 <dl class="stats">
 <div><dt>${t("tp.rating")}</dt><dd>${ratingLine(s)}</dd></div>
-<div><dt>${t("tp.rank")} ${sim()}</dt><dd>${rank ? esc(tf("tp.rankValue", rank)) : `<span class="meta">${t("tp.unranked")}</span>`}</dd></div>
+<div><dt>${t("tp.rank")} ${sim()}</dt><dd>${rankCell(rank)}</dd></div>
 <div><dt>${t("tp.rate")}</dt><dd><span class="nowrap">${rupiah(x.dailyRate)}</span>${t("card.perDay")}</dd></div>
 </dl>
 </div>`;

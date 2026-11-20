@@ -2,9 +2,11 @@
 // "Pesan tukang ini". Shows work area by city only, never a home address.
 import { byId } from "../data/tukang.js";
 import { avatar, ratingLine, priceBadge, verifiedTag, availTag } from "../components/tukang-card.js";
+import { domicileRank } from "../lib/standing.js";
+import { rankCell } from "../components/rank.js";
 import { icon } from "../components/icons.js";
 import { plateLabel } from "../components/match-card.js";
-import { isBeginner, isVerified, statsFor, leaderboardRank } from "../lib/profile.js";
+import { isBeginner, isVerified, statsFor } from "../lib/profile.js";
 import { mainTrade } from "../lib/search.js";
 import { getPost, canBook, canContinue } from "../lib/posting.js";
 import { stateOf } from "../lib/availability.js";
@@ -33,7 +35,7 @@ export const render = (route = {}) => {
   const x = byId(route.id);
   if (!x) return notFound();
   const s = statsFor(x);
-  const rank = leaderboardRank(x);
+  const rank = domicileRank(x);
   const trade = mainTrade(x);
   const works = x.portfolio || [];
   const refs = (x.references || []).filter((r) => r.confirmed).length;
@@ -53,7 +55,7 @@ ${avatar(x.name, "lg")}
 <dl class="stats">
 <div><dt>${t("tp.rating")}</dt><dd>${ratingLine(s)}</dd></div>
 <div><dt>${t("worker.reviews")}</dt><dd>${esc(s.reviewCount)}</dd></div>
-<div><dt>${t("tp.rank")} ${sim()}</dt><dd>${rank ? esc(tf("tp.rankValue", rank)) : `<span class="meta">${t("tp.unranked")}</span>`}</dd></div>
+<div><dt>${t("tp.rank")} ${sim()}</dt><dd>${rankCell(rank)}</dd></div>
 </dl>
 </section>
 

@@ -8,7 +8,9 @@
 import { byId } from "../data/tukang.js";
 import {
   getOrder, jobPhotoOf, startWorkNow, submitCompletionNow, confirmCompletionNow, raiseDisputeNow, DEMO_GPS,
+  startStageNow, submitStageProofNow, confirmStageNow,
 } from "../lib/order.js";
+import { hasStages, currentStage, isFunded } from "../lib/escrow/index.js";
 import { checklistOf, canDispute, DISPUTE_REASONS, DISPUTE_PHOTOS_MAX } from "../lib/completion.js";
 import { markReadFor, sinceAction } from "../lib/notify.js";
 import { readPhoto } from "../lib/photo.js";
@@ -31,7 +33,7 @@ const me = () => (getRole() === "tukang" ? "tukang" : "owner");
 const side = (party) => (party === me() ? "" : ` ${sim()}`);
 
 // Unsaved form state of this screen (photos, ticks, note), per order.
-const empty = (id) => ({ id, before: [], after: {}, angle: {}, checks: [], note: "", ownerChecks: [], reason: "", dphotos: [], error: "", derror: "" });
+const empty = (id) => ({ id, before: [], after: {}, angle: {}, checks: [], note: "", ownerChecks: [], reason: "", dphotos: [], sphotos: [], error: "", derror: "" });
 let draft = empty(null);
 let actedAt = 0;
 const mine = (id) => (draft.id === id ? draft : (draft = empty(id)));
@@ -73,6 +75,48 @@ ${err(d.error)}
 <button type="submit" class="btn block">${icon("send", { size: 20 })}${t("cp.submit.cta")}</button>
 </form>
 </section>`;
+};
+
+// ---- IN_PROGRESS, a stage before the handover (spec leaderboard-escrow B2-B5) ----
+const stageHead = (o, c) => `<p class="tags"><span class="tag" data-current-stage="${c.no}">${icon("layers", { size: 16 })}${esc(tf("st.name", { n: c.no, of: o.stages.length }))} · ${rupiah(c.amount)}</span></p>`;
+
+const stageCard = (o, c, d) => {
+  if (!c.startedAt) {
+    const funded = isFunded(o, c.no);
+    return `<section class="card" data-stage-start="${c.no}">
+<h2>${icon("hammer", { size: 24 })}${esc(tf("st.startTitle", { n: c.no }))}${side("tukang")}</h2>
+${stageHead(o, c)}
+<p class="meta">${t(funded ? "st.startLead" : "st.needFund")}</p>
+${err(d.error)}
+${funded ? `<button type="button" class="btn block" data-action="stage-start" data-n="${c.no}">${icon("hammer", { size: 20 })}${esc(tf("st.start", { n: c.no }))}</button>`
+    : `<a class="btn block" href="#/escrow/${esc(o.id)}">${icon("wallet", { size: 20 })}${esc(tf("st.toFund", { n: c.no }))}</a>`}
+</section>`;
+  }
+  if (!c.proof) return `<section class="card" data-stage-proof="${c.no}">
+<h2>${icon("camera", { size: 24 })}${esc(tf("st.proofTitle", { n: c.no }))}${side("tukang")}</h2>
+${stageHead(o, c)}
+<p class="meta">${t("st.proofLead")}</p>
+${d.sphotos.length ? `<div class="thumbs">${d.sphotos.map((src, i) => `<img class="thumb" src="${esc(src)}" alt="${esc(tf("st.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>` : ""}
+${d.sphotos.length < ORDER.beforeMax ? pick("data-stage-photo", t(d.sphotos.length ? "cp.start.more" : "st.takePhoto")) : ""}
+${err(d.error)}
+<button type="button" class="btn block" data-action="stage-proof" data-n="${c.no}">${icon("send", { size: 20 })}${esc(tf("st.sendProof", { n: c.no }))}</button>
+</section>`;
+  return `<section class="card" data-stage-confirm="${c.no}">
+<h2>${icon("clipboard-list", { size: 24 })}${esc(tf("st.confirmTitle", { n: c.no }))}${side("owner")}</h2>
+${stageHead(o, c)}
+<p class="meta">${esc(tf("st.proofSent", { when: stampOf(c.proof.at) }))}</p>
+<div class="thumbs">${c.proof.photos.map((p, i) => `<img class="thumb" src="${esc(p.src)}" alt="${esc(tf("st.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>
+<p class="meta">${esc(stampText(c.proof.photos[0]))}</p>
+${err(d.error)}
+<button type="button" class="btn block" data-action="stage-confirm" data-n="${c.no}">${icon("circle-check", { size: 20 })}${esc(tf("st.confirm", { n: c.no, amount: rupiah(c.amount) }))}</button>
+<p class="meta">${t("st.confirmNote")}</p>
+</section>`;
+};
+
+const workCardOf = (o, d) => {
+  const c = hasStages(o) ? currentStage(o) : null;
+  if (c && (!c.startedAt || c.no < o.stages.length)) return stageCard(o, c, d);
+  return `${c && o.stages.length > 1 ? `<p class="tags">${icon("layers", { size: 16 })}<span class="tag">${esc(tf("st.last", { n: c.no, of: o.stages.length }))}</span></p>` : ""}${submitCard(o, d)}`;
 };
 
 // ---- SUBMITTED: the homeowner checks and signs --------------------------------
@@ -144,7 +188,7 @@ export const render = (route = {}) => {
 </section>`;
   const toChat = (main) => `<a class="btn ${main ? "" : "tonal "}block" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>`;
   if (s === "HELD") return `${head}${startCard(o, d)}${toChat(false)}`;
-  if (s === "IN_PROGRESS") return `${head}${submitCard(o, d)}${disputeForm(o, d)}${toChat(false)}`;
+  if (s === "IN_PROGRESS") return `${head}${workCardOf(o, d)}${disputeForm(o, d)}${toChat(false)}`;
   if (s === "SUBMITTED") return `${head}${checkCard(o, d)}${handoverCard(o)}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
   if (s === "DISPUTED") return `${head}${disputedCard(o)}${o.completion ? pairList(o.work?.before || [], o.completion.after) : ""}${toChat(true)}`;
   if (s === "PAID" || s === "RELEASED") {
@@ -202,6 +246,21 @@ export const mount = (root, rerender, route = {}) => {
   root.querySelectorAll("input[data-dphoto]").forEach((inp) => inp.addEventListener("change", () => readInto(inp, (src) => {
     if (d.dphotos.length < DISPUTE_PHOTOS_MAX) d.dphotos.push(src);
   }, rerender)));
+  root.querySelectorAll("input[data-stage-photo]").forEach((inp) => inp.addEventListener("change", () => readInto(inp, (src) => {
+    if (d.sphotos.length < ORDER.beforeMax) d.sphotos.push(src);
+  }, rerender)));
+  const stageAct = (sel, fn) => {
+    const b = root.querySelector(`[data-action="${sel}"]`);
+    if (b) b.addEventListener("click", () => {
+      actedAt = Date.now();
+      const r = fn(Number(b.dataset.n));
+      draft = r.ok ? empty(id) : { ...d, error: "st.err." + (r.error || "state") };
+      rerender();
+    });
+  };
+  stageAct("stage-start", (n) => startStageNow(id, n));
+  stageAct("stage-proof", (n) => submitStageProofNow(id, n, d.sphotos));
+  stageAct("stage-confirm", (n) => confirmStageNow(id, n));
   const start = root.querySelector('[data-action="start"]');
   if (start) start.addEventListener("click", () => {
     actedAt = Date.now();

@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 
 const O = await import(at("lib/order.js"));
 const C = await import(at("lib/completion.js"));
+const E = await import(at("lib/escrow/index.js"));
 const RV = await import(at("lib/review.js"));
 const S = await import(at("lib/scope.js"));
 const MT = await import(at("lib/matching/index.js"));
@@ -45,7 +46,18 @@ const paidOrder = (now = T0) => {
 };
 const started = (o, now) => C.startWork(o, { now, before: Array.from({ length: int(1, 3) }, () => shot(now)) }).order;
 const afterOf = (o, t) => o.work.before.map((b) => ({ beforeId: b.id, ...shot(t), sameAngle: true }));
-const submit = (o, now) => C.submitCompletion(o, { now, after: afterOf(o, now), checks: C.checklistOf(o), note: "Selesai, sudah dibersihkan." });
+// P9 (spec leaderboard-escrow B2-B3): stages before the last are proofed,
+// confirmed and released, and the next one funded and started, before the handover.
+const throughStages = (o, t) => {
+  for (let n = 1; n < E.lastStageNo(o); n++) {
+    o = E.submitStageProof(o, { n, now: t, photos: [shot(t)] }).order;
+    o = E.confirmStage(o, { n, now: t }).order;
+    o = E.fundStage(o, { n: n + 1, now: t }).order;
+    o = E.startStage(o, { n: n + 1, now: t }).order;
+  }
+  return o;
+};
+const submit = (o, now) => C.submitCompletion(throughStages(o, now), { now, after: afterOf(o, now), checks: C.checklistOf(o), note: "Selesai, sudah dibersihkan." });
 // A completed order: confirmed by the homeowner, or auto-released after the class window.
 const completed = (now = T0) => {
   let o = submit(started(paidOrder(now), now + HOUR), now + 2 * HOUR).order;
@@ -216,10 +228,13 @@ test("Property 4: escrow never reaches PAID before the homeowner's confirmation 
         assert.equal(o.retention.amount, Math.round((o.deal.price * 10) / 100));
         assert.equal(o.retention.base, o.deal.price);
         assert.equal(o.escrow.held, o.retention.status === "held" ? o.retention.amount : 0);
-        assert.equal(sum(o, "release") + sum(o, "retention_release") + o.escrow.held, o.total, "the team gets the whole deal");
+        // P9: stage releases are part of what the team gets (spec leaderboard-escrow B3).
+        assert.equal(sum(o, "stage_release") + sum(o, "release") + sum(o, "retention_release") + o.escrow.held, o.total, "the team gets the whole deal");
         if (o.retention.status === "released") assert.ok(o.retention.releasedAt >= rel.at + o.deal.warrantyDays * DAY);
       } else {
-        assert.equal(sum(o, "release") + sum(o, "retention_release"), 0, `no money out in ${st}`);
+        // Before the handover only confirmed stages (P9) may have been paid out.
+        assert.equal(sum(o, "release") + sum(o, "retention_release"), 0, `no final release in ${st}`);
+        assert.equal(sum(o, "stage_release"), (o.stages || []).filter((x) => x.releasedAt && x.no < o.stages.length).reduce((t, x) => t + x.amount, 0), `only confirmed stages paid in ${st}`);
       }
       if (st === "DISPUTED") assert.equal(o.escrow.log[o.escrow.log.length - 1].reason, "dispute");
     }
@@ -362,6 +377,12 @@ test("Unit: the screens render the flow (completion and review routes)", () => {
   assert.ok(page(`#/complete/${o.id}`).includes('data-action="start"'));
   o = save(C.startWork(o, { now: Date.now(), before: [shot(Date.now())] }).order);
   let html = page(`#/complete/${o.id}`);
+  // P9: a stage before the last asks for its proof first; the handover form comes with the last stage.
+  if (o.stages.length > 1) {
+    assert.ok(html.includes("data-stage-proof") && !html.includes("data-submit") && html.includes("data-dispute"));
+    o = save(throughStages(o, Date.now()));
+    html = page(`#/complete/${o.id}`);
+  }
   assert.ok(html.includes("data-submit") && html.includes('data-after="b1"') && html.includes("data-dispute"));
   o = save(submit(o, Date.now()).order);
   html = page(`#/complete/${o.id}`);

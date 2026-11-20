@@ -629,3 +629,79 @@ fieldset.group{border:0;padding:0;min-width:0}
 .plain .ic{margin-top:4px}
 summary,label.opt,button,.chip,.link{min-height:48px}
 
+
+/* ---- Leaderboard, stage escrow, earnings (spec leaderboard-escrow) ---- */
+.d-block{display:block}
+:root{--pen-tint:#FEE2E2;--on-pen:#7F1D1D;--none-tile:#EEF0F3;--on-none:#374151}
+:root[data-theme="dark"]{--pen-tint:#3B1111;--on-pen:#FCA5A5;--none-tile:#111827;--on-none:#D1D5DB}
+.tag.lb-new{background:transparent;border:1.5px solid var(--primary);color:var(--text);padding:0 8px}
+.tag.pen{background:var(--pen-tint);color:var(--on-pen)}
+.rank-where{display:block}
+.lb-pick h2,.lb-meaning h2{margin:8px 0 4px;font-size:17px}
+.lb-pick .chips-row{margin:8px 0}
+.lb-board{margin:24px 0 8px}
+.lb-list{list-style:none;margin:0;padding:0}
+.lb-row{padding:0 16px}
+.lb-d>summary{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 0;cursor:pointer;list-style:none}
+.lb-d>summary::-webkit-details-marker{display:none}
+.lb-d>summary .body{flex:1;min-width:0}
+.lb-d>summary .chev{color:var(--primary);transition:transform .15s ease}
+.lb-d[open]>summary .chev{transform:rotate(90deg)}
+.lb-rank{flex:none;min-width:32px;font:700 17px/1.3 var(--font-head);color:var(--text)}
+.lb-name{overflow-wrap:anywhere}
+.lb-score{flex:none;display:flex;align-items:baseline;gap:4px}
+.lb-score .price{font-size:22px}
+.lb-d .layer-body{padding:0 0 16px}
+.lb-comps dt strong{color:var(--text)}
+.lb-parts{list-style:none;margin:8px 0;padding:0}
+.lb-parts li{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--border)}
+.st-list{list-style:none;margin:8px 0 0;padding:0}
+.st-list li{padding:12px 0;border-top:1px solid var(--border)}
+.st-list li p{margin:4px 0 0}
+.st-list [data-stage-state="ok"] .meta{color:var(--success)}
+.money dt .d-block{margin-top:4px}
+.cash summary{display:flex;align-items:center;min-height:48px;cursor:pointer}
+.warn-line{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:12px;border-radius:8px;background:var(--pen-tint);color:var(--on-pen)}
+.warn-line .ic{margin-top:4px}
+/* Penghasilan (mockup "11 · Penghasilan") */
+.earn-hero{margin:16px 0 12px;padding:24px;border-radius:20px;background:linear-gradient(135deg,#5B21B6 0%,#2E1065 100%);color:#FFFFFF;box-shadow:0 8px 24px rgba(91,33,182,0.12)}
+.earn-hero .lbl{margin:0;font-size:15px;font-weight:500;color:#EDE9FE}
+.earn-hero .big{margin:4px 0 0;font:700 32px/1.2 var(--font-head);overflow-wrap:anywhere}
+.earn-hero .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.earn-hero .pills span{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:var(--pill);background:#FFFFFF;color:#2E1065;font:700 15px/1.3 var(--font-body)}
+/* The calendar card reaches 4px from the screen edge so each column is >= 48px at 360px. */
+.cal-card{margin-left:-12px;margin-right:-12px;padding:12px 4px}
+.monthbar{display:flex;align-items:center;gap:8px;padding:0 8px}
+.monthbar h2{flex:1;margin:0;text-align:center;font-size:17px}
+.ibtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;min-height:48px;border-radius:12px;background:var(--primary-tint);color:var(--on-tint)}
+.ibtn.off{background:var(--none-tile);color:var(--muted)}
+.monthbar .chip{padding:0 12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px}
+.cal .wd{padding-bottom:4px;font-size:12px;font-weight:700;color:var(--text-2);text-align:center}
+.cal .d,.cal .d-cell{min-width:0}
+.cal .d-cell{display:flex}
+.cal .d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:52px;padding:4px 0;border:2px solid transparent;border-radius:10px;background:var(--none-tile);background-clip:padding-box;color:var(--on-none);font:700 15px/1.2 var(--font-head)}
+.cal .d.pad{background:none}
+.cal button.d{cursor:pointer}
+.cal .d.paid{background:var(--primary-tint);color:var(--text)}
+.cal .d.paid small{font:700 12px/1 var(--font-body);color:var(--on-tint)}
+.cal .d.pen{background:var(--pen-tint);color:var(--on-pen)}
+.cal .d.today{box-shadow:inset 0 0 0 2px var(--primary)}
+.cal-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;padding:0 8px;list-style:none;font-size:15px;color:var(--text-2)}
+.cal-legend li{display:flex;align-items:center;gap:8px}
+.cal-legend .sw{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:var(--none-tile)}
+.cal-legend .sw.paid{background:var(--primary-tint);box-shadow:inset 0 0 0 2px var(--primary)}
+.cal-legend .sw.pen{background:var(--pen-tint);color:var(--on-pen)}
+.sect-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sect-h h2{margin:0}
+.jobrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.jobrow .grow{flex:1;min-width:0}
+.jobrow p{margin:0}
+.jr-title{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.ic-box{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--primary-tint);color:var(--on-tint)}
+.ic-box.pen{background:var(--pen-tint);color:var(--on-pen)}
+.jobrow.ded .price{color:var(--on-pen)}
+.sumrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px;padding-top:12px;border-top:2px solid var(--primary);font-weight:700}
+.sumrow.sub{border-top:1px solid var(--border);font-weight:500;color:var(--text-2)}
+.sheet .rows .ded dd{color:var(--on-pen)}
+.st-list .ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px}

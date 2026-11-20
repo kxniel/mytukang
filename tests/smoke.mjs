@@ -36,6 +36,7 @@ const { hasIcon } = await import(at("components/icons.js"));
 const { formatDate, formatDay, rupiah: rupiahFmt } = await import(at("lib/format.js"));
 
 let ok = true;
+const tfill = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`).join(String(x)), s);
 const check = (name, cond) => { console.log(cond ? "OK  " : "FAIL", name); ok = ok && cond; };
 const click = (action) => els.top.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 
@@ -181,7 +182,8 @@ check("every tukang has 2+ skills, all from the catalog", TUKANG.every((x) => x.
 check("tukang profile: work area, daily rate, hours, overtime rate",
   tp.includes("Jakarta Timur, Bekasi") && tp.includes("Rp300.000") && tp.includes("08.00–17.00") && tp.includes("Rp45.000") && tp.includes(id["card.perHour"]));
 check("tukang profile: rating and leaderboard rank (sim)",
-  tp.includes("<strong>4,8</strong>") && tp.includes(`${id["tp.rank"]} ${SIM}`) && tp.includes(`#5 dari ${TUKANG.filter((x) => x.rating != null).length}`));
+  tp.includes("<strong>4,8</strong>") && tp.includes(`${id["tp.rank"]} ${SIM}`) && tp.includes("#1 dari 1") && tp.includes("Keramik · Jakarta Timur") && tp.includes('href="#/leaderboard?city=east_jakarta&amp;skill=tiling"'));
+// P9 (spec leaderboard-escrow A1): the rank is per kabupaten/kota and skill, never national.
 // Req 4
 check("role ladder has 5 steps, current one marked",
   ROLE_LADDER.length === 5 && ["Mandor", "Kepala Tukang", "Tukang", "Setengah tukang"].every((r) => tp.includes(r)) && tp.includes("Kenek")
@@ -214,8 +216,8 @@ const fajar = byId("t12");
 PR.setProfileTukangId("t12"); R.render(); tp = els.main.innerHTML;
 check("seed has exactly one 'Pemula — Terverifikasi' tukang, verified without SKK",
   TUKANG.filter(PR.isBeginner).length === 1 && PR.isBeginner(fajar) && fajar.verification.path === "experience" && id["badge.beginner_verified"] === "Pemula — Terverifikasi");
-check("Pemula profile shows the label, progress 0 of 3 (sim), unranked",
-  tp.includes(beginnerTag(id)) && tp.includes(`${id["tp.beginnerTitle"]} ${SIM}`) && tp.includes(`0 dari ${BEGINNER.graduateJobs}`) && tp.includes(id["tp.unranked"])
+check("Pemula profile shows the label, progress 0 of 3 (sim), Tukang Baru on the domicile board",
+  tp.includes(beginnerTag(id)) && tp.includes(`${id["tp.beginnerTitle"]} ${SIM}`) && tp.includes(`0 dari ${BEGINNER.graduateJobs}`) && tp.includes(id["lb.new"])
   && tp.includes('data-action="sim-job"'));
 check("tukang profile carries 5+ sim labels", count(tp, SIM) >= 5);
 
@@ -244,7 +246,7 @@ check("reset brings the beginner label back (Profile data and card)", PR.isBegin
 ST.setRole("tukang"); PR.setProfileTukangId("t03"); location.hash = "#/profile"; R.render();
 click("lang"); tp = els.main.innerHTML;
 check("tukang profile in English", tp.includes("Experienced Verified") && tp.includes(en["tp.teamTitle"]) && tp.includes("08:00–17:00")
-  && tp.includes(`#5 of ${TUKANG.filter((x) => x.rating != null).length}`) && tp.includes("<li>Tiling</li>") && !tp.includes(id["tp.teamTitle"]) && !tp.includes(id["tp.pickerNote"]));
+  && tp.includes("#1 of 1") && tp.includes("<li>Tiling</li>") && !tp.includes(id["tp.teamTitle"]) && !tp.includes(id["tp.pickerNote"]));
 ST.setRole("homeowner"); R.render();
 check("homeowner profile in English", els.main.innerHTML.includes("Margahayu Utara village, Babakan Ciparay district") && els.main.innerHTML.includes(en["hp.jobsTitle"])
   && !els.main.innerHTML.includes(id["hp.jobsTitle"]));
@@ -672,7 +674,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v16)", sw.includes('"v16"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v17)", sw.includes('"v17"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -698,6 +700,22 @@ ST.setRole("homeowner");
   check("start without a before photo is refused when the job has none", post.photo || OR.startWorkNow(o.id, []).error === "before");
   check("start with a before photo -> IN_PROGRESS, tukang Working", OR.startWorkNow(o.id, [PHOTO]).ok && OR.getOrder(o.id).escrow.state === "IN_PROGRESS" && OR.getOrder(o.id).work.before.length >= 1
     && AV.availabilityOf(pick, { bookings: BK.getBookings(), today: BK.isoDay(Date.now()) }).state === "working");
+  // P9 stage funding (spec leaderboard-escrow B2-B5): every stage before the last.
+  const walkStages = (oid) => {
+    let fine = true;
+    for (let n = 1; n < (OR.getOrder(oid).stages || []).length; n++) {
+      fine = fine && OR.confirmStageNow(oid, n).error === "no_proof";
+      fine = fine && OR.submitStageProofNow(oid, n, [PHOTO]).ok && OR.confirmStageNow(oid, n).ok;
+      fine = fine && OR.startStageNow(oid, n + 1).error === "unfunded";
+      fine = fine && OR.fundStageNow(oid, n + 1).ok && OR.fundStageNow(oid, n + 1).replay === true && OR.startStageNow(oid, n + 1).ok;
+    }
+    return fine;
+  };
+  const so = OR.getOrder(o.id);
+  check("stage plan frozen at booking: stage 1 = the deposit, the stages sum to the price", so.stages.length >= 1 && so.stages[0].amount === so.escrow.deposit && so.stages.reduce((t, x) => t + x.amount, 0) === so.deal.price);
+  hs = go(`#/complete/${o.id}`);
+  check("completion screen (stage before the last): proof photos for the stage, no handover yet", so.stages.length < 2 || (hs.includes("data-stage-proof") && !hs.includes("data-submit")));
+  check("stages: no release without proof + confirmation, no start without funding, idempotent funding", walkStages(o.id));
   const w = OR.getOrder(o.id);
   hs = go(`#/complete/${o.id}`);
   check("completion screen (IN_PROGRESS): before/after pairs side by side, checklist, note, dispute entry",
@@ -745,6 +763,7 @@ ST.setRole("homeowner");
   const o2 = OR.bookOrder({ tukang: pick, date: BK.addDays(BK.isoDay(Date.now()), 9), days: 1, skill: pick.skills[0], now: Date.now() + 1002 });
   OR.approveTukangNow(o2.id); OR.approveOwnerNow(o2.id, Object.fromEntries(SC.quizFor(o2.scope).map((q) => [q.id, q.correct]))); OR.payDepositNow(o2.id);
   OR.startWorkNow(o2.id, [PHOTO]);
+  walkStages(o2.id);
   const w2 = OR.getOrder(o2.id);
   const t1 = Date.now();
   OR.submitCompletionNow(o2.id, { after: w2.work.before.map((b) => ({ beforeId: b.id, src: PHOTO, sameAngle: true })), checks: CP.checklistOf(w2), note: "ok" }, t1);
@@ -759,6 +778,7 @@ ST.setRole("homeowner");
   const o3 = OR.bookOrder({ tukang: pick, date: BK.addDays(BK.isoDay(Date.now()), 12), days: 1, skill: pick.skills[0], now: Date.now() + 1003 });
   OR.approveTukangNow(o3.id); OR.approveOwnerNow(o3.id, Object.fromEntries(SC.quizFor(o3.scope).map((q) => [q.id, q.correct]))); OR.payDepositNow(o3.id);
   OR.startWorkNow(o3.id, [PHOTO]);
+  walkStages(o3.id);
   const w3 = OR.getOrder(o3.id);
   OR.submitCompletionNow(o3.id, { after: w3.work.before.map((b) => ({ beforeId: b.id, src: PHOTO, sameAngle: true })), checks: CP.checklistOf(w3), note: "ok" });
   check("dispute (reason + photo) -> DISPUTED, release frozen, audit entry", OR.raiseDisputeNow(o3.id, { by: "owner", reason: "quality", photos: [PHOTO] }).ok
@@ -773,8 +793,8 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
   check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
 }
 click("lang");
-check("guided-posting, AHSP, work-class and matching files are cached offline (v16)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v16"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v17)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v17"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
@@ -825,6 +845,42 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   STR.setRole("homeowner");
   go("#/orders");
   check("role switch tukang -> homeowner: everything back, nothing lost, tukang answer not shown", PO.getPosts().length === before.posts && BK.getBookings().length === before.bookings && els.nav.innerHTML === before.nav && !IN.getInterest().some((e) => e.postId === "s4"));
+}
+
+// Leaderboard, stage escrow and earnings (spec leaderboard-escrow E1-E3)
+{
+  const STR = await import(at("lib/store.js"));
+  const go = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  const cnt = (s, sub) => s.split(sub).length - 1;
+  STR.setRole("homeowner");
+  let hs = go("#/account");
+  check("Akun drawer: leaderboard link for the homeowner, no earnings link", hs.includes('href="#/leaderboard"') && !hs.includes('href="#/earnings"'));
+  hs = go("#/leaderboard");
+  check("leaderboard opens on the homeowner's own city (Kota Bandung) and a skill; chips per city and skill, no national board",
+    hs.includes('aria-current="page">' + id["city.kota_bandung"]) && hs.includes("lb-row") && !/nasional|national/i.test(hs) && cnt(hs, 'class="chip on"') === 2);
+  check("leaderboard: Tukang Baru at 50, five plain meanings in the default view, weights in the detail layer",
+    hs.includes(id["lb.new"]) && hs.includes('data-new="1"') && ["quality", "punctuality", "honesty", "warranty", "response"].every((c) => hs.includes(id["lb.m." + c]))
+    && hs.indexOf(tfill(id["lb.weight"], { pct: 30 })) > hs.indexOf("<details"));
+  STR.setRole("tukang");
+  hs = go("#/account");
+  check("Akun drawer (tukang): earnings link", hs.includes('href="#/earnings"'));
+  hs = go("#/earnings");
+  check("earnings: hero total, Monday-first grid, legend, per-day sheets, penalty only as a deduction, no platform line",
+    hs.includes('class="earn-hero"') && hs.includes(">" + id["cal.wd1"] + "<") && hs.indexOf(id["cal.wd1"]) < hs.indexOf(id["cal.wd0"]) && hs.includes(id["earn.legend.penalty"])
+    && cnt(hs, 'data-open-sheet="day-') === cnt(hs, 'class="sheet-wrap"') && !/platform/i.test(hs) && hs.includes('data-deduction="penalty"'));
+  const total = Number(hs.match(/data-earn-total="(\d+)"/)[1]);
+  check("earnings: the hero total equals the Total row", hs.includes(`<span class="price nowrap">${rupiahFmt(total)}</span></div>`));
+  hs = go("#/earnings?m=-1");
+  check("earnings: previous month, next arrow back to this month", hs.includes('href="#/earnings?m=0"') && hs.includes('href="#/earnings?m=-2"'));
+  click("lang");
+  const idOnly = Object.entries(id).filter(([k, v]) => /^(lb|earn|st|cash|cal)\./.test(k) && v !== en[k] && v.length > 6 && !/[{}]/.test(v)).map(([, v]) => v);
+  for (const h of ["#/earnings", "#/leaderboard", "#/account"]) {
+    const out = go(h);
+    check(`${h} in English (tukang): no Indonesian P9 copy`, idOnly.every((v) => !out.includes(v)));
+  }
+  STR.setRole("homeowner");
+  check("#/leaderboard in English (homeowner): no Indonesian P9 copy", idOnly.every((v) => !go("#/leaderboard").includes(v)));
+  click("lang");
 }
 
 process.exit(ok ? 0 : 1);
