@@ -1,9 +1,54 @@
 # STATUS
 
-Last updated: 2026-11-20 (combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-20 (P9 "leaderboard-escrow"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Leaderboard, stage escrow and earnings, P9 (`.kiro/specs/leaderboard-escrow/`, branch `feat/leaderboard-escrow`)
+- Task 0: `.kiro/steering/design.md` gained "Mobile sizing standard (binding)" (48x48 dp hit areas, 4/8 dp grid,
+  360 dp reference, checked at 360/390/412 px with no horizontal scroll, nav clearance 64 + 22 + 16, text grows at
+  200%, one locked photo ratio per card type). Nothing else in design.md changed. No `AGENTS.md` exists.
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
+- Stage funding (`lib/escrow/stages.js`): a stage plan is frozen at booking (`order.stages`). Full escrow (<= 500.000)
+  = 1 stage; otherwise stage 1 = the deposit and the rest is 1 stage (1-2 work days) or 2 stages (3+ days). Each
+  stage is funded before it is worked (`stage_fund` ledger row, key `<id>:stage:<n>:fund`; only the first unfunded
+  stage; start refused until funded) and stages before the last are released only after stamped proof photos +
+  the homeowner's confirmation (`stage_release`, key `<id>:stage:<n>:release`). The last stage is the P8 handover
+  (confirmation or class-window auto-release, minus the 10% retention). A dispute freezes every stage move. The
+  escrow state machine did not change. The P8 `balance` row now applies only to orders stored before P9.
+- Money view (`moneyOf` / `moneyView`): held now, paid to the team, remaining (held + not yet funded, with the
+  unfunded part named), warranty retention as its own line. On the escrow screen (SIMULASI label kept) and, in plain
+  words, on the order screen. Stage list + one "Fund stage n" button on the escrow screen; cash only behind a
+  closed "Bayar tunai?" disclosure with the product.md warning, no cash action.
+- Completion screen: stage start (or a link to fund it), proof photos, owner confirmation for each stage before
+  the last; the handover form shows only for the last stage. Order screen names the open stage.
+- Leaderboard (`lib/leaderboard.js`, `#/leaderboard`): one board per kabupaten/kota AND skill (chips), weights
+  30/20/20/15/15, 90-day window, only completed AND paid jobs; each component starts at 50 and is smoothed with 3
+  pseudo-jobs, so a tukang without counted jobs is exactly 50; "Tukang Baru" when the tukang never had a paid job.
+  Plain meanings in the default view, values + weights in each row's detail layer. Inputs: sample history
+  (`data/sample-history.js`, DEMO, dated relative to today, includes unpaid / open / old jobs that never count) +
+  facts from stored orders (`factOf`). The national rank on the tukang and worker profiles is gone: they show the
+  domicile rank linking to that board (`components/rank.js`).
+- Earnings (`lib/earnings.js`, `#/earnings`, Akun drawer in tukang mode): mockup "11 · Penghasilan" layout (violet
+  hero total + pills, month arrows + "Hari ini", Monday-first grid, paid jobs, Total row). Violet = income day, grey
+  = no job, red = penalty day only (a penalty off a job day is dropped); legend + icon so colour never stands alone.
+  Each job day opens a bottom sheet (jobs, penalties, net). No platform line anywhere; penalties per product.md.
+  Sample jobs at the profile's day rate (DEMO) + the tukang's own paid orders.
+- `sw.js` cache `v17` (+ 9 new files). Icons `chevron-left`, `triangle-alert`, `trophy` added from Lucide.
+- Tests: `node --test` 104/104 (new `tests/leaderboard-escrow.test.mjs`: Properties 1-4 x 200 iterations, tagged
+  `// Feature: leaderboard-escrow, Property N`, also seeds 1, 7, 42; mutation-checked by hand: negative balance,
+  remaining without the unfunded part, confirm without proof, start/release without funding, early handover,
+  unpaid jobs counted, new tukang at 0 all fail a property; units: weights sum to 1.0, penalty is the only red day,
+  penalty amounts, stage plan, stage gates, per-domicile boards, screens in id + en). Gates cover `#/leaderboard`
+  and `#/earnings` (both roles, id + en). Smoke 292/292 (stage walk in the P8 flow, new screens, English leak).
+  `node --check` clean on 124 files. Browser (`tests/browser-check.mjs`): 990/990, including leaderboard, escrow
+  money view (3 orders), order and completion screens, earnings (2 months) at 360/390/412 px in id + en, light + dark:
+  no horizontal scroll, every tappable >= 48x48, nav clearance, text >= 12px / 500, at most one filled button, 7
+  calendar columns >= 48 px at 360 px, penalty sheet, red tiles = penalty days, 200% text, zero console messages.
+- Assertions changed because they encoded the old behaviour (for the reviewer): P8 test/gates/smoke helpers now run
+  the stages before the handover; P8 Property 4 counts stage releases in "the team gets the whole deal"; smoke
+  profile checks expect the domicile rank ("#1 dari 1", Tukang Baru) instead of "#5 dari 20" / "unranked"; sw v17.
+
 ### Role clarity, combined fix session (`.kiro/specs/role-clarity/`, branch `feat/role-clarity`)
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. No `AGENTS.md`
   exists, and no file or commit in the repo has a "Standar ukuran mobile" section (whole tree + git history
@@ -396,6 +441,10 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Reviewer: review PR `feat/leaderboard-escrow` at 390px (light, dark, Halloween). Decide the P9 proposals below.
+- P9 open: a homeowner silent on a stage before the last has no auto-release (only the last stage has the P8 timer);
+  decide whether mid stages get the class window too.
+- P9 open: CSS is now about 53 KB (budget 50 KB; 47.5 KB before P9). Trim or accept.
 - Reviewer: review PR `feat/role-clarity` at 390px (light, dark, Halloween). Decide the open points below.
 - Needs decision: the nav pill padding 6px (owner correction 2026-11-19) is off the new 4/8 grid; kept, and named as
   the one exception in gate RC-2. 4px would keep the 64px bar.
@@ -405,11 +454,9 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   dispute reasons, Penilaian Pemilik questions and facts, balance-at-release).
 - Dispute resolution screens (RESOLVED_RELEASE / REFUND / SPLIT), warranty claims (`order.claim` is only read), and
   the tukang-mode Pesanan view of completion and reviews as a real second device.
-- P9 leaderboard: consume `leaderboardInputs()` (price honesty and response still missing).
 - Reviewer: review PR `feat/booking-chat` at 390px; approve or change the P7 proposals below (quiz questions,
   NOT-included list, offer range, demo contact number).
-- Stage funding: only the deposit is held; the rest ("Not yet in escrow") must be funded before each stage is
-  worked (product.md). Disputes (DISPUTED / RESOLVED_*) exist in `lib/escrow/` but have no screen yet.
+- Disputes (DISPUTED / RESOLVED_*) exist in `lib/escrow/` but have no screen yet.
 - Platform fee (10% of team wage, cap 500.000, first job 0%) is still "not decided" on screen (`FEES` null in config);
   product.md has the binding numbers. Kenek sub-escrow, payout T+1, warranty retention: later sessions.
 - The tukang side of approvals, change-order approval and offers is simulated on the homeowner's screen; a real
@@ -419,7 +466,6 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   load window +-7 days (busy = 4+ days), exploration < 10 jobs, FairPrice yellow/premium 0.5, risky jobs.
 - Seed calendar (t17) and mudik (t19) dates are fixed in Nov 2026; move them before a later demo.
 - "Saya bisa" on the job page needs the tukang side or the SIMULASI button; no push/notification yet.
-- Leaderboard is still one national list (profile rank); per-domicile leaderboard is a later session.
 - Collusion cap (3 jobs per owner-tukang pair / 90 days) is not applied to the rating yet.
 - Reviewer: review PR `feat/work-class`. Decide the calibration below (team size vs the 3 x 4 m room)
   and the proposals in `WORK_CLASS` (walk +10%, heavy-condition list).
@@ -458,6 +504,13 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- P9 needs approval: stage plan (stage 1 = deposit; then 1 stage for 1-2 work days, 2 stages from 3 days; max 3).
+- P9 needs approval: leaderboard smoothing 3 pseudo-jobs per component; responsiveness = Scope approval delay (full
+  marks at once, 0 at 24 h); honesty = paid out <= agreed price + funded change orders and no open change order;
+  warranty/disputes = no dispute and no claim; "Tukang Baru" = never a paid job (any skill, any time).
+- P9: public reputation is read from the homeowner side of the device (`getAs`, aggregate only) so both roles see
+  the same board; role-scoped lists are unchanged.
+- P9: the P8 `balance` row (needs approval in P8) is now only for orders stored before P9.
 - role-clarity: per-user state is role-scoped in `lib/store.js` only; shared keys are listed in `SHARED_KEYS`.
 - role-clarity: technical terms only inside detail layers, explained by the router's `explainLayers()`.
 - P7: the calendar lock starts at the tukang's approval (brief: "Approval sets the tukang's calendar lock") and ends
@@ -566,6 +619,10 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
+- P9: CSS about 53 KB raw (budget 50 KB). Total JavaScript about 688 KB raw (budget 300 KB).
+- P9: earnings sample penalties are fixed to days 10 / 15; in a month where those days come after today they are not
+  shown. The tiles show amounts rounded to whole thousands (exact amounts in the label and the sheet).
+- P9: the long skill chip list on the leaderboard (Kota Bandung has 15 skills) pushes the board down.
 - role-clarity: total JavaScript is about 625 KB raw (budget 300 KB). Lazy-load decision still open.
 - role-clarity: the booking confirmation lead still names the day rate even when the price comes from the job
   estimate (older copy, unchanged).

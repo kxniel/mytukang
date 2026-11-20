@@ -43,6 +43,13 @@ const flowOrder = (tukang, stop) => {
   OR.approveOwnerNow(id, Object.fromEntries(SC.quizFor(OR.getOrder(id).scope).map((q) => [q.id, q.correct])));
   OR.payDepositNow(id);
   OR.startWorkNow(id, ["data:image/jpeg;base64,AAAA"]);
+  // P9: every stage before the last is proofed, confirmed, then the next funded and started.
+  for (let n = 1; n < (OR.getOrder(id).stages || []).length; n++) {
+    OR.submitStageProofNow(id, n, ["data:image/jpeg;base64,AAAA"]);
+    OR.confirmStageNow(id, n);
+    OR.fundStageNow(id, n + 1);
+    OR.startStageNow(id, n + 1);
+  }
   const o = OR.getOrder(id);
   OR.submitCompletionNow(id, { after: o.work.before.map((b) => ({ beforeId: b.id, src: "data:image/jpeg;base64,AAAA", sameAngle: true })), checks: CP.checklistOf(o), note: "ok" });
   if (stop === "PAID") OR.confirmCompletionNow(id, CP.checklistOf(o));
@@ -54,7 +61,7 @@ const { default: en } = await import(at("lib/i18n/en.js"));
 
 const ROUTES = ["#/home", "#/search", "#/search?trade=tiling", "#/search?q=zzzz", "#/orders", "#/chat", "#/account",
   "#/settings", "#/worker/t03", "#/book/t03",
-  "#/requests", "#/redirect/leaking_roof", "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review"];
+  "#/requests", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=tiling", "#/earnings", "#/redirect/leaking_roof", "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review"];
 // A complete draft (Perbaikan > Cat > damp wall) so every post route renders its own step.
 const fullDraft = () => {
   PO.clearDraft();

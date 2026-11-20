@@ -6,10 +6,12 @@
 import { byId } from "../data/tukang.js";
 import { getBooking, startWork, handover } from "../lib/booking.js";
 import {
-  isOrder, canPayDeposit, bothApproved, cancelPreview, remainingOf, approveTukangNow, approveOwnerNow, requestHelpNow,
+  isOrder, canPayDeposit, bothApproved, cancelPreview, approveTukangNow, approveOwnerNow, requestHelpNow,
   cancelOrderNow, proposeChangeNow, approveChangeNow, fundChangeNow, rejectChangeNow,
 } from "../lib/order.js";
 import { retentionLine } from "../components/handover.js";
+import { moneyRows } from "./escrow.js";
+import { hasStages, currentStage, isFunded } from "../lib/escrow/index.js";
 import { capOf, committed } from "../lib/change-order.js";
 import { quizFor } from "../lib/scope.js";
 import { ORDER } from "../lib/config.js";
@@ -113,10 +115,7 @@ ${ok ? `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("order.pa
 
 const heldCard = (o) => `<section class="card escrow">
 <h2>${t("escrow.title")} ${sim()}</h2>
-<p class="escrow-state">${icon("lock", { size: 20 })}<strong>${esc(tf("escrow.held", { amount: rupiah(o.escrow.held) }))}</strong></p>
-<dl class="rows">
-${row(t("escrow.remaining"), `<span class="nowrap">${rupiah(remainingOf(o))}</span>`)}
-</dl>
+${moneyRows(o)}
 <a class="btn tonal block" href="#/escrow/${esc(o.id)}">${icon("wallet", { size: 20 })}${t("order.toEscrow")}</a>
 </section>`;
 
@@ -126,6 +125,15 @@ ${row(t("escrow.remaining"), `<span class="nowrap">${rupiah(remainingOf(o))}</sp
 const WORK_LINK = { HELD: ["hammer", "work.toStart"], IN_PROGRESS: ["camera", "work.toSubmit"], SUBMITTED: ["clipboard-list", "work.toCheck"], DISPUTED: ["info", "work.toDispute"] };
 export const workIsMain = (s) => ["IN_PROGRESS", "SUBMITTED", "RELEASED", "PAID"].includes(s);
 
+// The open stage (spec leaderboard-escrow B2-B5): which one, and whether it is funded.
+const stageLine = (o) => {
+  if (!hasStages(o) || o.stages.length < 2 || !["HELD", "IN_PROGRESS"].includes(o.escrow.state)) return "";
+  const c = currentStage(o);
+  if (!c) return "";
+  const key = !isFunded(o, c.no) ? "st.lineUnfunded" : c.proof ? "st.lineProof" : c.startedAt ? "st.lineWorking" : "st.lineFunded";
+  return `<p class="meta with-ic" data-stage-line="${c.no}">${icon("layers", { size: 16 })}${esc(tf(key, { n: c.no, of: o.stages.length, amount: rupiah(c.amount) }))}</p>`;
+};
+
 const workCard = (o) => {
   const s = o.escrow.state;
   const reviewOpen = o.reviews?.state === "hidden";
@@ -134,6 +142,7 @@ const workCard = (o) => {
   return `<section class="card work-state">
 <h2>${t("work.title")} ${sim()}</h2>
 <p><strong>${t("work.es." + s)}</strong></p>
+${stageLine(o)}
 ${s === "SUBMITTED" && o.completion ? `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("cp.autoAt", { when: stampOf(o.completion.autoReleaseAt) }))}</p>` : ""}
 ${o.retention ? retentionLine(o) : ""}
 <p class="meta">${t("work.note")}</p>

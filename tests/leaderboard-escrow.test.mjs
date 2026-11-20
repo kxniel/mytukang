@@ -1,0 +1,385 @@
+// Leaderboard, stage escrow and earnings (spec .kiro/specs/leaderboard-escrow/).
+// Run: node --test
+// Property tests use the repo's seeded fast-check-style harness (mulberry32
+// from stub-dom.mjs; fast-check is not installed: the repo has no package.json).
+// Every property runs N = 200 iterations (minimum 100). SEED=<n> explores other seeds.
+import { store, els, at, rng } from "./stub-dom.mjs";
+import test from "node:test";
+import assert from "node:assert/strict";
+
+const O = await import(at("lib/order.js"));
+const C = await import(at("lib/completion.js"));
+const E = await import(at("lib/escrow/index.js"));
+const RV = await import(at("lib/review.js"));
+const S = await import(at("lib/scope.js"));
+const LB = await import(at("lib/leaderboard.js"));
+const EA = await import(at("lib/earnings.js"));
+const ST = await import(at("lib/store.js"));
+const R = await import(at("lib/router.js"));
+const A = await import(at("lib/auth.js"));
+const I = await import(at("lib/i18n.js"));
+const { ORDER, LEADERBOARD, PENALTY } = await import(at("lib/config.js"));
+const { TUKANG } = await import(at("data/tukang.js"));
+const { sampleHistory } = await import(at("data/sample-history.js"));
+const { default: id } = await import(at("lib/i18n/id.js"));
+const { default: en } = await import(at("lib/i18n/en.js"));
+
+const N = 200;
+const r = rng(Number(process.env.SEED) || 20261120);
+const int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+const pick = (list) => list[int(0, list.length - 1)];
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+const T0 = Date.UTC(2026, 10, 20, 2);
+const PHOTO = "data:image/jpeg;base64,AAAA";
+const GPS = { lat: -6.9406, lng: 107.5776 };
+const shot = (t) => ({ src: PHOTO, at: t, gps: { ...GPS } });
+const sum = (o, ...kinds) => o.escrow.ledger.filter((m) => kinds.includes(m.kind)).reduce((s, m) => s + m.amount, 0);
+const rightAnswers = (o) => Object.fromEntries(S.quizFor(o.scope).map((q) => [q.id, q.correct]));
+
+// A booked order, sometimes after an accepted "Tawar harga" offer (re-plans the stages).
+const booked = (now) => {
+  let o = O.createOrder({ tukang: pick(TUKANG), now, days: int(1, 6) });
+  if (r() < 0.3) {
+    const b = O.offerBounds(o);
+    const off = O.makeOffer(o, { by: "owner", amount: int(b.min, b.max), now });
+    if (off.ok) o = O.answerOffer(off.order, { id: off.order.offers[0].id, by: "tukang", accept: true, now }).order;
+  }
+  return o;
+};
+
+// One random step of the whole money flow, valid and invalid moves mixed.
+// noCancel: leave out cancellation (Property 2 is about the funded flow).
+const step = (o, now, { noCancel = false } = {}) => {
+  const n = int(0, 4);
+  const acts = ["approveT", "approveO", "deposit", "fund", "fundBad", "start", "startStage", "proof", "proofBad", "confirmStage",
+    "co", "coApprove", "coFund", "submit", "confirm", "sweep", "retention", "dispute", "replay", "raw", "time"];
+  if (!noCancel) acts.push("cancel");
+  const a = pick(acts);
+  const before = o.work?.before || [];
+  switch (a) {
+    case "approveT": return O.approveTukang(o, { now }).order;
+    case "approveO": return O.approveOwner(o, { now, answers: rightAnswers(o) }).order;
+    case "deposit": return O.payDeposit(o, { now }).order;
+    case "fund": return E.fundStage(o, { n: E.nextUnfunded(o) ?? n, now }).order;
+    case "fundBad": return E.fundStage(o, { n, now }).order;
+    case "start": return C.startWork(o, { now, before: [shot(now)] }).order;
+    case "startStage": return E.startStage(o, { n: E.currentStage(o)?.no ?? n, now }).order;
+    case "proof": return E.submitStageProof(o, { n: E.currentStage(o)?.no ?? n, now, photos: [shot(now)] }).order;
+    case "proofBad": return E.submitStageProof(o, { n, now, photos: pick([[], [{ src: "x", at: now, gps: GPS }]]) }).order;
+    case "confirmStage": return E.confirmStage(o, { n: r() < 0.7 ? E.currentStage(o)?.no ?? n : n, now }).order;
+    case "co": return O.proposeChange(o, { by: "tukang", description: "Tambah", price: int(1, 12) * 10000, minutes: int(0, 60), now }).order;
+    case "coApprove": return (o.changeOrders || []).length ? O.approveChange(o, pick(o.changeOrders).id, "owner", now).order : o;
+    case "coFund": return (o.changeOrders || []).length ? O.fundChange(o, pick(o.changeOrders).id, now).order : o;
+    case "submit": return C.submitCompletion(o, { now, after: before.map((b) => ({ beforeId: b.id, ...shot(now), sameAngle: true })), checks: C.checklistOf(o), note: "ok" }).order;
+    case "confirm": return C.confirmCompletion(o, { now, checks: C.checklistOf(o) }).order;
+    case "sweep": return O.sweep(o, now + int(0, 80) * HOUR);
+    case "retention": return O.sweep(o, now + int(0, 40) * DAY);
+    case "dispute": return r() < 0.15 ? C.raiseDispute(o, { by: pick(["owner", "tukang"]), reason: pick(C.DISPUTE_REASONS), photos: [shot(now)], now }).order : o;
+    case "cancel": return O.cancelOrder(o, { now }).order;
+    // Replaying a key that already moved money moves nothing.
+    case "replay": {
+      const m = o.escrow.ledger.length ? pick(o.escrow.ledger) : null;
+      if (!m) return o;
+      const res = E.applyMove(o.escrow, { ...m, at: now });
+      assert.equal(res.escrow, o.escrow, "a replayed key moves nothing");
+      return o;
+    }
+    // A raw out-movement larger than what is held is refused.
+    case "raw": {
+      const res = E.applyMove(o.escrow, { key: `raw:${now}`, kind: pick(["release", "stage_release", "refund"]), amount: o.escrow.held + int(1, 500000), at: now });
+      assert.equal(res.ok, false);
+      assert.equal(res.error, "negative");
+      return o;
+    }
+    default: return o;
+  }
+};
+
+// The happy path, so every property also sees long multi-stage walks to PAID.
+// steps: how many of its moves to make (default all); the walk then goes on
+// from that point (an open stage, a stage waiting for proof or funding, ...).
+const happy = (o, now, steps = Infinity) => {
+  const moves = [
+    (x) => O.approveTukang(x, { now }).order,
+    (x) => O.approveOwner(x, { now: now + 1, answers: rightAnswers(x) }).order,
+    (x) => O.payDeposit(x, { now: now + 2 }).order,
+    (x) => C.startWork(x, { now: now + 3, before: [shot(now + 3)] }).order,
+  ];
+  for (let n = 1, t = now + 4; n < E.lastStageNo(o); n++, t += 4) {
+    moves.push((x) => E.submitStageProof(x, { n, now: t, photos: [shot(t)] }).order);
+    moves.push((x) => E.confirmStage(x, { n, now: t + 1 }).order);
+    moves.push((x) => E.fundStage(x, { n: n + 1, now: t + 2 }).order);
+    moves.push((x) => E.startStage(x, { n: n + 1, now: t + 3 }).order);
+  }
+  for (const m of moves.slice(0, steps)) o = m(o);
+  return o;
+};
+
+const walk = (check, opts = {}) => {
+  for (let i = 0; i < N; i++) {
+    let now = T0 + i * 1000;
+    let o = booked(now);
+    if (r() < 0.8) o = happy(o, now, r() < 0.3 ? Infinity : int(0, 12));
+    now += 100; // the walk's clock continues after the happy path
+    check(o);
+    for (let s = 0, k = int(4, 40); s < k; s++) {
+      now += int(0, 6) * HOUR;
+      o = step(o, now, opts);
+      check(o);
+    }
+  }
+};
+
+// Feature: leaderboard-escrow, Property 1: escrow balance never negative
+test("Property 1: the escrow balance is never negative, and always equals the ledger", () => {
+  let seen = 0;
+  walk((o) => {
+    assert.ok(o.escrow.held >= 0, `held ${o.escrow.held}`);
+    assert.equal(o.escrow.held, E.heldOf(o.escrow.ledger));
+    assert.equal(new Set(o.escrow.ledger.map((m) => m.key)).size, o.escrow.ledger.length, "one row per idempotency key");
+    if (o.escrow.ledger.some((m) => m.kind === "stage_release")) seen++;
+  });
+  assert.ok(seen > 0, "stage releases were exercised");
+});
+
+// Feature: leaderboard-escrow, Property 2: released + remaining always equals the funded total
+test("Property 2: released + remaining always equals the funded total (deal price + funded change orders)", () => {
+  let paid = 0;
+  walk((o) => {
+    // Orders ended by the system (approval or deposit deadline) or cancelled: covered by Property 1.
+    if (["CANCELLED", "REFUNDED", "EXPIRED"].includes(o.escrow.state)) return;
+    const m = C.moneyView(o);
+    assert.equal(m.total, o.deal.price + o.changeOrders.filter((c) => c.status === "funded").reduce((s, c) => s + c.price, 0));
+    assert.equal(m.released + m.remaining, m.total, `${o.escrow.state}: ${m.released} + ${m.remaining} != ${m.total}`);
+    assert.ok(m.funded <= m.total, "never funded above the deal");
+    assert.equal(m.heldNow + m.retention, m.held);
+    if (o.escrow.state === "PAID") paid++;
+  }, { noCancel: true });
+  assert.ok(paid > 0, "walks reached PAID");
+});
+
+// Feature: leaderboard-escrow, Property 3: a stage is never released before its funding exists and its proof + confirmation are recorded
+test("Property 3: a stage is never released before its funding exists and its proof + confirmation are recorded", () => {
+  let released = 0;
+  walk((o) => {
+    if (!E.hasStages(o)) return;
+    assert.equal(o.stages.reduce((s, x) => s + x.amount, 0), o.deal.price, "the plan sums to the price");
+    const L = o.escrow.ledger;
+    // Index of the ledger row at which the funding of stages 1..n first existed.
+    const fundedAt = (n) => {
+      const need = o.stages.slice(0, n).reduce((s, x) => s + x.amount, 0);
+      let acc = 0;
+      for (let i = 0; i < L.length; i++) {
+        if (L[i].kind === "deposit" || L[i].kind === "stage_fund") acc += L[i].amount;
+        if (acc >= need) return i;
+      }
+      return Infinity;
+    };
+    for (const s of o.stages) {
+      // Funded BEFORE it is worked: the funding row exists and is not later than the start.
+      if (s.startedAt) assert.ok(fundedAt(s.no) < L.length && L[fundedAt(s.no)].at <= s.startedAt, `stage ${s.no} started before its funding existed`);
+      const last = s.no === o.stages.length;
+      const key = last ? `${o.id}:release` : `${o.id}:stage:${s.no}:release`;
+      const ri = L.findIndex((m) => m.key === key);
+      if (!s.releasedAt) {
+        assert.equal(ri, -1, `stage ${s.no} paid without being released`);
+        continue;
+      }
+      released++;
+      assert.ok(s.proof && Number.isFinite(s.proof.at), `stage ${s.no}: no proof`);
+      assert.ok(Number.isFinite(s.confirmedAt) && s.proof.at <= s.confirmedAt && s.confirmedAt <= s.releasedAt, `stage ${s.no}: no confirmation before release`);
+      if (!last) assert.ok(s.proof.photos.length >= 1 && s.proof.photos.every(E.isStamped));
+      else assert.ok(o.completion && ["owner", "system"].includes(o.completion.by) && o.completion.submittedAt === s.proof.at);
+      assert.ok(Number.isFinite(s.startedAt) && s.startedAt <= s.proof.at, `stage ${s.no} proofed before it started`);
+      if (ri >= 0) assert.ok(fundedAt(s.no) < ri, `stage ${s.no} released before its funding existed`);
+      // Stage n started only after n-1 was released, and only when funded.
+      if (s.no > 1) assert.ok(o.stages[s.no - 2].releasedAt <= s.startedAt);
+    }
+  });
+  assert.ok(released > 0, "stages were released");
+});
+
+// ---- Leaderboard -----------------------------------------------------------------
+
+const STATUSES = [
+  { completed: true, paid: true }, { completed: true, paid: false }, { completed: false, paid: false },
+  { completed: false, paid: true }, { completed: "yes", paid: 1 }, { completed: true, paid: true, doneAt: null },
+];
+const randomFact = (tukang, now, j) => {
+  const st = pick(STATUSES);
+  return {
+    id: `f${j}`, tukangId: pick(tukang).id, skill: pick(["painting", "tiling", "carpentry"]),
+    doneAt: "doneAt" in st ? st.doneAt : now - int(-5, 140) * DAY,
+    completed: st.completed, paid: st.paid,
+    stars: r() < 0.8 ? int(1, 5) : null, onTime: r() < 0.7, honest: r() < 0.8, clean: r() < 0.85, responseHours: r() < 0.9 ? int(0, 48) : null,
+  };
+};
+
+// Feature: leaderboard-escrow, Property 4: leaderboard inputs never include an unpaid or incomplete job; a new tukang scores exactly 50 with "Tukang Baru"
+test("Property 4: leaderboard inputs never include an unpaid or incomplete job; a new tukang's score is exactly 50 with the Tukang Baru label", () => {
+  let newSeen = 0;
+  for (let i = 0; i < N; i++) {
+    const now = T0 + i * DAY;
+    const pool = Array.from({ length: int(2, 6) }, (_, k) => ({ id: `x${i}-${k}`, name: `T ${k}`, city: pick(["kota_bandung", "kab_bandung"]), skills: ["painting", pick(["tiling", "carpentry"])] }));
+    const facts = Array.from({ length: int(0, 30) }, (_, j) => randomFact(pool, now, j));
+    // Facts from real orders in random states: only PAID + completed ones may count.
+    for (let k = 0; k < int(0, 3); k++) {
+      let o = O.createOrder({ tukang: TUKANG[int(0, TUKANG.length - 1)], now, days: int(1, 4) });
+      if (r() < 0.7) o = happy(o, now);
+      for (let s = 0; s < int(0, 6); s++) o = step(o, now + s * HOUR);
+      const f = LB.factOf({ ...o, tukangId: pick(pool).id });
+      if (f) facts.push(f);
+      assert.equal(Boolean(f?.paid && f?.completed), o.escrow.state === "PAID" && Number.isFinite(o.completion?.doneAt));
+    }
+    for (const t of pool) {
+      for (const skill of t.skills) {
+        const inputs = LB.inputsFor(facts, t.id, skill, now);
+        assert.ok(inputs.every((f) => f.completed === true && f.paid === true && Number.isFinite(f.doneAt)), "only completed, paid jobs");
+        assert.ok(inputs.every((f) => f.doneAt > now - 90 * DAY && f.doneAt <= now), "90-day window");
+        const s = LB.scoreOf(inputs);
+        assert.ok(s.score >= 0 && s.score <= 100);
+        if (!inputs.length) assert.equal(s.score, 50, "no counted job: exactly 50");
+      }
+      if (!facts.some((f) => f.tukangId === t.id && LB.eligible(f))) {
+        newSeen++;
+        assert.equal(LB.isNew(facts, t.id), true);
+        for (const skill of t.skills) {
+          const row = LB.board({ city: t.city, skill, tukang: pool, facts, now }).find((x) => x.tukang.id === t.id);
+          assert.equal(row.score, 50);
+          assert.equal(row.isNew, true);
+          assert.ok(Object.values(row.components).every((c) => c === 50));
+        }
+      } else assert.equal(LB.isNew(facts, t.id), false);
+    }
+  }
+  assert.ok(newSeen > 0, "new tukang were generated");
+});
+
+// ---- Units ------------------------------------------------------------------------
+
+test("Unit: the five leaderboard weights sum to 1.0 (30/20/20/15/15)", () => {
+  const w = LEADERBOARD.weights;
+  assert.deepEqual(Object.keys(w).sort(), [...LB.COMPONENTS].sort());
+  assert.ok(Math.abs(Object.values(w).reduce((s, x) => s + x, 0) - 1) < 1e-12);
+  assert.deepEqual(w, { quality: 0.30, punctuality: 0.20, honesty: 0.20, warranty: 0.15, response: 0.15 });
+  assert.equal(LEADERBOARD.windowDays, 90);
+  assert.equal(LEADERBOARD.startScore, 50);
+});
+
+test("Unit: a penalty day is the only red day type; a day without a job is never red", () => {
+  assert.deepEqual(Object.entries(EA.DAY_COLOR).filter(([, c]) => c === "red").map(([k]) => k), ["penalty"]);
+  assert.equal(EA.DAY_COLOR.income, "violet");
+  assert.equal(EA.DAY_COLOR.none, "grey");
+  assert.equal(EA.dayType({ jobs: 0, penalty: 5000 }), "none");
+  assert.equal(EA.dayType({ jobs: 1, penalty: 0 }), "income");
+  assert.equal(EA.dayType({ jobs: 1, penalty: 1 }), "penalty");
+  // A penalty on a day that is not a day of its job never makes that day red.
+  const v = EA.monthView({
+    year: 2026, month: 11,
+    jobs: [{ id: "a", title: "A", amounts: { "2026-11-02": 200000, "2026-11-03": 200000 } }],
+    penalties: [{ jobId: "a", day: "2026-11-03", kind: "late_1_2h", amount: 4000 }, { jobId: "a", day: "2026-11-05", kind: "no_show", amount: 20000 }],
+  });
+  assert.deepEqual(v.days.filter((d) => d.type === "penalty").map((d) => d.iso), ["2026-11-03"]);
+  assert.equal(v.days.find((d) => d.iso === "2026-11-05").type, "none");
+  assert.ok(v.days.filter((d) => d.type === "penalty").every((d) => d.entries.length > 0));
+  // One list: tiles = rows = total; no fee field anywhere.
+  assert.equal(v.days.reduce((s, d) => s + d.net, 0), v.total);
+  assert.equal(v.jobs.reduce((s, j) => s + j.net, 0), v.total);
+  assert.equal(v.total, 400000 - 4000);
+  assert.ok(!/fee|platform/i.test(JSON.stringify(v)));
+  assert.equal(v.first, 6, "1 Nov 2026 is a Sunday (Monday-first column 6)");
+});
+
+test("Unit: penalties follow product.md (percent of that day's team wage, halved with notice)", () => {
+  assert.equal(EA.penaltyAmount({ kind: "late_1_2h", dayWage: 300000 }), 6000);
+  assert.equal(EA.penaltyAmount({ kind: "late_2_4h", dayWage: 300000 }), 15000);
+  assert.equal(EA.penaltyAmount({ kind: "late_2_4h", dayWage: 300000, notice: true }), 7500);
+  assert.equal(EA.penaltyAmount({ kind: "no_show", dayWage: 300000 }), 30000);
+  assert.equal(EA.penaltyAmount({ kind: "platform_fee", dayWage: 300000 }), 0, "only listed penalties");
+  assert.deepEqual(Object.keys(PENALTY.pct).sort(), ["late_1_2h", "late_2_4h", "late_4h", "no_show"]);
+});
+
+test("Unit: stage plan: stage 1 = the deposit, parts sum to the price, full escrow = 1 stage", () => {
+  assert.deepEqual(E.stagePlan({ total: 400000, deposit: 400000, full: true, days: 3 }), [400000]);
+  assert.deepEqual(E.stagePlan({ total: 1000000, deposit: 400000, days: 1 }), [400000, 600000]);
+  assert.deepEqual(E.stagePlan({ total: 1000001, deposit: 400000, days: 3 }), [400000, 300000, 300001]);
+  assert.deepEqual(E.stagePlan({ total: 10000000, deposit: 1500000, days: 5 }), [1500000, 4250000, 4250000]);
+  for (let i = 0; i < 100; i++) {
+    const o = O.createOrder({ tukang: pick(TUKANG), now: T0 + i, days: int(1, 8) });
+    assert.equal(o.stages[0].amount, o.escrow.deposit);
+    assert.equal(o.stages.reduce((s, x) => s + x.amount, 0), o.deal.price);
+    assert.ok(o.stages.length <= ORDER.stages.maxStages);
+    // The last stage always covers the warranty retention.
+    assert.ok(o.stages.at(-1).amount >= C.retentionOf(o));
+  }
+});
+
+test("Unit: stage gates (fund in order, start only when funded, release only after proof + confirmation; idempotent)", () => {
+  let o = O.createOrder({ tukang: TUKANG[2], now: T0, days: 4 });
+  assert.equal(o.stages.length, 3);
+  o = O.approveTukang(o, { now: T0 }).order;
+  o = O.approveOwner(o, { now: T0, answers: rightAnswers(o) }).order;
+  assert.equal(E.fundStage(o, { n: 2, now: T0 }).error, "state", "no funding before the deposit");
+  o = O.payDeposit(o, { now: T0 + 1 }).order;
+  assert.ok(E.isFunded(o, 1) && !E.isFunded(o, 2));
+  assert.equal(E.fundStage(o, { n: 3, now: T0 }).error, "order");
+  o = C.startWork(o, { now: T0 + 2, before: [shot(T0 + 2)] }).order;
+  assert.equal(E.confirmStage(o, { n: 1, now: T0 + 3 }).error, "no_proof");
+  assert.equal(C.submitCompletion(o, { now: T0 + 3, after: [{ beforeId: "b1", ...shot(T0 + 3), sameAngle: true }], checks: C.checklistOf(o), note: "x" }).error, "stages");
+  o = E.submitStageProof(o, { n: 1, now: T0 + 3, photos: [shot(T0 + 3)] }).order;
+  o = E.confirmStage(o, { n: 1, now: T0 + 4 }).order;
+  assert.equal(sum(o, "stage_release"), o.stages[0].amount);
+  assert.equal(E.startStage(o, { n: 2, now: T0 + 5 }).error, "unfunded");
+  const f = E.fundStage(o, { n: 2, now: T0 + 5 });
+  assert.equal(f.order.escrow.ledger.at(-1).key, `${o.id}:stage:2:fund`);
+  assert.equal(E.fundStage(f.order, { n: 2, now: T0 + 6 }).replay, true);
+  assert.equal(E.fundStage(f.order, { n: 2, now: T0 + 6 }).order.escrow.ledger.length, f.order.escrow.ledger.length);
+  o = E.startStage(f.order, { n: 2, now: T0 + 6 }).order;
+  o = C.raiseDispute(o, { by: "owner", reason: "quality", photos: [shot(T0 + 7)], now: T0 + 7 }).order;
+  assert.equal(E.submitStageProof(o, { n: 2, now: T0 + 8, photos: [shot(T0 + 8)] }).error, "state", "a dispute freezes every stage");
+  assert.equal(E.fundStage(o, { n: 3, now: T0 + 8 }).error, "state");
+});
+
+test("Unit: boards are per kabupaten/kota and per skill only; seed board in Kota Bandung (painting)", () => {
+  const now = T0;
+  const facts = sampleHistory(now);
+  const rows = LB.board({ city: "kota_bandung", skill: "painting", tukang: TUKANG, facts, now });
+  assert.ok(rows.length >= 2 && rows.every((x) => x.tukang.city === "kota_bandung" && x.tukang.skills.includes("painting")));
+  assert.deepEqual(rows.map((x) => x.rank), rows.map((_, i) => i + 1));
+  const cecep = rows.find((x) => x.tukang.id === "t18");
+  assert.ok(cecep && cecep.isNew && cecep.score === 50);
+  assert.equal(LB.board({ city: null, skill: "painting", tukang: TUKANG, facts, now }).length, 0, "no national board");
+  // The sample data holds unpaid and open jobs, and none of them is an input.
+  assert.ok(facts.some((f) => !f.paid) && facts.some((f) => !f.completed));
+  for (const t of TUKANG) for (const s of t.skills) assert.ok(LB.inputsFor(facts, t.id, s, now).every(LB.eligible));
+});
+
+test("Unit: screens render (leaderboard, earnings, escrow money view) in id and en", () => {
+  A.requestOtp("0812 0000 0000");
+  A.verifyOtp("123456");
+  R.start();
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  let o = happy(O.createOrder({ tukang: TUKANG[2], now: Date.now() - 60000, days: 4 }), Date.now() - 50000);
+  store["mytukang:homeowner:bookings"] = JSON.stringify([o]);
+  for (const lang of ["id", "en"]) {
+    I.setLang(lang);
+    const D = lang === "id" ? id : en;
+    const lb = page("#/leaderboard?city=kota_bandung&skill=painting");
+    assert.ok(lb.includes('class="card lb-row"') && lb.includes(D["lb.new"]) && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
+    assert.ok(!/national|nasional/i.test(lb));
+    const es = page(`#/escrow/${o.id}`);
+    assert.ok(es.includes(D["escrow.notReal"]) && es.includes('data-m="held"') && es.includes('data-m="released"') && es.includes('data-m="remaining"') && es.includes('data-m="retention"'));
+    assert.ok(es.includes('<details class="card cash">') && es.includes(D["cash.warning"]));
+    assert.ok(id["cash.warning"].startsWith("Pembayaran tunai di luar escrow tidak dilindungi"));
+    ST.setRole("tukang");
+    const ea = page("#/earnings");
+    assert.ok(ea.includes('class="earn-hero"') && ea.includes('class="cal"') && ea.includes(D["earn.legend.penalty"]) && ea.includes('data-day-type="penalty"') && ea.includes('class="sheet-wrap"'));
+    assert.ok(!/platform/i.test(ea), "no platform deduction line");
+    assert.ok(page("#/account").includes('href="#/earnings"'));
+    ST.setRole("homeowner");
+    assert.ok(!page("#/account").includes('href="#/earnings"') && page("#/account").includes('href="#/leaderboard"'));
+  }
+  I.setLang("id");
+  delete store["mytukang:homeowner:bookings"];
+});
