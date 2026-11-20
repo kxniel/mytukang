@@ -1,14 +1,17 @@
 // Booking confirmation (hero screen): one clear question with every detail,
 // then "Ya, pesan" (sticky primary). Payment and escrow are SIMULATIONS.
+// Booking creates an order (spec booking-chat A1): the deal, the Scope of Work
+// and the rules are frozen; the deposit waits until both parties approve.
 // From a job (?post=) or Cari (?date=) the booking takes that date and the job
 // days, and is refused when the tukang is not free on one of them (calendar
 // lock, spec find-tukang A6). Holiday and emergency rates show before booking (E1-E3).
 import { byId } from "../data/tukang.js";
-import { BOOKING, FEES } from "../lib/config.js";
+import { FEES, ORDER } from "../lib/config.js";
 import { avatar, ratingLine } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { backLink } from "./worker.js";
-import { makeBooking, saveBooking } from "../lib/booking.js";
+import { createOrder, bookOrder } from "../lib/order.js";
+import { scopeCard } from "../components/scope-card.js";
 import { getPost, canContinue } from "../lib/posting.js";
 import { jobById } from "../data/catalog.js";
 import { matchCtx } from "../lib/interest.js";
@@ -32,10 +35,10 @@ const target = (x, route = {}, now = Date.now()) => {
   return { post, date: job ? job.date : route.query?.date, days: job ? job.days : undefined, skill };
 };
 
-// Draft shown on screen; the same function builds the record that is saved.
+// Draft order shown on screen; the same function builds the record that is saved.
 export const draft = (x, now = Date.now(), route = {}) => {
   const g = target(x, route, now);
-  return makeBooking(x, { now, date: g.date, days: g.days, skill: g.skill, postId: g.post?.id });
+  return createOrder({ tukang: x, now, post: g.post, date: g.date, days: g.days, skill: g.skill });
 };
 
 // Days of the booking on which the tukang is not free (Libur, mudik, Bekerja, booked).
@@ -85,25 +88,30 @@ ${holidayNotice(jobDays(b.date, b.days), b.rate)}
 <section class="card">
 <h2>${t("book.priceTitle")}</h2>
 <dl class="rows">
-${row(t("tp.rate"), `<span class="nowrap">${rupiah(b.rate)}${t("card.perDay")}</span>`)}
-${row(esc(tf("book.subtotal", { days })), `<span class="nowrap">${rupiah(b.total)}</span>`)}
+${b.deal.source === "rate" ? `${row(t("tp.rate"), `<span class="nowrap">${rupiah(b.rate)}${t("card.perDay")}</span>`)}
+${row(esc(tf("book.subtotal", { days })), `<span class="nowrap">${rupiah(b.total)}</span>`)}` : row(t("scope.price.source"), esc(t("scope.source." + b.deal.source)))}
 ${row(t("book.fee"), `<span class="meta">${FEES.platformFeePercent == null ? t("book.feeUndecided") : esc(FEES.platformFeePercent + "%")}</span>`)}
 ${row(`<strong>${t("book.total")}</strong>`, `<strong class="price nowrap">${rupiah(b.total)}</strong>`, "total")}
 </dl>
+<p class="meta with-ic">${icon("lock", { size: 16 })}${t("book.priceLocked")}</p>
 </section>
 
 <section class="card escrow">
 <h2>${t("escrow.title")} ${sim()}</h2>
-<p class="escrow-state">${icon("lock", { size: 20 })}<strong>${esc(tf("escrow.held", { amount: rupiah(b.escrow.held) }))}</strong></p>
+<p class="escrow-state">${icon("lock", { size: 20 })}<strong>${esc(tf("order.depositAmount", { amount: rupiah(b.escrow.deposit) }))}</strong></p>
+<p class="meta">${esc(b.escrow.full ? t("scope.price.full") : t("scope.price.rule"))}</p>
 <p class="meta">${t("home.protectText")}</p>
 <p class="sim-note">${t("escrow.notReal")}</p>
 </section>
+
+${scopeCard(b.scope)}
 
 <section class="card">
 <h2>${t("book.rulesTitle")}</h2>
 <ul class="checks">
 <li>${icon("check", { size: 20 })}<span>${t("book.ruleScope")}</span></li>
-<li>${icon("check", { size: 20 })}<span>${esc(tf("book.ruleCancel", { h: BOOKING.fullRefundHours }))}</span></li>
+<li>${icon("shield-check", { size: 20 })}<span>${esc(tf("book.ruleGate", { tukang: ORDER.approveHours.tukang, owner: ORDER.approveHours.owner, pay: ORDER.depositHours }))}</span></li>
+<li>${icon("check", { size: 20 })}<span>${esc(tf("book.ruleCancel2", { h: ORDER.cancel.freeHours }))}</span></li>
 <li>${icon("message-circle", { size: 20 })}<span>${t("book.ruleChat")}</span></li>
 </ul>
 </section>
@@ -129,7 +137,8 @@ export const mount = (root, _rerender, route = {}) => {
       _rerender();
       return;
     }
-    saveBooking(b);
-    location.hash = "#/booking/" + b.id;
+    const g = target(x, route);
+    const o = bookOrder({ tukang: x, postId: g.post?.id, date: g.date, days: g.days, skill: g.skill });
+    location.hash = "#/booking/" + o.id + "?new=1";
   });
 };

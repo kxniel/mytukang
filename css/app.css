@@ -545,3 +545,51 @@ h2 .ic{margin-right:8px;color:var(--primary)}
 .wk:not(.big) .wk-plate{align-items:flex-start}
 .wk:not(.big) .wk-plate .ic{margin-top:3px}
 .wk:not(.big) .wk-work .meta{display:none}
+/* Booking, Scope gate, escrow simulation, chat BETA (spec booking-chat) */
+.mono{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+.scope summary{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}
+.scope summary::-webkit-details-marker{display:none}
+.scope summary .body{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.scope summary strong{display:flex;align-items:center;gap:8px}
+.scope[open] .chev{transform:rotate(90deg)}
+.scope:not(.card){margin-top:12px;border-top:1px solid var(--border);padding-top:4px}
+.scope.pinned{box-shadow:0 8px 24px rgba(91,33,182,0.12)}
+.scope-part{margin-top:16px}
+.scope-part h3{margin-bottom:4px}
+.scope-part p{margin:4px 0}
+.opt:has(input:checked){border-color:var(--primary);box-shadow:0 0 0 2px var(--primary);background:var(--primary-tint)}
+.quiz-q legend h3{margin:8px 0 0}
+.tag[class*="es-"]{background:var(--primary-tint);color:var(--on-tint)}
+.tag.es-held,.tag.es-released,.tag.es-paid,.tag.es-in_progress{background:transparent;border:1.5px solid var(--success);color:var(--success);padding:1px 8px}
+.tag.es-cancelled,.tag.es-refunded,.tag.es-expired,.tag.es-disputed{background:transparent;border:1.5px solid var(--text-2);color:var(--text);padding:1px 8px}
+.es-steps,.es-log,.es-ledger,.co-list,.thread{margin:8px 0 0;padding:0;list-style:none}
+.es-steps li{display:flex;align-items:center;gap:8px;padding:6px 0;font-weight:500;color:var(--text-2)}
+.es-steps li.past{color:var(--success)}
+.es-steps li.now{font-weight:700;color:var(--text)}
+.es-log li,.es-ledger li,.co-list li{padding:10px 0;border-top:1px solid var(--border)}
+.es-ledger .ln,.co .ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.co .actions{display:flex;flex-wrap:wrap;gap:8px}
+.co .actions .btn,.bubble .actions .btn{margin:0;min-height:48px;padding:0 16px}
+.co-new summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.order a.phead{color:inherit;text-decoration:none}
+.order a.phead .body > *{display:block}
+.tag.beta{background:var(--text);color:var(--bg)}
+.chat-row{display:flex;gap:12px;align-items:center;width:100%;color:inherit;text-decoration:none}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-row .body{flex:1;min-width:0}
+.thread{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.bubble{align-self:flex-start;max-width:85%;padding:12px 14px;border-radius:16px 16px 16px 4px;background:var(--surface);box-shadow:var(--shadow);overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--primary-tint);color:var(--text)}
+.bubble p{margin:0}
+.bubble .photo-preview{margin-bottom:8px}
+.chat-meta{display:flex;justify-content:flex-end;gap:8px;margin-top:4px!important}
+.chat-meta .meta{font-size:12px}
+.chat-sys{align-self:center;text-align:center;max-width:90%}
+.chat-warn{display:flex;gap:6px;align-items:flex-start;margin-top:8px!important;padding:8px;border-radius:8px;background:#FEF3C7;color:#78350F;font-size:15px;font-weight:700}
+:root[data-theme="dark"] .chat-warn{background:#3A2A06;color:#FCD34D}
+.composer{flex-wrap:nowrap;padding:8px}
+.composer .input{flex:1;min-width:0;min-height:48px}
+.composer .btn{flex:none;min-width:52px;padding:0 14px}
+.composer-warn{position:absolute;left:12px;right:12px;bottom:calc(100% + 8px)}
+.composer-warn:empty{display:none}
+.composer .hw-peek-ghost{position:absolute;top:-26px;right:72px}

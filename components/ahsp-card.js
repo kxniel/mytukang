@@ -12,8 +12,8 @@ import { t, tf, tr } from "../lib/i18n.js";
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
 const slug = (s) => String(s).toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 export const matName = (n) => tr("ahsp.mat", slug(n));
-const unitName = (u) => tr("ahsp.unit", slug(u));
-const itemName = (code) => t("ahsp.item." + code.replace(/\./g, "_"));
+export const unitName = (u) => tr("ahsp.unit", slug(u));
+export const itemName = (code) => t("ahsp.item." + code.replace(/\./g, "_"));
 // Coefficients keep every published digit: at least 3 decimals, 4 when needed.
 const coef = (n) => fixed(n, (String(n).split(".")[1] || "").length > 3 ? 4 : 3);
 const oh = (n) => fixed(n, 4);
