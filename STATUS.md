@@ -5,6 +5,14 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 
 ## Done
 ### Leaderboard, stage escrow and earnings, P9 (`.kiro/specs/leaderboard-escrow/`, branch `feat/leaderboard-escrow`)
+- Correction round 3 (same PR #23), item C, earnings discoverability: tukang Beranda has a "Penghasilan bulan
+  ini" / "This month's earnings" card (`pages/home.js`, `.earn-entry`, wallet icon, month name, amount) that opens
+  `#/earnings`; the Akun link stays. The amount is this month's total so far from the same list as the Earnings
+  screen (`earningsInput` + `monthView`), so both always show one number. The tukang Beranda note no longer says
+  requests and earnings are missing (they use sample data now). Tests: `node --test` 113/113 (unit: card amount =
+  Earnings hero total for t03 and t13, id + en, no card in owner mode); smoke 299/299; browser 1141/1141 (card in the
+  360/390/412 x id/en x light/dark matrix, >= 48 px, inside 360 px, tap opens `#/earnings` with the same total, zero
+  console messages); `node --check` clean.
 - Correction round 2 (same PR #23):
   - Item A, bug from the live app: the Pesanan empty state is role-aware (`pages/orders.js`). Homeowner: unchanged
     copy and "Cari tukang" to `#/search`. Tukang: "Belum ada pekerjaan berjalan." / "Pekerjaan yang kamu terima akan

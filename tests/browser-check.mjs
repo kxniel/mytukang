@@ -361,6 +361,19 @@ for (const role of ["homeowner", "tukang"]) {
     check(`P9 Beranda ${role}: the card opens the leaderboard`, (await page.evaluate(() => location.hash)).startsWith("#/leaderboard") && Boolean(await page.$(".lb-list, .lb-pick")));
   }
 }
+// Tukang Beranda: the earnings card shows the Earnings total and opens it.
+await page.setViewportSize({ width: 360, height: 800 });
+await go("#/home");
+const ec = await page.$("[data-earn-entry]");
+const ebox = ec ? await ec.boundingBox() : null;
+const eAmount = ec ? await ec.getAttribute("data-earn-entry") : null;
+check("P9 Beranda tukang: earnings card present, >= 48 px tall, inside 360 px", Boolean(ebox) && ebox.height >= 48 && ebox.x >= 0 && ebox.x + ebox.width <= 360, JSON.stringify(ebox));
+if (ec) {
+  await ec.click();
+  await page.waitForTimeout(80);
+  const hero = await page.evaluate(() => document.querySelector(".earn-hero")?.dataset.earnTotal);
+  check("P9 Beranda tukang: the earnings card opens #/earnings with the same total", (await page.evaluate(() => location.hash)) === "#/earnings" && hero === eAmount, `${hero} vs ${eAmount}`);
+}
 await go("#/orders");
 const emptyTk = await page.evaluate(() => { const e = document.querySelector("[data-empty]"); return e ? { who: e.dataset.empty, href: e.querySelector("a.btn")?.getAttribute("href") } : null; });
 check("P9 tukang Pesanan: tukang empty state with the link to the tukang home", !emptyTk || (emptyTk.who === "tukang" && emptyTk.href === "#/home"), JSON.stringify(emptyTk));

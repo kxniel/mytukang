@@ -871,6 +871,10 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   check("owner Beranda: 'Tukang terbaik di kotamu' card opens the leaderboard", hs.includes('data-lb-entry="owner"') && hs.includes('href="#/leaderboard"') && hs.includes(id["home.lbOwnerTitle"]));
   STR.setRole("tukang");
   hs = go("#/home");
+  const earnHome = Number((hs.match(/data-earn-entry="(\d+)"/) || [])[1]);
+  const earnPage = Number((go("#/earnings").match(/data-earn-total="(\d+)"/) || [])[1]);
+  check("tukang Beranda: 'Penghasilan bulan ini' card = the Earnings hero total, opens #/earnings", earnHome > 0 && earnHome === earnPage && hs.includes('href="#/earnings" data-earn-entry=') && hs.includes(id["home.earnTitle"]));
+  hs = go("#/home");
   check("tukang Beranda: 'Peringkatmu' card with the own standing, opens the board", hs.includes('data-lb-entry="tukang"') && hs.includes(id["home.lbTukangTitle"]) && hs.includes("#/leaderboard?city="));
   {
     // The tukang scope emptied for this check only, then restored.

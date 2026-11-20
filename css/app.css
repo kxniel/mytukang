@@ -711,3 +711,4 @@ summary,label.opt,button,.chip,.link{min-height:48px}
 .lb-entry strong{font:700 17px/1.3 var(--font-head);overflow-wrap:anywhere}
 .lb-entry .meta{overflow-wrap:anywhere}
 .lb-entry .chev{color:var(--primary)}
+.earn-entry .price{flex:none;font-size:17px}
