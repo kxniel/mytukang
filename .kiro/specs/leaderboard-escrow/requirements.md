@@ -62,6 +62,22 @@ A8. Inputs per counted job: quality = the revealed homeowner stars (P8,
     warranty claim; responsiveness = how fast the tukang approved the Scope
     (full marks at once, 0 at the 24 h approval deadline).
 
+A9. (Correction round, Keputusan Final v1.1 E-22, binding) THE SYSTEM SHALL rank
+    a tukang on a board only when, inside the 90-day window, they have at least 5
+    eligible jobs (completed + paid) in that skill from at least 3 DIFFERENT
+    homeowners. Jobs of one homeowner-tukang pair beyond the collusion cap (3 per
+    pair per 90 days, the review module) count for nothing: not toward the gate
+    and not toward any score component.
+A10. WHEN a tukang is below the gate THEN THE SYSTEM SHALL leave them off the
+    board, and their own standing (tukang and worker profile) SHALL show the
+    progress in plain words, id + en: "Belum masuk papan peringkat — {jobs} dari 5
+    pekerjaan selesai, {owners} dari 3 pemilik berbeda." / "Not on the leaderboard
+    yet — {jobs} of 5 completed jobs, {owners} of 3 different homeowners." (counts
+    after the pair cap). A tukang with zero eligible jobs keeps "Tukang Baru" and
+    the score 50 (A5, A6) instead of the progress line.
+A11. The seed history SHALL make the top tukang of every seeded city + skill
+    board pass the gate.
+
 ## B. Escrow stage funding (closes the money flow)
 B1. WHEN an order is booked THE SYSTEM SHALL freeze a stage plan: an order
     held in full (<= Rp500.000) has 1 stage; otherwise stage 1 equals the
@@ -139,3 +155,7 @@ E3. All copy exists in both languages; no technical term in default views
   4. leaderboard inputs never include an unpaid or incomplete job, and a new
      tukang's score is exactly 50 with the "Tukang Baru" label.
 - Units: the five weights sum to 1.0; a penalty day is the only red day type.
+- Units (E-22): 4 jobs / 3 homeowners -> not ranked; 5 jobs / 2 homeowners -> not
+  ranked; 5 jobs / 3 homeowners -> ranked; 6 jobs with 4 from one homeowner ->
+  only 3 of that pair count and the gate runs on the capped set; the progress
+  text shows the capped counts.

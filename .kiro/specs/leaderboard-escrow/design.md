@@ -84,6 +84,16 @@ Job fact (from an order via `factOf(o)`, or from `data/sample-history.js`):
   v: quality (stars-1)/4 over facts with stars; punctuality onTime; honesty
   honest; warranty clean; response max(0, 1 - hours/24).
 - score = sum of weight x component (exactly 50 with no facts).
+- E-22 gate (correction round): `cappedFacts(facts)` = eligible facts through
+  `capPairs` (the review module's greedy cap, extracted from `countedEntries`
+  so both use one rule; 3 jobs per homeowner-tukang pair per 90 days, over the
+  pair's whole history, across skills). `inputsFor` reads only capped facts, so
+  a dropped job adds nothing to any component. `gateOf(inputs)` = { jobs, owners
+  (distinct `ownerId`), needJobs 5, needOwners 3, ranked }. `board` keeps only
+  ranked rows; `rankOf` returns { ranked, rank, progress, isNew, score } so the
+  profile shows the rank, the progress line, or "Tukang Baru" + 50. Facts carry
+  `ownerId` (orders: `o.ownerId`; samples: fictional homeowners). Config:
+  `LEADERBOARD.gate = { minJobs: 5, minOwners: 3 }`.
 - `isNew(facts, tukangId)` = no eligible fact at all (any skill, any time) -> "Tukang Baru".
 - `board({ city, skill, tukang, facts, now })`: tukang whose `city` = city and
   whose skills include skill; sorted by score, then counted jobs, then name.

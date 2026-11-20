@@ -858,9 +858,15 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   hs = go("#/leaderboard");
   check("leaderboard opens on the homeowner's own city (Kota Bandung) and a skill; chips per city and skill, no national board",
     hs.includes('aria-current="page">' + id["city.kota_bandung"]) && hs.includes("lb-row") && !/nasional|national/i.test(hs) && cnt(hs, 'class="chip on"') === 2);
-  check("leaderboard: Tukang Baru at 50, five plain meanings in the default view, weights in the detail layer",
-    hs.includes(id["lb.new"]) && hs.includes('data-new="1"') && ["quality", "punctuality", "honesty", "warranty", "response"].every((c) => hs.includes(id["lb.m." + c]))
+  check("leaderboard (E-22): only tukang with 5 jobs from 3 homeowners are ranked; gate rule shown; five plain meanings; weights in the detail layer",
+    !hs.includes('data-new="1"') && !hs.includes('data-tukang="t18"') && hs.includes('data-tukang="t13"') && hs.includes("data-gate") && ["quality", "punctuality", "honesty", "warranty", "response"].every((c) => hs.includes(id["lb.m." + c]))
     && hs.indexOf(tfill(id["lb.weight"], { pct: 30 })) > hs.indexOf("<details"));
+  hs = go("#/worker/t19");
+  check("below the gate: not on its own board (Kab. Bandung painting)", !go("#/leaderboard?city=kab_bandung&skill=painting").includes('data-tukang="t19"') && go("#/leaderboard?city=kab_bandung&skill=painting").includes('data-tukang="t16"'));
+  hs = go("#/worker/t19");
+  check("below the gate: the profile shows the progress in plain words", hs.includes(tfill(id["lb.progress"], { jobs: 3, needJobs: 5, owners: 2, needOwners: 3 })));
+  hs = go("#/worker/t18");
+  check("no paid job yet: Tukang Baru with the starting score 50", hs.includes(id["lb.new"]) && hs.includes(tfill(id["lb.startScore"], { score: 50 })));
   STR.setRole("tukang");
   hs = go("#/account");
   check("Akun drawer (tukang): earnings link", hs.includes('href="#/earnings"'));

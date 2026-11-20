@@ -10,3 +10,4 @@
 - [x] 7. Tests: `tests/leaderboard-escrow.test.mjs` (Properties 1-4, units); update P8 / gates / smoke helpers for stages; smoke + gates cover the new routes
 - [x] 8. Verify: `node --check`, `node --test`, smoke, headless browser at 360/390/412 px (id + en, light + dark), zero console errors
 - [x] 9. Update STATUS.md; commit; open a pull request against main (do not merge)
+- [x] 10. Correction round (Keputusan Final v1.1 E-22): ranking gate >= 5 jobs from >= 3 homeowners after the pair cap; progress line below the gate; seeds pass the gate; units (a)-(e); STATUS.md; push to PR #23 (A9-A11)
