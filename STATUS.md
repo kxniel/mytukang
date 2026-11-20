@@ -1,9 +1,48 @@
 # STATUS
 
-Last updated: 2026-11-20 (P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-20 (P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Booking, Scope gate, escrow simulation, chat BETA, P7 (`.kiro/specs/booking-chat/`, branch `feat/booking-chat`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. No `AGENTS.md`
+  exists; steering + STATUS were the sources.
+- Core flow closed: post -> match -> book -> approve x2 -> deposit -> chat. "Ya, pesan" now creates an order
+  (`lib/order.js`, stored in `mytukang:bookings`, `v: 7`) with the deal frozen: price (job estimate total, AHSP or
+  demo; direct bookings rate x days), buyer price = seller payout, work class, tier, team, schedule, warranty and
+  inspection per class, cancellation rules, Scope. Chat never changes the price; only "Tawar harga" (formal offer,
+  70-200% of the booked price, only before both approvals; accepting resets both approvals and the lock) or a
+  change order after the deposit.
+- Scope of Work (`lib/scope.js`, `components/scope-card.js`): 10 parts stored as data (keys + values, both
+  languages), from the posting answers + AHSP/demo estimate. Shown on the confirmation, the order screen, in
+  Pesanan (expandable) and pinned above the chat.
+- Gate: deposit button `disabled` until BOTH approve. Tukang approval (SIMULASI button) within 24 h sets the
+  calendar lock (P6 `lockedOn` honours `lock`) and is refused when the day is already locked; homeowner within 48 h
+  after 3 understanding questions (price, a NOT-included item, what extra work needs); "Minta dijelaskan manusia"
+  records a demo request. Missed deadline -> CANCELLED by system, lock released. Deposit unpaid 24 h -> EXPIRED.
+  The router sweeps deadlines before every render.
+- Escrow (`lib/escrow/`): the 14 states and exact edges of structure.md, audit entry {by, at, from, to, reason} per
+  transition, append-only ledger with an idempotency key per movement (replay = no move), never negative. Deposit
+  40%, min 150.000, max 1.500.000, totals <= 500.000 full escrow. Escrow screen `#/escrow/<id>` (SIMULASI banner,
+  steps, amounts, ledger with keys, audit log). Deposit HELD -> tukang Bekerja on the start date (JK-04).
+- Work steps (SIMULASI): start -> handover (SUBMITTED) -> confirm + release (RELEASED -> PAID).
+- Change orders (`lib/change-order.js`): no effect until both approve; approved -> top-up -> funded (only funded
+  count); de minimis (< 50.000 AND < 15 min) = tukang notes, owner 1 tap (approve + top-up); total <= 50% of the price.
+- Cancellation: free before the deposit; after: > 48 h free, 24-48 h 50% of one day's team wage max 100.000,
+  < 24 h one day max 200.000; platform 10% of the forfeited money max 50.000, rest to the team; refund row.
+- Chat BETA (`pages/chat.js`, `lib/chat.js`, `lib/chat/filter.js`): one thread per order, text + photo, Sent/Read,
+  unread badge on the Chat tab, SIMULASI tukang reply. Phones (digits, +62/62/8 prefixes, Indonesian and English
+  digit words, mixed) masked until the deposit, also in the list preview; WA / WhatsApp / transfer / rekening flagged;
+  warning about losing escrow + warranty, live while typing. Demo contact number shown after the deposit.
+- `sw.js` cache `v14`. Tests: `node --test` 70/70 (new `tests/booking-chat.test.mjs`: Properties 1-5 x 200
+  iterations, also seeds 1, 7, 42, 99, 2026; each property mutation-checked: gate opened, extra edge, no
+  idempotency, no cap, no masking, quiz ignored, button never disabled all fail; units: deposit clamps, deadlines,
+  de minimis, cancellation split, no double booking, chat vs price, Working on start date, filter, Scope parts);
+  gates 7 and 13 also cover the order / escrow / chat screens; smoke 241/241 (full flow through the router, English
+  leak check, every module in sw.js); `node --check` clean on 102 files. Headless Chromium at 390px: the full flow
+  from posting (real photo upload) to chat in id + en, light + dark: 37/37 checks each run, zero console messages,
+  no horizontal scroll, no text under 12px / weight 500.
+
 ### Find a tukang, P6 (`.kiro/specs/find-tukang/`, branch `feat/find-tukang`)
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
   There is no `AGENTS.md` in the repo; steering + STATUS were the sources.
@@ -249,6 +288,14 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Reviewer: review PR `feat/booking-chat` at 390px; approve or change the P7 proposals below (quiz questions,
+  NOT-included list, offer range, demo contact number).
+- Stage funding: only the deposit is held; the rest ("Not yet in escrow") must be funded before each stage is
+  worked (product.md). Disputes (DISPUTED / RESOLVED_*) exist in `lib/escrow/` but have no screen yet.
+- Platform fee (10% of team wage, cap 500.000, first job 0%) is still "not decided" on screen (`FEES` null in config);
+  product.md has the binding numbers. Kenek sub-escrow, payout T+1, warranty retention: later sessions.
+- The tukang side of approvals, change-order approval and offers is simulated on the homeowner's screen; a real
+  tukang-mode view of orders is a later session. Review (double-blind) is next in the core flow.
 - Reviewer: review PR `feat/find-tukang` on a 390px phone; approve or change the matching proposals in
   `MATCHING` (lib/config.js): prior weight 5, default radius 10 km, ETA 1.4 x road / 20 km/h / 60 min,
   load window +-7 days (busy = 4+ days), exploration < 10 jobs, FairPrice yellow/premium 0.5, risky jobs.
@@ -293,6 +340,19 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- P7: the calendar lock starts at the tukang's approval (brief: "Approval sets the tukang's calendar lock") and ends
+  on cancel / expiry / an accepted offer. Two pending orders for the same day may exist; the second tukang approval
+  is refused.
+- P7 conflict resolved: product.md says late-cancellation money goes 100% to the team; the P7 brief says platform
+  10% (max 50.000) / team 90%. The brief was applied; timing bands from product.md. Admin to align product.md.
+- P7: EXPIRED and the RESOLVED_* states are terminal (no edge out); auto-cancel at an approval deadline is
+  DRAFT -> CANCELLED by `system` with no money movement.
+- P7 needs approval: "Tawar harga" only before both approvals (MENUNGGU_DEPOSIT -> DRAFT is not an allowed edge);
+  range 70-200% of the booked price; deadlines stay those of the booking.
+- P7 needs approval: change orders only in HELD / IN_PROGRESS; a de minimis 1-tap approval also tops up the escrow.
+- P7 needs approval: direct bookings (from Cari) get the class from duration (days x 7 h) for warranty / inspection.
+- P7: the deposit minimum (150.000) never applies with the 500.000 full-escrow rule (40% of 375.000 = 150.000);
+  tested with the rule switched off.
 - P6: Bekerja on the requested date = unavailable (replaces the earlier "needs approval: Bekerja stays
   visible"). Mudik = the tukang's own dated Libur, bookable from the day after the return date.
 - P6: availability, competence and the calendar lock are checked on every day of a multi-day job.
@@ -375,12 +435,16 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
+- P7: total JavaScript is about 481 KB raw (budget 300 KB; ~418 KB after P6). Needs the lazy-load decision.
+- P7: the Inter subset has no "→" glyph (it showed as a box); the audit log uses words instead. Check other
+  non-Latin-1 symbols in copy.
+- P7: the order screen in DRAFT is long (open Scope above the deposit card); a sticky deposit bar may read better.
+- P7: chat photos are data URLs in localStorage (IndexedDB later); a few large photos can fill the storage.
 - P6: adding the Bandung seeds moved the P4 wage medians for painting (230k), tiling and carpentry
   estimates (brick wall stays 300k). Total JavaScript is now about 418 KB raw (budget 300 KB).
 - P6: many seeds have no booked days, so the idle boost puts the best ones at the 1.0 cap; ties are
   broken by completed jobs, then id.
 - P6: the 2-up cards hide the "n work photos" text (thumbnails stay; the count is in the aria-label).
-- The Chat badge never shows: there is no chat thread or unread count yet.
 - The mockup's bat flight on a tab switch is not ported to the app nav.
 - Material tiers show a drawn tier picture, not a product photo (no licensed
   product photos in the repo). Timber, door sets, hardware and gypsum board are
@@ -407,7 +471,6 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   step, because the finished draft was deleted.
 - The photo was tested with a generated JPEG; the real phone camera and gallery
   picker are not checked.
-- Chat rows open no thread yet, because the chat thread is a later screen.
 - The booking date cannot be changed yet (no date/slot picker).
 - Brief 5.4 asks for "one HTML file per main screen", but the locked
   architecture is one module per route in a single `index.html`. It was kept
