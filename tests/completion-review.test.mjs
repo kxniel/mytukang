@@ -46,13 +46,16 @@ const paidOrder = (now = T0) => {
 const started = (o, now) => C.startWork(o, { now, before: Array.from({ length: int(1, 3) }, () => shot(now)) }).order;
 const afterOf = (o, t) => o.work.before.map((b) => ({ beforeId: b.id, ...shot(t), sameAngle: true }));
 const submit = (o, now) => C.submitCompletion(o, { now, after: afterOf(o, now), checks: C.checklistOf(o), note: "Selesai, sudah dibersihkan." });
-// A completed order: confirmed by the homeowner, or auto-released after 24 h.
+// A completed order: confirmed by the homeowner, or auto-released after the class window.
 const completed = (now = T0) => {
   let o = submit(started(paidOrder(now), now + HOUR), now + 2 * HOUR).order;
-  o = r() < 0.5 ? C.confirmCompletion(o, { now: now + 3 * HOUR, checks: C.checklistOf(o) }).order : O.sweep(o, now + 2 * HOUR + ORDER.autoReleaseHours * HOUR + int(0, 5) * HOUR);
+  o = r() < 0.5 ? C.confirmCompletion(o, { now: now + 3 * HOUR, checks: C.checklistOf(o) }).order : O.sweep(o, now + 2 * HOUR + C.inspectionHoursOf(o) * HOUR + int(0, 5) * HOUR);
   assert.equal(o.escrow.state, "PAID");
   return o;
 };
+// Keputusan Final C-01, written out independently of lib/config.js.
+const WINDOW = { ringan: 24, sedang: 48, berat: 72 };
+const withClass = (o, cls) => ({ ...o, deal: { ...o.deal, cls, warrantyDays: ORDER.warrantyDays[cls] } });
 const sum = (o, kind) => o.escrow.ledger.filter((m) => m.kind === kind).reduce((s, m) => s + m.amount, 0);
 
 // Feature: completion-review, Property 1: review visibility never reverses
@@ -167,11 +170,12 @@ test("Property 3: the 4th job of the same homeowner-tukang pair within 90 days n
   }
 });
 
-// Feature: completion-review, Property 4: escrow never PAID before confirmation or the 24 h auto-release; hold = exactly 10% of team wage
-test("Property 4: escrow never reaches PAID before the homeowner's confirmation or the 24 h auto-release; the warranty hold is exactly 10% of the team wage", () => {
+// Feature: completion-review, Property 4: escrow never PAID before confirmation or the class auto-release; hold = exactly 10% of team wage
+test("Property 4: escrow never reaches PAID before the homeowner's confirmation or the class auto-release (24/48/72 h); the warranty hold is exactly 10% of the team wage", () => {
   const STATES_SEEN = new Set();
   for (let i = 0; i < N; i++) {
-    let o = paidOrder();
+    let o = withClass(paidOrder(), pick(Object.keys(WINDOW)));
+    const H = WINDOW[o.deal.cls] * HOUR;
     let now = T0 + 10;
     let clock = now; // the latest time any step ran at (the wall clock of this walk)
     for (let s = 0, n = int(3, 16); s < n; s++) {
@@ -199,13 +203,14 @@ test("Property 4: escrow never reaches PAID before the homeowner's confirmation 
       if (a === "dispute" && r() < 0.3) o = C.raiseDispute(o, { by: pick(["owner", "tukang"]), reason: pick(C.DISPUTE_REASONS), photos: [shot(now)], now }).order;
       STATES_SEEN.add(o.escrow.state);
       const st = o.escrow.state;
+      if (o.completion) assert.equal(o.completion.autoReleaseAt - o.completion.submittedAt, H, `timer of a ${o.deal.cls} job`);
       if (st === "RELEASED" || st === "PAID") {
         const sub = o.escrow.log.find((l) => l.to === "SUBMITTED");
         const rel = o.escrow.log.find((l) => l.from === "SUBMITTED" && l.to === "RELEASED");
         assert.ok(sub && rel, "PAID only through SUBMITTED -> RELEASED");
-        const confirmed = rel.by === "owner" && rel.at < sub.at + 24 * HOUR && o.completion.handover.owner?.at === rel.at
+        const confirmed = rel.by === "owner" && rel.at < sub.at + H && o.completion.handover.owner?.at === rel.at
           && C.checklistOf(o).every((c) => o.completion.ownerChecks.includes(c));
-        const auto = rel.by === "system" && rel.at >= sub.at + 24 * HOUR && clock >= sub.at + 24 * HOUR && o.completion.handover.system?.at === rel.at;
+        const auto = rel.by === "system" && rel.at >= sub.at + H && clock >= sub.at + H && o.completion.handover.system?.at === rel.at;
         assert.ok(confirmed || auto, `released by ${rel.by} ${(rel.at - sub.at) / HOUR} h after the submission`);
         // Exactly 10% of the team wage (direct booking: the team wage is the deal price).
         assert.equal(o.retention.amount, Math.round((o.deal.price * 10) / 100));
@@ -225,11 +230,12 @@ test("Property 4: escrow never reaches PAID before the homeowner's confirmation 
 // ---- Units --------------------------------------------------------------------
 
 test("Unit: the handover record holds both names, both times, the checklist and the pairs", () => {
-  let o = paidOrder();
+  let o = withClass(paidOrder(), "sedang");
+  const H = 48 * HOUR;
   o = C.startWork(o, { now: T0 + HOUR, before: [shot(T0 + HOUR), shot(T0 + HOUR)] }).order;
   o = submit(o, T0 + 5 * HOUR).order;
   assert.equal(o.escrow.state, "SUBMITTED");
-  assert.equal(o.completion.autoReleaseAt, T0 + 5 * HOUR + 24 * HOUR);
+  assert.equal(o.completion.autoReleaseAt, T0 + 5 * HOUR + H);
   const conf = C.confirmCompletion(o, { now: T0 + 6 * HOUR, checks: C.checklistOf(o) }).order;
   assert.deepEqual(C.handoverOf(conf), {
     orderId: o.id, checklist: C.checklistOf(o), pairs: 2,
@@ -240,14 +246,14 @@ test("Unit: the handover record holds both names, both times, the checklist and 
   assert.equal(conf.completion.doneAt, T0 + 6 * HOUR);
   assert.equal(conf.completion.by, "owner");
   assert.deepEqual(conf.escrow.log.slice(-3).map((l) => `${l.from}>${l.to}:${l.by}`), ["IN_PROGRESS>SUBMITTED:tukang", "SUBMITTED>RELEASED:owner", "RELEASED>PAID:system"]);
-  assert.equal(C.confirmCompletion(o, { now: T0 + 29 * HOUR, checks: C.checklistOf(o) }).error, "late", "after 24 h the system has released it");
-  // Silent homeowner: the system signs at the 24 h deadline, never earlier.
-  assert.equal(O.sweep(o, T0 + 29 * HOUR - 1).escrow.state, "SUBMITTED");
-  const auto = O.sweep(o, T0 + 40 * HOUR);
+  assert.equal(C.confirmCompletion(o, { now: T0 + 5 * HOUR + H, checks: C.checklistOf(o) }).error, "late", "after the window the system has released it");
+  // Silent homeowner: the system signs at the class deadline, never earlier.
+  assert.equal(O.sweep(o, T0 + 5 * HOUR + H - 1).escrow.state, "SUBMITTED");
+  const auto = O.sweep(o, T0 + 5 * HOUR + H + 11 * HOUR);
   assert.equal(auto.escrow.state, "PAID");
-  assert.deepEqual(C.handoverOf(auto).system, { at: T0 + 29 * HOUR });
+  assert.deepEqual(C.handoverOf(auto).system, { at: T0 + 5 * HOUR + H });
   assert.equal(C.handoverOf(auto).owner, null);
-  assert.equal(auto.reviews.closesAt, T0 + 29 * HOUR + 48 * HOUR, "the review window applies to an auto-released job");
+  assert.equal(auto.reviews.closesAt, T0 + 5 * HOUR + H + 48 * HOUR, "the review window applies to an auto-released job");
 });
 
 test("Unit: Penilaian Pemilik has no star field (nor rating, average or score)", () => {
@@ -268,9 +274,10 @@ test("Unit: Penilaian Pemilik has no star field (nor rating, average or score)",
 
 test("Unit: a dispute freezes release (no confirmation, no auto-release, no money out)", () => {
   let o = submit(started(paidOrder(), T0 + HOUR), T0 + 2 * HOUR).order;
+  const deadline = o.completion.autoReleaseAt;
   assert.equal(C.raiseDispute(o, { by: "owner", reason: "quality", photos: [], now: T0 + 3 * HOUR }).error, "photos", "a photo is required");
   assert.equal(C.raiseDispute(o, { by: "owner", reason: "", photos: [shot(T0)], now: T0 + 3 * HOUR }).error, "reason");
-  assert.equal(C.raiseDispute(o, { by: "owner", reason: "quality", photos: [shot(T0)], now: T0 + 26 * HOUR }).error, "state", "not after the 24 h deadline");
+  assert.equal(C.raiseDispute(o, { by: "owner", reason: "quality", photos: [shot(T0)], now: deadline }).error, "state", "not after the class deadline");
   const d = C.raiseDispute(o, { by: "owner", reason: "not_scope", photos: [shot(T0 + 3 * HOUR)], now: T0 + 3 * HOUR }).order;
   assert.equal(d.escrow.state, "DISPUTED");
   assert.equal(d.status, "disputed");
@@ -367,4 +374,22 @@ test("Unit: the screens render the flow (completion and review routes)", () => {
   const ownerPart = html.slice(html.indexOf('data-rv="owner"'));
   assert.ok(!/class="ic star/.test(ownerPart) && !ownerPart.includes('name="stars"'), "no stars in Penilaian Pemilik");
   delete store["mytukang:bookings"];
+});
+
+test("Unit: the auto-release timer follows the locked work class (Ringan 24 h, Sedang 48 h, Berat 72 h; Keputusan Final C-01)", () => {
+  assert.deepEqual(ORDER.inspectionHours, { ringan: 24, sedang: 48, berat: 72 });
+  for (const [cls, h] of Object.entries(WINDOW)) {
+    const o = submit(started(withClass(paidOrder(), cls), T0 + HOUR), T0 + 2 * HOUR).order;
+    assert.equal(C.inspectionHoursOf(o), h, cls);
+    assert.equal(o.completion.autoReleaseAt, T0 + 2 * HOUR + h * HOUR, cls);
+    assert.equal(O.sweep(o, T0 + 2 * HOUR + h * HOUR - 1).escrow.state, "SUBMITTED", `${cls}: not one ms early`);
+    const a = O.sweep(o, T0 + 2 * HOUR + h * HOUR);
+    assert.equal(a.escrow.state, "PAID", `${cls}: released at ${h} h`);
+    assert.equal(a.escrow.log.find((l) => l.to === "RELEASED").at, T0 + 2 * HOUR + h * HOUR);
+  }
+  // The class comes from the job's locked work class, frozen on the deal at booking.
+  const post = { id: "j1", answers: { pay: "daily", meals: "owner" }, estimate: { team: 2, days: 4, wageMid: 1_200_000, total: 1_500_000 }, workClass: { class: "berat" } };
+  const fromJob = O.dealFor({ tukang: byId("t07"), post, days: 4, rate: 300_000 });
+  assert.equal(fromJob.cls, "berat");
+  assert.equal(fromJob.inspectionHours, 72);
 });

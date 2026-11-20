@@ -683,7 +683,7 @@ ST.setRole("homeowner");
   OR.approveTukangNow(o.id);
   OR.approveOwnerNow(o.id, right);
   OR.payDepositNow(o.id);
-  check("Scope part 8 lists the per-trade result checklist", o.scope.completion.checklist.includes("paint_even") && go(`#/booking/${o.id}`).includes(id["cl.paint_even"]) && o.deal.inspectionHours === 24);
+  check("Scope part 8 lists the per-trade result checklist; inspection window of the job's class", o.scope.completion.checklist.includes("paint_even") && go(`#/booking/${o.id}`).includes(id["cl.paint_even"]) && o.deal.inspectionHours === { ringan: 24, sedang: 48, berat: 72 }[post.workClass.class]);
   let hs = go(`#/booking/${o.id}`);
   check("after the deposit the order links to the completion screen", hs.includes(`href="#/complete/${o.id}"`) && hs.includes(id["work.toStart"]));
   hs = go(`#/complete/${o.id}`);
@@ -735,18 +735,20 @@ ST.setRole("homeowner");
     check(`${hh} in English: no Indonesian completion/review copy`, idOnly.every((v) => !out.includes(v)));
   }
   click("lang");
-  // Auto-release: a second order, homeowner silent for 24 hours.
+  // Auto-release: a second order, homeowner silent for the class window (C-01).
   const o2 = OR.bookOrder({ tukang: pick, date: BK.addDays(BK.isoDay(Date.now()), 9), days: 1, skill: pick.skills[0], now: Date.now() + 1002 });
   OR.approveTukangNow(o2.id); OR.approveOwnerNow(o2.id, Object.fromEntries(SC.quizFor(o2.scope).map((q) => [q.id, q.correct]))); OR.payDepositNow(o2.id);
   OR.startWorkNow(o2.id, [PHOTO]);
   const w2 = OR.getOrder(o2.id);
   const t1 = Date.now();
   OR.submitCompletionNow(o2.id, { after: w2.work.before.map((b) => ({ beforeId: b.id, src: PHOTO, sameAngle: true })), checks: CP.checklistOf(w2), note: "ok" }, t1);
-  OR.sweepOrders(t1 + 23 * 3600000);
-  check("homeowner silent < 24 h: still SUBMITTED", OR.getOrder(o2.id).escrow.state === "SUBMITTED");
-  OR.sweepOrders(t1 + 25 * 3600000);
-  check("homeowner silent 24 h: auto-released by the system, counts as completed, review window open",
-    OR.getOrder(o2.id).escrow.state === "PAID" && OR.getOrder(o2.id).completion.by === "system" && OR.getOrder(o2.id).reviews.closesAt === t1 + 24 * 3600000 + 48 * 3600000 && CH.getThread(o2.id).some((m) => m.key === "chat.sys.autoReleased"));
+  const win = CP.inspectionHoursOf(w2) * 3600000;
+  check("class timer: Ringan 24 / Sedang 48 / Berat 72 h, this job " + w2.deal.cls, win === { ringan: 24, sedang: 48, berat: 72 }[w2.deal.cls] * 3600000);
+  OR.sweepOrders(t1 + win - 60000);
+  check("homeowner silent < class window: still SUBMITTED", OR.getOrder(o2.id).escrow.state === "SUBMITTED");
+  OR.sweepOrders(t1 + win + 60000);
+  check("homeowner silent for the class window: auto-released by the system, counts as completed, review window open",
+    OR.getOrder(o2.id).escrow.state === "PAID" && OR.getOrder(o2.id).completion.by === "system" && OR.getOrder(o2.id).reviews.closesAt === t1 + win + 48 * 3600000 && CH.getThread(o2.id).some((m) => m.key === "chat.sys.autoReleased"));
   // Dispute: a third order, the homeowner disputes instead of confirming.
   const o3 = OR.bookOrder({ tukang: pick, date: BK.addDays(BK.isoDay(Date.now()), 12), days: 1, skill: pick.skills[0], now: Date.now() + 1003 });
   OR.approveTukangNow(o3.id); OR.approveOwnerNow(o3.id, Object.fromEntries(SC.quizFor(o3.scope).map((q) => [q.id, q.correct]))); OR.payDepositNow(o3.id);

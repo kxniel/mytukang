@@ -17,12 +17,11 @@ Notes:
   bank, SMS or push call exists. Photos stay on the device.
 - The core flow closes here: post -> match -> book -> approve -> deposit ->
   work -> submit -> confirm -> paid -> review both sides -> reveal.
-- Conflict found: product.md sets the inspection / auto-release timer per work
-  class (Light 24 h, Medium 48 h, Heavy 72 h). The P8 brief says the escrow
-  auto-releases when the homeowner is silent for 24 hours after submission.
-  The P8 brief wins (newer, explicit, and the anti-fraud rule says "24-hour
-  auto-release"); one 24-hour timer for every class. Recorded in STATUS.md as
-  "needs approval".
+- Correction round (Keputusan Final v1.1 C-01): the inspection + auto-release
+  timer is ONE timer per work class, read from the job's locked class (frozen
+  on the deal at booking): Ringan 24 h, Sedang 48 h, Berat 72 h, starting when
+  the digital handover is signed (the tukang's signature at submission). The
+  first draft's flat 24 h is replaced.
 - Gap found: only the deposit is in escrow today (stage funding is a later
   session, STATUS "Next"). So that the team is paid the full deal and the
   warranty hold is exactly 10% of the team wage, the balance not yet in escrow
@@ -64,7 +63,8 @@ B3. WHEN the tukang submits THE SYSTEM SHALL require: one after photo for every
     Anything missing refuses the submission with a reason and changes nothing.
 B4. WHEN the submission is accepted THE SYSTEM SHALL move the escrow
     IN_PROGRESS -> SUBMITTED (audit entry by the tukang), record the tukang's
-    handover signature (name + time), start the 24-hour auto-release timer and
+    handover signature (name + time), start the auto-release timer of the work class (Ringan 24 h, Sedang
+    48 h, Berat 72 h) and
     notify the homeowner (in-app notification + a system line in the chat).
 
 ## C. Homeowner confirmation and digital handover
@@ -90,13 +90,14 @@ C5. The team wage is the labour part of the deal frozen at booking (AHSP
     an accepted "Tawar harga" offer it scales with the price.
 
 ## D. Auto-release (homeowner silent)
-D1. WHEN 24 hours pass after the submission without a homeowner confirmation
+D1. WHEN the inspection window of the work class (Ringan 24 h, Sedang 48 h,
+    Berat 72 h) passes after the submission without a homeowner confirmation
     or a dispute THE SYSTEM SHALL release the escrow automatically (SUBMITTED
     -> RELEASED -> PAID, by the system, at the deadline), with the same
     retention, and the job counts as completed. The handover record shows the
     system release instead of the homeowner's signature.
 D2. THE SYSTEM SHALL never reach RELEASED or PAID before the homeowner's
-    confirmation or the 24-hour deadline.
+    confirmation or the class deadline.
 D3. The review window (E) applies to an auto-released job too.
 
 ## E. Disputes (entry only)
@@ -153,7 +154,7 @@ H2. The other party's actions (tukang side on the homeowner's phone and the
 - Property 3: the 4th job between the same pair within 90 days never changes
   the rating.
 - Property 4: the escrow never reaches PAID before the homeowner's
-  confirmation or the 24-hour auto-release, and the warranty hold is always
+  confirmation or the class auto-release (24/48/72 h), and the warranty hold is always
   exactly 10% of the team wage.
 - Units: handover record contents; Penilaian Pemilik has no star field; a
   dispute freezes release.
