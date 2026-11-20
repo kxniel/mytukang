@@ -5,6 +5,20 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 
 ## Done
 ### Leaderboard, stage escrow and earnings, P9 (`.kiro/specs/leaderboard-escrow/`, branch `feat/leaderboard-escrow`)
+- Correction round 2 (same PR #23):
+  - Item A, bug from the live app: the Pesanan empty state is role-aware (`pages/orders.js`). Homeowner: unchanged
+    copy and "Cari tukang" to `#/search`. Tukang: "Belum ada pekerjaan berjalan." / "Pekerjaan yang kamu terima akan
+    muncul di sini." and "Lihat pekerjaan di dekatmu" to the tukang home `#/home` (en "No jobs in progress yet." /
+    "Jobs you accept will appear here." / "See jobs near you"); keys `orders.tk.*`.
+  - Item B, leaderboard discoverability: two Beranda entry cards (`pages/home.js`, `.lb-entry`; the Akun link
+    stays). Homeowner: "Tukang terbaik di kotamu" / "Top tukang in your city" to `#/leaderboard` (own city). Tukang:
+    "Peringkatmu" / "Your ranking" with the own standing on the main skill in the domicile: "#1 dari 1 · Keramik ·
+    Jakarta Timur" past the E-22 gate, else the gate progress line, or "Tukang Baru · Nilai awal 50"; opens that board.
+  - Tests: `node --test` 112/112 (units: tukang empty state in id + en never shows "Cari tukang" or `#/search`;
+    entry cards for both roles and the three tukang cases t03 ranked / t19 progress / t18 new); smoke 298/298 (owner
+    and tukang cards; tukang Pesanan empty state with the tukang scope emptied for the check); browser 1139/1139
+    (Beranda both roles and tukang Pesanan added to the 360/390/412 x id/en x light/dark matrix; each card >= 48 px,
+    inside 360 px and opens the board; zero console messages); `node --check` clean.
 - Correction round (Keputusan Final v1.1 E-22, same PR #23): a tukang is RANKED only with >= 5 completed + paid
   jobs in that skill from >= 3 different homeowners inside the 90-day window. Jobs of one homeowner-tukang pair
   beyond the collusion cap (3 per pair per 90 days) count for nothing: not the gate, not any score part. The cap is

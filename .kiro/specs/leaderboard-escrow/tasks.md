@@ -11,3 +11,4 @@
 - [x] 8. Verify: `node --check`, `node --test`, smoke, headless browser at 360/390/412 px (id + en, light + dark), zero console errors
 - [x] 9. Update STATUS.md; commit; open a pull request against main (do not merge)
 - [x] 10. Correction round (Keputusan Final v1.1 E-22): ranking gate >= 5 jobs from >= 3 homeowners after the pair cap; progress line below the gate; seeds pass the gate; units (a)-(e); STATUS.md; push to PR #23 (A9-A11)
+- [x] 11. Correction round 2: role-aware Pesanan empty state (tukang copy + link to the tukang home); Beranda entry cards to the leaderboard for both roles (tukang card shows the own standing / E-22 progress); tests; STATUS.md; push to PR #23
