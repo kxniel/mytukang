@@ -1,9 +1,59 @@
 # STATUS
 
-Last updated: 2026-11-20 (P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-20 (combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Role clarity, combined fix session (`.kiro/specs/role-clarity/`, branch `feat/role-clarity`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. No `AGENTS.md`
+  exists, and no file or commit in the repo has a "Standar ukuran mobile" section (whole tree + git history
+  searched); the sizing numbers came from the owner's order (they agree with design.md "Accessibility").
+- Role isolation (bug fix): `lib/store.js` scopes every per-user collection by the active role
+  (`mytukang:<role>:<key>`): jobPosts, postDraft, bookings, chats, interest, notAFit, availability, notifications.
+  Every caller is scoped without a code change. Shared by design (`SHARED_KEYS`): accounts, session, otp, role,
+  profileTukang, demoJobs (account identity + the tukang profile's reputation), lang, theme, palette, halloween.
+- Migration: any legacy unscoped value is moved on access (merged, scoped items win, legacy key removed):
+  jobPosts / postDraft / bookings / chats / notifications -> homeowner; notAFit / availability -> tukang; interest per
+  entry (alone at its job + time and by the account's tukang profile = tukang tap; the SIMULASI batch = homeowner).
+- Badges: `navBadges(role)` in the router; Chat counts unread from the other party read as that role
+  (`readerOf`). Chat page reads / marks as the active role.
+- Tukang feed: Permintaan lists sample jobs of sample homeowners (`data/sample-jobs.js`, built on the fly by
+  `samplePosts()` with the same pipeline as publish, `buildPost`; each carries its kecamatan), never the account's own
+  posts. s4 (tiling, East Jakarta) is for the default profile t03; s1 painting, s2 masonry, s3 carpentry in Bandung.
+- Simpler ordering: one decision per screen (room / floor, start date / arrival time, access / location, meals /
+  survey are separate steps); repeated notes removed (saved line only on the first screen; pay, team, photo, reno
+  notes folded into the lead or said where decided). Layered views: a 5-line summary card (what work, total,
+  deposit due, dates, who) + "Lihat rincian lengkap" on the posting summary, the booking confirmation, the order
+  screen, Pesanan, the chat pin (Scope of Work) and the job page; the AHSP card shows the chosen total and moves
+  every per-line figure behind "Rincian hitungan". Booking confirmation lost its price, money and rules cards
+  (facts are in the Scope parts or on the order screen where they are decided; rate, fee, start, location are in
+  the detail). Order screen: status, Scope summary, then the card of the current decision.
+- Plain language: no AHSP / OH / escrow / coefficient / Bayesian in default views (state tags, buttons, Pesanan,
+  Permintaan, job page, order, chat warning, change orders); `explainLayers()` (router, every screen) adds a one-line
+  plain explanation in the first detail layer containing each term; the money screen `#/escrow` is the detail
+  layer of the deposit (explained under its title, keeps the design.md SIMULASI escrow label). The booking
+  confirmation and survey card say "SIMULASI · Tidak ada uang sungguhan yang berpindah" instead.
+- Mobile sizing: every margin / padding / gap on the 4 px grid (gate RC-2; exception below); summary, buttons, chips,
+  links, option labels min 48 px; `.tag` min-height 24 (padding 0 12); fixed heights on text (`.band`, `.wk-flag`,
+  badge) -> min-height; card photos locked: big tukang card 5/3, 2-up 6/5, photo preview 4/3, thumbnail 1/1;
+  sticky-bar screens clear 144 px (the bar wraps at 360 px); body clearance 102 px (64 + 22 + 16).
+- `sw.js` cache `v16` (+ `components/summary-card.js`, `data/sample-jobs.js`).
+- Tests: `node --test` 93/93 (new `tests/role-clarity.test.mjs`: Properties 1-3 x 200 iterations, tagged
+  `// Feature: role-clarity, Property N`, mutation-checked against one shared scope and a fixed chat reader;
+  migration, shared-key, sample-feed and router-badge units; gates RC-1 plain language in default views for both
+  roles in id + en, RC-2 4 px grid, RC-3 photo ratios / no fixed text heights); smoke 278/278 (new: summary-only
+  posting walk that answers one decision per screen and publishes from the 5 lines, role switch both ways);
+  `node --check` clean. Browser (`tests/browser-check.mjs`, headless Chromium, serves the repo in-process): 356/356 -
+  30 homeowner + 5 tukang screens at 360 / 390 / 412 px (no horizontal scroll, every tappable >= 48 x 48, last content
+  above nav and sticky bar), 200% text on 8 screens (no clipped text), summary walk, role switch end to end through
+  Akun at 390 px in id and en both directions (Pesanan, Chat, Home draft, Permintaan, Libur, badges), zero console
+  errors or warnings.
+- Assertions changed because they encoded the old shared behaviour (listed for the reviewer): smoke "Permintaan:
+  jobs I pass" (now sample jobs), "the tukang sees the same held amount" (now: never), "Libur hidden from Tersedia
+  Hari Ini" (now: tukang-scoped), step order string, schedule windows (own screen), Pesanan AHSP codes / source
+  copy, sw v16; gates 12 (plain SIMULASI line on booking) and 13 (Permintaan has tonal buttons only); tests point
+  their raw storage keys at `mytukang:homeowner:<key>`.
+
 ### Completion, handover and double-blind review, P8 (`.kiro/specs/completion-review/`, branch `feat/completion-review`)
 - Task 0: `.kiro/steering/product.md` cancellation line now follows Keputusan Final v1.1 (A-19, B-13, B-15): forfeited
   money from owner cancellation / ghosting splits 90% team / 10% platform dues capped at Rp50.000 per incident; the
@@ -346,6 +396,11 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Reviewer: review PR `feat/role-clarity` at 390px (light, dark, Halloween). Decide the open points below.
+- Needs decision: the nav pill padding 6px (owner correction 2026-11-19) is off the new 4/8 grid; kept, and named as
+  the one exception in gate RC-2. 4px would keep the 64px bar.
+- Needs approval: sample jobs for tukang mode (4 jobs, owners, places) and the plain-language copy / explanations.
+- A tukang-mode Pesanan / Chat stays empty in the demo until a real second party exists (by design now).
 - Reviewer: review PR `feat/completion-review` at 390px; approve or change the P8 proposals below (checklist items,
   dispute reasons, Penilaian Pemilik questions and facts, balance-at-release).
 - Dispute resolution screens (RESOLVED_RELEASE / REFUND / SPLIT), warranty claims (`order.claim` is only read), and
@@ -403,6 +458,8 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- role-clarity: per-user state is role-scoped in `lib/store.js` only; shared keys are listed in `SHARED_KEYS`.
+- role-clarity: technical terms only inside detail layers, explained by the router's `explainLayers()`.
 - P7: the calendar lock starts at the tukang's approval (brief: "Approval sets the tukang's calendar lock") and ends
   on cancel / expiry / an accepted offer. Two pending orders for the same day may exist; the second tukang approval
   is refused.
@@ -509,6 +566,9 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
+- role-clarity: total JavaScript is about 625 KB raw (budget 300 KB). Lazy-load decision still open.
+- role-clarity: the booking confirmation lead still names the day rate even when the price comes from the job
+  estimate (older copy, unchanged).
 - P8: total JavaScript is about 601 KB raw (522 KB after P7; budget 300 KB), mostly i18n copy. Lazy-load decision
   still open.
 - P8: order ids come from the booking millisecond (`makeBooking`), so two orders made in the same ms overwrite each

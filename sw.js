@@ -1,5 +1,5 @@
 // Bump CACHE_VERSION whenever any cached file changes.
-const CACHE_VERSION = "v15";
+const CACHE_VERSION = "v16";
 const CACHE = "mytukang-" + CACHE_VERSION;
 const FILES = [
   "./", "index.html", "css/app.css",
@@ -9,9 +9,9 @@ const FILES = [
   "pages/home.js", "pages/search.js", "pages/orders.js", "pages/chat.js", "pages/account.js", "pages/settings.js",
   "pages/worker.js", "pages/book.js", "pages/booking.js", "pages/escrow.js", "pages/complete.js", "pages/review.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "pages/login.js",
   "components/header.js", "components/bottom-nav.js", "components/tukang-card.js", "components/tukang-profile.js",
-  "components/homeowner-profile.js", "components/post-entry.js", "components/post-art.js", "components/icons.js", "components/lucide.js", "components/halloween.js", "components/sheet.js", "components/ahsp-card.js", "components/work-class.js", "components/match-card.js", "components/scope-card.js", "components/chat-message.js", "components/handover.js",
+  "components/homeowner-profile.js", "components/post-entry.js", "components/post-art.js", "components/icons.js", "components/lucide.js", "components/halloween.js", "components/sheet.js", "components/ahsp-card.js", "components/work-class.js", "components/match-card.js", "components/scope-card.js", "components/chat-message.js", "components/handover.js", "components/summary-card.js",
   "assets/icons/batu.svg", "assets/icons/cat.svg", "assets/icons/dark/batu.svg", "assets/icons/dark/beranda-outline.svg", "assets/icons/dark/beranda.svg", "assets/icons/dark/cari-tukang-outline.svg", "assets/icons/dark/cari-tukang.svg", "assets/icons/dark/cat.svg", "assets/icons/dark/chat-outline.svg", "assets/icons/dark/chat.svg", "assets/icons/dark/kayu.svg", "assets/icons/dark/keramik.svg", "assets/icons/dark/permintaan-outline.svg", "assets/icons/dark/permintaan.svg", "assets/icons/dark/pesanan-outline.svg", "assets/icons/dark/pesanan.svg", "assets/icons/dark/plafon.svg", "assets/icons/dark/serabutan.svg", "assets/icons/halloween/batu.svg", "assets/icons/halloween/beranda.svg", "assets/icons/halloween/cari-tukang.svg", "assets/icons/halloween/cat.svg", "assets/icons/halloween/chat.svg", "assets/icons/halloween/kayu.svg", "assets/icons/halloween/keramik.svg", "assets/icons/halloween/permintaan.svg", "assets/icons/halloween/pesanan.svg", "assets/icons/halloween/plafon.svg", "assets/icons/halloween/serabutan.svg", "assets/icons/kayu.svg", "assets/icons/keramik.svg", "assets/icons/plafon.svg", "assets/icons/serabutan.svg",
-  "data/tukang.js", "data/stores.js", "data/prices.js", "data/holidays.js", "data/account.js", "data/skills.js", "data/trades.js", "data/catalog.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "data/places.js", "data/checklists.js",
+  "data/tukang.js", "data/stores.js", "data/prices.js", "data/holidays.js", "data/account.js", "data/skills.js", "data/trades.js", "data/catalog.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "data/places.js", "data/checklists.js", "data/sample-jobs.js",
   "assets/photos/tukang-2.jpg", "assets/photos/tukang-3.jpg", "assets/photos/tukang-4.jpg", "assets/photos/job-1.jpg", "assets/photos/job-3.jpg",
 ];
 

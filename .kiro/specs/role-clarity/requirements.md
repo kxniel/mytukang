@@ -87,7 +87,8 @@ homeowner's chats in Chat, and the nav badges count the homeowner's items.
   (items, labour lines, roles, materials, bands) collapses behind
   "Rincian hitungan" (Indonesian UI string; English UI: "Calculation details").
 - B6. Nothing is removed: every fact shown before is still reachable in at most
-  one extra tap on the same screen.
+  one extra tap on the same screen, or on the screen a list card opens (the
+  AHSP item codes left the Pesanan job card; they are in the job page's detail).
 
 ## C. Plain language
 

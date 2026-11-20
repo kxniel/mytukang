@@ -5,6 +5,7 @@ import { jobById } from "../data/catalog.js";
 import { matName, unitName, itemName } from "./ahsp-card.js";
 import { className } from "./work-class.js";
 import { icon } from "./icons.js";
+import { layer } from "./summary-card.js";
 import { sizeText, daysText } from "../pages/post.js";
 import { esc, rupiah, formatDate, formatDay, formatTime, fixed } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
@@ -91,8 +92,33 @@ ${li(tf("scope.cancel.split", { h: c.lateHours, pct: c.platformPct, max: rupiah(
   ].join("\n");
 };
 
-// open: expanded; nested: inside another card (no card surface of its own).
-export const scopeCard = (scope, { open = false, nested = false, pinned = false } = {}) => `<details class="${nested ? "" : "card "}scope${pinned ? " pinned" : ""}"${open ? " open" : ""} data-scope="${esc(scope.header.orderId)}">
-<summary><span class="body"><strong>${icon("clipboard-list", { size: 20 })}${t("scope.title")}</strong><span class="meta">${esc(tf("scope.summary", { n: scope.tasks.length, total: rupiah(scope.price.total) }))}</span></span>${icon("chevron-right", { size: 20, cls: "chev" })}</summary>
-${parts(scope)}
-</details>`;
+// Short line for the summary: the job and its size (type, room, floor are in part 2).
+const shortTask = (x) => {
+  if (x?.k !== "main") return taskText(x);
+  const job = jobById(x.v.job);
+  return [t("gp.job." + x.v.job), job && x.v.size ? sizeText(job, x.v.size) : ""].filter(Boolean).join(" · ");
+};
+
+// The 5 plain lines of the Scope (spec role-clarity B3): what work, total
+// price, deposit due, dates, who.
+export const scopeLines = (s) => {
+  const sch = s.schedule;
+  const dates = sch.end && sch.end !== sch.date ? `${formatDay(sch.date)} – ${formatDay(sch.end)}` : formatDay(sch.date);
+  return [
+    [t("sum.what"), esc(shortTask(s.tasks[0]))],
+    [t("sum.total"), `<strong class="price nowrap">${rupiah(s.price.total)}</strong>`],
+    [t("sum.deposit"), `<span class="nowrap">${rupiah(s.price.deposit)}</span>`],
+    [t("sum.dates"), esc(`${dates} · ${daysText(sch.days)}`)],
+    [t("sum.who"), esc(tf("sum.whoTeam", { lead: s.team.lead, n: s.team.size }))],
+  ];
+};
+
+// Layered (B3): the summary card first, the full 10-part document one tap
+// deeper ("Lihat rincian lengkap"). open: the detail starts expanded;
+// nested: inside another card (no card surface of its own); pinned: above the chat.
+// extra: more detail for this screen, shown inside the same layer.
+export const scopeCard = (scope, { open = false, nested = false, pinned = false, extra = "" } = {}) => `<section class="${nested ? "" : "card "}scope${pinned ? " pinned" : ""}" data-scope="${esc(scope.header.orderId)}">
+<h2 class="scope-title">${icon("clipboard-list", { size: 20 })}${t("scope.title")}</h2>
+<dl class="rows sum-lines">${scopeLines(scope).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+${layer(t("layer.more"), extra + parts(scope), { open, key: "scope" })}
+</section>`;
