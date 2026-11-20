@@ -86,7 +86,7 @@ ${li(t("scope.change.chat"), "info")}
 ${li(tf("scope.cancel.free", { h: c.freeHours }), "info")}
 ${li(tf("scope.cancel.mid", { from: c.lateHours, to: c.freeHours, pct: c.midPct, max: rupiah(c.midMax) }), "info")}
 ${li(tf("scope.cancel.late", { h: c.lateHours, max: rupiah(c.lateMax) }), "info")}
-${li(tf("scope.cancel.split", { pct: c.platformPct, max: rupiah(c.platformMax) }), "info")}
+${li(tf("scope.cancel.split", { h: c.lateHours, pct: c.platformPct, max: rupiah(c.platformMax) }), "info")}
 </ul>`),
   ].join("\n");
 };

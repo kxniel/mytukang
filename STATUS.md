@@ -9,6 +9,17 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   money from owner cancellation / ghosting splits 90% team / 10% platform dues capped at Rp50.000 per incident; the
   platform fee is refunded in full; work pay and other compensation stay 100% to the tukang. Nothing else changed.
   (`lib/escrow/cancel.js` already implemented this split in P7.)
+- Correction round (Keputusan Final v1.1, same PR #21):
+  - C-01: the inspection + auto-release timer is one timer per work class, read from the job's locked class frozen
+    on the deal (`deal.cls`): Ringan 24 h, Sedang 48 h, Berat 72 h from the digital handover (the tukang's signature
+    at submission). `ORDER.inspectionHours` replaces the flat `autoReleaseHours`; `inspectionHoursOf()` in
+    `lib/completion.js`; copy no longer names "24 hours". Property 4 and the units use the class timer; a new unit pins
+    all three values (released exactly at the window, not 1 ms early).
+  - B-12 vs B-13 / B-15 / A-19: in `lib/escrow/cancel.js` the mid band (24-48 h) now pays 100% to the team, platform 0;
+    only the late band (< 24 h) splits 90% team / 10% platform dues capped at Rp50.000. `splitForfeit()` is the same
+    90/10 split for ghosting / arrival forfeits (B-15, no caller yet). The P7 unit expecting 10% in the mid band was
+    corrected; a new unit pins both bands and the cap. product.md's cancellation line now names the split per band;
+    Scope part 10 copy says the same.
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. No `AGENTS.md`
   exists; steering + STATUS were the sources.
 - Core flow closed end to end: post -> match -> book -> approve x2 -> deposit -> work -> submit -> confirm -> paid ->
@@ -26,10 +37,10 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   never above the price) stays held for the class warranty (7/30/30 days); the sweep releases it with its own
   idempotent ledger row when no claim exists. Amount + release date on the completion screen, the order screen and
   Pesanan, for the homeowner and in tukang mode.
-- Auto-release: homeowner silent 24 h after the submission -> the sweep releases at the deadline (by system), the
-  job counts as completed, the 48 h review window starts there.
-- Dispute entry: either party, before the confirmation (and before the 24 h deadline), reason from a list + at least
-  one photo -> DISPUTED with audit {by, at, from, to, reason "dispute"}; confirmation, auto-release and every money
+- Auto-release: homeowner silent for the class window after the submission (Ringan 24 / Sedang 48 / Berat 72 h) ->
+  the sweep releases at the deadline (by system), the job counts as completed, the 48 h review window starts there.
+- Dispute entry: either party, before the confirmation (and before the class deadline), reason from a list + at least
+  one photo, before the confirmation and the class deadline -> DISPUTED with audit {by, at, from, to, reason "dispute"}; confirmation, auto-release and every money
   movement are frozen. No resolution screens (out of scope).
 - Reviews (`lib/review.js`, `#/review/<id>`): only on PAID + completion. Homeowner: 1-5 stars + text (500). Tukang:
   "Penilaian Pemilik" = automatic facts (deposit paid on time, no open/unfunded change order, meals term of the order)
@@ -40,7 +51,8 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   `inputsFor`), collusion-capped greedily (at most 3 counted jobs of one pair in any 90-day window).
   `leaderboardInputs()` gives completed / on-time / quality / disputes over 90 days for P9. Completion sets `lock:
   false`; SUBMITTED onward the tukang is Tersedia (JK-04).
-- `sw.js` cache `v15`. Tests: `node --test` 81/81 (new `tests/completion-review.test.mjs`: Properties 1-4 x 200
+- `sw.js` cache `v15`. Tests (after the correction round): `node --test` 83/83, smoke 269/269, `node --check` clean.
+  First round: `node --test` 81/81 (new `tests/completion-review.test.mjs`: Properties 1-4 x 200
   iterations, also seeds 1, 5, 7, 13, 42, 99, 2026; mutation-checked: reversible reveal, review without payment,
   cap of 4, early auto-release, hold not 10% each fail; units: handover record, no star field, dispute freeze, before
   photo + checklist per trade, retention release, Tersedia + lock + ratings + leaderboard, screens); gates 7 and 13
@@ -75,7 +87,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Change orders (`lib/change-order.js`): no effect until both approve; approved -> top-up -> funded (only funded
   count); de minimis (< 50.000 AND < 15 min) = tukang notes, owner 1 tap (approve + top-up); total <= 50% of the price.
 - Cancellation: free before the deposit; after: > 48 h free, 24-48 h 50% of one day's team wage max 100.000,
-  < 24 h one day max 200.000; platform 10% of the forfeited money max 50.000, rest to the team; refund row.
+  < 24 h one day max 200.000; platform 10% of the forfeited money max 50.000, rest to the team; refund row (P8 correction: the 10% applies only to the < 24 h band; 24-48 h is 100% to the team).
 - Chat BETA (`pages/chat.js`, `lib/chat.js`, `lib/chat/filter.js`): one thread per order, text + photo, Sent/Read,
   unread badge on the Chat tab, SIMULASI tukang reply. Phones (digits, +62/62/8 prefixes, Indonesian and English
   digit words, mixed) masked until the deposit, also in the list preview; WA / WhatsApp / transfer / rekening flagged;
@@ -335,7 +347,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 
 ## Next
 - Reviewer: review PR `feat/completion-review` at 390px; approve or change the P8 proposals below (checklist items,
-  dispute reasons, Penilaian Pemilik questions and facts, 24 h timer, balance-at-release).
+  dispute reasons, Penilaian Pemilik questions and facts, balance-at-release).
 - Dispute resolution screens (RESOLVED_RELEASE / REFUND / SPLIT), warranty claims (`order.claim` is only read), and
   the tukang-mode Pesanan view of completion and reviews as a real second device.
 - P9 leaderboard: consume `leaderboardInputs()` (price honesty and response still missing).
@@ -396,15 +408,15 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   is refused.
 - P7 conflict resolved and closed in P8: product.md now states the Keputusan Final v1.1 split (90% team / 10% platform
   dues max Rp50.000 per incident; fee refunded in full; work pay and other compensation 100% to the tukang).
-- P8 needs approval (conflict): one 24 h auto-release timer for every class (P8 brief + anti-fraud rule) instead of
-  product.md's Light 24 / Medium 48 / Heavy 72 h; `ORDER.autoReleaseHours` replaces `inspectionHours`. Product.md
-  not changed (Task 0 allowed only the cancellation line).
+- P8 (corrected, Keputusan Final C-01): the auto-release timer follows the work class (24/48/72 h), as product.md says.
+- P8 (corrected, B-12): mid-band cancellation compensation goes 100% to the team; the 10% platform dues (cap
+  Rp50.000 per incident, A-19) apply only to the late band (B-13) and ghosting / arrival forfeits (B-15).
 - P8 needs approval: the balance not yet in escrow (only the deposit is funded until stage funding exists) is
   recorded as funded at release (`balance` row, key `<id>:balance`), so the team gets the whole deal and the hold is
   exactly 10% of the team wage. Remove when stages are funded before work.
 - P8 needs approval: checklist items per trade, dispute reasons, Penilaian Pemilik questions ("site ready", "work
   again"), facts definitions, max 6 before / 4 dispute photos, note 500 chars, the tukang signs at submission.
-- P8: a dispute is only possible before the 24 h deadline; the homeowner cannot confirm after it ("late").
+- P8: a dispute is only possible before the class deadline; the homeowner cannot confirm after it ("late").
 - P8: the collusion cap is greedy over counted jobs (any 90-day window <= 3 per pair); it applies to the rating
   only, not to the completed-job count.
 - P7: EXPIRED and the RESOLVED_* states are terminal (no edge out); auto-cancel at an approval deadline is

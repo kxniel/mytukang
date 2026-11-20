@@ -18,8 +18,8 @@ pages/review.js     #/review/<id>    (design.md screen 18)
 ```
 
 ## Config (`lib/config.js`, `ORDER`)
-- `autoReleaseHours: 24` (P8 brief; replaces the per-class `inspectionHours`,
-  conflict recorded). `retentionPct: 10`. `reviewHours: 48`.
+- `inspectionHours: { ringan: 24, sedang: 48, berat: 72 }` (Keputusan Final
+  C-01): one timer per work class, `inspectionHoursOf(o)` reads `deal.cls`. `retentionPct: 10`. `reviewHours: 48`.
 - `review: { textMax: 500, ownerTextMax: 140, noteMax: 500 }`.
 - `collusion: { maxJobs: 3, windowDays: 90 }`. `leaderboardDays: 90`.
 
@@ -116,6 +116,6 @@ reviews    = { opensAt, closesAt, state: "hidden" | "revealed", revealedAt,
 ## Testing
 `tests/completion-review.test.mjs`: Properties 1-4 (200 iterations, seeded,
 SEED=<n>), units (handover record, no star field, dispute freeze, checklist per
-trade, retention release, auto-release at 24 h, collusion window). Smoke: the
+trade, retention release, auto-release per class (24/48/72 h), collusion window). Smoke: the
 full flow through the router. Gates: new routes in the language and button
 checks.
