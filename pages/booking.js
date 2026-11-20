@@ -7,8 +7,9 @@ import { byId } from "../data/tukang.js";
 import { getBooking, startWork, handover } from "../lib/booking.js";
 import {
   isOrder, canPayDeposit, bothApproved, cancelPreview, remainingOf, approveTukangNow, approveOwnerNow, requestHelpNow,
-  startOrderNow, submitOrderNow, releaseOrderNow, cancelOrderNow, proposeChangeNow, approveChangeNow, fundChangeNow, rejectChangeNow,
+  cancelOrderNow, proposeChangeNow, approveChangeNow, fundChangeNow, rejectChangeNow,
 } from "../lib/order.js";
+import { retentionLine } from "../components/handover.js";
 import { capOf, committed } from "../lib/change-order.js";
 import { quizFor } from "../lib/scope.js";
 import { ORDER } from "../lib/config.js";
@@ -122,16 +123,25 @@ ${row(t("escrow.remaining"), `<span class="nowrap">${rupiah(remainingOf(o))}</sp
 <a class="btn tonal block" href="#/escrow/${esc(o.id)}">${icon("wallet", { size: 20 })}${t("order.toEscrow")}</a>
 </section>`;
 
+// Work steps live on the completion screen (spec completion-review). After the
+// deposit and in a dispute the chat stays the main action; while working,
+// submitted or paid the completion / review link is.
+const WORK_LINK = { HELD: ["hammer", "work.toStart"], IN_PROGRESS: ["camera", "work.toSubmit"], SUBMITTED: ["clipboard-list", "work.toCheck"], DISPUTED: ["info", "work.toDispute"] };
+export const workIsMain = (s) => ["IN_PROGRESS", "SUBMITTED", "RELEASED", "PAID"].includes(s);
+
 const workCard = (o) => {
   const s = o.escrow.state;
-  const btn = (action, ic, key) => `<button type="button" class="btn tonal block" data-action="${action}">${icon(ic, { size: 20 })}${t(key)} ${sim()}</button>`;
+  const reviewOpen = o.reviews?.state === "hidden";
+  const [ic, key] = s === "PAID" || s === "RELEASED" ? ["star", reviewOpen ? "work.toReview" : "work.toReviews"] : WORK_LINK[s];
+  const href = (s === "PAID" || s === "RELEASED") && o.reviews ? `#/review/${esc(o.id)}` : `#/complete/${esc(o.id)}`;
   return `<section class="card work-state">
 <h2>${t("work.title")} ${sim()}</h2>
 <p><strong>${t("work.es." + s)}</strong></p>
+${s === "SUBMITTED" && o.completion ? `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("cp.autoAt", { when: stampOf(o.completion.autoReleaseAt) }))}</p>` : ""}
+${o.retention ? retentionLine(o) : ""}
 <p class="meta">${t("work.note")}</p>
-${s === "HELD" ? btn("start", "hammer", "work.start") : ""}
-${s === "IN_PROGRESS" ? btn("submit", "circle-check", "work.handover") : ""}
-${s === "SUBMITTED" ? btn("release", "wallet", "work.release") : ""}
+<a class="btn ${workIsMain(s) ? "" : "tonal "}block" href="${href}">${icon(ic, { size: 20 })}${t(key)}</a>
+${s === "PAID" && o.reviews ? `<a class="btn outline block" href="#/complete/${esc(o.id)}">${icon("shield-check", { size: 20 })}${t("work.toHandover")}</a>` : ""}
 </section>`;
 };
 
@@ -220,9 +230,9 @@ ${pre ? gateCard(o, x) : ""}
 ${scopeCard(o.scope, { open: s === "DRAFT" })}
 ${pre ? depositCard(o) : ""}
 ${["HELD", "IN_PROGRESS", "SUBMITTED", "RELEASED", "PAID"].includes(s) ? heldCard(o) : ""}
-${["HELD", "IN_PROGRESS", "SUBMITTED"].includes(s) ? workCard(o) : ""}
+${["HELD", "IN_PROGRESS", "SUBMITTED", "DISPUTED", "RELEASED", "PAID"].includes(s) ? workCard(o) : ""}
 ${changeCard(o)}
-<a class="btn block${pre ? " tonal" : ""}" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>
+<a class="btn block${pre || workIsMain(s) ? " tonal" : ""}" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>
 ${cancelSheet(o)}`;
 };
 
@@ -248,9 +258,6 @@ export const mount = (root, rerender, route = {}) => {
     if (a === "handover") handover(id);
     if (a === "approve-tukang") say(id, approveTukangNow(id));
     if (a === "help") requestHelpNow(id);
-    if (a === "start") startOrderNow(id);
-    if (a === "submit") submitOrderNow(id);
-    if (a === "release") releaseOrderNow(id);
     if (a === "to-escrow") {
       location.hash = "#/escrow/" + id;
       return;

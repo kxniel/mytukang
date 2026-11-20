@@ -195,7 +195,8 @@ test("Property 3: replaying an idempotency key never moves money twice", () => {
 test("Property 4: change orders never take the total above the deal price + 50%", () => {
   for (let i = 0; i < N; i++) {
     let o = paidOrder();
-    if (r() < 0.5) o = O.startOrder(o, { now: T0 + 5 }).order;
+    // P8: work starts with at least one before photo (spec completion-review A1).
+    if (r() < 0.5) o = O.startOrder(o, { now: T0 + 5, before: [{ src: "data:image/jpeg;base64,AAAA", at: T0 + 5, gps: { lat: -6.94, lng: 107.58 } }] }).order;
     const limit = o.deal.price + Math.floor((o.deal.price * ORDER.changeOrders.capPct) / 100);
     for (let s = 0, n = int(1, 14); s < n; s++) {
       const a = pick(["propose", "propose", "approve", "fund", "reject"]);
@@ -356,7 +357,7 @@ test("Unit: cancellation follows Keputusan Final (free before deposit; split aft
   const held = 1_000_000;
   const split = (h) => E.cancelSplit({ held, dayWage: 300_000, hoursBefore: h });
   assert.deepEqual(split(49), { band: "free", forfeit: 0, platform: 0, team: 0, refund: held });
-  assert.deepEqual(split(30), { band: "mid", forfeit: 100_000, platform: 10_000, team: 90_000, refund: 900_000 });
+  assert.deepEqual(split(30), { band: "mid", forfeit: 100_000, platform: 0, team: 100_000, refund: 900_000 }, "mid band: 100% to the team (B-12)");
   assert.deepEqual(split(10), { band: "late", forfeit: 200_000, platform: 20_000, team: 180_000, refund: 800_000 });
   assert.equal(E.cancelSplit({ held: 50_000, dayWage: 300_000, hoursBefore: 1 }).forfeit, 50_000, "never above the money held");
   assert.equal(E.cancelSplit({ held, dayWage: 900_000, hoursBefore: 1 }, { ...ORDER.cancel, lateMax: 900_000 }).platform, 50_000, "platform share capped");
@@ -430,4 +431,33 @@ test("Unit: the Scope has all 10 parts and 3 questions", () => {
   assert.ok(!S.quizPassed(o.scope, wrongAnswers(o)));
   assert.equal(o.money.buyerPrice, o.total);
   assert.equal(o.money.sellerPayout, o.total);
+});
+
+test("Unit: cancellation split per band (Keputusan Final B-12, B-13, B-15, A-19)", () => {
+  const held = 1_000_000;
+  // Mid band (24-48 h before the start): all of the compensation to the team, platform 0.
+  for (const h of [24, 30, 47.9, 48]) {
+    const m = E.cancelSplit({ held, dayWage: 300_000, hoursBefore: h });
+    assert.equal(m.band, "mid", `${h} h`);
+    assert.equal(m.platform, 0, `${h} h: platform takes nothing`);
+    assert.equal(m.team, m.forfeit);
+  }
+  assert.deepEqual(E.cancelSplit({ held, dayWage: 150_000, hoursBefore: 36 }), { band: "mid", forfeit: 75_000, platform: 0, team: 75_000, refund: 925_000 });
+  // Late band (< 24 h): 90% team / 10% platform dues, capped at Rp50.000 per incident.
+  assert.deepEqual(E.cancelSplit({ held, dayWage: 150_000, hoursBefore: 10 }), { band: "late", forfeit: 150_000, platform: 15_000, team: 135_000, refund: 850_000 });
+  assert.deepEqual(E.cancelSplit({ held, dayWage: 300_000, hoursBefore: 23.9 }), { band: "late", forfeit: 200_000, platform: 20_000, team: 180_000, refund: 800_000 });
+  const capped = E.cancelSplit({ held: 2_000_000, dayWage: 900_000, hoursBefore: 2 }, { ...ORDER.cancel, lateMax: 900_000 });
+  assert.deepEqual(capped, { band: "late", forfeit: 900_000, platform: 50_000, team: 850_000, refund: 1_100_000 }, "10% would be 90.000: capped");
+  // Ghosting / arrival forfeits (B-15) use the same 90/10 split with the cap.
+  assert.deepEqual(E.splitForfeit(300_000), { forfeit: 300_000, platform: 30_000, team: 270_000 });
+  assert.deepEqual(E.splitForfeit(800_000), { forfeit: 800_000, platform: 50_000, team: 750_000 });
+  // Free band: nothing forfeited.
+  assert.deepEqual(E.cancelSplit({ held, dayWage: 300_000, hoursBefore: 49 }), { band: "free", forfeit: 0, platform: 0, team: 0, refund: held });
+  // Order level: a mid-band cancellation writes no platform row.
+  for (let i = 0; i < 50; i++) {
+    const o = paidOrder();
+    const c = O.cancelOrder(o, { now: O.startMs(o) - int(24 * 60, 48 * 60) * 60000 });
+    if (c.ok && c.order.cancel.band === "mid") assert.equal(c.order.escrow.ledger.some((m) => m.kind === "forfeit_platform"), false);
+    if (c.ok && c.order.cancel.band === "late") assert.ok(c.order.cancel.platform <= ORDER.cancel.platformMax);
+  }
 });
