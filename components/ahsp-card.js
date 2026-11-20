@@ -6,6 +6,7 @@ import { AHSP_GEOMETRY } from "../lib/config.js";
 import { totalOf } from "../lib/pricing/engine.js";
 import { trafficLight, bandRanges } from "../lib/pricing/traffic.js";
 import { icon } from "./icons.js";
+import { layer } from "./summary-card.js";
 import { esc, rupiah, formatDate, fixed } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
@@ -98,13 +99,10 @@ export const ahspBreakdown = (x, { tier, pay, interactive = true }) => {
   const tr_ = x.transport;
   const goods = [...x.materials, ...x.equipment];
   const excluded = x.excluded[tier];
-  return `<section class="card ahsp">
-<h2>${icon("clipboard-list", { size: 24 })}${t("ahsp.title")} ${sim()}</h2>
-<p class="meta">${ahspCodes(x)}</p>
+  // Totals by default; every per-line figure one tap deeper (spec role-clarity B5).
+  const detail = `<p class="meta">${ahspCodes(x)}</p>
 <ul class="items">${x.parts.map((q) => `<li><strong>${esc(q.code)}</strong> ${esc(itemName(q.code))}<span class="meta"> · ${esc(tf("ahsp.volume", { vol: qty(q.volume), unit: unitName(q.unit) }))}</span></li>`).join("")}</ul>
 ${geometry(x)}
-<h3>${t("ahsp.tier")}</h3>
-${tierChips(tier, interactive)}
 <h3>${t("ahsp.labour")}</h3>
 <ul class="lines meta">${labourLines}</ul>
 <dl class="rows">${roleRows}
@@ -118,13 +116,20 @@ ${row(esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) })), `<span class="now
 ${excluded ? row(esc(t("ahsp.excluded")), `<span class="nowrap">${rupiah(excluded)}</span>`) : ""}
 ${x.unlisted ? row(esc(t("ahsp.unlistedRow")), esc(tf("ahsp.unlistedCount", { n: x.unlisted }))) : ""}
 ${["borongan", "harian"].map((k) => row(`${t("ahsp.labourTotal." + k)}`, `<span class="nowrap">${esc(range(x.labour[k]))}</span>`)).join("")}
-${["borongan", "harian"].map((k) => row(`${t("ahsp.total." + k)}${k === p ? ` <span class="tag">${t("ahsp.yourChoice")}</span>` : ""}`,
-    `<strong class="price nowrap">${rupiah(x.totals[k][tier].mid)}</strong>`, k === p ? "total" : "")).join("")}
+${["borongan", "harian"].filter((k) => k !== p).map((k) => row(t("ahsp.total." + k), `<strong class="price nowrap">${rupiah(x.totals[k][tier].mid)}</strong>`)).join("")}
 </dl>
-<p class="meta">${esc(tf("ahsp.totalRange", { range: range(x.totals[p][tier]) }))}</p>
 ${excluded ? `<p class="meta with-ic">${icon("info", { size: 16 })}${esc(tf("ahsp.excludedNote", { v: rupiah(excluded) }))}</p>` : ""}
 ${bandsBlock(x.totals[p][tier].mid, `${t("gp.pay." + (p === "borongan" ? "borongan" : "daily"))} · ${t("tier." + tier)}`)}
-<p class="sim-note">${esc(tf("ahsp.simNote", { date: formatDate(x.asOf) }))}</p>
+<p class="sim-note">${esc(tf("ahsp.simNote", { date: formatDate(x.asOf) }))}</p>`;
+  return `<section class="card ahsp">
+<h2>${icon("clipboard-list", { size: 24 })}${t("ahsp.title")} ${sim()}</h2>
+<h3>${t("ahsp.tier")}</h3>
+${tierChips(tier, interactive)}
+<dl class="rows">
+${row(`${t("ahsp.total." + p)} <span class="tag">${t("ahsp.yourChoice")}</span>`, `<strong class="price nowrap">${rupiah(x.totals[p][tier].mid)}</strong>`, "total")}
+</dl>
+<p class="meta">${esc(tf("ahsp.totalRange", { range: range(x.totals[p][tier]) }))}</p>
+${layer(t("layer.calc"), detail, { key: "calc" })}
 </section>`;
 };
 

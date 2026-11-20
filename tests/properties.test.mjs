@@ -220,7 +220,7 @@ test("Property 4 (guided-posting): drafts are sanitised; survey, Borongan, photo
       pay: one(ids(C.PAY_SYSTEMS)), team: one(ids(C.TEAM_SIZES)), date: one(["flex", "1999-01-01", PO.dateChips()[int(0, 13)], junk()]),
       window: one(ids(C.WINDOWS)), access: one(ids(C.ACCESS)), location: one(ids(C.LOCATIONS)), meals: one(ids(C.MEALS)), surveyOptIn: one([true, false, null, junk()]),
     };
-    store["mytukang:postDraft"] = JSON.stringify(raw);
+    store["mytukang:homeowner:postDraft"] = JSON.stringify(raw);
     const d = PO.getDraft();
     assert.ok(d && PO.stepsFor(d).includes(d.step));
     assert.ok(d.photo === null || d.photo.startsWith("data:image/"));
@@ -244,8 +244,8 @@ test("Property 4 (guided-posting): drafts are sanitised; survey, Borongan, photo
       assert.ok(PO.firstIncomplete(d) || (d.package === "renovation" && PO.renoOutcome(d) !== "ok"));
     }
   }
-  delete store["mytukang:postDraft"];
-  delete store["mytukang:jobPosts"];
+  delete store["mytukang:homeowner:postDraft"];
+  delete store["mytukang:homeowner:jobPosts"];
 });
 
 // Feature: guided-posting (revised), Property 5: availability. Working wins over Off; Off is only ever the manual flag

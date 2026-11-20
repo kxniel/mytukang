@@ -13,6 +13,8 @@ import { pumpkin } from "../components/halloween.js";
 import { esc, rupiah, stampOf, firstName } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 
+// The detail layer of the deposit (spec role-clarity C2): terms allowed, explained under the title.
+export const detailScreen = true;
 export const titleKey = "escrow.screenTitle";
 
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;

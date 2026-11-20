@@ -356,7 +356,7 @@ const { TRADES } = await import(at("data/trades.js"));
 const { existsSync } = await import("node:fs");
 const go = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
 A.requestOtp(PHONE); A.verifyOtp(AUTH.demoOtpCode); ST.setRole("homeowner");
-for (const k of ["postDraft", "jobPosts", "bookings", "availability"]) delete store["mytukang:" + k];
+for (const r of ["homeowner", "tukang"]) for (const k of ["postDraft", "jobPosts", "bookings", "availability"]) delete store[`mytukang:${r}:${k}`];
 
 // Catalog
 check("3 packages: Renovasi, Finishing, Perbaikan (no build-from-scratch package)",
@@ -401,8 +401,8 @@ check("search 'pintu' finds the door job in another trade", go("#/post?step=job&
 // A6-A8: guided questions, one topic per screen
 PO.answer({ job: "damp_wall" });
 let d = PO.getDraft();
-check("damp wall (one work type) skips the type question; steps follow the spec order (sedang: meals asked)",
-  PO.workClassFor(d).class === "sedang" && PO.stepsFor(d).join() === "package,trade,job,photo,room,size,condition,material,pay,team,schedule,access,meals,review");
+check("damp wall (one work type) skips the type question; one decision per screen (role-clarity B1; sedang: meals + survey asked)",
+  PO.workClassFor(d).class === "sedang" && PO.stepsFor(d).join() === "package,trade,job,photo,room,floor,size,condition,material,pay,team,schedule,time,access,location,meals,survey,review");
 check("photo is required for repair and blocks Next", PO.photoRequired(d) && PO.stepError(d, "photo") === "gp.err.photo" && go("#/post?step=photo").includes(id["gp.photo.required"]));
 PO.answer({ job: "paint_interior" });
 check("install new makes the photo optional", (PO.answer({ type: "install" }), !PO.photoRequired(PO.getDraft()) && PO.stepError(PO.getDraft(), "photo") === ""));
@@ -428,7 +428,8 @@ const est0 = PO.estimateFor(PO.getDraft());
 check("team: 1/2/3 with the system suggestion marked (no 'recommended' wording)", count(h, 'name="team"') === 3 && h.includes(id["gp.team.suggested"]) && !/rekomendasi|recommended/i.test(id["gp.team.suggested"] + en["gp.team.suggested"]) && [1, 2, 3].includes(est0.suggestedTeam));
 h = go("#/post?step=schedule");
 const rng = PO.dateRange();
-check("schedule: tomorrow .. +60 days, 4 arrival windows", h.includes(`min="${rng.min}"`) && h.includes(`max="${rng.max}"`) && ["w08", "w10", "w13", "flex"].every((w) => h.includes(`value="${w}"`)) && h.includes("08.00–10.00") && !PO.validDate(BK.addDays(rng.max, 1)) && !PO.validDate(BK.isoDay(Date.now())));
+check("schedule: tomorrow .. +60 days; the arrival time is its own screen with 4 windows", h.includes(`min="${rng.min}"`) && h.includes(`max="${rng.max}"`) && !h.includes('value="w08"')
+  && (h = go("#/post?step=time"), ["w08", "w10", "w13", "flex"].every((w) => h.includes(`value="${w}"`)) && h.includes("08.00–10.00")) && !PO.validDate(BK.addDays(rng.max, 1)) && !PO.validDate(BK.isoDay(Date.now())));
 check("no long typing: the only text box is the short job search", C.JOBS && !/<textarea/.test(readFileSync(new URL("../pages/post.js", import.meta.url), "utf8")));
 
 // A9-A11, A14: summary, publish, Orders
@@ -451,7 +452,7 @@ const post = PO.publish();
 check("publish saves the job and deletes the draft", post && post.status === "open" && !post.survey.required && PO.getDraft() === null && PO.getPosts().length === 1);
 check("work class: computed by the system and stored on the published job", post.workClass && JSON.stringify(post.workClass) === JSON.stringify(wcMapped) && post.classHistory.length === 1 && post.classHistory[0].kind === "publish");
 h = go("#/orders");
-check("work class: Pesanan shows the class and its reasons (mapped job, AHSP)", h.includes('class="wc-line" data-work-class="' + post.workClass.class + '" data-wc-source="ahsp"') && h.includes(id["wc.source.ahsp"]) && h.includes(id["wc.class." + post.workClass.class]));
+check("work class: Pesanan shows the class and its reasons in plain words (mapped job, official table)", h.includes('class="wc-line" data-work-class="' + post.workClass.class + '" data-wc-source="ahsp"') && h.includes(id["wc.source.official"]) && !/AHSP|\bOH\b/.test(h.replace(/<[^>]*>/g, " ")) && h.includes(id["wc.class." + post.workClass.class]));
 check("the published job is listed in Pesanan with its status", h.includes(`href="#/posted/${post.id}"`) && h.includes(id["jobStatus.open"]) && h.includes(id["gp.job.paint_interior"]));
 check("Pesanan badge counts the published job", els.nav.innerHTML.includes('class="dotn" aria-hidden="true">1<') && els.nav.innerHTML.includes(tf_(id["nav.badgeAria"], { label: id["nav.full.orders"], n: 1 })));
 h = go("#/posted/" + post.id + "?new=1");
@@ -468,7 +469,8 @@ check("job page cards: photo or initials, plate label, Bayesian rating, jobs don
 check("Saya bisa is once per job (simulating again adds nobody)", IN.simulateReplies(post) === 0);
 check("job page shows the AHSP summary (codes, total) from the stored snapshot", post.ahsp && h.includes('class="card ahsp"') && h.includes("3.8.11.1")
   && h.includes(rupiahFmt(PO.postTotal(post))) && !h.includes(id["gp.review.demoNote"]));
-check("Pesanan card cites the AHSP items and shows the AHSP total", go("#/orders").includes("3.8.11.1") && els.main.innerHTML.includes(rupiahFmt(PO.postTotal(post))));
+check("Pesanan card shows the total; the AHSP items are one tap deeper on the job page (role-clarity B6)", go("#/orders").includes(rupiahFmt(PO.postTotal(post))) && !els.main.innerHTML.includes("3.8.11.1")
+  && go("#/posted/" + post.id).includes("3.8.11.1") && els.main.innerHTML.indexOf("3.8.11.1") > els.main.innerHTML.indexOf("<details"));
 // An unmapped job keeps the SIMULASI demo presentation (no AHSP card).
 PO.answer({ package: "repair" }); PO.answer({ trade: "painting" }); PO.answer({ job: "damp_wall" });
 PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, condition: "peeling", materials: { p05: "standard", p01: "unknown" }, pay: "daily", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
@@ -478,7 +480,7 @@ check("work class: unmapped job still gets a class at review, from the demo figu
   && h.includes('data-wc-source="demo"') && h.includes(`${id["wc.source.demo"]} ${SIM}`) && !h.includes(id["wc.source.ahsp"]));
 const demoPost = PO.publish();
 h = go("#/orders");
-check("work class: Pesanan shows the class and reasons of the unmapped job (demo source)", demoPost && demoPost.workClass.source === "demo" && h.includes('class="wc-line" data-work-class="' + demoPost.workClass.class + '" data-wc-source="demo"') && h.includes(id["wc.source.demo"]));
+check("work class: Pesanan shows the class and reasons of the unmapped job (demo source)", demoPost && demoPost.workClass.source === "demo" && h.includes('class="wc-line" data-work-class="' + demoPost.workClass.class + '" data-wc-source="demo"') && h.includes(id["wc.source.example"]));
 
 // Work class lock and field mismatch (spec work-class E3, E4, F1-F4)
 const stored = PO.getPost(post.id);
@@ -542,8 +544,8 @@ ST.setRole("tukang");
 h = go("#/home");
 check("tukang Home: status Tersedia and the manual Libur switch", h.includes(id["avail.myTitle"]) && h.includes(id["avail.available"]) && h.includes('data-off="t03"'));
 AV.setOff("t03", true);
-check("Libur (manual): hidden from Tersedia Hari Ini and from matching", AV.stateOf(jk).state === "off" && !PO.matchTukang(C.jobById("floor_tiles")).some((x) => x.id === "t03")
-  && (ST.setRole("homeowner"), !go("#/home").includes('href="#/worker/t03"><span class="story-ring"')));
+check("Libur (manual): hidden from matching in the tukang's own role", AV.stateOf(jk).state === "off" && !PO.matchTukang(C.jobById("floor_tiles")).some((x) => x.id === "t03"));
+check("Libur is tukang-scoped: the homeowner role never sees the account's own Libur status", (ST.setRole("homeowner"), AV.stateOf(jk).state === "available" && AV.offIds().length === 0));
 ST.setRole("tukang");
 check("Requests shows a notice while Libur", go("#/requests").includes(id["req.offTitle"]));
 AV.setOff("t03", false);
@@ -589,18 +591,22 @@ ST.setRole("homeowner");
   const okCount = Array.from({ length: 10 }, (_, i) => IN.sayYes("limit-" + i, "t14").ok).filter(Boolean).length;
   const eleventh = IN.sayYes("limit-10", "t14");
   check("Saya bisa: 10 per day per tukang, the 11th is refused", okCount === 10 && !eleventh.ok && eleventh.reason === "limit" && IN.getInterest().length === before + 10 && id["req.refused.limit"].includes("{max}"));
-  // Tukang feed: Budi sees the published painting job and has already said Saya bisa
+  // Tukang feed (spec role-clarity A7): sample jobs of sample homeowners, never the account's own posts.
   ST.setRole("tukang"); PR.setProfileTukangId("t13");
   hs = go("#/requests");
-  check("Permintaan: jobs I pass the filter for, Saya bisa sent, Tidak cocok with reasons", hs.includes(`data-post="${post.id}"`) && hs.includes(id["req.sent"]) && hs.includes(`data-naf="${post.id}"`) && hs.includes(id["req.nafReason.schedule"]));
+  check("Permintaan: never the account's own homeowner post", !hs.includes(`data-post="${post.id}"`));
+  check("Permintaan: the sample painting job I pass the filter for, Saya bisa + Tidak cocok with reasons", hs.includes('data-post="s1"') && hs.includes('data-yes="s1"') && hs.includes('data-naf="s1"') && hs.includes(id["req.nafReason.schedule"]));
+  check("Saya bisa in tukang mode is stored in the tukang scope", IN.sayYes("s1", "t13").ok && go("#/requests").includes(id["req.sent"])
+    && (ST.setRole("homeowner"), !IN.getInterest().some((e) => e.postId === "s1")) && (ST.setRole("tukang"), IN.getInterest().some((e) => e.postId === "s1")));
   PR.setProfileTukangId("t15");
-  check("Permintaan: a mason never sees the painting job", !go("#/requests").includes(`data-post="${post.id}"`));
-  // Tidak cocok: excluded for that job, P(accept) unchanged
+  check("Permintaan: a mason never sees the painting job", !go("#/requests").includes('data-post="s1"') && els.main.innerHTML.includes('data-post="s2"'));
+  // Tidak cocok: hidden for that tukang, P(accept) unchanged
   const pa = MT.pAccept(byId("t16").track, null);
-  IN.notAFit(post.id, "t16", "price");
-  check("Tidak cocok: stored, excluded from that job, P(accept) unchanged", IN.getNotAFit().some((f) => f.tukangId === "t16" && f.reason === "price") && !IN.candidatesFor(PO.getPost(post.id)).list.some((x) => x.tukang.id === "t16") && MT.pAccept(byId("t16").track, null) === pa
-    && (PR.setProfileTukangId("t16"), !go("#/requests").includes(`data-post="${post.id}"`)));
-  check("Tidak cocok needs a reason", IN.notAFit(post.id, "t13", "") === false);
+  IN.notAFit("s1", "t16", "price");
+  check("Tidak cocok: stored, the job is hidden, P(accept) unchanged", IN.getNotAFit().some((f) => f.tukangId === "t16" && f.reason === "price") && MT.pAccept(byId("t16").track, null) === pa
+    && (PR.setProfileTukangId("t16"), !go("#/requests").includes('data-post="s1"')));
+  check("Tidak cocok needs a reason", IN.notAFit("s1", "t13", "") === false);
+  check("Tidak cocok stays in the tukang scope", (ST.setRole("homeowner"), !IN.getNotAFit().some((f) => f.postId === "s1")));
   PR.setProfileTukangId("t03"); ST.setRole("homeowner");
 }
 
@@ -666,7 +672,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v15)", sw.includes('"v15"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v16)", sw.includes('"v16"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -716,7 +722,7 @@ ST.setRole("homeowner");
   check("done screen: handover signed by both (names + times), retention amount + release date, review link",
     hs.includes(paid.scope.header.owner) && hs.includes(paid.scope.header.tukang) && hs.includes('data-retention="held"') && hs.includes(rupiahFmt(paid.retention.amount)) && hs.includes(`href="#/review/${o.id}"`) && count(hs, 'class="btn block"') === 1);
   ST.setRole("tukang");
-  check("the tukang sees the same held amount and date", go(`#/complete/${o.id}`).includes('data-retention="held"') && els.main.innerHTML.includes(rupiahFmt(paid.retention.amount)) && go(`#/booking/${o.id}`).includes(rupiahFmt(paid.retention.amount)));
+  check("tukang mode never shows the homeowner's order (role isolation)", !go(`#/complete/${o.id}`).includes('data-retention="held"') && !go(`#/booking/${o.id}`).includes(rupiahFmt(paid.retention.amount)) && !go("#/orders").includes(o.id));
   ST.setRole("homeowner");
   hs = go(`#/review/${o.id}`);
   check("review screen: both forms, hidden state, Penilaian Pemilik without stars", hs.includes("data-rv-tukang") && hs.includes("data-rv-owner") && hs.includes('data-rv-state="hidden"')
@@ -767,7 +773,58 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
   check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
 }
 click("lang");
-check("guided-posting, AHSP, work-class and matching files are cached offline (v15)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v15"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v16)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v16"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+
+// Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
+// then a role switch both ways through the router.
+{
+  const POST = await import(at("pages/post.js"));
+  const { depositFor } = await import(at("lib/escrow/deposit.js"));
+  const STR = await import(at("lib/store.js"));
+  STR.setRole("homeowner");
+  PO.clearDraft();
+  let steps = 0;
+  for (let hs = go("#/post?step=package"); !hs.includes("data-summary-card") && steps < 30; steps++) {
+    const d = PO.getDraft();
+    if (d.step === "photo") PO.answer({ photo: "data:image/jpeg;base64,AAAA" });
+    // The first choice on the screen that is not "don't know" (a tap on it).
+    const pickM = [...hs.matchAll(/data-set="(package|trade|job|date)" data-val="([^"]+)"/g)].find((m) => m[2] !== "flex" || m[1] !== "date");
+    const radio = [...hs.matchAll(/name="([^"]+)" value="([^"]+)" data-answer="[^"]+"( data-num="1")?/g)].filter((m) => m[2] !== "unknown");
+    const byName = new Map();
+    for (const m of radio) if (!byName.has(m[1])) byName.set(m[1], m);
+    // Package: the owner picks Finishing (Renovasi asks the referral test instead).
+    if (d.step === "package") PO.answer({ package: "finishing" });
+    else if (pickM && d.step !== "photo") PO.answer({ [pickM[1]]: pickM[2] });
+    for (const [name, m] of byName) {
+      const v = m[3] ? Number(m[2]) : name === "surveyOptIn" ? m[2] === "yes" : m[2];
+      const [k, sub] = name.split(".");
+      PO.answer(sub ? { [k]: { [sub]: v } } : { [k]: v });
+    }
+    const r = POST.next(PO.getDraft());
+    hs = go("#/post?step=" + (r.step || PO.getDraft().step));
+  }
+  const hs = go("#/post?step=review");
+  const card = hs.slice(hs.indexOf("data-summary-card"), hs.indexOf("<details", hs.indexOf("data-summary-card")));
+  const lines = [...card.matchAll(/<div><dt>([^<]+)<\/dt><dd>([\s\S]*?)<\/dd><\/div>/g)].map((m) => [m[1], m[2].replace(/<[^>]*>/g, "")]);
+  const d = PO.getDraft();
+  const total = PO.draftTotal(d);
+  check("summary-only walk: every screen answered with one decision, the summary card has 5 plain lines",
+    steps > 8 && lines.length === 5 && lines.map((l) => l[0]).join() === ["sum.what", "sum.total", "sum.deposit", "sum.dates", "sum.who"].map((k) => id[k]).join()
+    && lines[1][1] === rupiahFmt(total) && lines[2][1] === rupiahFmt(depositFor(total).deposit) && !/AHSP|\bOH\b|escrow/i.test(card.replace(/<[^>]*>/g, " ")));
+  check("summary-only walk: the full detail is one tap deeper, closed by default", hs.includes('<details class="layer" data-layer="more">') && hs.includes(id["layer.more"]) && hs.indexOf(id["gp.sum.class"]) > hs.indexOf('data-layer="more"'));
+  const pub = PO.publish();
+  check("summary-only walk: publish works without opening the detail", Boolean(pub) && PO.getPost(pub.id) && go("#/orders").includes(pub.id));
+  const before = { posts: PO.getPosts().length, bookings: BK.getBookings().length, nav: (go("#/orders"), els.nav.innerHTML) };
+  const ownerIds = BK.getBookings().map((b) => b.id);
+  STR.setRole("tukang");
+  const tOrders = go("#/orders");
+  check("role switch homeowner -> tukang: no homeowner job, order, chat or badge", !tOrders.includes(pub.id) && PO.getPosts().length === 0 && !BK.getBookings().some((b) => ownerIds.includes(b.id))
+    && R.navBadges("tukang").orders === BK.activeBookingCount() && !ownerIds.some((x) => tOrders.includes(x)) && !go("#/chat").includes(pub.id));
+  IN.sayYes("s4", "t03");
+  STR.setRole("homeowner");
+  go("#/orders");
+  check("role switch tukang -> homeowner: everything back, nothing lost, tukang answer not shown", PO.getPosts().length === before.posts && BK.getBookings().length === before.bookings && els.nav.innerHTML === before.nav && !IN.getInterest().some((e) => e.postId === "s4"));
+}
 
 process.exit(ok ? 0 : 1);

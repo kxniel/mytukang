@@ -242,8 +242,8 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
     fullDraft();
   }
   I.setLang("id");
-  delete store["mytukang:bookings"];
-  delete store["mytukang:chats"];
+  delete store["mytukang:homeowner:bookings"];
+  delete store["mytukang:homeowner:chats"];
 });
 
 test("Gate 8: initials avatars on tonal containers, no grey placeholders", () => {
@@ -314,7 +314,8 @@ test("Gate 12: SIMULASI label on every simulation screen", () => {
   assert.ok(html().includes('<span class="tag sim">SIMULASI</span>'));
   login();
   const book = page("#/book/t03").main;
-  assert.ok(book.includes('<span class="tag sim">SIMULASI</span>') && book.includes(id["escrow.notReal"]));
+  // Booking moves no money: the plain SIMULASI line (role-clarity C3); the escrow label is on the money screen.
+  assert.ok(book.includes('<span class="tag sim">SIMULASI</span>') && book.includes(id["sim.noMoney"]));
   assert.ok(page("#/worker/t03").main.includes('<span class="tag sim">SIMULASI</span>'));
   assert.ok(page("#/home").main.includes('<span class="tag sim">SIMULASI</span>'));
   assert.ok(page("#/post?step=review").main.includes('<span class="tag sim">SIMULASI</span>'), "summary estimate");
@@ -334,14 +335,16 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   const pid = flowOrder(TUKANG[7], "PAID");
   const p8 = ["#/complete/" + sid, "#/booking/" + sid, "#/complete/" + pid, "#/review/" + pid, "#/booking/" + pid];
   for (const h of ["#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid, ...p8]) counts[h] = filled(page(h).main);
-  delete store["mytukang:bookings"];
-  delete store["mytukang:chats"];
+  delete store["mytukang:homeowner:bookings"];
+  delete store["mytukang:homeowner:chats"];
   console.log(JSON.stringify(counts));
   for (const [h, n] of Object.entries(counts)) assert.ok(n <= 1, `${h}: ${n}`);
-  for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/requests", "#/redirect/leaking_roof",
+  for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/redirect/leaking_roof",
     "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review",
     "#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid, ...p8]) assert.equal(counts[h], 1, h);
   assert.equal(counts["#/search"], 0, "Cari shows the post-a-job card and the search bar, no filled button");
+  // Permintaan lists sample jobs (role-clarity A7): one tonal "Saya bisa" per job, no filled button.
+  assert.equal(counts["#/requests"], 0, "Permintaan rows use tonal buttons");
   // Home and search results: the search bar is the primary action.
   for (const h of ["#/home", "#/search"]) assert.ok(page(h).main.includes('class="search"'), h);
   A.logout();
@@ -352,4 +355,85 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
 test("Gate 16 (part): every JS file is valid ES syntax", async () => {
   const { execFileSync } = await import("node:child_process");
   for (const f of CODE.filter((f) => /\.(js|mjs)$/.test(f))) execFileSync(process.execPath, ["--check", f]);
+});
+
+// ---- Role clarity (spec .kiro/specs/role-clarity/ C1-C2, D2) ---------------
+
+const { TERMS } = await import(at("components/summary-card.js"));
+// Cuts every <details>...</details> block (nested ones too): what is left is the default view.
+const defaultView = (s) => {
+  let out = "";
+  let depth = 0;
+  for (const part of s.split(/(<details\b[^>]*>|<\/details>)/)) {
+    if (/^<details\b/.test(part)) depth++;
+    else if (part === "</details>") depth = Math.max(0, depth - 1);
+    else if (depth === 0) out += part;
+  }
+  return out;
+};
+const visibleText = (s) => s.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/g, " ");
+const termsOf = (s) => Object.keys(TERMS).filter((k) => TERMS[k].test(visibleText(s)));
+
+test("Gate RC-1: no technical term in default views; each term explained in its detail layer (id + en, both roles)", () => {
+  login();
+  const post = (() => {
+    PO.clearDraft();
+    PO.answer({ package: "finishing" }); PO.answer({ trade: "painting" }); PO.answer({ job: "paint_interior" });
+    PO.answer({ type: "repair", photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, size: { length: 3, width: 4 }, condition: "faded", materials: { p05: "standard" }, design: "white" });
+    PO.answer({ pay: "daily", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
+    return PO.publish();
+  })();
+  fullDraft();
+  const oid = OR.bookOrder({ tukang: TUKANG[2], now: Date.now() + 5000 }).id;
+  const sid = flowOrder(TUKANG[6], "SUBMITTED");
+  const pid = flowOrder(TUKANG[7], "PAID");
+  const steps = PO.ALL_STEPS.map((s) => "#/post?step=" + s);
+  const routes = [...ROUTES, ...steps, "#/posted/" + post.id, "#/book/t13?post=" + post.id, "#/worker/t13",
+    "#/booking/" + oid, "#/chat/" + oid, "#/complete/" + sid, "#/booking/" + sid, "#/complete/" + pid, "#/review/" + pid, "#/booking/" + pid, "#/orders", "#/chat"];
+  // The money screen is itself the detail layer of the deposit (C2): terms allowed, explanation required.
+  const detailScreens = ["#/escrow/" + oid, "#/escrow/" + pid];
+  const bad = [];
+  for (const role of ["homeowner", "tukang"]) {
+    ST.setRole(role);
+    for (const lang of ["id", "en"]) {
+      I.setLang(lang);
+      for (const h of [...routes, ...detailScreens]) {
+        const { main, nav } = page(h);
+        if (!detailScreens.includes(h)) {
+          const hit = termsOf(defaultView(main) + nav);
+          if (hit.length) bad.push(`${role} ${lang} ${h}: ${hit.join(", ")} in the default view`);
+        }
+        for (const k of termsOf(main)) if (!main.includes(`data-plain="${k}"`)) bad.push(`${role} ${lang} ${h}: ${k} not explained`);
+      }
+    }
+  }
+  I.setLang("id");
+  ST.setRole("homeowner");
+  delete store["mytukang:homeowner:bookings"];
+  delete store["mytukang:homeowner:chats"];
+  delete store["mytukang:homeowner:jobPosts"];
+  assert.deepEqual(bad, []);
+});
+
+test("Gate RC-2: spacing (margin, padding, gap) on the 4 px grid", () => {
+  const off = [];
+  // One exception, owner-locked on 2026-11-19 (design.md "Navigation"): the nav pill padding 6px
+  // (bar 64 = 6 + 52 + 6). Recorded in STATUS.md as needing a decision against the 4/8 grid.
+  const css = CSS.replace(/(nav#nav\{[^}]*?)padding:6px/, "$1");
+  for (const m of css.matchAll(/(?:^|[;{])\s*((?:margin|padding)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?|(?:row-|column-)?gap)\s*:\s*([^;}]+)/g)) {
+    for (const v of m[2].matchAll(/(-?\d*\.?\d+)px/g)) if (Math.abs(Number(v[1])) % 4 !== 0) off.push(`${m[1]}:${m[2]}`);
+  }
+  assert.deepEqual([...new Set(off)], []);
+});
+
+test("Gate RC-3: card photos keep one locked aspect ratio per card type; text boxes have no fixed height", () => {
+  for (const [sel, ratio] of [[".wk-ph", "6/5"], [".wk.big .wk-ph", "5/3"], [".photo-preview", "4/3"], [".thumb", "1/1"]]) {
+    const rule = CSS.match(new RegExp(`(?:^|\\})${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`, "m"));
+    assert.ok(rule && rule[1].includes(`aspect-ratio:${ratio}`) && !/(^|;)height:\d/.test(rule[1]), `${sel} aspect-ratio ${ratio}`);
+  }
+  for (const sel of [".band", ".wk-flag", "nav#nav .dotn"]) {
+    const rule = CSS.match(new RegExp(`(?:^|\\})${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`, "m"));
+    assert.ok(rule && !/(^|;)height:\d/.test(rule[1]), `${sel}: min-height, not a fixed height`);
+  }
+  assert.match(CSS, /--nav-clear:(10[2-9]|1[1-9]\d)px/, "bottom clearance at least 64 + 22 + 16");
 });

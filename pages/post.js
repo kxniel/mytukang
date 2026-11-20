@@ -16,6 +16,8 @@ import {
   roomsOf, workClassFor,
 } from "../lib/posting.js";
 import { ahspBreakdown } from "../components/ahsp-card.js";
+import { summaryCard } from "../components/summary-card.js";
+import { depositFor } from "../lib/escrow/deposit.js";
 import { workClassCard, className, reasonText } from "../components/work-class.js";
 import { readPhoto } from "../lib/photo.js";
 import { getTheme, isHalloween } from "../lib/theme.js";
@@ -98,8 +100,7 @@ const renoStep = (d) => {
   };
   const refer = renoOutcome(d) === "refer";
   return `${RENO_KEYS.map(q).join("")}
-${refer ? `<section class="card warn-card" role="alert">${icon("info")}<div class="body"><strong>${t("gp.reno.referTitle")}</strong><p class="meta">${t("gp.reno.referText")}</p><a class="link" href="#/redirect/large_reno">${t("gp.reno.referLink")}${icon("chevron-right", { size: 16 })}</a></div></section>` : ""}
-<p class="meta with-ic">${icon("info", { size: 16 })}${esc(tf("gp.reno.survey", { fee: rupiah(POSTING.surveyFeeRupiah) }))}</p>`;
+${refer ? `<section class="card warn-card" role="alert">${icon("info")}<div class="body"><strong>${t("gp.reno.referTitle")}</strong><p class="meta">${t("gp.reno.referText")}</p><a class="link" href="#/redirect/large_reno">${t("gp.reno.referLink")}${icon("chevron-right", { size: 16 })}</a></div></section>` : ""}`;
 };
 
 const tradeStep = (d) => `<div class="trade-cards">${TRADES.map((x) => `<button type="button" class="trade-card${d.trade === x.id ? " on" : ""}" data-set="trade" data-val="${x.id}" data-advance="1" data-key="trade=${x.id}"${d.trade === x.id ? ' aria-pressed="true"' : ""}>
@@ -148,13 +149,13 @@ ${d.photo
 <label class="btn tonal block photo-pick">${icon("camera", { size: 20 })}${d.photo ? t("gp.photo.change") : t("gp.photo.take")}<input class="photo-input" type="file" accept="image/*" data-photo></label>
 <p class="error" role="alert" data-photo-error></p>
 ${d.photo ? `<button type="button" class="link" data-action="remove-photo">${icon("x", { size: 16 })}${t("gp.photo.remove")}</button>` : ""}
-</section>
-<p class="meta with-ic">${icon("info", { size: 16 })}${t(req ? "gp.photo.whyRequired" : "gp.photo.whyOptional")}</p>`;
+</section>`;
 };
 
-const roomStep = (d, job) => `${group(t("gp.room.which"), `<div class="opt-grid">${roomsOf(job, d.package).map((r) => opt("room", r, d.room === r, t("gp.room." + r))).join("")}</div>`)}
-${group(t("gp.room.floor"), `${figure("floors", "gp.room.floorArt")}<div class="pick-row">${FLOORS.map((n) => opt("floor", n, d.floor === n, tf("gp.floor.n", { n }), "", { num: true })).join("")}</div>`)}
-${d.package === "renovation" ? `<p class="meta with-ic">${icon("info", { size: 16 })}${t("gp.room.oneRoom")}</p>` : ""}`;
+const roomStep = (d, job) => `<div class="opt-grid">${roomsOf(job, d.package).map((r) => opt("room", r, d.room === r, t("gp.room." + r))).join("")}</div>`;
+
+const floorStep = (d) => `<section class="card">${figure("floors", "gp.room.floorArt")}</section>
+<div class="pick-row">${FLOORS.map((n) => opt("floor", n, d.floor === n, tf("gp.floor.n", { n }), "", { num: true })).join("")}</div>`;
 
 const sizeStep = (d, job) => {
   const s = d.size;
@@ -209,7 +210,7 @@ const payStep = (d) => {
     if (p === "borongan" && !ok) return `<div class="opt locked" role="note">
 <span class="body"><strong>${t("gp.pay.borongan")}</strong><span class="meta">${t("gp.pay.borongan.hint")}</span><span class="meta with-ic">${icon("lock", { size: 16 })}${t("gp.pay.lockedReason")}</span></span></div>`;
     return opt("pay", p, d.pay === p, t("gp.pay." + p), t("gp.pay." + p + ".hint"));
-  }).join("") + `<p class="meta with-ic">${icon("info", { size: 16 })}${t("gp.pay.note")}</p>`;
+  }).join("");
 };
 
 const teamStep = (d, job) => {
@@ -219,7 +220,7 @@ const teamStep = (d, job) => {
     const days = ahspFor(d, { team: n })?.team.days ?? estimateJob(job, { size: d.size, floor: d.floor, materials: d.materials, team: n }).days;
     return opt("team", n, e.team === n, teamText(n), esc(tf("gp.team.takes", { days: daysText(days) })),
       { num: true, tag: n === e.suggestedTeam ? ` <span class="tag">${t("gp.team.suggested")}</span>` : "" });
-  }).join("") + `<p class="meta with-ic">${icon("info", { size: 16 })}${t("gp.team.note")}</p>`;
+  }).join("");
 };
 
 const scheduleStep = (d) => {
@@ -227,30 +228,34 @@ const scheduleStep = (d) => {
   const { min, max } = dateRange();
   const other = d.date && d.date !== "flex" && !chips.includes(d.date);
   const chip = (v, label) => `<button type="button" class="chip${d.date === v ? " on" : ""}" data-set="date" data-val="${v}" data-key="date=${v}" aria-pressed="${d.date === v}">${d.date === v ? icon("check", { size: 16 }) : ""}${esc(label)}</button>`;
-  return `${group(t("gp.date.title"), `<div class="quick dates">${chips.map((v, i) => chip(v, i === 0 ? t("gp.date.tomorrow") : formatDay(v))).join("")}${chip("flex", t("gp.date.flex"))}</div>
+  return `<div class="quick dates">${chips.map((v, i) => chip(v, i === 0 ? t("gp.date.tomorrow") : formatDay(v))).join("")}${chip("flex", t("gp.date.flex"))}</div>
+<section class="card field">
 <label class="label" for="pick-date">${t("gp.date.other")}</label>
 <input class="input" id="pick-date" type="date" min="${min}" max="${max}" value="${other ? d.date : ""}" data-date>
-<p class="meta">${esc(tf("gp.date.range", { min: formatDate(min), max: formatDate(max) }))}</p>`)}
-${group(t("gp.window.title"), `<div class="opt-grid">${WINDOWS.map((w) => opt("window", w, d.window === w, t("gp.window." + w))).join("")}</div>`)}`;
+<p class="meta">${esc(tf("gp.date.range", { min: formatDate(min), max: formatDate(max) }))}</p>
+</section>`;
 };
 
-const accessStep = (d) => `${group(t("gp.access.title"), ACCESS.map((a) => opt("access", a, d.access === a, t("gp.access." + a))).join(""))}
-${group(t("gp.location.title"), LOCATIONS.map((l) => opt("location", l, d.location === l, t("gp.location." + l),
-  l === "home" ? esc(`${DEMO_HOMEOWNER.village}, ${DEMO_HOMEOWNER.district} · ${tr("city", DEMO_HOMEOWNER.city)}`) : t("gp.location.otherHint"))).join(""))}
-<p class="meta with-ic">${icon("lock", { size: 16 })}${t("gp.location.private")}</p>`;
+const timeStep = (d) => `<div class="opt-grid">${WINDOWS.map((w) => opt("window", w, d.window === w, t("gp.window." + w))).join("")}</div>`;
+
+const accessStep = (d) => ACCESS.map((a) => opt("access", a, d.access === a, t("gp.access." + a))).join("");
+
+const locationStep = (d) => LOCATIONS.map((l) => opt("location", l, d.location === l, t("gp.location." + l),
+  l === "home" ? esc(`${DEMO_HOMEOWNER.village}, ${DEMO_HOMEOWNER.district} · ${tr("city", DEMO_HOMEOWNER.city)}`) : t("gp.location.otherHint"))).join("");
 
 const surveyCard = (d, reasons = surveyReasons(d)) => `<section class="card survey-card">
-<h2>${icon("clipboard-list", { size: 24 })}${t("gp.survey.title")} ${sim()}</h2>
+<h2>${icon("clipboard-list", { size: 24 })}${t("gp.survey.cardTitle")} ${sim()}</h2>
 <p>${esc(tf("gp.survey.fee", { fee: rupiah(POSTING.surveyFeeRupiah) }))}</p>
 <ul class="checks">${reasons.map((r) => `<li>${icon("info", { size: 20 })}<span>${t("gp.survey.reason." + r)}</span></li>`).join("")}</ul>
 <p class="meta">${t("gp.survey.rules")}</p>
 <p class="meta">${t("gp.survey.loadBearing")}</p>
 </section>`;
 
-const mealsStep = (d) => `${group(t("gp.meals.title"), MEALS.map((m) => opt("meals", m, d.meals === m, t("gp.meals." + m))).join(""))}
-${surveyMandatory(d) ? surveyCard({ ...d, surveyOptIn: null })
+const mealsStep = (d) => MEALS.map((m) => opt("meals", m, d.meals === m, t("gp.meals." + m))).join("");
+
+const surveyStep = (d) => (surveyMandatory(d) ? surveyCard({ ...d, surveyOptIn: null })
   : group(t("gp.survey.ask"), ["yes", "no"].map((v) => opt("surveyOptIn", v, d.surveyOptIn === (v === "yes"), t("gp.survey.opt." + v),
-    v === "yes" ? esc(tf("gp.survey.optHint", { fee: rupiah(POSTING.surveyFeeRupiah) })) : "")).join(""))}`;
+    v === "yes" ? esc(tf("gp.survey.optHint", { fee: rupiah(POSTING.surveyFeeRupiah) })) : "")).join("")));
 
 // ---- Summary (12 expandable lines) ----------------------------------------------
 
@@ -289,6 +294,20 @@ export const summaryRows = (d, job, e, x = null, wc = workClassFor(d)) => {
   ];
 };
 
+// The 5 plain lines of the summary card (spec role-clarity B4): what work,
+// estimated total, deposit due, dates, who. Exported for the smoke walk.
+export const summaryLines = (d, job, e = estimateFor(d), x = ahspFor(d)) => {
+  const total = draftTotal(d, x);
+  const days = x ? x.team.days : e.days;
+  return [
+    [t("sum.what"), esc(`${t("gp.job." + job.id)} · ${sizeText(job, d.size)}`)],
+    [t("sum.total"), `<strong class="price nowrap">${rupiah(total)}</strong>`],
+    [t("sum.deposit"), `<span class="nowrap">${rupiah(depositFor(total).deposit)}</span>`],
+    [t("sum.dates"), esc(`${whenText(d)} · ${daysText(days)}`)],
+    [t("sum.who"), esc(teamText(e.team))],
+  ];
+};
+
 const reviewStep = (d, job) => {
   const missing = firstIncomplete(d);
   if (missing) return `<section class="card warn-card" role="alert">${icon("info")}<div class="body"><strong>${t("gp.review.incomplete")}</strong><p class="meta">${t(stepError(d, missing))}</p>
@@ -296,28 +315,20 @@ const reviewStep = (d, job) => {
   const e = estimateFor(d);
   const x = ahspFor(d);
   const wc = workClassFor(d);
-  return `<section class="card summary">
-${bat(40, { hanging: true, cls: "peek-bat" })}
-<div class="phead">
-${tradeIcon(tradeById(d.trade).file, 40)}
-<div class="body">
-<h2>${t("gp.review.title")} ${sim()}</h2>
-<p class="meta">${esc(t("gp.job." + job.id))}</p>
-</div>
-${d.photo ? `<img class="thumb" src="${esc(d.photo)}" alt="${t("gp.photo.alt")}" width="56" height="56">` : ""}
-</div>
+  const more = `<p class="meta">${t("gp.review.detailLead")}</p>
 <div class="sumlist">${summaryRows(d, job, e, x, wc).map((r) => sumRow(...r)).join("\n")}</div>
-</section>
 ${workClassCard(wc)}
 ${x ? ahspBreakdown(x, { tier: ahspTierOf(d), pay: d.pay }) : ""}
 ${surveyRequired(d) ? surveyCard(d) : ""}
 ${x ? "" : `<p class="sim-note">${esc(tf("gp.review.simNote", { date: e.pricesUpdatedAt ? formatDate(e.pricesUpdatedAt) : "—", city: tr("city", DEMO_HOMEOWNER.city) }))}</p>`}`;
+  return `${bat(40, { hanging: true, cls: "peek-bat" })}
+${summaryCard({ title: `${tradeIcon(tradeById(d.trade).file, 32)}${t("gp.review.cardTitle")}`, tag: sim(), lines: summaryLines(d, job, e, x), more, cls: "summary", attrs: ' data-summary-card' })}`;
 };
 
 const BODY = {
   package: packageStep, reno: renoStep, trade: tradeStep, job: jobStep, type: typeStep, photo: photoStep, room: roomStep,
-  size: sizeStep, condition: conditionStep, material: materialStep, design: designStep, pay: payStep, team: teamStep,
-  schedule: scheduleStep, access: accessStep, meals: mealsStep, review: reviewStep,
+  floor: floorStep, size: sizeStep, condition: conditionStep, material: materialStep, design: designStep, pay: payStep, team: teamStep,
+  schedule: scheduleStep, time: timeStep, access: accessStep, location: locationStep, meals: mealsStep, survey: surveyStep, review: reviewStep,
 };
 // Steps that need the earlier choices; an earlier gap sends the user back to it.
 const GATES = ["package", "reno", "trade", "job"];
@@ -351,7 +362,7 @@ ${backLink(back, i <= 0 ? "common.back" : "gp.back")}
 <p class="lead">${t("gp." + step + ".lead")}</p>
 ${BODY[step](d, job, route)}
 <p class="error" role="alert" data-step-error></p>
-<p class="meta with-ic">${icon("circle-check", { size: 16 })}${t("gp.saved")}</p>
+${i === 0 ? `<p class="meta with-ic">${icon("circle-check", { size: 16 })}${t("gp.saved")}</p>` : ""}
 ${d.package ? `<button type="button" class="link danger" data-open-sheet="discard-sheet">${icon("x", { size: 16 })}${t("gp.discard")}</button>
 ${sheet({ id: "discard-sheet", title: t("gp.discardTitle"), text: esc(tf("gp.discardText", { job: what })), confirmLabel: t("gp.discardConfirm"), cancelLabel: t("common.cancel"), action: "discard", danger: true })}` : ""}
 <div class="sticky-cta">

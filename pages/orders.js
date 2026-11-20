@@ -7,7 +7,6 @@ import { jobById } from "../data/catalog.js";
 import { tradeById } from "../data/trades.js";
 import { getBookings } from "../lib/booking.js";
 import { getPosts, postTotal } from "../lib/posting.js";
-import { ahspCodes } from "../components/ahsp-card.js";
 import { getRole } from "../lib/store.js";
 import { avatar } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
@@ -41,7 +40,6 @@ ${icon("chevron-right", { size: 20 })}
 </a>
 <p class="tags">${stateTag(o.escrow.state)}</p>
 <dl class="rows">
-<div><dt>${t("scope.price.total")}</dt><dd><strong class="price nowrap">${rupiah(o.total)}</strong></dd></div>
 <div><dt>${t("order.approvalsRow")}</dt><dd>${esc(tf("order.approvals", { n }))}</dd></div>
 <div><dt>${t("escrow.heldNow")} ${sim()}</dt><dd class="nowrap">${rupiah(o.escrow.held)}</dd></div>
 </dl>
@@ -83,7 +81,6 @@ ${tradeIcon(tradeById(p.trade).file, 40)}
 </div>
 <p class="tags">${statusTag(p)}</p>
 ${workClassLine(p.workClass)}
-${p.ahsp ? `<p class="meta">${t("ahsp.title")} · ${ahspCodes(p.ahsp.result)}</p>` : ""}
 <div class="card-foot"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong class="price nowrap">${rupiah(postTotal(p))}</strong></div>
 </a>`;
 };

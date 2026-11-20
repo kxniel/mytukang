@@ -357,7 +357,7 @@ test("Unit: the screens render the flow (completion and review routes)", () => {
   R.start();
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
   let o = paidOrder(Date.now() - 60000);
-  const save = (x) => { store["mytukang:bookings"] = JSON.stringify([x]); return x; };
+  const save = (x) => { store["mytukang:homeowner:bookings"] = JSON.stringify([x]); return x; };
   save(o);
   assert.ok(page(`#/complete/${o.id}`).includes('data-action="start"'));
   o = save(C.startWork(o, { now: Date.now(), before: [shot(Date.now())] }).order);
@@ -373,7 +373,7 @@ test("Unit: the screens render the flow (completion and review routes)", () => {
   assert.ok(html.includes("data-rv-tukang") && html.includes("data-rv-owner") && html.includes('data-rv-state="hidden"'));
   const ownerPart = html.slice(html.indexOf('data-rv="owner"'));
   assert.ok(!/class="ic star/.test(ownerPart) && !ownerPart.includes('name="stars"'), "no stars in Penilaian Pemilik");
-  delete store["mytukang:bookings"];
+  delete store["mytukang:homeowner:bookings"];
 });
 
 test("Unit: the auto-release timer follows the locked work class (Ringan 24 h, Sedang 48 h, Berat 72 h; Keputusan Final C-01)", () => {
