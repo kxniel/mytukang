@@ -32,6 +32,22 @@ const { SHARED, PALETTE, PALETTES, MODES } = await import(at("lib/tokens.js"));
 const { NAV } = await import(at("components/bottom-nav.js"));
 const PO = await import(at("lib/posting.js"));
 const OR = await import(at("lib/order.js"));
+const SC = await import(at("lib/scope.js"));
+const CP = await import(at("lib/completion.js"));
+// An order walked through the flow up to `stop` (spec completion-review): "SUBMITTED" or "PAID".
+// Order ids come from the booking millisecond, so each test order gets its own.
+let tick = 0;
+const flowOrder = (tukang, stop) => {
+  const id = OR.bookOrder({ tukang, now: Date.now() + 1000 + ++tick }).id;
+  OR.approveTukangNow(id);
+  OR.approveOwnerNow(id, Object.fromEntries(SC.quizFor(OR.getOrder(id).scope).map((q) => [q.id, q.correct])));
+  OR.payDepositNow(id);
+  OR.startWorkNow(id, ["data:image/jpeg;base64,AAAA"]);
+  const o = OR.getOrder(id);
+  OR.submitCompletionNow(id, { after: o.work.before.map((b) => ({ beforeId: b.id, src: "data:image/jpeg;base64,AAAA", sameAngle: true })), checks: CP.checklistOf(o), note: "ok" });
+  if (stop === "PAID") OR.confirmCompletionNow(id, CP.checklistOf(o));
+  return id;
+};
 const { TUKANG } = await import(at("data/tukang.js"));
 const { default: id } = await import(at("lib/i18n/id.js"));
 const { default: en } = await import(at("lib/i18n/en.js"));
@@ -189,7 +205,10 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
   const bid = BK.getBookings()[0].id;
   // An order (spec booking-chat): its order, escrow and chat screens.
   const oid = OR.bookOrder({ tukang: TUKANG[2] }).id;
-  const orderRoutes = ["#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid];
+  const sid = flowOrder(TUKANG[6], "SUBMITTED");
+  const pid = flowOrder(TUKANG[7], "PAID");
+  const orderRoutes = ["#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid, "#/complete/" + oid,
+    "#/complete/" + sid, "#/booking/" + sid, "#/complete/" + pid, "#/review/" + pid, "#/booking/" + pid, "#/escrow/" + pid];
   const idOnly = Object.entries(id).filter(([k, v]) => v !== en[k] && v.length > 6 && !/^(city|portfolio|store|price|holiday)\./.test(k)).map(([, v]) => v);
   const enOnly = Object.entries(en).filter(([k, v]) => v !== id[k] && v.length > 6 && !/^(city|portfolio|store|price|holiday)\./.test(k)).map(([, v]) => v);
   for (const lang of ["id", "en"]) {
@@ -311,14 +330,17 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   const counts = {};
   for (const h of [...ROUTES]) counts[h] = filled(page(h).main);
   const oid = OR.bookOrder({ tukang: TUKANG[2] }).id;
-  for (const h of ["#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid]) counts[h] = filled(page(h).main);
+  const sid = flowOrder(TUKANG[6], "SUBMITTED");
+  const pid = flowOrder(TUKANG[7], "PAID");
+  const p8 = ["#/complete/" + sid, "#/booking/" + sid, "#/complete/" + pid, "#/review/" + pid, "#/booking/" + pid];
+  for (const h of ["#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid, ...p8]) counts[h] = filled(page(h).main);
   delete store["mytukang:bookings"];
   delete store["mytukang:chats"];
   console.log(JSON.stringify(counts));
   for (const [h, n] of Object.entries(counts)) assert.ok(n <= 1, `${h}: ${n}`);
   for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/requests", "#/redirect/leaking_roof",
     "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review",
-    "#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid]) assert.equal(counts[h], 1, h);
+    "#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid, ...p8]) assert.equal(counts[h], 1, h);
   assert.equal(counts["#/search"], 0, "Cari shows the post-a-job card and the search bar, no filled button");
   // Home and search results: the search bar is the primary action.
   for (const h of ["#/home", "#/search"]) assert.ok(page(h).main.includes('class="search"'), h);
