@@ -10,9 +10,10 @@ import { stateOf, availableNow, setOff, isOffSwitchOn } from "../lib/availabilit
 import { getRole } from "../lib/store.js";
 import { getProfileTukang, statsFor } from "../lib/profile.js";
 import { rankNearby, mainTrade } from "../lib/search.js";
-import { domicileRank } from "../lib/standing.js";
+import { domicileRank, earningsInput, monthAt } from "../lib/standing.js";
+import { monthView } from "../lib/earnings.js";
 import { boardHref, progressText } from "../components/rank.js";
-import { esc, greetingKey, firstName } from "../lib/format.js";
+import { esc, greetingKey, firstName, rupiah } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const titleKey = "nav.home";
@@ -80,6 +81,22 @@ export const myRankLine = (rank) => {
   return progressText(rank.progress);
 };
 
+// Earnings entry card (correction round, item C): this month's total so far,
+// from the same list as the Penghasilan screen, so both always show one number.
+export const monthTotal = (x, now = Date.now()) => monthView({ ...earningsInput(x, now), ...monthAt(now, 0) }).total;
+
+const earningsCard = (x) => {
+  const now = Date.now();
+  const total = monthTotal(x, now);
+  const { month, year } = monthAt(now, 0);
+  return `<a class="card lb-entry earn-entry" href="#/earnings" data-earn-entry="${total}">
+<span class="ic-box" aria-hidden="true">${icon("wallet", { size: 20 })}</span>
+<span class="body"><strong>${t("home.earnTitle")}</strong><span class="meta">${esc(`${t("cal.m" + month)} ${year}`)}</span></span>
+<strong class="price nowrap">${rupiah(total)}</strong>
+${icon("chevron-right", { size: 20, cls: "chev" })}
+</a>`;
+};
+
 const tukangBoardCard = (x) => {
   const rank = domicileRank(x);
   const href = rank ? boardHref(rank.city, rank.skill) : "#/leaderboard";
@@ -142,6 +159,7 @@ ${avatar(x.name)}
 </div>
 </div>
 ${statusCard(x)}
+${earningsCard(x)}
 ${tukangBoardCard(x)}
 <p class="meta">${t("home.tukangNote")} <span class="tag sim">${t("sim")}</span></p>
 <a class="btn block" href="#/account">${t("home.tukangCta")}</a>`;

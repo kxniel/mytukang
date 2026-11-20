@@ -12,3 +12,4 @@
 - [x] 9. Update STATUS.md; commit; open a pull request against main (do not merge)
 - [x] 10. Correction round (Keputusan Final v1.1 E-22): ranking gate >= 5 jobs from >= 3 homeowners after the pair cap; progress line below the gate; seeds pass the gate; units (a)-(e); STATUS.md; push to PR #23 (A9-A11)
 - [x] 11. Correction round 2: role-aware Pesanan empty state (tukang copy + link to the tukang home); Beranda entry cards to the leaderboard for both roles (tukang card shows the own standing / E-22 progress); tests; STATUS.md; push to PR #23
+- [x] 12. Correction round 3: tukang Beranda earnings card (this month's total so far, same source as #/earnings, opens it); tests; STATUS.md; push to PR #23

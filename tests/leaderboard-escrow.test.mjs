@@ -542,3 +542,29 @@ test("Unit: Beranda entry cards open the leaderboard; the tukang card shows the 
   ST.setRole("homeowner");
   I.setLang("id");
 });
+
+// ---- Correction round: earnings entry card on the tukang Beranda (item C) ----
+test("Unit: tukang Beranda shows this month's earnings (same total as the Earnings screen) and opens #/earnings", async () => {
+  const PR = await import(at("lib/profile.js"));
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  for (const lang of ["id", "en"]) {
+    I.setLang(lang);
+    const D = lang === "id" ? id : en;
+    ST.setRole("tukang");
+    for (const tid of ["t03", "t13"]) {
+      PR.setProfileTukangId(tid);
+      const home = page("#/home");
+      const total = Number(page("#/earnings").match(/data-earn-total="(\d+)"/)[1]);
+      assert.ok(total > 0, "the sample month has income");
+      assert.ok(home.includes(`<a class="card lb-entry earn-entry" href="#/earnings" data-earn-entry="${total}">`), `${lang} ${tid}`);
+      assert.ok(home.includes(D["home.earnTitle"]) && home.includes(`<strong class="price nowrap">Rp${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</strong>`));
+      assert.ok(!/platform/i.test(home));
+    }
+    ST.setRole("homeowner");
+    assert.ok(!page("#/home").includes("data-earn-entry"), "no earnings card in owner mode");
+  }
+  assert.equal(id["home.earnTitle"], "Penghasilan bulan ini");
+  assert.equal(en["home.earnTitle"], "This month's earnings");
+  PR.setProfileTukangId("t03");
+  I.setLang("id");
+});
