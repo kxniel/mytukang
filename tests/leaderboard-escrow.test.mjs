@@ -37,15 +37,15 @@ const shot = (t) => ({ src: PHOTO, at: t, gps: { ...GPS } });
 const sum = (o, ...kinds) => o.escrow.ledger.filter((m) => kinds.includes(m.kind)).reduce((s, m) => s + m.amount, 0);
 const rightAnswers = (o) => Object.fromEntries(S.quizFor(o.scope).map((q) => [q.id, q.correct]));
 
-// A booked order, sometimes after an accepted "Tawar harga" offer (re-plans the stages).
+// A booked order, sometimes at a "Tawar harga" team wage agreed BEFORE booking
+// (the plan is frozen at booking and never re-planned).
 const booked = (now) => {
-  let o = O.createOrder({ tukang: pick(TUKANG), now, days: int(1, 6) });
-  if (r() < 0.3) {
-    const b = O.offerBounds(o);
-    const off = O.makeOffer(o, { by: "owner", amount: int(b.min, b.max), now });
-    if (off.ok) o = O.answerOffer(off.order, { id: off.order.offers[0].id, by: "tukang", accept: true, now }).order;
-  }
-  return o;
+  const tukang = pick(TUKANG);
+  const days = int(1, 6);
+  const plain = O.createOrder({ tukang, now, days });
+  if (r() >= 0.3) return plain;
+  const b = O.offerBounds(plain.deal);
+  return O.createOrder({ tukang, now, days, offer: int(b.min, b.max) });
 };
 
 // One random step of the whole money flow, valid and invalid moves mixed.
@@ -68,7 +68,7 @@ const step = (o, now, { noCancel = false } = {}) => {
     case "proof": return E.submitStageProof(o, { n: E.currentStage(o)?.no ?? n, now, photos: [shot(now)] }).order;
     case "proofBad": return E.submitStageProof(o, { n, now, photos: pick([[], [{ src: "x", at: now, gps: GPS }]]) }).order;
     case "confirmStage": return E.confirmStage(o, { n: r() < 0.7 ? E.currentStage(o)?.no ?? n : n, now }).order;
-    case "co": return O.proposeChange(o, { by: "tukang", description: "Tambah", price: int(1, 12) * 10000, minutes: int(0, 60), now }).order;
+    case "co": return O.proposeChange(o, { by: "tukang", description: "Tambah", basis: { days: pick([0.1, 0.5, 1]) }, photos: [shot(now)], minutes: int(0, 60), now }).order;
     case "coApprove": return (o.changeOrders || []).length ? O.approveChange(o, pick(o.changeOrders).id, "owner", now).order : o;
     case "coFund": return (o.changeOrders || []).length ? O.fundChange(o, pick(o.changeOrders).id, now).order : o;
     case "submit": return C.submitCompletion(o, { now, after: before.map((b) => ({ beforeId: b.id, ...shot(now), sameAngle: true })), checks: C.checklistOf(o), note: "ok" }).order;
@@ -87,7 +87,7 @@ const step = (o, now, { noCancel = false } = {}) => {
     }
     // A raw out-movement larger than what is held is refused.
     case "raw": {
-      const res = E.applyMove(o.escrow, { key: `raw:${now}`, kind: pick(["release", "stage_release", "refund"]), amount: o.escrow.held + int(1, 500000), at: now });
+      const res = E.applyMove(o.escrow, { key: `raw:${now}`, kind: pick(["fee", "stage_release", "refund"]), amount: o.escrow.held + int(1, 500000), at: now });
       assert.equal(res.ok, false);
       assert.equal(res.error, "negative");
       return o;
@@ -104,6 +104,8 @@ const happy = (o, now, steps = Infinity) => {
     (x) => O.approveTukang(x, { now }).order,
     (x) => O.approveOwner(x, { now: now + 1, answers: rightAnswers(x) }).order,
     (x) => O.payDeposit(x, { now: now + 2 }).order,
+    // Stage-1 top-up: the deposit counts toward Stage 1 (Final §2.10 step 3).
+    (x) => E.fundStage(x, { n: 1, now: now + 2 }).order,
     (x) => C.startWork(x, { now: now + 3, before: [shot(now + 3)] }).order,
   ];
   for (let n = 1, t = now + 4; n < E.lastStageNo(o); n++, t += 4) {
@@ -150,21 +152,22 @@ test("Property 2: released + remaining always equals the funded total (deal pric
     // Orders ended by the system (approval or deposit deadline) or cancelled: covered by Property 1.
     if (["CANCELLED", "REFUNDED", "EXPIRED"].includes(o.escrow.state)) return;
     const m = C.moneyView(o);
-    assert.equal(m.total, o.deal.price + o.changeOrders.filter((c) => c.status === "funded").reduce((s, c) => s + c.price, 0));
+    assert.equal(m.total, o.deal.buyerPrice + o.changeOrders.filter((c) => c.status === "funded").reduce((s, c) => s + c.price + c.fee, 0));
     assert.equal(m.released + m.remaining, m.total, `${o.escrow.state}: ${m.released} + ${m.remaining} != ${m.total}`);
     assert.ok(m.funded <= m.total, "never funded above the deal");
     assert.equal(m.heldNow + m.retention, m.held);
-    if (o.escrow.state === "PAID") paid++;
+    if (E.DONE_STATES.includes(o.escrow.state)) paid++;
   }, { noCancel: true });
   assert.ok(paid > 0, "walks reached PAID");
 });
 
-// Feature: leaderboard-escrow, Property 3: a stage is never released before its funding exists and its proof + confirmation are recorded
-test("Property 3: a stage is never released before its funding exists and its proof + confirmation are recorded", () => {
+// Feature: leaderboard-escrow, Property 3: a stage is never released before its funding exists and its proof + confirmation (or the class auto-release) are recorded
+test("Property 3: a stage is never released before its funding exists and its proof + confirmation (or silence for the class window) are recorded", () => {
   let released = 0;
+  let auto = 0;
   walk((o) => {
     if (!E.hasStages(o)) return;
-    assert.equal(o.stages.reduce((s, x) => s + x.amount, 0), o.deal.price, "the plan sums to the price");
+    assert.equal(o.stages.reduce((s, x) => s + x.amount, 0), o.deal.buyerPrice, "the plan sums to what the homeowner pays");
     const L = o.escrow.ledger;
     // Index of the ledger row at which the funding of stages 1..n first existed.
     const fundedAt = (n) => {
@@ -180,24 +183,33 @@ test("Property 3: a stage is never released before its funding exists and its pr
       // Funded BEFORE it is worked: the funding row exists and is not later than the start.
       if (s.startedAt) assert.ok(fundedAt(s.no) < L.length && L[fundedAt(s.no)].at <= s.startedAt, `stage ${s.no} started before its funding existed`);
       const last = s.no === o.stages.length;
-      const key = last ? `${o.id}:release` : `${o.id}:stage:${s.no}:release`;
-      const ri = L.findIndex((m) => m.key === key);
+      const ri = L.findIndex((m) => m.key.startsWith(`${o.id}:stage:${s.no}:release:`) || m.key === `${o.id}:stage:${s.no}:fee`);
       if (!s.releasedAt) {
         assert.equal(ri, -1, `stage ${s.no} paid without being released`);
         continue;
       }
       released++;
       assert.ok(s.proof && Number.isFinite(s.proof.at), `stage ${s.no}: no proof`);
-      assert.ok(Number.isFinite(s.confirmedAt) && s.proof.at <= s.confirmedAt && s.confirmedAt <= s.releasedAt, `stage ${s.no}: no confirmation before release`);
-      if (!last) assert.ok(s.proof.photos.length >= 1 && s.proof.photos.every(E.isStamped));
-      else assert.ok(o.completion && ["owner", "system"].includes(o.completion.by) && o.completion.submittedAt === s.proof.at);
+      const byOwner = s.by === "owner" && Number.isFinite(s.confirmedAt) && s.proof.at <= s.confirmedAt && s.confirmedAt === s.releasedAt && s.releasedAt < s.autoReleaseAt;
+      const bySilence = s.by === "system" && s.releasedAt === s.autoReleaseAt;
+      if (bySilence) auto++;
+      assert.ok(byOwner || bySilence, `stage ${s.no}: released by ${s.by} without confirmation or the class window`);
+      if (!last) {
+        assert.ok(s.proof.photos.length >= 1 && s.proof.photos.every(E.isStamped));
+        assert.equal(s.autoReleaseAt - s.proof.at, C.inspectionHoursOf(o) * HOUR, "per-stage inspection timer of the class (C-01)");
+      } else assert.ok(o.completion && ["owner", "system"].includes(o.completion.by) && o.completion.submittedAt === s.proof.at);
       assert.ok(Number.isFinite(s.startedAt) && s.startedAt <= s.proof.at, `stage ${s.no} proofed before it started`);
       if (ri >= 0) assert.ok(fundedAt(s.no) < ri, `stage ${s.no} released before its funding existed`);
-      // Stage n started only after n-1 was released, and only when funded.
-      if (s.no > 1) assert.ok(o.stages[s.no - 2].releasedAt <= s.startedAt);
+      // Stage n started only after n-1 was finished (or parked in a dispute), and only when funded.
+      if (s.no > 1) assert.ok(E.previousDone(o, s.no));
+      // The retention of this stage stays held (C-06): its rows never include it.
+      const outRows = L.filter((m) => m.key.startsWith(`${o.id}:stage:${s.no}:release:`)).reduce((t, m) => t + m.amount, 0);
+      const p = E.payoutOf(o, s.no);
+      assert.equal(outRows, Object.values(p.people).reduce((t, v) => t + v, 0) + p.materials, `stage ${s.no}: per-person payout minus retention`);
     }
   });
   assert.ok(released > 0, "stages were released");
+  assert.ok(auto > 0, "silence auto-released some stages");
 });
 
 // ---- Leaderboard -----------------------------------------------------------------
@@ -230,7 +242,7 @@ test("Property 4: leaderboard inputs never include an unpaid or incomplete job; 
       for (let s = 0; s < int(0, 6); s++) o = step(o, now + s * HOUR);
       const f = LB.factOf({ ...o, tukangId: pick(pool).id });
       if (f) facts.push(f);
-      assert.equal(Boolean(f?.paid && f?.completed), o.escrow.state === "PAID" && Number.isFinite(o.completion?.doneAt));
+      assert.equal(Boolean(f?.paid && f?.completed), E.DONE_STATES.includes(o.escrow.state) && Number.isFinite(o.completion?.doneAt));
     }
     for (const t of pool) {
       for (const skill of t.skills) {
@@ -311,45 +323,88 @@ test("Unit: penalties follow product.md (percent of that day's team wage, halved
   assert.deepEqual(Object.keys(PENALTY.pct).sort(), ["late_1_2h", "late_2_4h", "late_4h", "no_show"]);
 });
 
-test("Unit: stage plan: stage 1 = the deposit, parts sum to the price, full escrow = 1 stage", () => {
-  assert.deepEqual(E.stagePlan({ total: 400000, deposit: 400000, full: true, days: 3 }), [400000]);
-  assert.deepEqual(E.stagePlan({ total: 1000000, deposit: 400000, days: 1 }), [400000, 600000]);
-  assert.deepEqual(E.stagePlan({ total: 1000001, deposit: 400000, days: 3 }), [400000, 300000, 300001]);
-  assert.deepEqual(E.stagePlan({ total: 10000000, deposit: 1500000, days: 5 }), [1500000, 4250000, 4250000]);
+// Keputusan Final v1.1 §2.10 (repair R2, Task 3): a stage is a termin with its own cost composition.
+test("Unit: stage plan: each stage carries its own composition; the deposit counts toward Stage 1 and the homeowner tops up the shortfall", () => {
+  // The Final §2.10 borongan example (Dewi + Agus, 3 days): team wages 990.000, transport 120.000,
+  // materials 900.000 (Channel B), fee 99.000 = 2.109.000; DP 756.000.
+  const deal = { full: false, persons: [{ id: "tk1", wage: 600_000, transport: 60_000 }, { id: "kn1", wage: 390_000, transport: 60_000 }], escrowMaterials: 900_000, fee: 99_000 };
+  const plan = E.stagePlan(deal, { days: 2 });
+  assert.equal(plan.length, 2, "two termin, as in the Final's example");
+  const tot = (k) => plan.reduce((t, x) => t + (typeof x[k] === "number" ? x[k] : Object.values(x[k]).reduce((a, v) => a + v, 0)), 0);
+  assert.deepEqual([tot("wages"), tot("transport"), tot("materials"), tot("fee"), tot("amount")], [990_000, 120_000, 900_000, 99_000, 2_109_000]);
+  for (const x of plan) {
+    const parts = Object.values(x.wages).reduce((a, v) => a + v, 0) + Object.values(x.transport).reduce((a, v) => a + v, 0) + x.materials + x.fee;
+    assert.equal(x.amount, parts, `stage ${x.no} = its own composition`);
+    assert.ok(x.fee > 0 && x.materials > 0, "every stage has its own fee and materials part");
+    for (const [id, w] of Object.entries(x.wages)) assert.equal(x.retention[id], Math.round(w * 0.1));
+  }
+  assert.deepEqual(E.stagePlan({ ...deal, full: true }, { days: 3 }).map((x) => x.amount), [2_109_000], "held in full: 1 stage");
+  // The deposit counts TOWARD Stage 1; the shortfall is the top-up before work starts.
+  const o = { id: "x", stages: E.newStages(plan), escrow: { ledger: [{ key: "x:deposit", kind: "deposit", amount: 756_000 }] } };
+  assert.equal(E.isFunded(o, 1), false, "the deposit alone does not fund Stage 1 here");
+  assert.equal(E.fundAmountOf(o, 1), plan[0].amount - 756_000, "Stage-1 top-up = Stage 1 - deposit");
+  assert.ok(!/stage 1 = the deposit/i.test(JSON.stringify(ORDER)), "no 'stage 1 = the deposit' model");
   for (let i = 0; i < 100; i++) {
-    const o = O.createOrder({ tukang: pick(TUKANG), now: T0 + i, days: int(1, 8) });
-    assert.equal(o.stages[0].amount, o.escrow.deposit);
-    assert.equal(o.stages.reduce((s, x) => s + x.amount, 0), o.deal.price);
-    assert.ok(o.stages.length <= ORDER.stages.maxStages);
-    // The last stage always covers the warranty retention.
-    assert.ok(o.stages.at(-1).amount >= C.retentionOf(o));
+    const x = O.createOrder({ tukang: pick(TUKANG), now: T0 + i, days: int(1, 8) });
+    assert.equal(x.stages.reduce((t, st) => t + st.amount, 0), x.deal.buyerPrice);
+    assert.ok(x.stages.length <= 3);
+    assert.equal(x.stages.length === 1, x.deal.full);
+    assert.ok(x.stages.every((st) => st.state === "MENUNGGU_DEPOSIT"));
   }
 });
 
-test("Unit: stage gates (fund in order, start only when funded, release only after proof + confirmation; idempotent)", () => {
+test("Unit: stage gates (fund in order or several at once, start only when funded, release only after proof + confirmation; idempotent)", () => {
   let o = O.createOrder({ tukang: TUKANG[2], now: T0, days: 4 });
   assert.equal(o.stages.length, 3);
   o = O.approveTukang(o, { now: T0 }).order;
   o = O.approveOwner(o, { now: T0, answers: rightAnswers(o) }).order;
   assert.equal(E.fundStage(o, { n: 2, now: T0 }).error, "state", "no funding before the deposit");
   o = O.payDeposit(o, { now: T0 + 1 }).order;
+  o = E.fundStage(o, { n: 1, now: T0 + 1 }).order;
   assert.ok(E.isFunded(o, 1) && !E.isFunded(o, 2));
-  assert.equal(E.fundStage(o, { n: 3, now: T0 }).error, "order");
+  assert.equal(E.fundStage(o, { n: 9, now: T0 }).error, "stage");
+  // Several stages at once (A-03): one row, every stage up to n funded.
+  const all = E.fundStage(o, { n: 3, now: T0 + 1 }).order;
+  assert.ok(E.isFunded(all, 3) && all.stages.every((x) => x.state === "HELD"));
   o = C.startWork(o, { now: T0 + 2, before: [shot(T0 + 2)] }).order;
   assert.equal(E.confirmStage(o, { n: 1, now: T0 + 3 }).error, "no_proof");
   assert.equal(C.submitCompletion(o, { now: T0 + 3, after: [{ beforeId: "b1", ...shot(T0 + 3), sameAngle: true }], checks: C.checklistOf(o), note: "x" }).error, "stages");
   o = E.submitStageProof(o, { n: 1, now: T0 + 3, photos: [shot(T0 + 3)] }).order;
   o = E.confirmStage(o, { n: 1, now: T0 + 4 }).order;
-  assert.equal(sum(o, "stage_release"), o.stages[0].amount);
+  const s1 = o.stages[0];
+  assert.equal(sum(o, "stage_release"), s1.amount - s1.fee - Object.values(s1.retention).reduce((a, v) => a + v, 0), "per person minus retention");
+  assert.equal(sum(o, "fee"), s1.fee);
   assert.equal(E.startStage(o, { n: 2, now: T0 + 5 }).error, "unfunded");
   const f = E.fundStage(o, { n: 2, now: T0 + 5 });
   assert.equal(f.order.escrow.ledger.at(-1).key, `${o.id}:stage:2:fund`);
   assert.equal(E.fundStage(f.order, { n: 2, now: T0 + 6 }).replay, true);
   assert.equal(E.fundStage(f.order, { n: 2, now: T0 + 6 }).order.escrow.ledger.length, f.order.escrow.ledger.length);
   o = E.startStage(f.order, { n: 2, now: T0 + 6 }).order;
-  o = C.raiseDispute(o, { by: "owner", reason: "quality", photos: [shot(T0 + 7)], now: T0 + 7 }).order;
-  assert.equal(E.submitStageProof(o, { n: 2, now: T0 + 8, photos: [shot(T0 + 8)] }).error, "state", "a dispute freezes every stage");
-  assert.equal(E.fundStage(o, { n: 3, now: T0 + 8 }).error, "state");
+  // No dispute while a stage is being worked; once it is submitted only it freezes (§3.13).
+  assert.equal(C.raiseDispute(o, { by: "owner", reason: "quality", photos: [shot(T0 + 7)], now: T0 + 7 }).error, "state");
+  o = E.submitStageProof(o, { n: 2, now: T0 + 8, photos: [shot(T0 + 8)] }).order;
+  o = C.raiseDispute(o, { by: "owner", reason: "quality", photos: [shot(T0 + 9)], now: T0 + 9 }).order;
+  assert.equal(E.stageOf(o, 2).state, "DISPUTED");
+  assert.equal(E.confirmStage(o, { n: 2, now: T0 + 10 }).ok, false, "the disputed stage is frozen");
+  o = E.fundStage(o, { n: 3, now: T0 + 10 }).order;
+  assert.ok(E.startStage(o, { n: 3, now: T0 + 11 }).ok, "the next stage still goes on");
+});
+
+// Keputusan Final v1.1 C-01 (repair R2, leaderboard-escrow spec fix): per-stage inspection timer, auto-release on silence.
+test("Unit: a stage before the last auto-releases at its class inspection window when the homeowner is silent", () => {
+  let o = O.createOrder({ tukang: TUKANG[2], now: T0, days: 4 });
+  o = O.approveOwner(O.approveTukang(o, { now: T0 }).order, { now: T0, answers: rightAnswers(o) }).order;
+  o = E.fundStage(O.payDeposit(o, { now: T0 + 1 }).order, { n: 1, now: T0 + 1 }).order;
+  o = C.startWork(o, { now: T0 + 2, before: [shot(T0 + 2)] }).order;
+  o = E.submitStageProof(o, { n: 1, now: T0 + 3, photos: [shot(T0 + 3)] }).order;
+  const at = E.stageOf(o, 1).autoReleaseAt;
+  assert.equal(at, T0 + 3 + C.inspectionHoursOf(o) * HOUR);
+  assert.equal(E.stageOf(O.sweep(o, at - 1), 1).state, "SUBMITTED", "not one ms early");
+  const x = O.sweep(o, at + HOUR);
+  assert.equal(E.stageOf(x, 1).state, "RETENSI_DITAHAN");
+  assert.equal(E.stageOf(x, 1).releasedAt, at, "released AT the deadline");
+  assert.equal(E.stageOf(x, 1).by, "system");
+  assert.equal(E.confirmStage(o, { n: 1, now: at }).error, "late");
 });
 
 test("Unit: boards are per kabupaten/kota and per skill only; seed board in Kota Bandung (painting)", () => {

@@ -42,6 +42,7 @@ const flowOrder = (tukang, stop) => {
   OR.approveTukangNow(id);
   OR.approveOwnerNow(id, Object.fromEntries(SC.quizFor(OR.getOrder(id).scope).map((q) => [q.id, q.correct])));
   OR.payDepositNow(id);
+  OR.fundStageNow(id, 1); // Stage-1 top-up: the deposit counts toward Stage 1 (Final §2.10)
   OR.startWorkNow(id, ["data:image/jpeg;base64,AAAA"]);
   // P9: every stage before the last is proofed, confirmed, then the next funded and started.
   for (let n = 1; n < (OR.getOrder(id).stages || []).length; n++) {
@@ -368,7 +369,11 @@ test("Gate 16 (part): every JS file is valid ES syntax", async () => {
 
 const { TERMS } = await import(at("components/summary-card.js"));
 // Cuts every <details>...</details> block (nested ones too): what is left is the default view.
-const defaultView = (s) => {
+// Fixed text that Keputusan Final v1.1 prescribes word for word (data-fixed,
+// e.g. the §3.7 anti-bypass warning that names escrow) is not counted; it must
+// still carry its plain explanation (checked below like every other term).
+const defaultView = (raw) => {
+  const s = String(raw).replace(/<div class="bypass" data-fixed="[^"]*">[\s\S]*?<\/div>/g, "");
   let out = "";
   let depth = 0;
   for (const part of s.split(/(<details\b[^>]*>|<\/details>)/)) {

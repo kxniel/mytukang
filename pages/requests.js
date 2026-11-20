@@ -41,7 +41,7 @@ const row = ({ p, job: m }, me, said) => {
 <p class="meta">${esc(`${sizeText(job, p.answers.size)} · ${formatDay(m.date)}`)}</p></div></div>
 <p class="tags">${statusTag(p)}</p>
 ${workClassLine(p.workClass)}
-<div class="card-foot"><span class="meta">${t("gp.estTotal")} <span class="tag sim">${t("sim")}</span></span><strong class="price nowrap">${rupiah(postTotal(p))}</strong></div>
+<div class="card-foot"><span class="meta">${t("gp.estTotal")} <span class="tag sim">${t("sim")}</span></span><strong class="price nowrap">${postTotal(p) == null ? t("money.unverified") : rupiah(postTotal(p))}</strong></div>
 <div class="req-actions">
 ${said
     ? `<span class="tag avail-available">${icon("check", { size: 16 })}${t("req.sent")}</span>`

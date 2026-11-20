@@ -20,7 +20,7 @@ export const titleKey = "escrow.screenTitle";
 
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
 const row = (k, v, cls = "") => `<div${cls ? ` class="${cls}"` : ""}><dt>${k}</dt><dd>${v}</dd></div>`;
-const PATH = ["DRAFT", "MENUNGGU_DEPOSIT", "HELD", "IN_PROGRESS", "SUBMITTED", "RELEASED", "PAID"];
+const PATH = ["DRAFT", "MENUNGGU_DEPOSIT", "HELD", "IN_PROGRESS", "SUBMITTED", "RELEASED", "PAID", "RETENSI_DITAHAN"];
 
 let error = { id: null, key: "" };
 const isoOf = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -42,11 +42,23 @@ ${m.returned ? row(t("escrow.returned"), `<span class="nowrap">${rupiah(m.return
 };
 
 const stageState = (o, s) => {
-  if (s.releasedAt) return ["ok", tf("st.released", { when: stampOf(s.releasedAt) })];
+  if (s.state === "RETENSI_DITAHAN") return ["ok", tf("st.paidRetention", { when: stampOf(s.paidAt || s.releasedAt), amount: rupiah(s.retentionHeld) })];
+  if (["RELEASED", "PAID"].includes(s.state) && s.releasedAt) return ["ok", tf("st.released", { when: stampOf(s.releasedAt) })];
+  if (s.state === "DISPUTED") return ["todo", tf("st.disputed", { amount: rupiah(s.dispute?.frozen ?? s.amount) })];
+  if (s.state === "NEGOSIASI") return ["", t("st.negotiating")];
+  if (s.payoutFailedAt) return ["todo", t("st.payoutFailed")];
   if (s.proof) return ["", t("st.proof")];
   if (s.startedAt) return ["", t("st.working")];
   if (isFunded(o, s.no)) return ["", t("st.funded")];
   return ["todo", t("st.unfunded")];
+};
+
+const sumObj = (x = {}) => Object.values(x).reduce((a, v) => a + v, 0);
+// The stage's own cost composition (Final §2.10): wages, transport, materials, fee, retention.
+const stageParts = (s) => {
+  const parts = [[t("st.part.wages"), sumObj(s.wages)], [t("st.part.transport"), sumObj(s.transport)], [t("st.part.materials"), s.materials], [t("st.part.fee"), s.fee]].filter(([, v]) => v > 0);
+  return `<p class="meta" data-stage-parts>${esc(parts.map(([k, v]) => `${k} ${rupiah(v)}`).join(" · "))}</p>
+<p class="meta">${esc(tf("st.part.retention", { amount: rupiah(sumObj(s.retention)) }))}</p>`;
 };
 
 const canFund = (o) => hasStages(o) && ["HELD", "IN_PROGRESS"].includes(o.escrow.state) && nextUnfunded(o) !== null;
@@ -59,10 +71,12 @@ const stagesCard = (o) => {
 <p class="meta">${t("st.lead")}</p>
 <ol class="st-list">${o.stages.map((s) => {
     const [cls, text] = stageState(o, s);
-    return `<li data-stage="${s.no}" data-stage-state="${cls || "open"}"><div class="ln"><strong>${esc(tf("st.name", { n: s.no, of: o.stages.length }))}${s.no === 1 ? ` · ${t("st.deposit")}` : ""}</strong><span class="nowrap price">${rupiah(s.amount)}</span></div>
+    return `<li data-stage="${s.no}" data-stage-state="${cls || "open"}"><div class="ln"><strong>${esc(tf("st.name", { n: s.no, of: o.stages.length }))}</strong><span class="nowrap price">${rupiah(s.amount)}</span></div>
+${stageParts(s)}
 <p class="meta">${esc(text)}</p></li>`;
   }).join("")}</ol>
-${n ? `<button type="button" class="btn block" data-action="fund" data-n="${n}">${icon("wallet", { size: 20 })}${esc(tf("st.fund", { n, amount: rupiah(fundAmountOf(o, n)) }))}</button>
+${o.stages.length && o.escrow.state === "HELD" && n === 1 ? `<p class="meta" data-topup>${esc(tf("st.topupLead", { deposit: rupiah(o.escrow.deposit), stage: rupiah(o.stages[0].amount), amount: rupiah(fundAmountOf(o, 1)) }))}</p>` : ""}
+${n ? `<button type="button" class="btn block" data-action="fund" data-n="${n}">${icon("wallet", { size: 20 })}${esc(tf(n === 1 ? "st.topup" : "st.fund", { n, amount: rupiah(fundAmountOf(o, n)) }))}</button>
 <p class="meta">${t("st.fundNote")}</p>` : ""}
 ${error.id === o.id && error.key ? `<p class="error" role="alert">${t(error.key)}</p>` : ""}
 </section>`;
@@ -73,6 +87,13 @@ const cashCard = () => `<details class="card cash">
 <p class="warn-line" role="note">${icon("triangle-alert", { size: 20 })}<strong>${t("cash.warning")}</strong></p>
 <p class="meta">${t("cash.exception")}</p>
 </details>`;
+
+// Who receives a row: each person of the team by role, the store, the platform.
+const toName = (o, to) => {
+  const p = (o.deal?.persons || []).find((x) => x.id === to);
+  if (p) return tf("es.to." + p.role, { n: to.replace(/\D/g, "") });
+  return t("es.to." + to);
+};
 
 const steps = (state) => {
   const at = PATH.indexOf(state);
@@ -110,7 +131,7 @@ ${error.id === o.id && error.key ? `<p class="error" role="alert">${t(error.key)
 ${["CANCELLED", "REFUNDED", "EXPIRED"].includes(e.state) ? "" : cashCard()}
 <section class="card">
 <h2>${t("escrow.ledgerTitle")}</h2>
-${e.ledger.length ? `<ul class="es-ledger">${e.ledger.map((m) => `<li><div class="ln"><strong>${t("es.move." + m.kind)}</strong><span class="nowrap">${rupiah(m.amount)}</span></div>
+${e.ledger.length ? `<ul class="es-ledger">${e.ledger.map((m) => `<li><div class="ln"><strong>${t("es.move." + m.kind)}${m.to ? ` · ${esc(toName(o, m.to))}` : ""}</strong><span class="nowrap">${rupiah(m.amount)}</span></div>
 <p class="meta">${esc(stampOf(m.at))} · <span class="mono">${esc(m.key)}</span></p></li>`).join("")}</ul>` : `<p class="meta">${t("escrow.ledgerEmpty")}</p>`}
 <p class="meta">${t("escrow.idempotent")}</p>
 </section>

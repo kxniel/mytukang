@@ -293,6 +293,7 @@ const p9 = await app(async () => {
     OR.approveTukangNow(id);
     OR.approveOwnerNow(id, Object.fromEntries(SC.quizFor(OR.getOrder(id).scope).map((q) => [q.id, q.correct])));
     OR.payDepositNow(id);
+    OR.fundStageNow(id, 1); // Stage-1 top-up (Keputusan Final §2.10)
     OR.startWorkNow(id, [PH]);
     OR.submitStageProofNow(id, 1, [PH]);
     OR.confirmStageNow(id, 1);
