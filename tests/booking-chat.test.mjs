@@ -50,7 +50,7 @@ A.requestOtp("0812 0000 0000");
 A.verifyOtp("123456");
 R.start();
 const page = (hash) => { location.hash = hash; R.render(); return els.main.innerHTML; };
-const reset = () => { for (const k of ["bookings", "chats"]) delete store["mytukang:" + k]; };
+const reset = () => { for (const k of ["bookings", "chats"]) delete store["mytukang:homeowner:" + k]; };
 
 // Feature: booking-chat, Property 1: deposit never enabled before both approvals
 test("Property 1: the deposit is never payable, nor its button enabled, before both approvals", () => {

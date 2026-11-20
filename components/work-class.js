@@ -46,14 +46,17 @@ ${sourceLine(rec)}
 <p class="meta with-ic">${icon("lock", { size: 16 })}${t(note === "posted" ? "wc.lockedPosted" : "wc.locked")}</p>
 </section>`;
 
-// Short form for Pesanan and Permintaan: the class, the deciding reason, the duration and the source.
+// Short form for Pesanan and Permintaan (a default view, so plain words only,
+// spec role-clarity C1): the class, the deciding reason, the duration and
+// where the duration comes from. The labour figures stay on the full card.
 export const workClassLine = (rec) => {
   const dur = rec.reasons.find((r) => r.code === "duration");
-  const lines = [rec.reasons[0], rec.reasons[0] === dur ? null : dur].filter(Boolean);
+  const first = rec.reasons.find((r) => r.code !== "ahsp" && r.code !== "demo");
+  const lines = [first, first === dur ? null : dur].filter(Boolean);
   return `<div class="wc-line" data-work-class="${esc(rec.class)}" data-wc-source="${esc(rec.source)}">
 <p class="tags"><span class="meta">${t("wc.title")}</span> ${classTag(rec)}</p>
 ${lines.map((r) => `<p class="meta">${esc(reasonText(r))}</p>`).join("")}
-<p class="meta">${rec.source === "ahsp" ? t("wc.source.ahsp") : `${t("wc.source.demo")} ${sim()}`}</p>
+<p class="meta">${rec.source === "ahsp" ? t("wc.source.official") : `${t("wc.source.example")} ${sim()}`}</p>
 </div>`;
 };
 

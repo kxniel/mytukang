@@ -12,6 +12,8 @@ import {
   getPost, canBook, canContinue, paySurvey, finishSurvey, postTotal, currentSize, pendingMismatch, reportMismatch, seeMismatch,
 } from "../lib/posting.js";
 import { ahspSummary } from "../components/ahsp-card.js";
+import { summaryCard } from "../components/summary-card.js";
+import { depositFor } from "../lib/escrow/deposit.js";
 import { workClassCard, oldNew, changeList, historyList } from "../components/work-class.js";
 import { PARTIES } from "../lib/work-class/index.js";
 import { readPhoto } from "../lib/photo.js";
@@ -42,14 +44,14 @@ const surveyBox = (post) => {
       ? `<button type="button" class="btn tonal block" data-action="finish-survey">${t("posted.survey.finish")}</button>`
       : "";
   return `<section class="card survey-card">
-<h2>${icon("clipboard-list", { size: 24 })}${t("gp.survey.title")} ${sim()}</h2>
+<h2>${icon("clipboard-list", { size: 24 })}${t("gp.survey.cardTitle")} ${sim()}</h2>
 <p><strong>${t("posted.survey.state." + s.status)}</strong></p>
 <p>${esc(tf("gp.survey.fee", { fee: rupiah(s.fee) }))}</p>
 <ul class="checks">${s.reasons.map((r) => `<li>${icon("info", { size: 20 })}<span>${t("gp.survey.reason." + r)}</span></li>`).join("")}</ul>
 <p class="meta">${t("gp.survey.rules")}</p>
 <p class="meta">${t("gp.survey.loadBearing")}</p>
 ${action}
-<p class="sim-note">${t("escrow.notReal")}</p>
+<p class="sim-note">${t("sim.noMoney")}</p>
 </section>`;
 };
 
@@ -112,30 +114,32 @@ ${peekGhost(40)}
 <h1>${t("posted.title")}</h1>
 <p class="lead">${esc(tf("posted.text", { job: name }))}</p>
 </section>` : `${backLink("#/orders", "posted.backToOrders")}<h1>${esc(name)}</h1>`;
-  return `${head}
-<section class="card">
-<div class="phead">
-${tradeIcon(tradeById(post.trade).file, 40)}
-<div class="body">
-<h3>${esc(name)}</h3>
-<p class="meta">${esc(`${t("gp.pkg." + post.package)} · ${t("trade." + post.trade)}`)}</p>
-</div>
-</div>
-<p class="tags">${statusTag(post)}</p>
-<dl class="rows">
-<div><dt>${t("gp.sum.size")}</dt><dd>${esc(sizeText(job, a.size))}</dd></div>
-<div><dt>${t("gp.sum.duration")}</dt><dd>${esc(daysText(post.ahsp ? post.ahsp.result.team.days : e.days))} · ${esc(teamText(e.team))}</dd></div>
-<div><dt>${t("gp.sum.schedule")}</dt><dd>${esc(whenText(a))}</dd></div>
+  // Layered (spec role-clarity B3-B6): the 5-line summary and the decision of
+  // this screen (survey, field mismatch, choose a tukang) by default; the work
+  // class, the price breakdown and the history one tap deeper.
+  const days = post.ahsp ? post.ahsp.result.team.days : e.days;
+  const total = postTotal(post);
+  const lines = [
+    [t("sum.what"), esc(`${name} · ${sizeText(job, a.size)}`)],
+    [`${t("sum.total")} ${sim()}`, `<strong class="price nowrap">${rupiah(total)}</strong>`],
+    [t("sum.deposit"), `<span class="nowrap">${rupiah(depositFor(total).deposit)}</span>`],
+    [t("sum.dates"), esc(`${whenText(a)} · ${daysText(days)}`)],
+    [t("sum.who"), esc(teamText(e.team))],
+  ];
+  const more = `<dl class="rows">
+<div><dt>${t("gp.sum.package")}</dt><dd>${esc(`${t("gp.pkg." + post.package)} · ${t("trade." + post.trade)}`)}</dd></div>
 <div><dt>${t("gp.sum.wage")}</dt><dd>${t("gp.pay." + a.pay)}</dd></div>
-<div class="total"><dt>${t("gp.estTotal")} ${sim()}</dt><dd><strong class="price nowrap">${rupiah(postTotal(post))}</strong></dd></div>
 </dl>
 ${post.ahsp ? "" : `<p class="meta">${t("gp.review.demoNote")}</p>`}
-</section>
 ${workClassCard(post.workClass, { note: "posted" })}
-${mismatchBox(post, job)}
+${pendingMismatch(post) ? "" : mismatchBox(post, job)}
 ${post.ahsp ? ahspSummary(post.ahsp.result, { tier: post.ahsp.tier, pay: a.pay }) : ""}
+${historyList(post)}`;
+  return `${head}
+${summaryCard({ title: `${tradeIcon(tradeById(post.trade).file, 32)}${esc(name)}`, lines, more, attrs: ` data-post-summary="${esc(post.id)}"` })}
+<p class="tags">${statusTag(post)}</p>
+${pendingMismatch(post) ? mismatchBox(post, job) : ""}
 ${surveyBox(post)}
-${historyList(post)}
 <h2>${t("posted.matchTitle")}</h2>
 ${book ? "" : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("posted.bookAfterSurvey")}</p>`}
 ${pending ? `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("wc.mm.blocked")}</p>` : ""}

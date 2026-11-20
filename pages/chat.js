@@ -18,6 +18,7 @@ import { icon } from "../components/icons.js";
 import { peekGhost } from "../components/halloween.js";
 import { esc, rupiah, formatDay } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
+import { getRole } from "../lib/store.js";
 
 export const titleKey = "nav.chat";
 export const hasCta = (route = {}) => Boolean(route.id && getOrder(route.id));
@@ -29,6 +30,9 @@ const beta = () => `<span class="tag beta">${t("chat.beta")}</span>`;
 export const demoPhone = (tukangId) => `0812-0000-${String(tukangId).replace(/\D/g, "").padStart(4, "0").slice(-4)}`;
 
 let draftError = { id: null, key: "" };
+
+// The active role's side of a thread (spec role-clarity A3).
+const reader = () => (getRole() === "tukang" ? "tukang" : "owner");
 
 const lastLine = (o) => {
   const list = getThread(o.id);
@@ -49,7 +53,7 @@ ${icon("message-circle", { size: 32 })}
 <ul class="card list chats">${list.map((b) => {
     const x = byId(b.tukangId);
     const order = isOrder(b);
-    const n = order ? unreadCount("owner", [b.id]) : 0;
+    const n = order ? unreadCount(reader(), [b.id]) : 0;
     const body = `${avatar(x.name)}
 <div class="body">
 <h3>${esc(x.name)}</h3>
@@ -118,7 +122,7 @@ export const mount = (root, rerender, route = {}) => {
   const id = route.id;
   if (!id || !getOrder(id)) return;
   // Opening the thread reads the tukang's messages (badge count goes down).
-  if (markRead(id, "owner")) {
+  if (markRead(id, reader())) {
     rerender();
     return;
   }
