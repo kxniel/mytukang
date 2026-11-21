@@ -181,6 +181,8 @@ for (const h of ["#/home", "#/orders", "#/booking/" + ids.order, "#/book/t13?pos
 
 // The doubled sizes sit on the shell elements too: start clean.
 await page.reload();
+// The docked nav shows on tab roots only (spec direction-c-implementation R17).
+await page.evaluate(() => { location.hash = "#/home"; });
 await page.waitForSelector("nav#nav:not([hidden])");
 
 // ---- Summary-only posting walk: the 5 lines are enough to publish -------------
@@ -281,6 +283,8 @@ for (const lang of ["id", "en"]) {
 // ---- P9: leaderboard, stage escrow money view, earnings (spec leaderboard-escrow E2) ----
 // A staged order waiting for stage 2 funding, one with stage 2 proof waiting, and a paid one.
 await page.reload();
+// The docked nav shows on tab roots only (spec direction-c-implementation R17).
+await page.evaluate(() => { location.hash = "#/home"; });
 await page.waitForSelector("nav#nav:not([hidden])");
 const p9 = await app(async () => {
   const OR = await import("./lib/order.js");
@@ -455,6 +459,8 @@ await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
 
 // ---- Design audit (spec .kiro/specs/design-audit/) -----------------------------
 await page.reload();
+// The docked nav shows on tab roots only (spec direction-c-implementation R17).
+await page.evaluate(() => { location.hash = "#/home"; });
 await page.waitForSelector("nav#nav:not([hidden])");
 const setLook = (p, m, hw, l) => app(async ([p, m, hw, l]) => {
   const T = await import("./lib/theme.js");
