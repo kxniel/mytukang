@@ -67,12 +67,13 @@ export const seedWorkerThread = (now = Date.now()) => {
 
 const listView = () => {
   const list = getBookings().filter((b) => byId(b.tukangId));
+  // Empty state per role, the C pattern of Pesanan (mockup empty.html): one surface, text, one button.
+  const tk = getRole() === "tukang";
   if (!list.length) return `<h1>${t("chat.title")}</h1>
-<section class="card empty">
-${icon("message-circle", { size: 32 })}
+<section class="surface sec" data-empty="${tk ? "tukang" : "owner"}">
 <h2>${t("chat.emptyTitle")}</h2>
-<p class="meta">${t("chat.emptyText")}</p>
-<a class="btn" href="#/search">${t("orders.cta")}</a>
+<p class="meta">${t(tk ? "chat.tk.emptyText" : "chat.emptyText")}</p>
+<a class="btn" href="${tk ? "#/home" : "#/search"}">${t(tk ? "orders.tk.cta" : "orders.cta")}</a>
 </section>`;
   return `<h1>${t("chat.title")}</h1>
 <ul class="card list chats">${list.map((b) => {

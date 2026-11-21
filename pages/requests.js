@@ -102,7 +102,7 @@ export const render = () => {
   const list = getBookings().filter((b) => isOrder(b) && me && b.tukangId === me.id && !["CANCELLED", "REFUNDED", "EXPIRED"].includes(b.escrow?.state));
   const head = `<h1>${t("req.title")}</h1><p class="lead">${t("req.directLead")}</p>`;
   if (!list.length) return `${head}
-<section class="card empty" data-requests-empty>${icon("clipboard-list", { size: 32 })}
+<section class="surface sec" data-requests-empty>
 <h2>${t("req.directEmptyTitle")}</h2><p class="meta">${t("req.directEmptyText")}</p>
 <a class="btn tonal" href="#/home">${t("req.toFeed")}</a></section>`;
   return `${head}

@@ -1221,3 +1221,92 @@ test("B-21: matching, booking and the strikes screen read the same clean jobs (w
   const events = [{ identity: "t13", side: "tukang", cls: "service", at: now - 20 * day }];
   assert.deepEqual(SK.workerStanding({ orders, tukangId: "t13", events, now }), SK.workerStanding({ orders, tukangId: "t13", events, cleanJobs: SK.cleanJobsOf(orders, "t13"), now }));
 });
+
+// ---- P4: Settings, Leaderboard, empty states (mockups settings.html, leaderboard.html, empty.html) ----
+
+const RETIRED_P4 = /class="(card|card empty|empty|note|swatch|tag sim|chip|chip on|lb-pick|lb-meaning|lb-board|lb-d|lb-rank|lb-score|lb-comps|lb-parts|card lb-row)[ "]/;
+
+test("R19 (mockup settings.html, design §10.3): Tampilan radio group with swatches, Aksesibilitas switch + text-size line, Bahasa radios, the saved line; no 'Sebelum Anda memilih', no Selesai button", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  login("081200001234");
+  for (const role of ["homeowner", "tukang"]) {
+    ST.setRole(role);
+    location.hash = "#/settings"; R.render();
+    const h = els.main.innerHTML;
+    assert.ok(els.top.innerHTML.includes('class="back" href="#/account"') && els.top.innerHTML.includes(`<span class="title">${id["settings.title"]}</span>`), "pushed header");
+    inOrder(h, [`<h1>${id["settings.title"]}</h1>`,
+      `<h2 id="set-appearance">${id["settings.appearance"]}</h2>`, '<div class="surface ro-list" role="radiogroup" aria-labelledby="set-appearance">',
+      'value="terang"', '<span class="sw" aria-hidden="true">', `<strong>${id["appearance.terang"]}</strong>`, 'value="gelap"', 'value="halloween"', id["appearance.halloween.desc"],
+      `<h2>${id["settings.a11y"]}</h2>`, '<div class="surface switch-row">', `<strong>${id["settings.contrast"]}</strong>`, '<input type="checkbox" role="switch" class="switch" id="hc-toggle"',
+      `<p class="small">${id["settings.textSize"]}</p>`,
+      `<h2 id="set-lang">${id["settings.language"]}</h2>`, 'name="lang" value="id"', 'name="lang" value="en"',
+      `<p class="foot">${id["settings.saved"]}</p>`]);
+    assert.equal(h.split('class="ro ro-row').length - 1, 5, "3 appearances + 2 languages, all the one radio component");
+    assert.equal(h.split('<span class="sw"').length - 1, 3, "one flat swatch per appearance");
+    assert.ok(!/Sebelum Anda memilih|mengikuti pengaturan HP\./.test(h.replace(id["settings.textSize"], "")), "owner decision 4.4: no 'follows the phone' line");
+    assert.ok(!h.includes(id["settings.done"]) && !/class="btn/.test(h), "no Selesai button; back is in the header");
+    assert.ok(!/palette|class="hw|data-ch|pumpkin/i.test(h) && !RETIRED_P4.test(h), "no palette, no character, no retired markup");
+  }
+  ST.setRole("homeowner");
+  clear();
+});
+
+test("R19 (mockup leaderboard.html): board title + SIMULASI, what counts, city and skill chips, ranked .surface rows (closed details), the why-only note with the gate and meanings, the footnote; own row marked for a worker", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  const h = page("#/leaderboard?city=kota_bandung&skill=painting");
+  assert.ok(els.top.innerHTML.includes('class="back" href="#/account"') && els.top.innerHTML.includes(`<span class="title">${id["lb.title"]}</span>`), "pushed from Akun");
+  const n = h.split('<li class="lb-row"').length - 1;
+  assert.ok(n >= 1);
+  inOrder(h, [`<h1 class="grow">${tf_(id["lb.boardOf"], { skill: id["skill.painting"], city: id["city.kota_bandung"] })}</h1><span class="sim">SIMULASI</span>`,
+    `<p class="lead">${tf_(id["lb.lead"], { days: 90 })}</p>`,
+    `<div class="scroller" role="group" aria-label="${id["lb.city"]}">`, `aria-current="page">${id["city.kota_bandung"]}</a>`,
+    `<div class="scroller" role="group" aria-label="${id["lb.skill"]}">`, 'data-icon="cat"', `${id["skill.painting"]}</a>`,
+    '<ol class="lb-list sec stack-12">', '<details class="surface">', '<span class="price rk"', '#1</span>', '<span class="face" aria-hidden="true">', '<strong class="name">',
+    '<span class="meta">/100</span>', '<ul class="lines">', `${id["lb.c.quality"]} · ${tf_(id["lb.weight"], { pct: 30 })}`, 'class="btn tonal sm block" href="#/worker/',
+    '<section class="surface sunk sec" data-meaning>', `<h3>${tf_(id["lb.whyFew"], { n })}</h3>`, "data-gate", id["lb.m.quality"],
+    `<p class="foot">${id["lb.foot"]}</p>`]);
+  assert.ok(!h.includes("<details open") && !h.includes('data-me="1"'), "rows closed; the homeowner has no own row");
+  assert.equal(h.split('class="sim"').length - 1, 1, "one SIMULASI label");
+  assert.ok(!RETIRED_P4.test(h) && !/class="hw|data-ch|class="house/.test(h), "no retired markup; no house, so no resident");
+  // The demo worker sees the own row marked (a .ctag on a sunk surface).
+  ST.setRole("tukang");
+  PR.setProfileTukangId("t13");
+  const k = page("#/leaderboard?city=kota_bandung&skill=painting");
+  assert.ok(/<li class="lb-row" data-tukang="t13"[^>]*data-me="1">\n<details class="surface sunk">/.test(k) && k.includes(`<span class="ctag brand">${id["lb.you"]}</span>`));
+  assert.equal(k.split('data-me="1"').length - 1, 1);
+  PR.setProfileTukangId("t03");
+  ST.setRole("homeowner");
+  clear();
+});
+
+test("R19 (mockup empty.html): the chat list, Permintaan and Penghasilan empty states use the Pesanan C pattern (one surface, text, one button), per role, with no resident", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  let h = page("#/chat");
+  assert.ok(h.includes(`<section class="surface sec" data-empty="owner">\n<h2>${id["chat.emptyTitle"]}</h2>\n<p class="meta">${id["chat.emptyText"]}</p>\n<a class="btn" href="#/search">${id["orders.cta"]}</a>\n</section>`), "owner chat list empty");
+  h = page("#/earnings");
+  assert.ok(h.includes('<section class="surface sec" data-empty="owner">') && h.includes(`<a class="btn" href="#/account">${id["earn.toAccount"]}</a>`));
+  ST.setRole("tukang");
+  h = page("#/chat");
+  assert.ok(h.includes(`<section class="surface sec" data-empty="tukang">\n<h2>${id["chat.emptyTitle"]}</h2>\n<p class="meta">${id["chat.tk.emptyText"]}</p>\n<a class="btn" href="#/home">${id["orders.tk.cta"]}</a>`), "worker chat list empty: worker copy, no Cari tukang");
+  assert.ok(!h.includes(id["orders.cta"]) && !h.includes('href="#/search"'));
+  h = page("#/requests");
+  assert.ok(h.includes(`<section class="surface sec" data-requests-empty>\n<h2>${id["req.directEmptyTitle"]}</h2>`) && h.includes(`<a class="btn tonal" href="#/home">${id["req.toFeed"]}</a>`));
+  for (const x of [page("#/chat"), page("#/requests")]) {
+    assert.ok(!RETIRED_P4.test(x) && !/class="hw|data-ch|class="house/.test(x), "no retired markup, no house, no resident");
+    assert.ok((x.match(/class="btn[ "]/g) || []).length <= 1, "at most one button");
+  }
+  ST.setRole("homeowner");
+  clear();
+});

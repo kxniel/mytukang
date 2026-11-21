@@ -722,7 +722,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v29)", sw.includes('"v29"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v30)", sw.includes('"v30"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -848,7 +848,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
 }
 click("lang");
 check("guided-posting, AHSP, work-class and matching files are cached offline (v27)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v29"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+  return sw.includes('"v30"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
@@ -910,7 +910,8 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   check("Akun drawer: leaderboard link for the homeowner, no earnings link", hs.includes('href="#/leaderboard"') && !hs.includes('href="#/earnings"'));
   hs = go("#/leaderboard");
   check("leaderboard opens on the homeowner's own city (Kota Bandung) and a skill; chips per city and skill, no national board",
-    hs.includes('aria-current="page">' + id["city.kota_bandung"]) && hs.includes("lb-row") && !/nasional|national/i.test(hs) && cnt(hs, 'class="chip on"') === 2);
+    hs.includes('aria-current="page">' + id["city.kota_bandung"]) && hs.includes("lb-row") && hs.includes(`<p class="foot">${id["lb.foot"]}</p>`)
+    && !/nasional|national/i.test(hs.replace(`<p class="foot">${id["lb.foot"]}</p>`, "")) && cnt(hs, '<div class="scroller" role="group"') === 2 && cnt(hs, 'aria-current="page"') === 2);
   check("leaderboard (E-22): only tukang with 5 jobs from 3 homeowners are ranked; gate rule shown; five plain meanings; weights in the detail layer",
     !hs.includes('data-new="1"') && !hs.includes('data-tukang="t18"') && hs.includes('data-tukang="t13"') && hs.includes("data-gate") && ["quality", "punctuality", "honesty", "warranty", "response"].every((c) => hs.includes(id["lb.m." + c]))
     && hs.indexOf(tfill(id["lb.weight"], { pct: 30 })) > hs.indexOf("<details"));
