@@ -7,6 +7,7 @@ import { icon } from "../components/icons.js";
 import { tradeIcon } from "../components/trade-icon.js";
 import { house, mountHouse, HOUSE_PINS, tradeName } from "../components/house.js";
 import { showArrival, recordSwitch } from "../lib/sides.js";
+import { feedSection, mountFeed } from "./requests.js";
 import { draftCard } from "../components/post-entry.js";
 import { stateOf, availableNow, setOff, isOffSwitchOn } from "../lib/availability.js";
 import { getRole, setRole } from "../lib/store.js";
@@ -149,10 +150,9 @@ ${avatar(x.name)}
 </div>
 </div>
 ${statusCard(x)}
+${feedSection()}
 ${earningsCard(x)}
-${tukangBoardCard(x)}
-<p class="meta">${t("home.tukangNote")} <span class="tag sim">${t("sim")}</span></p>
-<a class="btn block" href="#/account">${t("home.tukangCta")}</a>`;
+${tukangBoardCard(x)}`;
 };
 
 export const render = (_route, hour = new Date().getHours()) =>
@@ -174,6 +174,7 @@ export const switchSide = (side) => { setRole(side); recordSwitch(side); };
 export const mount = (root, rerender) => {
   mountSearch(root);
   mountHouse(root);
+  if (getRole() === "tukang") mountFeed(root, rerender);
   const sw0 = root.querySelector("[data-switch-side]");
   if (sw0) sw0.addEventListener("click", () => { switchSide(sw0.dataset.switchSide); rerender(); });
   const sw = root.querySelector("[data-off]");

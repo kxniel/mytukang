@@ -628,3 +628,34 @@ test("R10, R9.1-R9.2: the demo number skips the side choice; a returning device 
   assert.equal(id["login.title"], "Tukang ke rumahmu");
   clear();
 });
+
+// ---- P4.3: worker feed on Beranda ----
+
+test("R19.3 (brief §5.1): the Worker Mode job feed is on Beranda; Permintaan holds direct bookings only", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const OR = await import(at("lib/order.js"));
+  clear();
+  login("0812 0000 1234");
+  ST.setRole("tukang");
+  PR.setProfileTukangId("t13");
+  location.hash = "#/home"; R.render();
+  const home = els.main.innerHTML;
+  assert.ok(home.includes("data-feed") && home.includes(id["feed.title"]) && home.includes('data-post="s1"'), "feed with a sample job on Beranda");
+  assert.ok(home.includes("data-yes"), "Saya bisa on Beranda");
+  location.hash = "#/requests"; R.render();
+  let req = els.main.innerHTML;
+  assert.ok(!req.includes("data-post=") && !req.includes("data-yes") && req.includes("data-requests-empty"), "no open-feed jobs on Permintaan");
+  // A direct booking of this tukang (in the tukang scope) is listed there.
+  const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
+  location.hash = "#/requests"; R.render();
+  req = els.main.innerHTML;
+  assert.ok(req.includes(`data-request="${o.id}"`) && req.includes(id["req.directWaiting"]));
+  // A draft worker profile sees the completion card instead of the feed.
+  clear();
+  login("081255550000");
+  A.chooseSide("tukang", Date.now(), () => 0.25);
+  location.hash = "#/home"; R.render();
+  assert.ok(els.main.innerHTML.includes("data-feed-draft") && !els.main.innerHTML.includes("data-yes"));
+  clear();
+});
