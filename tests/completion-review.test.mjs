@@ -429,11 +429,14 @@ test("Unit: per-person money: the tukang and each kenek are paid to their own ro
   o = E.submitStageProof(o, { n: 1, now: T0 + 2 * HOUR, photos: [shot(T0 + 2 * HOUR)] }).order;
   o = E.confirmStage(o, { n: 1, now: T0 + 3 * HOUR }).order;
   const rows = o.escrow.ledger.filter((m) => m.kind === "stage_release");
-  assert.deepEqual(rows.map((m) => [m.to, m.amount]), [["tk1", 180_000], ["kn1", 117_000]], "Final §2.3: worker 90%, helper 90% of the stage wage");
+  // P12 (D-07): each person's row also carries their own stage transport (t07 lives in Bekasi: the cap applies).
+  const tr = o.stages[0].transport;
+  assert.ok(tr.tk1 > 0 && tr.kn1 === tr.tk1, "the kenek travels with the team: same transport");
+  assert.deepEqual(rows.map((m) => [m.to, m.amount]), [["tk1", 180_000 + tr.tk1], ["kn1", 117_000 + tr.kn1]], "Final §2.3: worker 90%, helper 90% of the stage wage, + own transport");
   assert.ok(rows.every((m) => m.key.endsWith(":" + m.to)), "one key per person");
   const m = C.moneyView(o);
-  assert.equal(m.people.kn1, 117_000);
-  assert.equal(m.people.tk1, 180_000, "the tukang's rows never include the kenek's money");
+  assert.equal(m.people.kn1, 117_000 + tr.kn1);
+  assert.equal(m.people.tk1, 180_000 + tr.tk1, "the tukang's rows never include the kenek's money");
 });
 
 // Keputusan Final v1.1 F-18, §2.9 RELEASED -> HELD (repair R2, Task 6).

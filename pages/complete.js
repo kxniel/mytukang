@@ -11,7 +11,8 @@ import {
   startStageNow, submitStageProofNow, confirmStageNow, negotiateNow, agreeNow,
 } from "../lib/order.js";
 import { hasStages, currentStage, isFunded, isPaused, moneyOf, lastStageNo } from "../lib/escrow/index.js";
-import { checklistOf, canDispute, DISPUTE_REASONS, DISPUTE_PHOTOS_MAX } from "../lib/completion.js";
+import { checklistOf, canDispute, DISPUTE_REASONS, DISPUTE_PHOTOS_MAX, payoutFailed } from "../lib/completion.js";
+import { payoutCard } from "../components/payout.js";
 import { markReadFor, sinceAction } from "../lib/notify.js";
 import { readPhoto } from "../lib/photo.js";
 import { getRole } from "../lib/store.js";
@@ -171,6 +172,7 @@ const disputedCard = (o) => {
 <strong>${t("cp.dp.frozenTitle")}</strong>
 <p class="meta">${esc(tf("cp.dp.frozen", { by: t("es.by." + x.by), when: stampOf(x.at), reason: t("cp.dp.r." + x.reason) }))}</p>
 <p class="meta">${t("cp.dp.next")}</p>
+<a class="link" href="#/escrow/${esc(o.id)}" data-to-mediation>${t("md.toMoney")}</a>
 ${x.photos.length ? `<div class="thumbs">${x.photos.map((p, i) => `<img class="thumb" src="${esc(p.src)}" alt="${esc(tf("cp.dp.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>` : ""}
 </div></section>`;
 };
@@ -200,11 +202,22 @@ export const render = (route = {}) => {
 <p class="meta">${t("cp.rule")}</p>
 </section>`;
   const toChat = (main) => `<a class="btn ${main ? "" : "tonal "}block" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>`;
+  if (s === "HELD" && payoutFailed(o)) return `${head}${payoutCard(o, x)}<a class="btn block" href="#/escrow/${esc(o.id)}">${icon("wallet", { size: 20 })}${t("order.toEscrow")}</a>${toChat(false)}`;
   if (s === "HELD") return `${head}${startCard(o, d)}${toChat(false)}`;
   if (s === "IN_PROGRESS") return `${head}${workCardOf(o, d)}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
   if (s === "NEGOSIASI") return `${head}${negotiationCard(o, o.stages[lastStageNo(o) - 1])}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
   if (s === "SUBMITTED") return `${head}${checkCard(o, d)}<button type="button" class="btn outline block" data-action="negotiate" data-n="${lastStageNo(o)}">${icon("message-circle", { size: 20 })}${t("cp.neg.open")}</button>${handoverCard(o)}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
   if (s === "DISPUTED") return `${head}${disputedCard(o)}${o.completion ? pairList(o.work?.before || [], o.completion.after) : ""}${toChat(true)}`;
+  if (s.startsWith("RESOLVED_")) {
+    const st = o.stages[lastStageNo(o) - 1];
+    const res = st?.resolution;
+    return `${head}<section class="card" role="status" data-resolved="${esc(res?.outcome || "")}"><h2>${t("md.title")}</h2>
+<p>${res ? esc(tf("st.resolved." + res.outcome, { tukang: rupiah(res.toTukang), refund: rupiah(res.refund), when: stampOf(res.at) })) : ""}</p>
+<a class="link" href="#/escrow/${esc(o.id)}">${t("order.toEscrow")}</a></section>
+${o.retention ? retentionCard(o, { sim: sim() }) : ""}
+${o.reviews ? `<a class="btn block" href="#/review/${esc(o.id)}">${icon("star", { size: 20 })}${t(o.reviews.state === "hidden" ? "work.toReview" : "work.toReviews")}</a>` : ""}
+${toChat(!o.reviews)}`;
+  }
   if (["PAID", "RELEASED", "RETENSI_DITAHAN"].includes(s)) {
     const open = o.reviews?.state === "hidden";
     return `${doneCard(o, x)}
