@@ -6,25 +6,28 @@ exit 0, and a commit on `feat/direction-c-implementation`. A phase that cannot b
 finished green is not started; the PR is then finalised with the remaining phases listed.
 
 ## P0 Baseline
-- [ ] 0.1 Install the Playwright Chromium build (or record NOT RUN with the reason).
-- [ ] 0.2 Add `tests/route-sizes.mjs` (P11 method) and measure per-route JS.
-- [ ] 0.3 Write `docs/baseline.md` (unit, smoke, CSS bytes, per-route JS, browser check).
-- [ ] 0.4 Gate 2: scan `APP_CODE` instead of `CODE` (R1.2).
-- [ ] 0.5 Commit, push, open the draft PR.
+- [x] 0.1 Install the Playwright Chromium build (or record NOT RUN with the reason).
+- [x] 0.2 Add `tests/route-sizes.mjs` (P11 method) and measure per-route JS.
+- [x] 0.3 Write `docs/baseline.md` (unit, smoke, CSS bytes, per-route JS, browser check).
+- [x] 0.4 Gate 2: scan `APP_CODE` instead of `CODE` (R1.2).
+- [x] 0.5 Commit, push, open the draft PR.
 
 ## P1 Documents (no app code)
-- [ ] 1.1 Final: §3.29 (account sides, cross-side sanctions, Q2 interpretation, proposed classification table) + Status-line amendment; diff limited to those two places.
-- [ ] 1.2 Rewrite `.kiro/steering/design.md` for C (principles and rules; token table deferred to P3).
-- [ ] 1.3 Amend `structure.md` (entities 1, 2, Strike; lines 10–11), `testing.md` (six states), `README.md` (lines 16–21, 32).
-- [ ] 1.4 Banned-word test gains "daftar sebagai" (R9.5).
-- [ ] 1.5 STATUS.md notes (Halloween default, animation substitution, median deviation Q1, G-19 open).
+- [x] 1.1 Final: §3.29 (account sides, cross-side sanctions, Q2 interpretation, proposed classification table) + Status-line amendment; diff limited to those two places.
+- [x] 1.2 Rewrite `.kiro/steering/design.md` for C (principles and rules; token table deferred to P3).
+- [x] 1.3 Amend `structure.md` (entities 1, 2, Strike; lines 10–11), `testing.md` (six states), `README.md` (lines 16–21, 32).
+- [x] 1.4 Banned-word test gains "daftar sebagai" (R9.5).
+- [x] 1.5 STATUS.md notes (Halloween default, animation substitution, median deviation Q1, G-19 open).
 
 ## P2 Logic and data (current look)
-- [ ] 2.1 Rates ≤ Rp280.000 per design §13, `rateUpdatedAt`, rate-cap loop test; update pinned tests (smoke:194, pricing kenek).
-- [ ] 2.2 Account sides model + migration + demo number + gate flag (off); own-profile lookup without t03 fallback; draft exclusion.
-- [ ] 2.3 `lib/identity.js` NIK HMAC, index, blocklist; raw-NIK-never-stored test.
-- [ ] 2.4 `lib/strikes.js` `sanctionsOf` (classes, ladders, B-28, B-21/S-05, appeal, S-07) + property test.
-- [ ] 2.5 Chat sender per role, reply from counterpart, worker-side demo thread; tests.
+- [x] 2.1 Rates ≤ Rp280.000 per design §13, `rateUpdatedAt`, rate-cap loop test; update pinned tests (smoke:194, pricing kenek).
+- [x] 2.2 Account sides model + migration + demo number + gate flag (off); own-profile lookup without t03 fallback; draft exclusion.
+- [x] 2.3 `lib/identity.js` NIK HMAC, index, blocklist; raw-NIK-never-stored test.
+- [x] 2.4 `lib/strikes.js` `sanctionsOf` (classes, ladders, B-28, B-21/S-05, appeal, S-07) + property test.
+- [x] 2.5 Chat sender per role, reply from counterpart, worker-side demo thread; tests.
+
+## Session stop (21 Nov 2026)
+The session stopped after P2, the last green phase: P3 was not started because it could not be finished green in the remaining session context (brief §3). P3–P6 remain open.
 
 ## P3 Shell
 - [ ] 3.1 Tokens: six appearance sets in `lib/tokens.js` mirrored in `css/app.css`; alias block; R5 rewrite.
