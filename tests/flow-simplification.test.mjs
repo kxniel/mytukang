@@ -131,10 +131,13 @@ test("R1.3 + R1.5: the order and money screens keep everything else one tap deep
   const h = page(`#/booking/${oid}`);
   const more = h.indexOf('data-layer="order-more"');
   assert.ok(more > 0, "Pilihan lain layer");
-  assert.ok(h.indexOf("data-money") > more && h.indexOf("data-co-form") > more && h.indexOf('data-open-sheet="cancel-sheet"') > more);
+  // Direction C (design §5): the money rows sit in the closed "Rincian uang" layer, before "Pilihan lain".
+  const money = h.indexOf('<details class="layer" data-layer="money">');
+  assert.ok(money > 0 && h.indexOf("data-money") > money && h.indexOf("data-money") < more, "Rincian uang, closed");
+  assert.ok(h.indexOf("data-co-form") > more && h.indexOf('data-open-sheet="cancel-sheet"') > more);
   const m = page(`#/escrow/${oid}`);
-  const layerAt = m.indexOf('data-layer="money"');
-  assert.ok(layerAt > 0 && m.indexOf("es-steps") > layerAt);
+  const layerAt = m.indexOf('<details class="layer" open data-layer="money">');
+  assert.ok(layerAt > 0 && m.indexOf("data-states") > layerAt, "the money screen opens Rincian uang with the state list");
   // Rincian uang = money rows and the state list only; the ledger, keys and audit log are demo panel
   // engineering fields (spec direction-c-implementation R18.6).
   assert.ok(!m.includes("es-ledger") && !m.includes("es-log") && !m.includes('class="mono"'));

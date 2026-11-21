@@ -295,7 +295,8 @@ test("Gate 12: SIMULASI label on every simulation screen", () => {
   login();
   const book = page("#/book/t03").main;
   // Booking moves no money: the plain SIMULASI line (role-clarity C3); the escrow label is on the money screen.
-  assert.ok(book.includes('<span class="tag sim">SIMULASI</span>') && book.includes(id["sim.noMoney"]));
+  // Direction C (mockup scope.html): the .sim pill on "Uang".
+  assert.ok(book.includes(`<h2 class="grow">${id["sc.money"]}</h2><span class="sim">SIMULASI</span>`) && book.includes(id["sim.noMoney"]));
   // Direction C worker profile: the mockup's .sim pill on "Hasil kerja".
   assert.ok(page("#/worker/t03").main.includes('<span class="sim">SIMULASI</span>'));
   // The protection card moved off Rumah (feature map §4.5): Rumah is not a simulation screen.

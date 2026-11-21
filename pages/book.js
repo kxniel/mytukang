@@ -1,5 +1,6 @@
-// Booking confirmation (hero screen): one clear question with every detail,
-// then "Ya, pesan" (sticky primary). Payment and escrow are SIMULATIONS.
+// Booking confirmation, Direction C scope screen (mockup c-full scope.html):
+// the Lingkup, the money, the approval rows, then "Ya, pesan" in the sticky
+// bar (the one decision). Payment and escrow are SIMULATIONS.
 // Booking creates an order (spec booking-chat A1): the deal, the Scope of Work
 // and the rules are frozen; the deposit waits until both parties approve.
 // From a job (?post=) or Cari (?date=) the booking takes that date and the job
@@ -11,23 +12,32 @@
 // team wage offered stays within the traffic light against the median (never
 // below 70%); the tukang accepts by approving the Scope; nothing re-plans later.
 import { byId } from "../data/tukang.js";
-import { FEES, ORDER, MATCHING } from "../lib/config.js";
+import { ORDER, MATCHING } from "../lib/config.js";
 import { icon } from "../components/icons.js";
 import { backLink } from "./worker.js";
 import { createOrder, bookOrder, orderContext, ownerIdNow, offerBounds } from "../lib/order.js";
-import { scopeCard, transportRow } from "../components/scope-card.js";
+import { scopeWork, moneySurface, agreeTag, line } from "../components/scope-card.js";
+import { miniHouse } from "../components/mini-house.js";
+import { mainTrade } from "../lib/search.js";
+import { quizFor } from "../lib/scope.js";
 import { bypassWarning } from "../components/chat-message.js";
 import { getPost, canContinue, canBook } from "../lib/posting.js";
 import { jobById } from "../data/catalog.js";
 import { matchCtx } from "../lib/interest.js";
 import { jobFor, jobDays, statusOn } from "../lib/matching/index.js";
 import { holidayNotice } from "./search.js";
-import { esc, rupiah, formatDay, formatTime, firstName, stampOf } from "../lib/format.js";
-import { t, tf, tr } from "../lib/i18n.js";
+import { esc, rupiah, formatDay, firstName, stampOf } from "../lib/format.js";
+import { t, tf } from "../lib/i18n.js";
 
 export const titleKey = "book.title";
-// The offer screen (spec flow-simplification R1.2) has no sticky bar: its one button is in the form.
-export const hasCta = (route = {}) => route.query?.step !== "offer";
+// Header title (mockup scope.html "Pesan Budi"); the offer screen is "Tawar harga".
+export const title = (route = {}) => {
+  const x = byId(route.id);
+  if (!x) return t("book.title");
+  return route.query?.step === "offer" ? t("offer.title") : tf("worker.bookName", { name: firstName(x.name) });
+};
+// The sticky .bar (design §10.1); the offer screen has none: its one button is in the form.
+export const hasBar = (route = {}) => route.query?.step !== "offer" && Boolean(byId(route.id));
 
 // The same booking target (job / date) with or without the offer step.
 const queryOf = (route = {}, extra = {}) => {
@@ -39,8 +49,6 @@ const queryOf = (route = {}, extra = {}) => {
 };
 export const offerHref = (route) => `#/book/${encodeURIComponent(route.id || "")}${queryOf(route, { step: "offer" })}`;
 export const bookHref = (route) => `#/book/${encodeURIComponent(route.id || "")}${queryOf(route)}`;
-
-const row = (label, value, cls = "") => `<div${cls ? ` class="${cls}"` : ""}><dt>${label}</dt><dd>${value}</dd></div>`;
 
 // What the booking is for: the job (date, days, skill) or the Cari date.
 const target = (x, route = {}, now = Date.now()) => {
@@ -76,12 +84,11 @@ export const busyDays = (b, x, now = Date.now()) => {
 const offerView = (x, route, now) => {
   const d = draft(x, now, route).deal;
   const bounds = offerBounds(d);
-  if (!bounds) return `${backLink(esc(bookHref(route)), "common.back")}<h1>${t("offer.title")}</h1><p class="meta">${t("offer.err.bounds")}</p>`;
+  if (!bounds) return `${backLink(esc(bookHref(route)), "common.back")}<p class="callout sec" role="note">${t("offer.err.bounds")}</p>`;
   const mine = offer.key === keyOf(x, route) ? offer : { amount: null, error: "" };
   return `${backLink(esc(bookHref(route)), "common.back")}
-<h1>${t("offer.title")}</h1>
-<p class="lead">${esc(tf("offer.leadShort", { name: firstName(x.name), min: rupiah(bounds.min), max: rupiah(bounds.max) }))}</p>
-<form class="card" data-offer-form novalidate>
+<p class="meta">${esc(tf("offer.leadShort", { name: firstName(x.name), min: rupiah(bounds.min), max: rupiah(bounds.max) }))}</p>
+<form class="surface sec" data-offer-form novalidate>
 <label class="label" for="offer-amount">${t("offer.amountWage")}</label>
 <input class="input" id="offer-amount" name="amount" type="number" inputmode="numeric" min="${bounds.min}" max="${bounds.max}" step="1000" value="${mine.amount || d.teamWage}" required>
 <p class="meta">${esc(tf("offer.median", { median: rupiah(bounds.median), pct: ORDER.offer.minPct }))}</p>
@@ -90,64 +97,55 @@ ${mine.error ? `<p class="error" role="alert">${t(mine.error)}</p>` : ""}
 </form>`;
 };
 
+// Direction C scope screen (mockup c-full scope.html), before the order exists:
+// head, "Yang dikerjakan", "Uang", the approval rows, the no-DP warning, the
+// free-cancel line, then the sticky bar with "Ya, pesan" (bookOrder unchanged).
 export const render = (route = {}, now = Date.now()) => {
   const x = byId(route.id);
   if (x && route.query?.step === "offer") return offerView(x, route, now);
-  if (!x) return `${backLink("#/home")}<div class="card empty">${icon("search", { size: 32 })}
+  if (!x) return `${backLink("#/home")}<section class="surface sec" data-not-found>
 <h2>${t("worker.notFoundTitle")}</h2><p class="meta">${t("worker.notFoundText")}</p>
-<a class="btn" href="#/search">${t("orders.cta")}</a></div>`;
+<a class="btn block" href="#/search">${t("orders.cta")}</a></section>`;
   const b = draft(x, now, route);
   const g = target(x, route, now);
   const blocked = g.post && !canContinue(g.post);
   const busy = busyDays(b, x, now);
-  const skill = tr("skill", b.skill);
-  const day = formatDay(b.date);
-  const time = formatTime(b.start);
-  const days = b.days === 1 ? t("hp.day") : tf("hp.days", { n: b.days });
+  const name = firstName(x.name);
   const back = g.post ? backLink("#/posted/" + esc(g.post.id), "worker.backToMatches") : g.job === "power_out" ? backLink("#/power-out", "po.back") : backLink("#/worker/" + esc(x.id), "book.back");
   // Tier 2 booking (EL-05, D-13): the NIDI/SLO warning and the emergency rate, shown before booking.
-  const tier2 = g.job === "power_out" ? `<section class="card warn-card" role="note" data-tier2>${icon("zap")}<div class="body"><strong>${t("po.book.title")}</strong>
-<p class="meta">${esc(tf("po.book.emergency", { pct: MATCHING.emergencyPct, amount: rupiah(Math.round((b.rate * MATCHING.emergencyPct) / 100)) }))}</p>
-<p class="meta">${t("po.in.nidi")}</p></div></section>` : "";
-  // Layered (spec role-clarity B2-B3): one question, the 5-line Scope summary,
-  // everything else one tap deeper. The deposit rule, the cancellation and
-  // change rules are said once, in the Scope parts; the approval gate on the
-  // order screen, where it is decided.
+  const tier2 = g.job === "power_out" ? `<section class="callout warn sec" role="note" data-tier2><strong>${t("po.book.title")}</strong>
+<p>${esc(tf("po.book.emergency", { pct: MATCHING.emergencyPct, amount: rupiah(Math.round((b.rate * MATCHING.emergencyPct) / 100)) }))}</p>
+<p>${t("po.in.nidi")}</p></section>` : "";
   const d = b.deal;
-  const priceRows = `<section class="scope-part book-price"><h3>${t("book.priceTitle")}</h3><dl class="rows">
-${d.source === "rate" ? row(t("tp.rate"), `<span class="nowrap">${rupiah(b.rate)}${t("card.perDay")}</span>`) : row(t("scope.price.source"), esc(t("scope.source." + d.source)))}
-${row(esc(tf("book.subtotal", { days })), `<span class="nowrap">${rupiah(d.teamWage)}</span>`)}
-${transportRow(d.transport, d.transportRule)}
-${d.price !== d.teamWage ? row(t("book.dealPrice"), `<span class="nowrap">${rupiah(d.price)}</span>`) : ""}
-${row(`${t("book.fee")}<span class="meta d-block">${esc(d.firstJob ? t("book.feeFirst") : tf("book.feeLine", { pct: FEES.platformPct, cap: rupiah(FEES.capRupiah) }))}</span>`, `<span class="nowrap" data-book-fee="${d.fee}">${rupiah(d.fee)}</span>`)}
-${row(`<strong>${t("book.total")}</strong>`, `<strong class="price nowrap" data-book-total="${d.buyerPrice}">${rupiah(d.buyerPrice)}</strong>`)}
-${d.materials.channel === "A" && d.materials.amount ? row(t("book.matOutside"), `<span class="nowrap">${esc(d.materials.range ? tf("gp.range", { low: rupiah(d.materials.range[0]), high: rupiah(d.materials.range[1]) }) : rupiah(d.materials.amount))}</span>`) : ""}
-${row(t("scope.price.deposit"), `<span class="nowrap">${rupiah(d.deposit)}</span>`)}
-${row(t("book.start"), `<span class="nowrap">${esc(time)}</span>`)}
-${row(t("book.location"), esc(t("book.locationText")))}
-</dl>
-<p class="meta">${t(g.post ? "book.dateFromJob" : g.date ? "book.dateChosen" : "book.dateNote")}</p></section>`;
   const bounds = offerBounds(d);
   // "Tawar harga" is its own screen (one decision there); here only the link
   // and, when an offer is applied, the line that says so.
-  const offerLink = bounds ? `<p class="offer-link">${d.offer ? `<span class="meta d-block" data-offer-on="${d.offer}">${esc(tf("offer.applied", { amount: rupiah(d.offer) }))}</span>` : ""}<a class="link" href="${esc(offerHref(route))}" data-offer-link>${icon("wallet", { size: 20 })}${t("offer.title")}</a></p>` : "";
-  const stop = d.blocked === "barred" ? tf("book.blocked.barred", { name: firstName(x.name), when: stampOf(d.barredUntil) }) : d.blocked ? t("book.blocked." + d.blocked) : null;
+  const offerLink = bounds ? `${d.offer ? `<p class="meta" data-offer-on="${d.offer}">${esc(tf("offer.applied", { amount: rupiah(d.offer) }))}</p>` : ""}<a class="link" href="${esc(offerHref(route))}" data-offer-link>${icon("wallet", { size: 20 })}${t("offer.title")}</a>` : "";
+  const stop = d.blocked === "barred" ? tf("book.blocked.barred", { name, when: stampOf(d.barredUntil) }) : d.blocked ? t("book.blocked." + d.blocked) : null;
+  const n = quizFor(b.scope).length;
   return `${back}
-<h1>${t("book.title")}</h1>
-<p class="lead">${esc(tf("book.question", { name: firstName(x.name), skill, rate: rupiah(b.rate), day, time }))}</p>
+<div class="hrow">${miniHouse(g.trade || d.trade || mainTrade(x)?.id, true)}<div class="grow"><h1>${t("sc.title")}</h1><p class="meta">${esc(tf("sc.lead", { name }))}</p></div></div>
 ${holidayNotice(jobDays(b.date, b.days), b.rate)}
 ${tier2}
-${scopeCard(b.scope, { extra: priceRows })}
-${offerLink}
-${bypassWarning()}
-<p class="meta" data-no-dp>${t("bypass.noDp")}</p>
-<p class="sim-note"><span class="tag sim">${t("sim")}</span> ${t("sim.noMoney")}</p>
-
-<div class="sticky-cta">
+${scopeWork(b.scope, {
+    rows: line(`<span class="meta">${t("book.location")}</span>`, esc(t("book.locationText"))),
+    note: `<p class="meta">${t(g.post ? "book.dateFromJob" : g.date ? "book.dateChosen" : "book.dateNote")}</p>`,
+  })}
+${moneySurface(b, name, { after: offerLink })}
+<section class="surface sunk sec" data-agree>
+<ul class="lines">
+${line(esc(x.name), agreeTag(false))}
+${line(t("sc.you"), agreeTag(false, esc(tf("sc.notYetQuiz", { n }))))}
+</ul>
+<p class="meta">${esc(tf("sc.agreeLead", { n }))}</p>
+</section>
+<div class="callout bad sec" data-no-dp><p>${t("bypass.noDp")}</p>${bypassWarning({ plain: true })}</div>
+<p class="foot">${t("sc.cancelFree")}</p>
+<div class="bar">
 ${blocked || busy.length || stop
-  ? `<p class="meta with-ic" role="alert">${icon("lock", { size: 16 })}${esc(stop || (blocked ? t(canBook(g.post) ? "worker.mismatchFirst" : "posted.notPriced") : tf("book.notFree", { name: firstName(x.name), day: formatDay(busy[0]) })))}</p>
+  ? `<span class="sum"><span class="meta" role="alert">${esc(stop || (blocked ? t(canBook(g.post) ? "worker.mismatchFirst" : "posted.notPriced") : tf("book.notFree", { name, day: formatDay(busy[0]) })))}</span></span>
 <a class="btn" href="${g.post ? "#/posted/" + esc(g.post.id) : "#/search"}">${t(g.post ? "worker.toJob" : "book.otherTukang")}</a>`
-  : `<div class="cta-sum"><span class="meta">${t("book.total")}</span><strong>${rupiah(d.buyerPrice)}</strong></div>
+  : `<span class="sum"><span class="meta">${t("sc.total")}</span><span class="price">${rupiah(d.buyerPrice)}</span></span>
 <button type="button" class="btn" data-action="confirm-booking">${t("book.confirm")}</button>`}
 </div>`;
 };

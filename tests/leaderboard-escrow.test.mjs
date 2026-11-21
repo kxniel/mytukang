@@ -453,7 +453,8 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
     assert.ok(!/national|nasional/i.test(lb));
     const es = page(`#/escrow/${o.id}`);
     assert.ok(es.includes(D["escrow.notReal"]) && es.includes('data-m="held"') && es.includes('data-m="released"') && es.includes('data-m="remaining"') && es.includes('data-m="retention"'));
-    assert.ok(es.includes('<details class="card cash">') && es.includes(D["cash.warning"]));
+    // Direction C (design §5): the cash warning (A-04) sits in "Rincian uang", open on this screen.
+    assert.ok(es.includes("data-cash") && es.indexOf("data-cash") > es.indexOf('<details class="layer" open data-layer="money">') && es.includes(D["cash.warning"]));
     assert.ok(id["cash.warning"].startsWith("Pembayaran tunai di luar escrow tidak dilindungi"));
     ST.setRole("tukang");
     const ea = page("#/earnings");

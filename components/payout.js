@@ -8,17 +8,19 @@ import { icon } from "./icons.js";
 import { esc, rupiah, stampOf, firstName } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 
-const sim = () => `<span class="tag sim">${t("sim")}</span>`;
+const simTag = () => `<span class="tag sim">${t("sim")}</span>`;
 
 export const retryDeadline = (s) => addWorkingDaysMs(s.payout.failedAt, PAYOUT.retryWithinWorkingDays);
 
 const sum = (x = {}) => Object.values(x).reduce((a, v) => a + (Number(v) || 0), 0);
 
-export const payoutCard = (o, x, { primary = false, flash = "", now = Date.now() } = {}) => payoutFailedStages(o).map((s) => {
+// surface: the Direction C order detail (a .surface with the .sim pill).
+export const payoutCard = (o, x, { primary = false, flash = "", now = Date.now(), surface = false } = {}) => payoutFailedStages(o).map((s) => {
   const due = retryDeadline(s);
   const again = Boolean(s.payout.retriedAt);
   const late = !again && now > due;
-  return `<section class="card warn-card payout-card" role="status" data-payout-failed="${s.no}">${icon("triangle-alert")}<div class="body">
+  const sim = () => (surface ? `<span class="sim">${t("sim")}</span>` : simTag());
+  return `<section class="${surface ? "surface sec" : "card warn-card"} payout-card" role="status" data-payout-failed="${s.no}">${surface ? "" : icon("triangle-alert")}<div class="body">
 <strong>${t("pf.title")}</strong>
 <p class="meta">${esc(tf("pf.text", { n: s.no, of: o.stages.length, amount: rupiah(sum(s.wages) - sum(s.retention) + sum(s.transport) + s.materials + s.fee), when: stampOf(s.payout.failedAt) }))}</p>
 <p class="meta">${esc(tf("pf.ask", { name: firstName(x.name) }))}</p>
@@ -34,7 +36,7 @@ ${flash ? `<p class="error" role="alert">${t(flash)}</p>` : ""}
 export const failToggle = (o) => {
   const on = Boolean(o.sim?.failNextPayout);
   return `<section class="card" data-fail-toggle="${on}">
-<p class="meta">${t(on ? "pf.sim.on" : "pf.sim.lead")} ${sim()}</p>
+<p class="meta">${t(on ? "pf.sim.on" : "pf.sim.lead")} ${simTag()}</p>
 <button type="button" class="btn outline block" data-action="sim-fail" data-on="${on ? "0" : "1"}">${t(on ? "pf.sim.off" : "pf.sim.fail")}</button>
 </section>`;
 };

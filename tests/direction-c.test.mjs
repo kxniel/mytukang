@@ -756,3 +756,92 @@ test("R19 (mockup worker-profile.html): the profile blocks in C order, the bar o
   ST.setRole("homeowner");
   clear();
 });
+
+// ---- P4.5: Scope and Order detail (mockups c-full scope.html, order-detail.html) ----
+
+const RETIRED_ORDER = /class="(card|tag sim|btn outline|sticky-cta|cta-sum|sim-note|warn-card|es-steps|lead|escrow-state)[ "]/;
+const inOrder = (h, parts) => {
+  const idx = parts.map((s) => { const i = h.indexOf(s); assert.ok(i > -1, s); return i; });
+  assert.deepEqual([...idx].sort((a, b) => a - b), idx, "blocks in mockup order");
+};
+// The sticky bar is the last element of the page (design §10.1).
+const barLast = (h) => {
+  const at = h.lastIndexOf('<div class="bar">');
+  assert.ok(at > -1, "bar");
+  assert.ok(!/<(section|details|p|ul|ol|form)\b/.test(h.slice(at)), "nothing after the bar");
+};
+// The page minus the full 11-part Scope layer (pre-C markup that stays one tap deeper).
+const noScopeLayer = (h) => h.replace(/<details class="layer" data-layer="scope">[\s\S]*?<\/details>/g, "");
+
+test("R19 (mockup scope.html): #/book and the pre-deposit #/booking render the C scope screen in mockup order; one decision in the bar", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const OR = await import(at("lib/order.js"));
+  const SC = await import(at("lib/scope.js"));
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  location.hash = "#/book/t13?date=2026-12-01"; R.render();
+  let h = els.main.innerHTML;
+  assert.equal(els.main.className, "has-bar");
+  assert.ok(els.top.innerHTML.includes('<span class="title">Pesan Budi</span>'), "header title Pesan {name}");
+  inOrder(h, ['class="mh lg" data-part="painting"', `<h1>${id["sc.title"]}</h1>`, tf_(id["sc.lead"], { name: "Budi" }), `<h2>${id["sc.work"]}</h2>`, '<ol class="tasks stack-8">',
+    id["sc.notIncluded"].split("{")[0], `<span class="meta">${id["scope.p.schedule"]}</span>`, `<span class="meta">${id["scope.p.materials"]}</span>`, `<span class="meta">${id["scope.p.safety"]}</span>`,
+    '<details class="layer" data-layer="scope">', `<h2 class="grow">${id["sc.money"]}</h2><span class="sim">SIMULASI</span>`, "data-book-fee=", `<li class="total"><span>${id["book.total"]}</span>`,
+    '<a class="link" href="#/book/t13?date=2026-12-01&amp;step=offer" data-offer-link>', '<section class="surface sunk sec" data-agree>', `<span class="ctag warn">${id["sc.notYet"]}</span>`,
+    tf_(id["sc.notYetQuiz"], { n: 3 }), '<div class="callout bad sec" data-no-dp>', id["bypass.warning"], `<p class="foot">${id["sc.cancelFree"]}</p>`, '<div class="bar">',
+    `<span class="meta">${id["sc.total"]}</span>`, `<button type="button" class="btn" data-action="confirm-booking">${id["book.confirm"]}</button>`]);
+  barLast(h);
+  assert.ok(!RETIRED_ORDER.test(noScopeLayer(h)), "no retired booking markup");
+  // The pre-deposit order: the same screen, the quiz in the approval surface, the deposit in the bar.
+  const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
+  location.hash = `#/booking/${o.id}`; R.render();
+  h = els.main.innerHTML;
+  assert.equal(els.main.className, "has-bar");
+  assert.ok(els.top.innerHTML.includes('<span class="title">Pesan Budi</span>'));
+  inOrder(h, [`<h1>${id["sc.title"]}</h1>`, `data-scope="${o.id}"`, `<h2 class="grow">${id["sc.money"]}</h2>`, 'data-agree data-gate data-step="owner"', 'data-quiz-at="1"', '<label class="ro ro-row">',
+    `data-action="help">`, "data-no-dp", `<p class="foot">${id["sc.cancelFree"]}</p>`, 'data-open-sheet="cancel-sheet"', '<div class="bar">', '<button type="button" class="btn block" data-action="to-escrow" disabled aria-disabled="true">']);
+  barLast(h);
+  assert.ok(!RETIRED_ORDER.test(noScopeLayer(h)) && !h.includes('class="opt'), "no retired order markup, the C radio option");
+  OR.approveOwnerNow(o.id, Object.fromEntries(SC.quizFor(o.scope).map((q) => [q.id, q.correct])));
+  OR.approveTukangNow(o.id);
+  location.hash = `#/booking/${o.id}`; R.render();
+  h = els.main.innerHTML;
+  assert.equal(h.split(`<span class="ctag ok">`).length - 1, 2, "both rows agreed");
+  assert.ok(h.includes('data-action="to-escrow" aria-disabled="false"') && !h.includes("data-gate") && !h.includes("data-quiz"));
+  clear();
+});
+
+test("R19 (mockup order-detail.html): after the deposit #/booking is order detail; #/escrow is the same with Rincian uang open", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const OR = await import(at("lib/order.js"));
+  const SC = await import(at("lib/scope.js"));
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
+  OR.approveOwnerNow(o.id, Object.fromEntries(SC.quizFor(o.scope).map((q) => [q.id, q.correct])));
+  OR.approveTukangNow(o.id);
+  OR.payDepositNow(o.id);
+  location.hash = `#/booking/${o.id}`; R.render();
+  let h = els.main.innerHTML;
+  assert.equal(els.main.className, "has-bar");
+  assert.ok(els.top.innerHTML.includes(`<span class="title">${id["orders.title"]}</span>`) && els.top.innerHTML.includes('href="#/orders"'));
+  inOrder(h, ['class="mh lg" data-part="painting"', "<h1>", `<span class="ctag brand" data-es="HELD">${id["es.HELD"]}</span>`, "data-held-card", `<h2 class="grow">${id["escrow.title"]}</h2><span class="sim">SIMULASI</span>`,
+    '<ol class="steps" data-path="2">', `<b>${id["path.1"]}</b>`, `<li class="now" aria-current="step"><span class="dot">3</span><div><b>${tf_(id["path.3"], { name: "Budi" })}</b>`, `<b>${tf_(id["path.5"], { name: "Budi" })}</b>`,
+    'data-work="HELD"', '<details class="layer" data-layer="money">', 'data-m="held"', 'data-m="released"', 'data-m="remaining"', 'data-m="retention"', "data-states", "data-cash",
+    '<details class="layer" data-layer="order-more">', `data-scope="${o.id}"`, "data-co-form", 'data-open-sheet="cancel-sheet"', '<div class="bar">', `<span class="meta" data-no-decision>${id["od.none"]}</span>`, `<a class="btn block" href="#/chat/${o.id}">`]);
+  barLast(h);
+  assert.equal(h.split('<li class="done">').length - 1, 2, "steps 1-2 done");
+  assert.ok(!RETIRED_ORDER.test(noScopeLayer(h)), "no retired order markup");
+  assert.ok(!/es-ledger|es-log|data-md=|data-fail-toggle|class="mono"/.test(noScopeLayer(h)), "no ledger, keys, audit log, mediator or payout toggle on the user route");
+  location.hash = `#/escrow/${o.id}`; R.render();
+  h = els.main.innerHTML;
+  assert.equal(els.main.className, "has-bar");
+  assert.ok(els.top.innerHTML.includes(`<span class="title">${id["escrow.screenTitle"]}</span>`) && els.top.innerHTML.includes(`href="#/booking/${o.id}"`));
+  inOrder(h, [id["escrow.notReal"], '<ol class="steps"', '<details class="layer" open data-layer="money">', 'data-m="held"', "data-states", "data-cash", 'data-layer="order-more"', '<div class="bar">']);
+  barLast(h);
+  assert.ok(!RETIRED_ORDER.test(h) && !/es-ledger|es-log|data-md=|class="mono"/.test(h));
+  clear();
+});

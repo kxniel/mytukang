@@ -224,10 +224,7 @@ ul.card.list{padding:16px}
 .tukang{display:flex;gap:12px;align-items:flex-start}
 
 /* ---- Worker profile, booking ---- */
-.escrow-state{display:flex;align-items:center;gap:8px;margin:8px 0;padding:12px 16px;border-radius:var(--radius);background:var(--primary-tint);color:var(--on-tint)}
-.escrow-state strong{font:700 17px var(--font-head)}
 .sim-note{margin-top:8px;padding:8px 12px;border:1.5px dashed var(--text-2);border-radius:var(--radius);font-size:15px;font-weight:700;color:var(--text)}
-.escrow h2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .success{text-align:center;margin-top:32px;padding-top:24px}
 .success-mark{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:80px;margin-bottom:8px}
 .success-ic{display:none;color:var(--success)}
@@ -567,15 +564,11 @@ h2 .ic{margin-right:8px;color:var(--primary)}
 .tag[class*="es-"]{background:var(--primary-tint);color:var(--on-tint)}
 .tag.es-held,.tag.es-released,.tag.es-paid,.tag.es-in_progress{background:transparent;border:1.5px solid var(--success);color:var(--success);padding:0 8px}
 .tag.es-cancelled,.tag.es-refunded,.tag.es-expired,.tag.es-disputed{background:transparent;border:1.5px solid var(--text-2);color:var(--text);padding:0 8px}
-.es-steps,.es-log,.es-ledger,.co-list,.thread{margin:8px 0 0;padding:0;list-style:none}
-.es-steps li{display:flex;align-items:center;gap:8px;padding:8px 0;font-weight:500;color:var(--text-2)}
-.es-steps li.past{color:var(--success)}
-.es-steps li.now{font-weight:700;color:var(--text)}
+.es-log,.es-ledger,.co-list,.thread{margin:8px 0 0;padding:0;list-style:none}
 .es-log li,.es-ledger li,.co-list li{padding:12px 0;border-top:1px solid var(--border)}
 .es-ledger .ln,.co .ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .co .actions{display:flex;flex-wrap:wrap;gap:8px}
 .co .actions .btn,.bubble .actions .btn{margin:0;min-height:48px;padding:0 16px}
-.co-new summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer}
 .order a.phead{color:inherit;text-decoration:none}
 .order a.phead .body > *{display:block}
 .chat-row{display:flex;gap:12px;align-items:center;width:100%;color:inherit;text-decoration:none}
@@ -660,12 +653,7 @@ summary,label.opt,button,.chip,.link{min-height:48px}
 .lb-comps dt strong{color:var(--text)}
 .lb-parts{list-style:none;margin:8px 0;padding:0}
 .lb-parts li{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--border)}
-.st-list{list-style:none;margin:8px 0 0;padding:0}
-.st-list li{padding:12px 0;border-top:1px solid var(--border)}
-.st-list li p{margin:4px 0 0}
-.st-list [data-stage-state="ok"] .meta{color:var(--success)}
 .money dt .d-block{margin-top:4px}
-.cash summary{display:flex;align-items:center;min-height:48px;cursor:pointer}
 .warn-line{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:12px;border-radius:8px;background:var(--pen-tint);color:var(--on-pen)}
 .warn-line .ic{margin-top:4px}
 /* Penghasilan (mockup "11 · Penghasilan") */
@@ -709,7 +697,6 @@ summary,label.opt,button,.chip,.link{min-height:48px}
 .sumrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px;padding-top:12px;border-top:2px solid var(--primary);font-weight:700}
 .sumrow.sub{border-top:1px solid var(--border);font-weight:500;color:var(--text-2)}
 .sheet .rows .ded dd{color:var(--on-pen)}
-.st-list .ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 /* Leaderboard entry cards on Beranda (one tap to #/leaderboard) */
 .lb-entry{display:flex;align-items:center;gap:12px;min-height:72px;text-decoration:none;color:var(--text)}
 .lb-entry .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -771,6 +758,8 @@ summary,label.opt,button,.chip,.link{min-height:48px}
 .hrow>.grow,.grow{flex:1;min-width:0}
 .surface{display:block;padding:16px;border-radius:var(--r-surface);background:var(--sheet);color:var(--text)}
 .surface.sunk{background:var(--sunk)}
+.surface>ol.tasks{margin:12px 0 0;padding-left:24px}
+.surface>.price{display:block;margin-top:8px;font-size:28px}
 .surface>h2:first-child,.surface>h3:first-child,.surface .hrow>h2{margin:0}
 .callout{margin:0;padding:12px 16px;border-radius:var(--r-inner);background:var(--sunk);color:var(--text);font-size:14px;line-height:1.45}
 .callout.warn{background:var(--warn-bg);color:var(--warn)}
@@ -799,7 +788,7 @@ summary,label.opt,button,.chip,.link{min-height:48px}
 .bar{position:sticky;bottom:0;z-index:5;margin:24px -16px -16px;display:flex;align-items:center;gap:12px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 0 var(--line)}
 .bar .sum{flex:1;min-width:0;display:flex;flex-direction:column;border:0}
 .bar .sum .price{font-size:20px;line-height:1.2}
-.bar .btn{margin:0;min-height:56px;font-size:17px}
+.bar .btn{width:auto;margin:0;min-height:56px;font-size:17px}
 main.has-bar{padding-bottom:16px}
 .steps{list-style:none;margin:12px 0 0;padding:0}
 .steps li{position:relative;display:flex;gap:12px;padding:0 0 16px}
