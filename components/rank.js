@@ -11,6 +11,16 @@ export const newTag = () => `<span class="tag lb-new">${t("lb.new")}</span>`;
 // Plain progress toward the E-22 gate (counts after the pair cap).
 export const progressText = (g) => tf("lb.progress", { jobs: g.jobs, needJobs: g.needJobs, owners: g.owners, needOwners: g.needOwners });
 
+// The tukang's own standing line (Akun > Peringkatmu): the rank past the E-22
+// gate, Tukang Baru, or the plain progress toward the gate.
+export const myRankLine = (rank) => {
+  if (!rank) return t("tp.unranked");
+  const where = tf("tp.rankWhere", { skill: tr("skill", rank.skill), city: tr("city", rank.city) });
+  if (rank.ranked) return `${tf("tp.rankValue", rank)} · ${where}`;
+  if (rank.isNew) return `${t("lb.new")} · ${tf("lb.startScore", { score: Math.round(rank.score) })} · ${where}`;
+  return progressText(rank.progress);
+};
+
 // The profile shows only the leaderboard BADGE and the review rating; the board
 // is its own screen (Keputusan Final v1.1 E-25). Ranked past the E-22 gate: the
 // "on the leaderboard" badge (a label, not a link: the board is its own
@@ -22,6 +32,13 @@ export const rankBadge = (rank) => {
 };
 
 // The board's own rows and the tukang's own standing view (Beranda) only.
+// The same badge as a Direction C tag (worker profile tag row, mockup worker-profile.html).
+export const rankTag = (rank) => {
+  if (!rank) return "";
+  if (rank.ranked) return `<span class="ctag brand" data-lb-badge>${icon("trophy", { size: 16 })}${t("lb.badgeOn")}</span>`;
+  return rank.isNew ? `<span class="ctag">${t("lb.new")}</span>` : "";
+};
+
 export const rankCell = (rank) => {
   if (!rank) return `<span class="meta">${t("tp.unranked")}</span>`;
   const where = `<span class="meta rank-where">${esc(tf("tp.rankWhere", { skill: tr("skill", rank.skill), city: tr("city", rank.city) }))}</span>`;

@@ -231,29 +231,27 @@ test("Migration: legacy items go to the role that created them, nothing is lost"
   reset();
 });
 
-test("Shared by design: account identity, language, theme and Halloween stay one value for both roles", () => {
+test("Shared by design: account identity, language and appearance (incl. Kontras tinggi) stay one value for both roles", () => {
   reset();
-  A.requestOtp("0812 0000 0000", T0);
+  A.requestOtp("0812 0000 1234", T0);
   A.verifyOtp("123456", T0);
   I.setLang("en");
-  TH.setTheme("dark");
-  TH.setPalette("navy");
-  TH.setHalloween(false);
+  TH.setAppearance("gelap");
+  TH.setContrast(true);
   PR.setProfileTukangId("t13");
-  const seen = () => [A.getSession(T0)?.phone, A.getAccount(T0)?.phone ?? null, I.getLang(), TH.getTheme(), TH.getPalette(), TH.isHalloween(), PR.getProfileTukangId()].join("|");
+  const seen = () => [A.getSession(T0)?.phone, A.getAccount(T0)?.phone ?? null, I.getLang(), TH.getAppearance(), TH.isContrast(), TH.isHalloween(), PR.getProfileTukangId()].join("|");
   ST.setRole("homeowner");
   const h = seen();
   ST.setRole("tukang");
   assert.equal(seen(), h);
   for (const k of ST.SHARED_KEYS) assert.ok(!ST.SCOPED_KEYS.includes(k), k);
-  for (const k of ["lang", "theme", "palette", "halloween", "session", "accounts", "profileTukang"]) {
+  for (const k of ["lang", "appearance", "contrast", "session", "accounts", "profileTukang"]) {
     assert.ok(("mytukang:" + k) in store, `${k} has one shared key`);
     assert.ok(!(`mytukang:tukang:${k}` in store) && !(`mytukang:homeowner:${k}` in store), `${k} is never scoped`);
   }
   I.setLang("id");
-  TH.setTheme("light");
-  TH.setPalette("violet");
-  TH.setHalloween(true);
+  TH.setAppearance("halloween");
+  TH.setContrast(false);
   PR.setProfileTukangId("t03");
   A.logout();
   reset();
@@ -280,7 +278,7 @@ test("Tukang feed: sample jobs only, never the account's own homeowner posts; an
 
 test("Router: the nav shows the active role's badge, and the other role's count never leaks", () => {
   reset();
-  A.requestOtp("0812 0000 0000");
+  A.requestOtp("0812 0000 1234");
   A.verifyOtp("123456");
   BK.saveBooking(BK.makeBooking(byId("t13"), { now: T0 }));
   CH.send("bX", { from: "tukang", text: "halo", now: T0 });

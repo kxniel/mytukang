@@ -428,7 +428,7 @@ test("Unit: boards are per kabupaten/kota and per skill only; seed board in Kota
 });
 
 test("Unit: screens render (leaderboard, earnings, escrow money view) in id and en", () => {
-  A.requestOtp("0812 0000 0000");
+  A.requestOtp("0812 0000 1234");
   A.verifyOtp("123456");
   R.start();
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
@@ -438,7 +438,8 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
     I.setLang(lang);
     const D = lang === "id" ? id : en;
     const lb = page("#/leaderboard?city=kota_bandung&skill=painting");
-    assert.ok(lb.includes('class="card lb-row"') && !lb.includes('data-new="1"') && lb.includes("data-gate") && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
+    // Direction C (mockup leaderboard.html): each row is a .surface details inside li.lb-row.
+    assert.ok(lb.includes('<li class="lb-row" data-tukang=') && lb.includes('<details class="surface') && !lb.includes('class="card lb-row"') && !lb.includes('data-new="1"') && lb.includes("data-gate") && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
     // Below the gate: off the board. E-25: the profile is SEPARATE from the board: it
     // shows only the leaderboard badge + the review rating (no rank cell, no progress);
     // the progress line lives on the tukang's own standing view (Beranda card).
@@ -450,14 +451,16 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
     const top = LB.board({ city: "kota_bandung", skill: "painting", tukang: TUKANG, facts: sampleHistory(Date.now()), now: Date.now() })[0].tukang;
     const wt = page("#/worker/" + top.id);
     assert.ok(wt.includes("data-lb-badge") && wt.includes(D["lb.badgeOn"]) && !/#\d+ (dari|of) \d+/.test(wt), "badge only, no rank number on the profile");
-    assert.ok(!/national|nasional/i.test(lb));
+    // No national board: the only mention is the footnote saying there is none (mockup leaderboard.html .foot).
+    assert.ok(lb.includes(`<p class="foot">${D["lb.foot"]}</p>`) && !/national|nasional/i.test(lb.replace(`<p class="foot">${D["lb.foot"]}</p>`, "")));
     const es = page(`#/escrow/${o.id}`);
     assert.ok(es.includes(D["escrow.notReal"]) && es.includes('data-m="held"') && es.includes('data-m="released"') && es.includes('data-m="remaining"') && es.includes('data-m="retention"'));
-    assert.ok(es.includes('<details class="card cash">') && es.includes(D["cash.warning"]));
+    // Direction C (design §5): the cash warning (A-04) sits in "Rincian uang", open on this screen.
+    assert.ok(es.includes("data-cash") && es.indexOf("data-cash") > es.indexOf('<details class="layer" open data-layer="money">') && es.includes(D["cash.warning"]));
     assert.ok(id["cash.warning"].startsWith("Pembayaran tunai di luar escrow tidak dilindungi"));
     ST.setRole("tukang");
     const ea = page("#/earnings");
-    assert.ok(ea.includes('class="earn-hero"') && ea.includes('class="cal"') && ea.includes(D["earn.legend.penalty"]) && ea.includes('data-day-type="penalty"') && ea.includes('class="sheet-wrap"'));
+    assert.ok(ea.includes('<section class="surface sec" data-earn-total="') && ea.includes('class="cal"') && ea.includes(D["earn.legend.penalty"]) && ea.includes('data-day-type="penalty"') && ea.includes('class="sheet-wrap"'));
     assert.ok(!/platform/i.test(ea), "no platform deduction line");
     assert.ok(page("#/account").includes('href="#/earnings"'));
     ST.setRole("homeowner");
@@ -553,7 +556,7 @@ test("Unit E-22: the top tukang of every seeded board passes the gate", () => {
 
 // ---- Correction round: Orders empty state per role (item A), leaderboard entry cards (item B) ----
 test("Unit: Orders empty state is role-aware; tukang mode never shows the Find a tukang CTA (id + en)", () => {
-  A.requestOtp("0812 0000 0000");
+  A.requestOtp("0812 0000 1234");
   A.verifyOtp("123456");
   R.start();
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
@@ -577,9 +580,10 @@ test("Unit: Orders empty state is role-aware; tukang mode never shows the Find a
   Object.assign(store, saved);
 });
 
-test("Unit: Beranda entry cards open the leaderboard; the tukang card shows the rank, the E-22 progress, or Tukang Baru", async () => {
+// Direction C (feature map §4.3): the tukang's own standing moved from a Beranda card to the Akun row "Peringkatmu".
+test("Unit: the Akun 'Peringkatmu' row opens the leaderboard; it shows the rank, the E-22 progress, or Tukang Baru", async () => {
   const PR = await import(at("lib/profile.js"));
-  const { myRankLine } = await import(at("pages/home.js"));
+  const { myRankLine } = await import(at("components/rank.js"));
   const SD = await import(at("lib/standing.js"));
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
   for (const lang of ["id", "en"]) {
@@ -587,11 +591,13 @@ test("Unit: Beranda entry cards open the leaderboard; the tukang card shows the 
     const D = lang === "id" ? id : en;
     ST.setRole("homeowner");
     const h = page("#/home");
-    assert.ok(h.includes('data-lb-entry="owner"') && h.includes('href="#/leaderboard"') && h.includes(D["home.lbOwnerTitle"]));
+    // The owner leaderboard card moved off Rumah to Akun > Peringkat tukang (feature map §4.5).
+    assert.ok(!h.includes('data-lb-entry="owner"') && page("#/account").includes('href="#/leaderboard"'));
     ST.setRole("tukang");
     for (const [tid, ranked] of [["t03", "1"], ["t19", "0"], ["t18", "0"]]) {
       PR.setProfileTukangId(tid);
-      const k = page("#/home");
+      assert.ok(!page("#/home").includes("data-lb-entry"), "not on Beranda");
+      const k = page("#/account");
       const x = TUKANG.find((y) => y.id === tid);
       const line = myRankLine(SD.domicileRank(x)).replaceAll("&", "&amp;");
       assert.ok(k.includes('data-lb-entry="tukang"') && k.includes(`data-ranked="${ranked}"`) && k.includes(D["home.lbTukangTitle"]) && k.includes(line), `${lang} ${tid}`);
@@ -607,7 +613,8 @@ test("Unit: Beranda entry cards open the leaderboard; the tukang card shows the 
 });
 
 // ---- Correction round: earnings entry card on the tukang Beranda (item C) ----
-test("Unit: tukang Beranda shows this month's earnings (same total as the Earnings screen) and opens #/earnings", async () => {
+// Direction C (feature map §4.3): this month's earnings moved from a Beranda card to the Akun row "Penghasilan".
+test("Unit: the tukang Akun row 'Penghasilan' shows this month's earnings (same total as the Earnings screen) and opens #/earnings", async () => {
   const PR = await import(at("lib/profile.js"));
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
   for (const lang of ["id", "en"]) {
@@ -616,15 +623,16 @@ test("Unit: tukang Beranda shows this month's earnings (same total as the Earnin
     ST.setRole("tukang");
     for (const tid of ["t03", "t13"]) {
       PR.setProfileTukangId(tid);
-      const home = page("#/home");
+      assert.ok(!page("#/home").includes("data-earn-entry"), "not on Beranda");
+      const home = page("#/account");
       const total = Number(page("#/earnings").match(/data-earn-total="(\d+)"/)[1]);
       assert.ok(total > 0, "the sample month has income");
-      assert.ok(home.includes(`<a class="card lb-entry earn-entry" href="#/earnings" data-earn-entry="${total}">`), `${lang} ${tid}`);
-      assert.ok(home.includes(D["home.earnTitle"]) && home.includes(`<strong class="price nowrap">Rp${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</strong>`));
+      assert.ok(home.includes(`<a class="rowlink" href="#/earnings" data-row="earnings" data-earn-entry="${total}">`), `${lang} ${tid}`);
+      assert.ok(home.includes(`<strong>${D["earn.title"]}</strong>`) && home.includes(` · Rp${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`));
       assert.ok(!/platform/i.test(home));
     }
     ST.setRole("homeowner");
-    assert.ok(!page("#/home").includes("data-earn-entry"), "no earnings card in owner mode");
+    assert.ok(!page("#/home").includes("data-earn-entry") && !page("#/account").includes("data-earn-entry"), "no earnings row in owner mode");
   }
   assert.equal(id["home.earnTitle"], "Penghasilan bulan ini");
   assert.equal(en["home.earnTitle"], "This month's earnings");

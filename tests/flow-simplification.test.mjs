@@ -4,6 +4,7 @@
 // Run: node --test
 import { store, els, at } from "./stub-dom.mjs";
 import test from "node:test";
+const ESC = await import(new URL("../pages/escrow.js", import.meta.url).href);
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -25,8 +26,11 @@ const { default: en } = await import(at("lib/i18n/en.js"));
 
 const page = (hash) => { location.hash = hash; R.render(); return els.main.innerHTML; };
 const count = (s, sub) => s.split(sub).length - 1;
-// Filled (primary) buttons that are enabled: the decision of the screen.
-const primaries = (h) => [...h.matchAll(/<(?:button|a)\b[^>]*class="btn(?: block)?"(?![^>]*\sdisabled(?=[\s>]))[^>]*>/g)].length;
+// Filled (primary) buttons that are enabled: the decision of the screen. A
+// confirmation sheet is its own hidden dialog with its own one decision (Direction
+// C: its confirm is .btn, components/sheet.js), so it is left out, as in Gate 13.
+const noSheets = (h) => h.replace(/<div class="sheet-wrap"[\s\S]*?<\/button>\n<\/div>\n<\/div>/g, "");
+const primaries = (h) => [...noSheets(h).matchAll(/<(?:button|a)\b[^>]*class="btn(?: block)?"(?![^>]*\sdisabled(?=[\s>]))[^>]*>/g)].length;
 const right = (o) => Object.fromEntries(SC.quizFor(o.scope).map((q) => [q.id, q.correct]));
 let tick = 0;
 const newOrder = (k = 2) => OR.bookOrder({ tukang: TUKANG[k], now: Date.now() + 1000 + ++tick }).id;
@@ -35,7 +39,7 @@ const reset = () => {
   ST.setRole("homeowner");
   I.setLang("id");
 };
-A.requestOtp("0812 0000 0000");
+A.requestOtp("0812 0000 1234");
 A.verifyOtp("123456");
 R.start();
 
@@ -80,7 +84,10 @@ test("R1.1: at most one enabled primary button on every booking and chat screen 
       if (n > 1) bad.push(`${lang} ${h}: ${n} primary buttons`);
     }
     // Where a button is the decision, it is there.
-    if (primaries(page(`#/booking/${tukangTurn}`)) !== 1) bad.push(`${lang}: tukang step has no decision button`);
+    // The tukang's approval is the tukang's decision: the homeowner waits, and the SIMULASI approval
+    // lives in the demo panel only (spec direction-c-implementation R18, owner decision 4.3).
+    if (primaries(page(`#/booking/${tukangTurn}`)) !== 0) bad.push(`${lang}: the owner sees a button at the tukang step`);
+    if (page(`#/booking/${tukangTurn}`).includes("approve-tukang") || !ESC.orderDemo(tukangTurn).html.includes('data-demo="approve-tukang"')) bad.push(`${lang}: the SIMULASI approval is not in the demo panel only`);
     if (primaries(page(`#/escrow/${dep}`)) !== 1) bad.push(`${lang}: deposit screen has no decision button`);
     if (!page("#/book/t03").includes('data-action="confirm-booking"')) bad.push(`${lang}: booking confirmation lost "Ya, pesan"`);
   }
@@ -95,7 +102,7 @@ test("R1.2: Tawar harga is its own screen with one decision; the confirmation on
   assert.ok(book.includes('href="#/book/t03?date=2026-12-01&amp;step=offer"') && book.includes("data-offer-link"));
   const offer = page("#/book/t03?date=2026-12-01&step=offer");
   assert.ok(offer.includes("data-offer-form") && offer.includes('id="offer-amount"') && primaries(offer) === 1);
-  assert.ok(offer.includes('href="#/book/t03?date=2026-12-01"'), "back to the same booking");
+  assert.ok(els.top.innerHTML.includes('class="back" href="#/book/t03?date=2026-12-01"'), "back to the same booking (header back button)");
   assert.ok(!offer.includes("data-scope="), "only the offer on this screen");
 });
 
@@ -127,10 +134,18 @@ test("R1.3 + R1.5: the order and money screens keep everything else one tap deep
   const h = page(`#/booking/${oid}`);
   const more = h.indexOf('data-layer="order-more"');
   assert.ok(more > 0, "Pilihan lain layer");
-  assert.ok(h.indexOf("data-money") > more && h.indexOf("data-co-form") > more && h.indexOf('data-open-sheet="cancel-sheet"') > more);
+  // Direction C (design §5): the money rows sit in the closed "Rincian uang" layer, before "Pilihan lain".
+  const money = h.indexOf('<details class="layer" data-layer="money">');
+  assert.ok(money > 0 && h.indexOf("data-money") > money && h.indexOf("data-money") < more, "Rincian uang, closed");
+  assert.ok(h.indexOf("data-co-form") > more && h.indexOf('data-open-sheet="cancel-sheet"') > more);
   const m = page(`#/escrow/${oid}`);
-  const layerAt = m.indexOf('data-layer="money"');
-  assert.ok(layerAt > 0 && m.indexOf("es-ledger") > layerAt && m.indexOf("es-log") > layerAt && m.indexOf("es-steps") > layerAt);
+  const layerAt = m.indexOf('<details class="layer" open data-layer="money">');
+  assert.ok(layerAt > 0 && m.indexOf("data-states") > layerAt, "the money screen opens Rincian uang with the state list");
+  // Rincian uang = money rows and the state list only; the ledger, keys and audit log are demo panel
+  // engineering fields (spec direction-c-implementation R18.6).
+  assert.ok(!m.includes("es-ledger") && !m.includes("es-log") && !m.includes('class="mono"'));
+  const d = ESC.orderDemo(oid).html;
+  assert.ok(d.includes("es-ledger") && d.includes("es-log") && d.includes('class="mono"'));
   assert.ok(m.indexOf(id["escrow.notReal"]) < layerAt, "SIMULASI stays visible");
   reset();
 });

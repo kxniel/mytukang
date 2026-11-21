@@ -7,14 +7,14 @@ import { icon } from "./icons.js";
 import { esc, fixed, formatDate, formatNumber } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 
-const sim = () => `<span class="tag sim">${t("sim")}</span>`;
+const sim = () => `<span class="sim">${t("sim")}</span>`;
 const hoursText = (h) => tf("wc.hours", { n: formatNumber(h) });
 const qty = (units, unit) => tf(unit === "points" ? `gp.points.${units === 1 ? "one" : "other"}` : "gp.qty.m2", { n: formatNumber(units) });
 
 export const className = (c) => t("wc.class." + c);
 
 // The class pill, with a lock (the class is set by the system).
-export const classTag = (rec) => `<span class="tag wc-tag wc-${esc(rec.class)}">${icon("lock", { size: 16 })}${esc(className(rec.class))}</span>`;
+export const classTag = (rec) => `<span class="ctag" data-wc-class="${esc(rec.class)}">${icon("lock", { size: 16 })}${esc(className(rec.class))}</span>`;
 
 // One reason as text.
 export const reasonText = (r) => {
@@ -34,16 +34,17 @@ export const reasonText = (r) => {
 };
 
 const sourceLine = (rec) => (rec.source === "ahsp"
-  ? `<p class="meta with-ic">${icon("ruler", { size: 16 })}${t("wc.source.ahsp")}</p>`
-  : `<p class="meta with-ic">${icon("info", { size: 16 })}${t("wc.source.demo")} ${sim()}</p>`);
+  ? `<p class="meta">${icon("ruler", { size: 16 })} ${t("wc.source.ahsp")}</p>`
+  : `<p class="meta">${icon("info", { size: 16 })} ${t("wc.source.demo")} ${sim()}</p>`);
 
-// Full card: review step and job page. note: "review" (computed now) or "posted" (locked).
-export const workClassCard = (rec, { note = "review" } = {}) => `<section class="card wc-card" data-work-class="${esc(rec.class)}" data-wc-source="${esc(rec.source)}">
-<h2>${icon("clipboard-list", { size: 24 })}${t("wc.title")} ${classTag(rec)}</h2>
+// Full card (Direction C surface): review step and job page. note: "review"
+// (computed now) or "posted" (locked).
+export const workClassCard = (rec, { note = "review" } = {}) => `<section class="surface sec" data-wc-card data-work-class="${esc(rec.class)}" data-wc-source="${esc(rec.source)}">
+<div class="hrow"><h2 class="grow">${t("wc.title")}</h2>${classTag(rec)}</div>
 <p><strong>${esc(reasonText(rec.reasons[0]))}</strong></p>
 ${sourceLine(rec)}
-<ul class="checks wc-reasons">${rec.reasons.slice(1).map((r) => `<li>${icon("info", { size: 20 })}<span>${esc(reasonText(r))}</span></li>`).join("")}</ul>
-<p class="meta with-ic">${icon("lock", { size: 16 })}${t(note === "posted" ? "wc.lockedPosted" : "wc.locked")}</p>
+<div class="facts">${rec.reasons.slice(1).map((r) => `<span>${esc(reasonText(r))}</span>`).join("")}</div>
+<p class="meta">${icon("lock", { size: 16 })} ${t(note === "posted" ? "wc.lockedPosted" : "wc.locked")}</p>
 </section>`;
 
 // Short form for Pesanan and Permintaan (a default view, so plain words only,
@@ -54,7 +55,7 @@ export const workClassLine = (rec) => {
   const first = rec.reasons.find((r) => r.code !== "ahsp" && r.code !== "demo");
   const lines = [first, first === dur ? null : dur].filter(Boolean);
   return `<div class="wc-line" data-work-class="${esc(rec.class)}" data-wc-source="${esc(rec.source)}">
-<p class="tags"><span class="meta">${t("wc.title")}</span> ${classTag(rec)}</p>
+<p class="chips-row"><span class="meta">${t("wc.title")}</span> ${classTag(rec)}</p>
 ${lines.map((r) => `<p class="meta">${esc(reasonText(r))}</p>`).join("")}
 <p class="meta">${rec.source === "ahsp" ? t("wc.source.official") : t("wc.source.example")}</p>
 </div>`;
@@ -74,14 +75,14 @@ export const oldNew = (entry) => `<dl class="rows wc-oldnew">
 <div><dt>${t("wc.mm.new")}</dt><dd>${classTag(entry.to)} <span class="meta">${esc(hoursText(entry.to.hours))}</span></dd></div>
 </dl>`;
 
-// Append-only history (F4).
-export const historyList = (post) => `<section class="card wc-history">
-<h2>${icon("calendar", { size: 24 })}${t("wc.hist.title")}</h2>
-<ul class="checks">${post.classHistory.map((h) => {
+// Append-only history (F4), a C surface of rows: what happened, when.
+export const historyList = (post) => `<section class="surface sec" data-wc-history>
+<h2>${t("wc.hist.title")}</h2>
+<ul class="lines">${post.classHistory.map((h) => {
   const when = formatDate(isoDay(h.at));
   const text = h.kind === "recalc" ? tf("wc.hist.recalc", { from: className(h.from.class), to: className(h.to.class) })
     : h.kind === "seen" ? tf("wc.hist.seen", { party: t("wc.party." + h.party) })
       : tf("wc.hist." + h.kind, { cls: className(h.record.class) });
-  return `<li>${icon(h.kind === "seen" ? "check" : "lock", { size: 20 })}<span>${esc(text)} <span class="meta">· ${esc(when)}</span></span></li>`;
+  return `<li><span>${icon(h.kind === "seen" ? "check" : "lock", { size: 16 })} ${esc(text)}</span><span class="meta">${esc(when)}</span></li>`;
 }).join("")}</ul>
 </section>`;

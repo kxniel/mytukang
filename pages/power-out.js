@@ -14,8 +14,7 @@ import { CERTIFIED_JOBS } from "../data/catalog.js";
 import { ORDER } from "../lib/config.js";
 import { icon } from "../components/icons.js";
 import { backLink } from "./worker.js";
-import { esc, rupiah, fixed, formatDate } from "../lib/format.js";
-import { avatar } from "../components/tukang-card.js";
+import { esc, rupiah, fixed, formatDate, initials } from "../lib/format.js";
 import { distanceKm, placeOf } from "../lib/matching/geo.js";
 import { PLACES } from "../data/places.js";
 import { DEMO_HOMEOWNER } from "../data/account.js";
@@ -31,76 +30,78 @@ export const certifiedTukang = (list = TUKANG) => list.filter((x) => (x.certific
 // §3.8: fewer than 5 verified Tier 2 tukang in the city = "ketersediaan terbatas".
 export const LIMITED_BELOW = 5;
 
-// One certified tukang with the booking action (spec p12-residuals R2).
+// One certified tukang with the booking action (spec p12-residuals R2), as a
+// C row: face, name, rating and distance, the certificate, "Pesan".
 const tukangRow = (x) => {
   const km = distanceKm(placeOf(x), PLACES[DEMO_HOMEOWNER.place]);
   const cert = (x.certificates || []).find((c) => c.kind === "electrical_tier2");
-  return `<li class="po-row" data-po-tk="${esc(x.id)}">${avatar(x.name)}<div class="body"><strong>${esc(x.name)}</strong>
-<p class="meta">${esc([x.rating ? `★ ${fixed(x.rating, 1)}` : t("lb.new"), Number.isFinite(km) ? tf("match.km", { km: fixed(km, 1) }) : ""].filter(Boolean).join(" · "))}</p>
-<p class="meta">${esc(tf("po.list.cert", { until: formatDate(cert.validUntil) }))}</p></div>
-<a class="btn tonal" href="#/book/${esc(x.id)}?job=power_out" data-po-book="${esc(x.id)}">${t("po.list.book")}</a></li>`;
+  return `<li data-po-tk="${esc(x.id)}"><span class="hrow"><span class="face" aria-hidden="true">${esc(initials(x.name))}</span><span class="grow"><strong class="d-block">${esc(x.name)}</strong>
+<span class="meta d-block">${esc([x.rating ? `★ ${fixed(x.rating, 1)}` : t("lb.new"), Number.isFinite(km) ? tf("match.km", { km: fixed(km, 1) }) : ""].filter(Boolean).join(" · "))}</span>
+<span class="small d-block">${esc(tf("po.list.cert", { until: formatDate(cert.validUntil) }))}</span></span></span>
+<a class="btn tonal sm" href="#/book/${esc(x.id)}?job=power_out" data-po-book="${esc(x.id)}">${t("po.list.book")}</a></li>`;
 };
 
 // The triage answer (cause outside / inside / unsure), per visit.
 let answer = null;
 
-const choice = (v, on) => `<button type="button" class="chip${on ? " on" : ""}" data-po="${v}" aria-pressed="${on}">${t("po.q." + v)}</button>`;
+const choice = (v, on) => `<button type="button" class="cchip" data-po="${v}" aria-pressed="${on}">${t("po.q." + v)}</button>`;
 
-const outsideCard = () => `<section class="card" data-po-path="outside">
-<h2>${icon("info", { size: 24 })}${t("po.out.title")}</h2>
+const outsideCard = () => `<section class="surface sec" data-po-path="outside">
+<h2>${t("po.out.title")}</h2>
 <p>${t("po.out.text")}</p>
-<ul class="checks">
-<li>${icon("check", { size: 20 })}<span>${t("po.out.call")}</span></li>
-<li>${icon("check", { size: 20 })}<span>${t("po.out.app")}</span></li>
-<li>${icon("check", { size: 20 })}<span>${t("po.out.wait")}</span></li>
-</ul>
+<ol class="tasks stack-8">
+<li>${t("po.out.call")}</li>
+<li>${t("po.out.app")}</li>
+<li>${t("po.out.wait")}</li>
+</ol>
 <p class="meta">${t("po.out.notJob")}</p>
 </section>`;
 
-const pointRows = () => JOB.points.map((p) => `<div><dt>${t("po.pt." + p.id)}</dt><dd class="nowrap">${esc(p.range ? tf("gp.range", { low: rupiah(p.range[0]), high: rupiah(p.range[1]) }) : rupiah(p.price))}</dd></div>`).join("");
+const pointRows = () => JOB.points.map((p) => `<li><span>${t("po.pt." + p.id)}</span><span class="price">${esc(p.range ? tf("gp.range", { low: rupiah(p.range[0]), high: rupiah(p.range[1]) }) : rupiah(p.price))}</span></li>`).join("");
 
 const insideCard = () => {
   const list = certifiedTukang();
-  return `<section class="card" data-po-path="inside">
-<h2>${icon("zap", { size: 24 })}${t("po.in.title")}</h2>
+  return `<section class="surface sec" data-po-path="inside">
+<h2>${t("po.in.title")}</h2>
 <p>${t("po.in.text")}</p>
-<ul class="checks">
-<li>${icon("clock", { size: 20 })}<span>${esc(tf("po.in.respond", { h: JOB.respondHours }))}</span></li>
-<li>${icon("shield-check", { size: 20 })}<span>${esc(tf("po.in.warranty", { days: ORDER.warrantyByTrade.electrical }))}</span></li>
-<li>${icon("badge-check", { size: 20 })}<span>${t("po.in.cert")}</span></li>
-</ul>
-<h3>${t("po.in.pricesTitle")}</h3>
-<dl class="rows">${pointRows()}</dl>
+<div class="facts">
+<span>${icon("clock", { size: 16 })} ${esc(tf("po.in.respond", { h: JOB.respondHours }))}</span>
+<span>${icon("shield-check", { size: 16 })} ${esc(tf("po.in.warranty", { days: ORDER.warrantyByTrade.electrical }))}</span>
+<span>${icon("badge-check", { size: 16 })} ${t("po.in.cert")}</span>
+</div>
+<h3 class="sec">${t("po.in.pricesTitle")}</h3>
+<ul class="lines">${pointRows()}</ul>
 <p class="meta">${t("po.in.pricesNote")}</p>
 <p class="meta">${t("pricenote.warn")}</p>
-${list.length < LIMITED_BELOW ? `<p class="meta with-ic" role="status" data-po-limited>${icon("info", { size: 16 })}${esc(list.length ? tf("po.in.limitedN", { n: list.length }) : t("po.in.limited"))}</p>` : ""}
+${list.length < LIMITED_BELOW ? `<p class="callout warn sec" role="status" data-po-limited>${esc(list.length ? tf("po.in.limitedN", { n: list.length }) : t("po.in.limited"))}</p>` : ""}
 </section>
-${list.length ? `<section class="card" data-po-tukang="${list.length}">
-<h2>${icon("badge-check", { size: 24 })}${t("po.list.title")}</h2>
-<ul class="po-list">${list.map(tukangRow).join("")}</ul>
+${list.length ? `<section class="surface sec" data-po-tukang="${list.length}">
+<h2>${t("po.list.title")}</h2>
+<ul class="lines">${list.map(tukangRow).join("")}</ul>
 </section>` : ""}
-<section class="card warn-card" role="note">${icon("triangle-alert")}<div class="body"><strong>${t("po.in.nidiTitle")}</strong><p class="meta">${t("po.in.nidi")}</p></div></section>`;
+<div class="callout warn sec" role="note"><strong>${t("po.in.nidiTitle")}</strong><br>${t("po.in.nidi")}</div>`;
 };
 
+// Undrawn (design §10.8): C surfaces; the safety warning is a .callout.bad,
+// the NIDI / SLO rule a .callout.warn; the screen carries SIMULASI.
 export const render = () => `${backLink("#/post?step=job")}
-<section class="card redirect-card">
-<span class="trade-ic">${icon("zap")}</span>
-<h1>${t("po.title")} <span class="tag sim">${t("sim")}</span></h1>
-<p class="lead">${t("po.lead")}</p>
-<p class="tags"><span class="tag">${t("po.tier2")}</span><span class="tag">${t("po.emergency")}</span></p>
+<section class="surface sec" data-po>
+<div class="hrow"><span class="ico" aria-hidden="true">${icon("zap", { size: 24 })}</span><h1 class="grow">${t("po.title")}</h1><span class="sim">${t("sim")}</span></div>
+<p class="sec">${t("po.lead")}</p>
+<p class="chips-row"><span class="ctag">${t("po.tier2")}</span><span class="ctag warn">${t("po.emergency")}</span></p>
 </section>
-<section class="card warn-card" role="note">${icon("zap")}<div class="body"><strong>${t("redirect.safetyTitle")}</strong><p class="meta">${t("redirect.safetyText")}</p></div></section>
-<section class="card">
+<div class="callout bad sec" role="note"><strong>${t("redirect.safetyTitle")}</strong><br>${t("redirect.safetyText")}</div>
+<section class="surface sec">
 <h2>${t("po.q.title")}</h2>
-<div class="quick" role="group" aria-label="${t("po.q.title")}">${["outside", "inside", "unsure"].map((v) => choice(v, answer === v)).join("")}</div>
+<div class="chips-row" role="group" aria-label="${t("po.q.title")}">${["outside", "inside", "unsure"].map((v) => choice(v, answer === v)).join("")}</div>
 </section>
 ${answer === "outside" ? outsideCard() : answer ? insideCard() : ""}
-<section class="card">
+<section class="surface sec">
 <h2>${t("po.t3.title")}</h2>
 <p class="meta">${t("po.t3.text")}</p>
-<p class="tags"><span class="tag">${t("redirect.phase2")}</span></p>
+<p class="chips-row"><span class="ctag">${t("redirect.phase2")}</span></p>
 </section>
-<a class="btn block outline" href="#/home">${t("redirect.home")}</a>`;
+<a class="btn quiet block" href="#/home">${t("redirect.home")}</a>`;
 
 export const mount = (root, rerender) => {
   root.querySelectorAll("[data-po]").forEach((b) => b.addEventListener("click", () => {

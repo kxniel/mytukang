@@ -7,16 +7,16 @@ Source of truth: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.
 
 ## Folder structure
 - index.html (entry point, app shell), manifest.webmanifest (PWA manifest), sw.js (hand-written Service Worker).
-- pages/ — one module per main screen (home, login, posting, estimate, tukang list, tukang profile, booking with the Scope of Work gate, chat BETA, orders, complete, review, leaderboard, profile, Tukang Mode job feed, requests, earnings in the drawer).
-- components/ — reusable UI: bottom-nav (exactly 4 tabs + drawer), tukang card, job card (job feed card, 15 elements), price tier (3 tiers + rate light), demo badge (ONE DEMO marker per screen), sheet/modal.
+- pages/ — one module per main screen (home, login, posting, estimate, tukang list, tukang profile, booking with the Scope of Work gate, chat, orders, complete, review, leaderboard, profile, Tukang Mode job feed, requests, earnings in Akun).
+- components/ — reusable UI: bottom-nav (docked; owner 3 tabs Rumah / Pesanan / Chat, worker 4 tabs Beranda / Permintaan / Pesanan / Chat), tukang card, job card (job feed card, 15 elements), price tier (3 tiers + rate light), demo button (ONE DEMO marker per screen; after login it opens the demo panel, which holds every demo control), sheet/modal.
 - lib/ — pure logic only (pure functions, no I/O): pricing (AHSP estimate + materials), work class, leaderboard (E-25), escrow (simulation + the §2.9 state machine), ranking (E-11 + anti-farming), borongan (price, termin, overrun penalty — G-01–G-20), materials channels (Channel A/B/C, receipt checks — BH-01–BH-35), plat (kecamatan → plat mapping; expansion order), otp (simulation OTP), holidays, distance.
 - data/ — seed data: sample tukang + plat labels, sample building-material stores, seed material prices + dates, kecamatan → plat mapping (plate D first, then K), the 2026–2027 holiday calendar.
 - tests/ — unit + property tests run by `node --test`, plus the smoke suite `tests/smoke.mjs`. Test rules: `.kiro/steering/testing.md`.
 - Rules: one module per main screen. Components are reused, never duplicated. Business logic lives ONLY in lib/ as pure functions so it can be property-tested. No business logic inside page files. The word for the work team is `team` / `TeamMember` — NOT `crew` (Kiro Crew is a Kiro multi-agent orchestration product, not a tukang team).
 
 ## Data model (31 entities)
-1. User (id, phone, name, role, sessionExpiry) — one phone number = one account, two roles.
-2. TukangProfile (userId, skills[] verified per skill, area, plat, dailyRate, hours, overtimeRate, rating, jobsCompleted, verified, homecomingUntil) — reputation separated per role; label "Plat D · Kota Bandung" (Indonesian UI string).
+1. User (id, phone, name, role, sessionExpiry) — one phone number = one account with one or two sides (homeowner, worker); the worker side is anchored to one NIK, stored only as a keyed hash (Keputusan §3.29, B-23).
+2. TukangProfile (userId, skills[] verified per skill, area, plat, dailyRate, hours, overtimeRate, rating, jobsCompleted, verified, homecomingUntil, rateUpdatedAt = the date of the rate, nikHash = the NIK anchor of the worker side) — reputation separated per role; label "Plat D · Kota Bandung" (Indonesian UI string).
 3. HomeownerProfile (userId, name, village, district, jobHistory[], ownerRating) — ownerRating = objective behaviour facts (cancellations, no-shows, on-time payment) (F-23).
 4. Job (id, ownerId, package [Renovasi/Finishing/Perbaikan], type, category, area, rooms, floors, photos[], status) — work class locked after posting; 19 core questions + 4–8 per trade.
 5. Estimate (jobId, laborCost, materials[], totalHemat, totalStandar, totalPremium, trafficLight) — total = sum of volume × unit price; rate light from the median.
@@ -32,7 +32,7 @@ Source of truth: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.
 15. KenekReceipt (subEscrowId, amount, confirmedBy [automated phone call], confirmedAt) — the "Upah saya dipotong" button opens a dispute with the receipt as evidence.
 16. KenekPool (kenekId, skills, rating, jobsCompleted, available) — kenek pool with portable reputation.
 17. Penalty (id, bookingId, personId, type, amount, base [that day's team wages], status) — 2% → 5% → 10%; cap = the funds still in escrow for that job when the offence occurs (B-07); lapses if there is no payout to deduct from (B-08); force majeure = no penalty/strike.
-18. Strike (id, personId, identityHash, bookingId, type [strike/light], reason, issuedAt, expiresAt, appealStatus) — 3 in 90 days = stop until reviewed; 90-day decay; 5 clean jobs erase 1; attached to the identity, not the account (B-18–B-23, B-28); homeowner strikes per §1.15.
+18. Strike (id, personId, identityHash, bookingId, type [strike/light], reason, issuedAt, expiresAt, appealStatus) — 3 in 90 days = stop until reviewed; 90-day decay; 5 clean jobs erase 1; attached to the identity, not the account (B-18–B-23, B-28); homeowner strikes per §1.15; side scope per Keputusan §3.29: service strikes affect only the side that earned them, fraud strikes count on both sides, safety closures close the side or both as the code says.
 19. Badge (id, tukangId, type [Kompetensi Listrik / Terverifikasi], issuedBy, validUntil) — "Kompetensi Listrik": BNSP/LSP certificate OR training + 3 supervised jobs; maximum 3 years.
 20. Survey (id, jobId, cost [Rp50.000, provisional], paidAt, result, referred) — MANDATORY for Renovasi; paid first → result → booking.
 21. Waitlist (kecamatan, category, tukangId, joinedAt, reopenDate, notified) — visible queue + reopen date + notification.

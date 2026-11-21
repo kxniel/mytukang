@@ -2,8 +2,9 @@
 // A-E). By escrow state: HELD = before photos + start; IN_PROGRESS = after
 // photos side by side, result checklist, note, submit; SUBMITTED = the
 // homeowner checks the same list and the pairs, then confirms (digital
-// handover) or raises a dispute; DISPUTED = release frozen; PAID = handover
-// record, warranty retention and the way to the review. The other party's
+// handover) or raises a dispute; DISPUTED = release frozen; PAID (mockup c-full
+// complete.html) = the job done, the wage passed on and the warranty retention,
+// the handover record and the review entry in the sticky bar. The other party's
 // part carries SIMULASI (both sides run on the demo phone, as in P7).
 import { byId } from "../data/tukang.js";
 import {
@@ -17,21 +18,22 @@ import { markReadFor, sinceAction } from "../lib/notify.js";
 import { readPhoto } from "../lib/photo.js";
 import { getRole } from "../lib/store.js";
 import { ORDER } from "../lib/config.js";
-import { pairList, checklistField, retentionCard, handoverCard, stampText } from "../components/handover.js";
-import { stateTag } from "./booking.js";
+import { pairList, checklistField, retentionCard, handoverCard, checklistRows, stampText } from "../components/handover.js";
+import { line, shortTask } from "../components/scope-card.js";
+import { radioOption } from "../components/radio-option.js";
+import { stateTag, houseOf, whenOf, missing } from "./booking.js";
 import { backLink } from "./worker.js";
-import { avatar } from "../components/tukang-card.js";
+import { isoDay } from "../lib/booking.js";
 import { icon } from "../components/icons.js";
-import { pumpkin, peekGhost } from "../components/halloween.js";
-import { esc, rupiah, stampOf, firstName } from "../lib/format.js";
+import { esc, rupiah, stampOf, firstName, formatDay, formatDate } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const titleKey = "cp.title";
 
-const sim = () => `<span class="tag sim">${t("sim")}</span>`;
+const sim = () => `<span class="sim">${t("sim")}</span>`;
 const me = () => (getRole() === "tukang" ? "tukang" : "owner");
-// SIMULASI marker on the other party's part.
-const side = (party) => (party === me() ? "" : ` ${sim()}`);
+// A surface title; SIMULASI marker on the other party's part.
+const h2 = (title, party) => (party === me() ? `<h2>${title}</h2>` : `<div class="hrow"><h2 class="grow">${title}</h2>${sim()}</div>`);
 
 // Unsaved form state of this screen (photos, ticks, note), per order.
 const empty = (id) => ({ id, before: [], after: {}, angle: {}, checks: [], note: "", ownerChecks: [], reason: "", dphotos: [], sphotos: [], error: "", derror: "" });
@@ -47,8 +49,8 @@ const err = (key) => (key ? `<p class="error" role="alert">${esc(t(key))}</p>` :
 const startCard = (o, d) => {
   const job = jobPhotoOf(o);
   const list = [...(job ? [{ ...preview(job.src), at: job.at, job: true }] : []), ...d.before.map(preview)];
-  return `<section class="card">
-<h2>${icon("camera", { size: 24 })}${t("cp.start.title")}${side("tukang")}</h2>
+  return `<section class="surface sec">
+${h2(t("cp.start.title"), "tukang")}
 <p class="meta">${esc(tf("cp.start.lead", { max: ORDER.beforeMax }))}</p>
 ${list.length ? `<ol class="pairs">${list.map((p, i) => `<li class="pair"><figure class="pair-ph"><img class="photo-preview" src="${esc(p.src)}" alt="${esc(tf("cp.beforeAlt", { n: i + 1 }))}" width="160" height="120">
 <figcaption><strong>${esc(p.job ? t("cp.start.fromJob") : tf("cp.beforeAlt", { n: i + 1 }))}</strong><span>${esc(stampText(p))}</span></figcaption></figure></li>`).join("")}</ol>` : `<p class="meta with-ic">${icon("image", { size: 16 })}${t("cp.start.none")}</p>`}
@@ -62,10 +64,10 @@ ${err(d.error)}
 const submitCard = (o, d) => {
   const before = o.work?.before || [];
   const after = Object.entries(d.after).map(([beforeId, src]) => ({ beforeId, ...preview(src) }));
-  const angle = (b, a) => (a ? `<label class="opt${d.angle[b.id] ? " on" : ""}"><input type="checkbox" data-angle="${esc(b.id)}"${d.angle[b.id] ? " checked" : ""}><span class="radio box">${icon("check", { size: 18 })}</span><span class="body"><strong>${t("cp.sameAngle")}</strong></span></label>
+  const angle = (b, a) => (a ? `${radioOption({ type: "checkbox", inputAttrs: ` data-angle="${esc(b.id)}"`, checked: Boolean(d.angle[b.id]), title: t("cp.sameAngle") })}
 ${pick(`data-after="${esc(b.id)}"`, t("cp.retake"), "link photo-pick")}` : "");
-  return `<section class="card">
-<h2>${icon("camera", { size: 24 })}${t("cp.submit.title")}${side("tukang")}</h2>
+  return `<section class="surface sec">
+${h2(t("cp.submit.title"), "tukang")}
 <p class="meta">${t("cp.submit.lead")}</p>
 ${pairList(before, after, { extra: angle, slot: (b) => `<div class="pair-empty">${pick(`data-after="${esc(b.id)}"`, t("cp.takeAfter"))}<span>${t("cp.sameSpot")}</span></div>` })}
 <form data-submit novalidate>
@@ -79,14 +81,14 @@ ${err(d.error)}
 };
 
 // ---- IN_PROGRESS, a stage before the handover (spec leaderboard-escrow B2-B5) ----
-const stageHead = (o, c) => `<p class="tags"><span class="tag" data-current-stage="${c.no}">${icon("layers", { size: 16 })}${esc(tf("st.name", { n: c.no, of: o.stages.length }))} · ${rupiah(c.amount)}</span></p>`;
+const stageHead = (o, c) => `<p class="chips-row"><span class="ctag" data-current-stage="${c.no}">${icon("layers", { size: 16 })}${esc(tf("st.name", { n: c.no, of: o.stages.length }))} · ${rupiah(c.amount)}</span></p>`;
 
 const stageCard = (o, c, d) => {
   if (c.state === "NEGOSIASI") return negotiationCard(o, c);
   if (!c.startedAt) {
     const funded = isFunded(o, c.no);
-    return `<section class="card" data-stage-start="${c.no}">
-<h2>${icon("hammer", { size: 24 })}${esc(tf("st.startTitle", { n: c.no }))}${side("tukang")}</h2>
+    return `<section class="surface sec" data-stage-start="${c.no}">
+${h2(esc(tf("st.startTitle", { n: c.no })), "tukang")}
 ${stageHead(o, c)}
 <p class="meta">${t(funded ? "st.startLead" : "st.needFund")}</p>
 ${err(d.error)}
@@ -94,8 +96,8 @@ ${funded ? `<button type="button" class="btn block" data-action="stage-start" da
     : `<a class="btn block" href="#/escrow/${esc(o.id)}">${icon("wallet", { size: 20 })}${esc(tf("st.toFund", { n: c.no }))}</a>`}
 </section>`;
   }
-  if (!c.proof) return `<section class="card" data-stage-proof="${c.no}">
-<h2>${icon("camera", { size: 24 })}${esc(tf("st.proofTitle", { n: c.no }))}${side("tukang")}</h2>
+  if (!c.proof) return `<section class="surface sec" data-stage-proof="${c.no}">
+${h2(esc(tf("st.proofTitle", { n: c.no })), "tukang")}
 ${stageHead(o, c)}
 <p class="meta">${t("st.proofLead")}</p>
 ${d.sphotos.length ? `<div class="thumbs">${d.sphotos.map((src, i) => `<img class="thumb" src="${esc(src)}" alt="${esc(tf("st.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>` : ""}
@@ -103,8 +105,8 @@ ${d.sphotos.length < ORDER.beforeMax ? pick("data-stage-photo", t(d.sphotos.leng
 ${err(d.error)}
 <button type="button" class="btn block" data-action="stage-proof" data-n="${c.no}">${icon("send", { size: 20 })}${esc(tf("st.sendProof", { n: c.no }))}</button>
 </section>`;
-  return `<section class="card" data-stage-confirm="${c.no}">
-<h2>${icon("clipboard-list", { size: 24 })}${esc(tf("st.confirmTitle", { n: c.no }))}${side("owner")}</h2>
+  return `<section class="surface sec" data-stage-confirm="${c.no}">
+${h2(esc(tf("st.confirmTitle", { n: c.no })), "owner")}
 ${stageHead(o, c)}
 <p class="meta">${esc(tf("st.proofSent", { when: stampOf(c.proof.at) }))}</p>
 <div class="thumbs">${c.proof.photos.map((p, i) => `<img class="thumb" src="${esc(p.src)}" alt="${esc(tf("st.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>
@@ -113,13 +115,13 @@ ${stageHead(o, c)}
 ${err(d.error)}
 <button type="button" class="btn block" data-action="stage-confirm" data-n="${c.no}">${icon("circle-check", { size: 20 })}${esc(tf("st.confirm", { n: c.no, amount: rupiah(c.amount) }))}</button>
 <p class="meta">${esc(tf("st.confirmNoteRet", { pct: ORDER.retentionPct }))}</p>
-<button type="button" class="btn outline block" data-action="negotiate" data-n="${c.no}">${icon("message-circle", { size: 20 })}${t("cp.neg.open")}</button>
+<button type="button" class="btn quiet block" data-action="negotiate" data-n="${c.no}">${icon("message-circle", { size: 20 })}${t("cp.neg.open")}</button>
 </section>`;
 };
 
 // Direct settlement (§3.13): the inspection timer pauses for up to 7 days.
-const negotiationCard = (o, c) => `<section class="card" data-negotiation="${c.no}">
-<h2>${icon("message-circle", { size: 24 })}${esc(tf("cp.neg.title", { n: c.no }))}</h2>
+const negotiationCard = (o, c) => `<section class="surface sec" data-negotiation="${c.no}">
+<h2>${esc(tf("cp.neg.title", { n: c.no }))}</h2>
 <p class="meta">${esc(tf("cp.neg.lead", { until: stampOf(c.negotiation.until) }))}</p>
 <button type="button" class="btn block" data-action="agree" data-n="${c.no}">${icon("circle-check", { size: 20 })}${t("cp.neg.agree")}</button>
 </section>`;
@@ -130,18 +132,18 @@ const workCardOf = (o, d) => {
   const parked = hasStages(o) ? o.stages.filter((s) => s.no < o.stages.length && s.state === "NEGOSIASI").map((s) => negotiationCard(o, s)).join("") : "";
   const c = hasStages(o) ? currentStage(o) : null;
   if (c && (!c.startedAt || c.no < o.stages.length)) return `${pausedLine(o)}${parked}${stageCard(o, c, d)}`;
-  return `${pausedLine(o)}${parked}${c && o.stages.length > 1 ? `<p class="tags">${icon("layers", { size: 16 })}<span class="tag">${esc(tf("st.last", { n: c.no, of: o.stages.length }))}</span></p>` : ""}${submitCard(o, d)}`;
+  return `${pausedLine(o)}${parked}${c && o.stages.length > 1 ? `<p class="chips-row"><span class="ctag">${icon("layers", { size: 16 })}${esc(tf("st.last", { n: c.no, of: o.stages.length }))}</span></p>` : ""}${submitCard(o, d)}`;
 };
 
 // ---- SUBMITTED: the homeowner checks and signs --------------------------------
 const checkCard = (o, d) => {
   const c = o.completion;
-  return `<section class="card">
-<h2>${icon("clipboard-list", { size: 24 })}${t("cp.check.title")}${side("owner")}</h2>
+  return `<section class="surface sec">
+${h2(t("cp.check.title"), "owner")}
 <p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("cp.autoAt", { when: stampOf(c.autoReleaseAt) }))}</p>
 ${pairList(o.work?.before || [], c.after)}
 <h3>${t("cp.check.note")}</h3>
-<p class="quote">${esc(c.note)}</p>
+<p class="callout">${esc(c.note)}</p>
 <form data-confirm-form novalidate>
 ${checklistField(o, d.ownerChecks, { name: "ocheck" })}
 ${err(d.error)}
@@ -151,84 +153,111 @@ ${err(d.error)}
 </section>`;
 };
 
-const disputeForm = (o, d) => `<details class="card dispute-new"${d.derror || d.dphotos.length || d.reason ? " open" : ""}>
+const disputeForm = (o, d) => `<details class="surface sec dispute-new"${d.derror || d.dphotos.length || d.reason ? " open" : ""}>
 <summary><strong>${t("cp.dp.open")}</strong></summary>
 <form data-dispute novalidate>
 <p class="meta">${t("cp.dp.lead")}</p>
 <fieldset class="group"><legend><h3>${t("cp.dp.reason")}</h3></legend>
-${DISPUTE_REASONS.map((r) => `<label class="opt${d.reason === r ? " on" : ""}"><input type="radio" name="reason" value="${r}"${d.reason === r ? " checked" : ""}><span class="body"><strong>${t("cp.dp.r." + r)}</strong></span></label>`).join("")}
+${DISPUTE_REASONS.map((r) => radioOption({ group: "reason", value: r, checked: d.reason === r, title: t("cp.dp.r." + r) })).join("")}
 </fieldset>
 ${d.dphotos.length ? `<div class="thumbs">${d.dphotos.map((src, i) => `<img class="thumb" src="${esc(src)}" alt="${esc(tf("cp.dp.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>` : ""}
 ${d.dphotos.length < DISPUTE_PHOTOS_MAX ? pick("data-dphoto", t("cp.dp.photo")) : ""}
 ${err(d.derror)}
-<button type="submit" class="btn outline block">${icon("info", { size: 20 })}${esc(tf("cp.dp.cta", { by: t("es.by." + me()) }))}</button>
+<button type="submit" class="btn quiet block">${icon("info", { size: 20 })}${esc(tf("cp.dp.cta", { by: t("es.by." + me()) }))}</button>
 </form>
 </details>`;
 
 // ---- DISPUTED / PAID ---------------------------------------------------------------
 const disputedCard = (o) => {
   const x = o.dispute;
-  return `<section class="card warn-card" role="status" data-dispute-state="${esc(o.escrow.state)}">${icon("info")}<div class="body">
+  return `<section class="callout bad sec" role="status" data-dispute-state="${esc(o.escrow.state)}"><div class="body">
 <strong>${t("cp.dp.frozenTitle")}</strong>
-<p class="meta">${esc(tf("cp.dp.frozen", { by: t("es.by." + x.by), when: stampOf(x.at), reason: t("cp.dp.r." + x.reason) }))}</p>
-<p class="meta">${t("cp.dp.next")}</p>
+<p>${esc(tf("cp.dp.frozen", { by: t("es.by." + x.by), when: stampOf(x.at), reason: t("cp.dp.r." + x.reason) }))}</p>
+<p>${t("cp.dp.next")}</p>
 <a class="link" href="#/escrow/${esc(o.id)}" data-to-mediation>${t("md.toMoney")}</a>
 ${x.photos.length ? `<div class="thumbs">${x.photos.map((p, i) => `<img class="thumb" src="${esc(p.src)}" alt="${esc(tf("cp.dp.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>` : ""}
 </div></section>`;
 };
 
-const doneCard = (o, x) => `<section class="card success">
-${peekGhost(40)}
-<div class="success-mark">${pumpkin(76, { glow: true })}<span class="success-ic">${icon("circle-check", { size: 40 })}</span></div>
-<h1>${t("cp.done.title")}</h1>
-<p class="lead">${esc(tf(o.completion.by === "system" ? "cp.done.auto" : "cp.done.text", { name: firstName(x.name) }))}</p>
-<p class="meta">${esc(tf("cp.done.paid", { amount: rupiah(Object.entries(moneyOf(o).people).filter(([k]) => k !== "store").reduce((a, [, v]) => a + v, 0)) }))}</p>
+// ---- PAID (mockup c-full complete.html) -------------------------------------------
+const DONE_STATES = ["PAID", "RELEASED", "RETENSI_DITAHAN"];
+const orderOf = (route = {}) => {
+  const o = getOrder(route.id);
+  return o && byId(o.tukangId) ? o : null;
+};
+// The PAID screen ends with the review entry as the sticky .bar (design §10.1).
+export const hasBar = (route = {}) => DONE_STATES.includes(orderOf(route)?.escrow.state);
+
+// "Upah diteruskan": paid to the team now, the warranty retention and until when.
+const paidSurface = (o, x) => {
+  const name = firstName(x.name);
+  const paid = Object.entries(moneyOf(o).people).filter(([k]) => k !== "store").reduce((a, [, v]) => a + v, 0);
+  const k = o.retention;
+  return retentionCard(o, {
+    title: t("cp.paid.title"),
+    rows: line(esc(tf("cp.paid.now", { name })), `<span class="price" data-paid-now="${paid}">${rupiah(paid)}</span>`),
+    after: k?.status === "held" ? `<p class="meta">${esc(tf("cp.paid.fix", { date: formatDate(isoDay(k.until)), name }))}</p>` : "",
+  });
+};
+
+// The review entry (pages/review.js does the review): who, and the double-blind rule.
+const reviewEntry = (o, x) => {
+  const owner = me() === "owner";
+  const name = firstName(owner ? x.name : o.scope?.header?.owner || "");
+  const open = o.reviews?.state === "hidden";
+  return `<section class="surface sec" data-review-entry>
+<h2>${owner ? esc(tf("cp.rv.title", { name })) : t("rv.forOwner")}</h2>
+<p class="meta">${open ? esc(tf("cp.rv.blind", { name, h: ORDER.reviewHours })) : t(o.reviews ? "rv.revealedTitle" : "rv.blindLead")}</p>
 </section>`;
+};
+
+const doneView = (o, x) => {
+  const s = o.escrow.state;
+  const open = o.reviews?.state === "hidden";
+  const day = o.completion?.doneAt ? formatDay(isoDay(o.completion.doneAt)) : whenOf(o);
+  return `${backLink("#/booking/" + esc(o.id), "cp.back")}
+<div class="hrow">${houseOf(o, x)}<div class="grow"><h1>${t("cp.done.title")}</h1><p class="meta">${esc(`${shortTask(o.scope.tasks[0])} · ${day}`)}</p></div></div>
+<p class="chips-row">${stateTag(s)}</p>
+<p class="callout sec" role="status">${esc(tf(o.completion?.by === "system" ? "cp.done.auto" : "cp.done.text", { name: firstName(x.name) }))}</p>
+${paidSurface(o, x)}
+${handoverCard(o, { body: `<h3>${t("cp.pairs")}</h3>${pairList(o.work?.before || [], o.completion?.after || [])}${checklistRows(o)}` })}
+${reviewEntry(o, x)}
+<div class="bar">
+<span class="sum"><span class="meta">${open && o.reviews.closesAt ? esc(tf("cp.rv.closes", { when: stampOf(o.reviews.closesAt) })) : ""}</span></span>
+<a class="btn block" href="#/review/${esc(o.id)}">${icon("star", { size: 20 })}${t(open ? "work.toReview" : "work.toReviews")}</a>
+</div>`;
+};
 
 export const render = (route = {}) => {
-  const o = getOrder(route.id);
-  const x = o && byId(o.tukangId);
-  if (!o || !x) return `<div class="card empty">${icon("clipboard-list", { size: 32 })}
-<h2>${t("booked.missingTitle")}</h2><p class="meta">${t("booked.missingText")}</p>
-<a class="btn" href="#/orders">${t("booked.cta")}</a></div>`;
+  const o = orderOf(route);
+  if (!o) return missing();
+  const x = byId(o.tukangId);
   const d = mine(o.id);
   const s = o.escrow.state;
+  if (DONE_STATES.includes(s)) return doneView(o, x);
   const head = `${backLink("#/booking/" + esc(o.id), "cp.back")}
-<h1>${t("cp.title")} ${sim()}</h1>
-<section class="card">
-<div class="phead">${avatar(x.name)}<div class="body"><h3>${esc(x.name)}</h3>
-<p class="meta">${esc(tr("skill", o.skill))} · ${esc(tf("cp.items", { n: checklistOf(o).length }))}</p></div></div>
-<p class="tags">${stateTag(s)}</p>
-<p class="meta">${t("cp.rule")}</p>
-</section>`;
+<div class="hrow">${houseOf(o, x)}<div class="grow"><h1>${esc(shortTask(o.scope.tasks[0]))}</h1>
+<p class="meta">${esc(`${x.name} · ${tr("skill", o.skill)} · ${tf("cp.items", { n: checklistOf(o).length })}`)}</p></div></div>
+<p class="chips-row">${stateTag(s)}${sim()}</p>
+<p class="meta">${t("cp.rule")}</p>`;
   const toChat = (main) => `<a class="btn ${main ? "" : "tonal "}block" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>`;
   if (s === "HELD" && payoutFailed(o)) return `${head}${payoutCard(o, x)}<a class="btn block" href="#/escrow/${esc(o.id)}">${icon("wallet", { size: 20 })}${t("order.toEscrow")}</a>${toChat(false)}`;
   if (s === "HELD") return `${head}${startCard(o, d)}${toChat(false)}`;
   if (s === "IN_PROGRESS") return `${head}${workCardOf(o, d)}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
   if (s === "NEGOSIASI") return `${head}${negotiationCard(o, o.stages[lastStageNo(o) - 1])}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
-  if (s === "SUBMITTED") return `${head}${checkCard(o, d)}<button type="button" class="btn outline block" data-action="negotiate" data-n="${lastStageNo(o)}">${icon("message-circle", { size: 20 })}${t("cp.neg.open")}</button>${handoverCard(o)}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
+  if (s === "SUBMITTED") return `${head}${checkCard(o, d)}<button type="button" class="btn quiet block" data-action="negotiate" data-n="${lastStageNo(o)}">${icon("message-circle", { size: 20 })}${t("cp.neg.open")}</button>${handoverCard(o)}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
   if (s === "DISPUTED") return `${head}${disputedCard(o)}${o.completion ? pairList(o.work?.before || [], o.completion.after) : ""}${toChat(true)}`;
   if (s.startsWith("RESOLVED_")) {
     const st = o.stages[lastStageNo(o) - 1];
     const res = st?.resolution;
-    return `${head}<section class="card" role="status" data-resolved="${esc(res?.outcome || "")}"><h2>${t("md.title")}</h2>
+    return `${head}<section class="surface sec" role="status" data-resolved="${esc(res?.outcome || "")}"><h2>${t("md.title")}</h2>
 <p>${res ? esc(tf("st.resolved." + res.outcome, { tukang: rupiah(res.toTukang), refund: rupiah(res.refund), when: stampOf(res.at) })) : ""}</p>
 <a class="link" href="#/escrow/${esc(o.id)}">${t("order.toEscrow")}</a></section>
-${o.retention ? retentionCard(o, { sim: sim() }) : ""}
+${o.retention ? retentionCard(o) : ""}
 ${o.reviews ? `<a class="btn block" href="#/review/${esc(o.id)}">${icon("star", { size: 20 })}${t(o.reviews.state === "hidden" ? "work.toReview" : "work.toReviews")}</a>` : ""}
 ${toChat(!o.reviews)}`;
   }
-  if (["PAID", "RELEASED", "RETENSI_DITAHAN"].includes(s)) {
-    const open = o.reviews?.state === "hidden";
-    return `${doneCard(o, x)}
-<p class="tags">${stateTag(s)}</p>
-${handoverCard(o)}
-${retentionCard(o, { sim: sim() })}
-<section class="card"><h2>${t("cp.pairs")}</h2>${pairList(o.work?.before || [], o.completion?.after || [])}</section>
-<a class="btn block" href="#/review/${esc(o.id)}">${icon("star", { size: 20 })}${t(open ? "work.toReview" : "work.toReviews")}</a>
-<a class="btn outline block" href="#/booking/${esc(o.id)}">${t("cp.back")}</a>`;
-  }
-  return `${head}<section class="card"><p>${t("cp.notYet")}</p></section>
+  return `${head}<section class="surface sec"><p>${t("cp.notYet")}</p></section>
 <a class="btn block" href="#/booking/${esc(o.id)}">${t("cp.back")}</a>`;
 };
 
@@ -255,7 +284,7 @@ export const mount = (root, rerender, route = {}) => {
   const d = mine(id);
   markReadFor(id, me(), sinceAction(actedAt));
   // Checkbox and radio labels follow their input without a re-render.
-  root.querySelectorAll("label.opt input").forEach((inp) => inp.addEventListener("change", () => {
+  root.querySelectorAll("label.ro input").forEach((inp) => inp.addEventListener("change", () => {
     if (inp.type === "radio") root.querySelectorAll(`input[name="${inp.name}"]`).forEach((r) => r.closest("label").classList.toggle("on", r.checked));
     else inp.closest("label").classList.toggle("on", inp.checked);
     if (inp.dataset.angle) d.angle[inp.dataset.angle] = inp.checked;

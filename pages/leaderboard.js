@@ -1,19 +1,26 @@
-// Peringkat tukang (design.md screen 19; spec leaderboard-escrow A1-A8).
+// Peringkat tukang, Direction C (mockup c-full leaderboard.html; design §10.4;
+// spec leaderboard-escrow A1-A8; Keputusan Final E-22, E-25, W-03).
 // One board = one kabupaten/kota AND one skill; there is no national list.
-// Default view: city + skill chips, what the score means in plain words, the
-// ranked rows (score, "Tukang Baru" label). Detail layer per row: the five
-// parts with their values and weights.
+// Reached from Akun only. Blocks in mockup order: the board title with the
+// SIMULASI label, what is counted, the city and skill chips, the ranked rows
+// (rank, initials, name, jobs counted, score), the "why only n" note with the
+// E-22 gate and the plain meaning of each part, the footnote. Detail layer per
+// row (closed): the five parts with their weights and values, the profile link.
+// In Kostum Halloween only the palette changes: the house is not drawn here, so
+// no resident appears (design §10.4; feature map "Halloween").
 import { getRole } from "../lib/store.js";
 import { getProfileTukang } from "../lib/profile.js";
 import { DEMO_HOMEOWNER } from "../data/account.js";
+import { TRADES } from "../data/trades.js";
 import { LEADERBOARD, ORDER } from "../lib/config.js";
 import { COMPONENTS } from "../lib/leaderboard.js";
 import { leaderboardFor, boardCities, boardSkills } from "../lib/standing.js";
-import { boardHref, newTag } from "../components/rank.js";
-import { avatar } from "../components/tukang-card.js";
+import { boardHref } from "../components/rank.js";
+import { tradeIcon } from "../components/trade-icon.js";
 import { icon } from "../components/icons.js";
-import { esc } from "../lib/format.js";
+import { esc, initials } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
+import { backLink } from "./worker.js";
 
 export const titleKey = "lb.title";
 
@@ -33,46 +40,63 @@ export const pickBoard = (query = {}) => {
   return { city, skill, cities: all, skills };
 };
 
-const chips = (list, on, href, label) => `<div class="chips-row">${list.map((v) => `<a class="chip${v === on ? " on" : ""}" href="${esc(href(v))}"${v === on ? ' aria-current="page"' : ""}>${esc(label(v))}</a>`).join("")}</div>`;
+// The trade glyph of a skill on its chip (mockup: data-tr on the skill chips).
+const glyph = (skill) => {
+  const tr0 = TRADES.find((x) => x.skills.includes(skill));
+  return tr0 ? tradeIcon(tr0.file, 18) : "";
+};
 
-const meaning = () => `<section class="card lb-meaning">
-<h2>${t("lb.meaningTitle")}</h2>
-<ul class="lb-parts">${COMPONENTS.map((c) => `<li><strong>${t("lb.c." + c)}</strong><span class="meta">${t("lb.m." + c)}</span></li>`).join("")}</ul>
-<p class="meta">${esc(tf("lb.rule", { days: LEADERBOARD.windowDays, start: LEADERBOARD.startScore }))}</p>
-<p class="meta" data-gate>${esc(tf("lb.gate", { jobs: LEADERBOARD.gate.minJobs, owners: LEADERBOARD.gate.minOwners, days: LEADERBOARD.windowDays, cap: ORDER.collusion.maxJobs }))}</p>
-</section>`;
+const chips = (list, on, href, label, aria, ic = () => "") => `<div class="scroller" role="group" aria-label="${esc(aria)}">${list.map((v) => `<a class="cchip" href="${esc(href(v))}"${v === on ? ' aria-current="page"' : ""}>${ic(v)}${esc(label(v))}</a>`).join("")}</div>`;
 
-const row = (r) => `<li class="card lb-row" data-tukang="${esc(r.tukang.id)}" data-score="${r.score.toFixed(4)}"${r.isNew ? ' data-new="1"' : ""}>
-<details class="lb-d">
-<summary>
-<span class="lb-rank" aria-label="${esc(tf("lb.rankAria", { n: r.rank }))}">#${r.rank}</span>
-${avatar(r.tukang.name)}
-<span class="body"><strong class="lb-name">${esc(r.tukang.name)}</strong>${r.isNew ? ` ${newTag()}` : ""}
-<span class="meta d-block">${esc(tf(r.jobs === 1 ? "lb.job1" : "lb.jobs", { n: r.jobs, days: LEADERBOARD.windowDays }))}</span></span>
-<span class="lb-score"><strong class="price">${whole(r.score)}</strong><span class="meta">/100</span></span>
+const row = (r, meId) => {
+  const me = r.tukang.id === meId;
+  return `<li class="lb-row" data-tukang="${esc(r.tukang.id)}" data-score="${r.score.toFixed(4)}"${r.isNew ? ' data-new="1"' : ""}${me ? ' data-me="1"' : ""}>
+<details class="surface${me ? " sunk" : ""}">
+<summary class="hrow">
+<span class="price rk" aria-label="${esc(tf("lb.rankAria", { n: r.rank }))}">#${r.rank}</span>
+<span class="face" aria-hidden="true">${esc(initials(r.tukang.name))}</span>
+<span class="grow"><strong class="name">${esc(r.tukang.name)}</strong>${r.isNew ? ` <span class="ctag">${t("lb.new")}</span>` : ""}${me ? ` <span class="ctag brand">${t("lb.you")}</span>` : ""}
+<span class="meta d-block">${esc(tf(r.jobs === 1 ? "lb.job1" : "lb.jobs", { n: r.jobs }))}</span></span>
+<span class="price">${whole(r.score)}<span class="meta">/100</span></span>
 ${icon("chevron-right", { size: 20, cls: "chev" })}
 </summary>
-<div class="layer-body">
-<dl class="rows lb-comps">${COMPONENTS.map((c) => `<div><dt><strong>${t("lb.c." + c)}</strong><span class="meta d-block">${esc(tf("lb.weight", { pct: pct(LEADERBOARD.weights[c]) }))}</span></dt><dd><strong class="price">${whole(r.components[c])}</strong></dd></div>`).join("")}</dl>
-<p class="meta">${esc(tf("lb.how", { k: LEADERBOARD.priorJobs, start: LEADERBOARD.startScore }))}</p>
-<a class="btn tonal block" href="#/worker/${esc(r.tukang.id)}">${icon("user", { size: 20 })}${t("lb.profile")}</a>
-</div>
+<ul class="lines">${COMPONENTS.map((c) => `<li><span>${t("lb.c." + c)} · ${esc(tf("lb.weight", { pct: pct(LEADERBOARD.weights[c]) }))}</span><strong class="price">${whole(r.components[c])}</strong></li>`).join("")}</ul>
+<p class="small">${esc(tf("lb.how", { k: LEADERBOARD.priorJobs, start: LEADERBOARD.startScore }))}</p>
+<a class="btn tonal sm block" href="#/worker/${esc(r.tukang.id)}">${esc(tf("lb.profile", { name: r.tukang.name }))}</a>
 </details>
 </li>`;
+};
+
+// Who gets on the board and what each part means (mockup "Kenapa hanya 2 tukang?").
+const meaning = (n) => `<section class="surface sunk sec" data-meaning>
+${n ? `<h3>${esc(tf("lb.whyFew", { n }))}</h3>` : ""}
+<p class="meta" data-gate>${esc(tf("lb.gate", { jobs: LEADERBOARD.gate.minJobs, owners: LEADERBOARD.gate.minOwners, days: LEADERBOARD.windowDays, cap: ORDER.collusion.maxJobs }))}</p>
+<h3 class="sec">${t("lb.meaningTitle")}</h3>
+<div class="facts">${COMPONENTS.map((c) => `<span><b>${t("lb.c." + c)}</b>: ${t("lb.m." + c)}</span>`).join("")}</div>
+<p class="small">${esc(tf("lb.rule", { days: LEADERBOARD.windowDays, start: LEADERBOARD.startScore }))}</p>
+</section>`;
 
 export const render = (route = {}) => {
   const b = pickBoard(route.query || {});
   const rows = leaderboardFor(b.city, b.skill);
+  const meId = getRole() === "tukang" ? getProfileTukang()?.id : null;
   // Sample history (DEMO data): the screen carries ONE SIMULASI label (Keputusan Final §3.28).
-  return `<h1>${icon("trophy", { size: 24 })} ${t("lb.title")} <span class="tag sim">${t("sim")}</span></h1>
+  return `${backLink("#/account", "settings.back")}
+<div class="hrow"><h1 class="grow">${esc(tf("lb.boardOf", { skill: tr("skill", b.skill), city: tr("city", b.city) }))}</h1><span class="sim">${t("sim")}</span></div>
 <p class="lead">${esc(tf("lb.lead", { days: LEADERBOARD.windowDays }))}</p>
-<section class="card lb-pick">
-<h2>${t("lb.city")}</h2>
-${chips(b.cities, b.city, (c) => boardHref(c, b.skill), (c) => tr("city", c))}
-<h2>${t("lb.skill")}</h2>
-${chips(b.skills, b.skill, (s) => boardHref(b.city, s), (s) => tr("skill", s))}
-</section>
-<h2 class="lb-board">${esc(tf("lb.boardOf", { skill: tr("skill", b.skill), city: tr("city", b.city) }))}</h2>
-${rows.length ? `<ol class="lb-list">${rows.map(row).join("")}</ol>` : `<section class="card empty"><h2>${t("lb.emptyTitle")}</h2><p class="meta">${t("lb.empty")}</p></section>`}
-${meaning()}`;
+<div class="sec stack-8">
+${chips(b.cities, b.city, (c) => boardHref(c, b.skill), (c) => tr("city", c), t("lb.city"))}
+${chips(b.skills, b.skill, (s) => boardHref(b.city, s), (s) => tr("skill", s), t("lb.skill"), glyph)}
+</div>
+${rows.length ? `<ol class="lb-list sec stack-12">${rows.map((r) => row(r, meId)).join("")}</ol>` : `<section class="surface sec" data-lb-empty><h2>${t("lb.emptyTitle")}</h2><p class="meta">${t("lb.empty")}</p></section>`}
+${meaning(rows.length)}
+<p class="foot">${t("lb.foot")}</p>`;
+};
+
+// The chosen city and skill chips scroll into view (the scrollers can be wider than the screen).
+export const mount = (root) => {
+  root.querySelectorAll(".scroller").forEach((s) => {
+    const on = s.querySelector("[aria-current]");
+    if (on && typeof on.offsetLeft === "number") s.scrollLeft = Math.max(0, on.offsetLeft - s.offsetLeft - 16);
+  });
 };
