@@ -64,8 +64,8 @@ limit; it is not a Scope view.
 - `components/summary-card.js`: `DETAIL_TERMS` (the 5 role-clarity terms) and
   `SURFACE_TERMS` (the 7 ratified terms); `TERMS = { ...DETAIL_TERMS,
   ...SURFACE_TERMS }`. Patterns match the id and en wording:
-  payout `payouts?`; strike `strikes?`; change order `change orders?`,
-  `perubahan pekerjaan (change order)`; Job Perdana `job perdana`,
+  payout `payouts?`; strike `strikes?`; change order `change orders?`
+  (the id title is "Perubahan resmi (change order)"); Job Perdana `job perdana`,
   `first job`; Penilaian Pemilik `penilaian pemilik`, `homeowner
   assessment`; Dana Darurat `dana darurat`, `emergency fund`; lampu tarif
   `lampu tarif`, `rate light`.
