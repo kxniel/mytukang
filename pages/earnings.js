@@ -97,7 +97,7 @@ ${d.penalties.map((p) => `<div class="ded"><dt>${esc(penaltyText(p))}<span class
 </div>`;
 
 const notTukang = () => `<h1>${t("earn.title")}</h1>
-<section class="card empty">${icon("wallet", { size: 32 })}
+<section class="surface sec" data-empty="owner">
 <h2>${t("earn.onlyTukang")}</h2><p class="meta">${t("earn.onlyTukangText")}</p>
 <a class="btn" href="#/account">${t("earn.toAccount")}</a></section>`;
 

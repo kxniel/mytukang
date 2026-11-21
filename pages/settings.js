@@ -1,7 +1,8 @@
-// Pengaturan, Direction C (mockup c-full settings.html; owner decisions 4.3,
-// 4.4): Tampilan is ONE choice (Terang / Gelap / Kostum Halloween), Kontras
-// tinggi is a separate switch over any of them, then Bahasa. No palettes and
-// no character on a control. Every choice is saved on the device.
+// Pengaturan, Direction C (mockup c-full settings.html; design §10.3; owner
+// decisions 4.3, 4.4): Tampilan is ONE choice (Terang / Gelap / Kostum
+// Halloween) with flat swatches, Aksesibilitas holds the Kontras tinggi switch
+// over any of them, then Bahasa. No palettes and no character on a control.
+// Every choice is saved on the device.
 import { APPEARANCES, getAppearance, setAppearance, isContrast, setContrast } from "../lib/theme.js";
 import { TOKENS } from "../lib/tokens.js";
 import { LANGS, getLang, setLang, t } from "../lib/i18n.js";
@@ -10,32 +11,33 @@ import { backLink } from "./worker.js";
 
 export const titleKey = "settings.title";
 
-// A flat colour sample of each appearance, from its own tokens.
-const swatch = (a) => `<span class="swatch" style="background:${TOKENS[a].base.bg};box-shadow:inset 0 0 0 8px ${TOKENS[a].base.brand}" aria-hidden="true"></span>`;
+// A flat colour sample of each appearance (its page and its accent), from its own tokens.
+const swatch = (a) => `<span class="sw" aria-hidden="true"><span style="background:${TOKENS[a].base.bg}"></span><span style="background:${TOKENS[a].base.brand}"></span></span>`;
+
+// One section: the heading, then the options on one surface (mockup .rows.sheet).
+const group = (key, name, body) => `<section class="sec">
+<h2 id="set-${name}">${t(key)}</h2>
+<div class="surface ro-list" role="radiogroup" aria-labelledby="set-${name}">
+${body}
+</div>
+</section>`;
 
 export const render = () => {
   const a = getAppearance();
   const lang = getLang();
   return `${backLink("#/account", "settings.back")}
 <h1>${t("settings.title")}</h1>
-<fieldset class="card">
-<legend><h2>${t("settings.appearance")}</h2></legend>
-${APPEARANCES.map((x) => radioOption({ group: "appearance", value: x, checked: x === a, title: t("appearance." + x), desc: t(`appearance.${x}.desc`), extra: swatch(x) })).join("")}
-</fieldset>
-<section class="card">
+${group("settings.appearance", "appearance", APPEARANCES.map((x) => radioOption({ group: "appearance", value: x, checked: x === a, title: t("appearance." + x), desc: t(`appearance.${x}.desc`), extra: swatch(x) })).join(""))}
+<section class="sec">
 <h2>${t("settings.a11y")}</h2>
-<div class="switch-row">
-<label class="body" for="hc-toggle"><strong>${t("settings.contrast")}</strong><span class="meta">${t("settings.contrastText")}</span></label>
+<div class="surface switch-row">
+<label class="body grow" for="hc-toggle"><strong>${t("settings.contrast")}</strong><span class="meta">${t("settings.contrastText")}</span></label>
 <input type="checkbox" role="switch" class="switch" id="hc-toggle"${isContrast() ? " checked" : ""}>
 </div>
-<p class="meta">${t("settings.textSize")}</p>
+<p class="small">${t("settings.textSize")}</p>
 </section>
-<fieldset class="card">
-<legend><h2>${t("settings.language")}</h2></legend>
-${LANGS.map((l) => radioOption({ group: "lang", value: l, checked: l === lang, title: t(`lang.name.${l}`) })).join("")}
-</fieldset>
-<p class="note">${t("settings.saved")}</p>
-<a class="btn block" href="#/account">${t("settings.done")}</a>`;
+${group("settings.language", "lang", LANGS.map((l) => radioOption({ group: "lang", value: l, checked: l === lang, title: t(`lang.name.${l}`) })).join(""))}
+<p class="foot">${t("settings.saved")}</p>`;
 };
 
 export const mount = (root, rerender) => {

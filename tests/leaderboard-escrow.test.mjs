@@ -438,7 +438,8 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
     I.setLang(lang);
     const D = lang === "id" ? id : en;
     const lb = page("#/leaderboard?city=kota_bandung&skill=painting");
-    assert.ok(lb.includes('class="card lb-row"') && !lb.includes('data-new="1"') && lb.includes("data-gate") && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
+    // Direction C (mockup leaderboard.html): each row is a .surface details inside li.lb-row.
+    assert.ok(lb.includes('<li class="lb-row" data-tukang=') && lb.includes('<details class="surface') && !lb.includes('class="card lb-row"') && !lb.includes('data-new="1"') && lb.includes("data-gate") && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
     // Below the gate: off the board. E-25: the profile is SEPARATE from the board: it
     // shows only the leaderboard badge + the review rating (no rank cell, no progress);
     // the progress line lives on the tukang's own standing view (Beranda card).
@@ -450,7 +451,8 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
     const top = LB.board({ city: "kota_bandung", skill: "painting", tukang: TUKANG, facts: sampleHistory(Date.now()), now: Date.now() })[0].tukang;
     const wt = page("#/worker/" + top.id);
     assert.ok(wt.includes("data-lb-badge") && wt.includes(D["lb.badgeOn"]) && !/#\d+ (dari|of) \d+/.test(wt), "badge only, no rank number on the profile");
-    assert.ok(!/national|nasional/i.test(lb));
+    // No national board: the only mention is the footnote saying there is none (mockup leaderboard.html .foot).
+    assert.ok(lb.includes(`<p class="foot">${D["lb.foot"]}</p>`) && !/national|nasional/i.test(lb.replace(`<p class="foot">${D["lb.foot"]}</p>`, "")));
     const es = page(`#/escrow/${o.id}`);
     assert.ok(es.includes(D["escrow.notReal"]) && es.includes('data-m="held"') && es.includes('data-m="released"') && es.includes('data-m="remaining"') && es.includes('data-m="retention"'));
     // Direction C (design §5): the cash warning (A-04) sits in "Rincian uang", open on this screen.
