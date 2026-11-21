@@ -64,7 +64,7 @@ export const feedSection = (now = Date.now()) => {
   const me = getProfileTukang();
   if (!me) return "";
   const s = stateOf(me);
-  if (me.status === "draft") return `<section class="card" data-feed-draft><h2>${t("feed.title")}</h2><p class="meta">${t("feed.draftText")}</p><a class="btn tonal block" href="#/account">${t("feed.draftCta")}</a></section>`;
+  if (me.status === "draft") return `<section class="card" data-feed-draft><h2>${t("feed.title")}</h2><p class="meta">${t("feed.draftText")}</p><a class="btn tonal block" href="#/account/add-side?side=tukang" data-complete-profile>${t("feed.draftCta")}</a></section>`;
   if (s.state === "off") return `<section class="card empty" data-feed><h2>${t("req.offTitle")}</h2><p class="meta">${t("req.offText")}</p></section>`;
   const list = feedFor(me, now);
   const entries = getInterest();

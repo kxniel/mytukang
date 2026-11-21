@@ -578,9 +578,10 @@ test("Unit: Orders empty state is role-aware; tukang mode never shows the Find a
   Object.assign(store, saved);
 });
 
-test("Unit: Beranda entry cards open the leaderboard; the tukang card shows the rank, the E-22 progress, or Tukang Baru", async () => {
+// Direction C (feature map §4.3): the tukang's own standing moved from a Beranda card to the Akun row "Peringkatmu".
+test("Unit: the Akun 'Peringkatmu' row opens the leaderboard; it shows the rank, the E-22 progress, or Tukang Baru", async () => {
   const PR = await import(at("lib/profile.js"));
-  const { myRankLine } = await import(at("pages/home.js"));
+  const { myRankLine } = await import(at("components/rank.js"));
   const SD = await import(at("lib/standing.js"));
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
   for (const lang of ["id", "en"]) {
@@ -593,7 +594,8 @@ test("Unit: Beranda entry cards open the leaderboard; the tukang card shows the 
     ST.setRole("tukang");
     for (const [tid, ranked] of [["t03", "1"], ["t19", "0"], ["t18", "0"]]) {
       PR.setProfileTukangId(tid);
-      const k = page("#/home");
+      assert.ok(!page("#/home").includes("data-lb-entry"), "not on Beranda");
+      const k = page("#/account");
       const x = TUKANG.find((y) => y.id === tid);
       const line = myRankLine(SD.domicileRank(x)).replaceAll("&", "&amp;");
       assert.ok(k.includes('data-lb-entry="tukang"') && k.includes(`data-ranked="${ranked}"`) && k.includes(D["home.lbTukangTitle"]) && k.includes(line), `${lang} ${tid}`);
@@ -609,7 +611,8 @@ test("Unit: Beranda entry cards open the leaderboard; the tukang card shows the 
 });
 
 // ---- Correction round: earnings entry card on the tukang Beranda (item C) ----
-test("Unit: tukang Beranda shows this month's earnings (same total as the Earnings screen) and opens #/earnings", async () => {
+// Direction C (feature map §4.3): this month's earnings moved from a Beranda card to the Akun row "Penghasilan".
+test("Unit: the tukang Akun row 'Penghasilan' shows this month's earnings (same total as the Earnings screen) and opens #/earnings", async () => {
   const PR = await import(at("lib/profile.js"));
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
   for (const lang of ["id", "en"]) {
@@ -618,15 +621,16 @@ test("Unit: tukang Beranda shows this month's earnings (same total as the Earnin
     ST.setRole("tukang");
     for (const tid of ["t03", "t13"]) {
       PR.setProfileTukangId(tid);
-      const home = page("#/home");
+      assert.ok(!page("#/home").includes("data-earn-entry"), "not on Beranda");
+      const home = page("#/account");
       const total = Number(page("#/earnings").match(/data-earn-total="(\d+)"/)[1]);
       assert.ok(total > 0, "the sample month has income");
-      assert.ok(home.includes(`<a class="card lb-entry earn-entry" href="#/earnings" data-earn-entry="${total}">`), `${lang} ${tid}`);
-      assert.ok(home.includes(D["home.earnTitle"]) && home.includes(`<strong class="price nowrap">Rp${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</strong>`));
+      assert.ok(home.includes(`<a class="rowlink" href="#/earnings" data-row="earnings" data-earn-entry="${total}">`), `${lang} ${tid}`);
+      assert.ok(home.includes(`<strong>${D["earn.title"]}</strong>`) && home.includes(` · Rp${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`));
       assert.ok(!/platform/i.test(home));
     }
     ST.setRole("homeowner");
-    assert.ok(!page("#/home").includes("data-earn-entry"), "no earnings card in owner mode");
+    assert.ok(!page("#/home").includes("data-earn-entry") && !page("#/account").includes("data-earn-entry"), "no earnings row in owner mode");
   }
   assert.equal(id["home.earnTitle"], "Penghasilan bulan ini");
   assert.equal(en["home.earnTitle"], "This month's earnings");

@@ -32,21 +32,25 @@ A.requestOtp("0812 0000 1234");
 A.verifyOtp("123456");
 R.start();
 
-test("R2: one index, Pengaturan first, Keluar last, brief order; each row icon + title + summary + chevron", () => {
+// Direction C (design §10.6, mockup account.html): the identity head, then ONE
+// surface of rows in the §10.6 order, row 1 the side switch, Keluar last.
+const OWNER_ROWS = ["switch", "settings", "history", "ratings", "leaderboard", "protection", "security", "about", "logout"];
+const WORKER_ROWS = ["switch", "settings", "earnings", "work", "strikes", "history", "leaderboard", "security", "about", "logout"];
+test("R2 (design §10.6): one index of rows in the §10.6 order, switch first, Keluar last; each row icon + title + summary + chevron", () => {
   for (const lang of ["id", "en"]) {
     I.setLang(lang);
     ST.setRole("homeowner");
     let h = page("#/account");
-    assert.deepEqual(rows(h), ["settings", "leaderboard", "history", "ratings", "reputation", "about", "security", "logout"]);
+    assert.deepEqual(rows(h), OWNER_ROWS);
     assert.equal((h.match(/data-index/g) || []).length, 1, "one menu index");
-    for (const li of h.split('<ul class="card menu index" data-index>')[1].split("</ul>")[0].split("<li>").slice(1)) {
-      assert.match(li, /^<(a href="#\/[a-z/]+"|button type="button")[^>]*><svg class="ic"[\s\S]*<strong>[^<]+<\/strong><span class="meta">[^<]+<\/span><\/span><svg class="ic chev"/, li.slice(0, 80));
+    for (const li of h.split('<ul class="surface idx sec" data-index>')[1].split("</ul>")[0].split(/<li[^>]*>/).slice(1)) {
+      assert.match(li, /^<(a class="rowlink" href="#\/[a-z/?=&;-]+"|button type="button" class="rowlink")[^>]*><span class="ico" aria-hidden="true"><svg class="ic"[\s\S]*<strong>[^<]+<\/strong><span class="meta">[^<]+<\/span><\/span><svg class="ic chev"/, li.slice(0, 80));
     }
     ST.setRole("tukang");
     h = page("#/account");
-    assert.deepEqual(rows(h), ["settings", "earnings", "leaderboard", "history", "reputation", "work", "about", "security", "logout"]);
-    // R1: role switch, then the identity card, then the index.
-    assert.ok(h.indexOf('data-open-sheet="role-sheet"') < h.indexOf('class="avatar lg"') && h.indexOf('class="avatar lg"') < h.indexOf("data-index"));
+    assert.deepEqual(rows(h), WORKER_ROWS);
+    // Identity head, then the index whose first row is the switch.
+    assert.ok(h.indexOf('class="face lg"') < h.indexOf("data-index") && h.indexOf("data-index") < h.indexOf('data-open-sheet="role-sheet"'));
   }
   I.setLang("id");
   ST.setRole("homeowner");
@@ -54,29 +58,40 @@ test("R2: one index, Pengaturan first, Keluar last, brief order; each row icon +
 
 test("R3: the sub-pages carry the profile parts (work = the C profile); nothing of the old page is lost", () => {
   ST.setRole("homeowner");
-  assert.equal(HP.homeownerProfile(), [HP.homeownerHead(), HP.homeownerJobs(), HP.homeownerRatings()].join("\n"));
+  const phone = "+62 812 0000 1234";
+  assert.equal(HP.homeownerProfile(DEMO_HOMEOWNER, phone), [HP.homeownerHead(DEMO_HOMEOWNER, phone), HP.homeownerJobs(), HP.homeownerRatings()].join("\n"));
   const index = page("#/account");
-  assert.ok(index.includes(HP.homeownerHead()));
+  assert.ok(index.includes(HP.homeownerHead(DEMO_HOMEOWNER, phone)));
   assert.ok(page("#/account/history").includes(HP.homeownerJobs()));
-  assert.ok(page("#/account/ratings").includes(HP.homeownerRatings()));
-  const rep = page("#/account/reputation");
-  assert.ok(rep.includes(`${id["rep.title"]} <span class="tag sim">${id.sim}</span>`) && rep.includes(id["rep.homeowner"]) && rep.includes(id["rep.tukang"]) && rep.includes(id["rep.note"]));
+  // Penilaian Pemilik (brief §5b): one page with the reputation card AND the ratings given; "reputation" is its alias.
+  for (const sec of ["ratings", "reputation"]) {
+    const rep = page("#/account/" + sec);
+    assert.ok(rep.includes(HP.homeownerRatings()), sec);
+    assert.ok(rep.includes(`<h2 class="grow">${id["rep.title"]}</h2><span class="sim">${id.sim}</span>`) && rep.includes(id["rep.homeowner"]) && rep.includes(id["rep.tukang"]) && rep.includes(id["rep.note"]), sec);
+    assert.ok(els.top.innerHTML.includes(`<span class="title">${id["acct.ownerRatings"]}</span>`), sec);
+  }
+  // Cara uang Anda dilindungi: the former Rumah protection card.
+  const pr = page("#/account/protection");
+  assert.ok(pr.includes(id["home.protectTitle"]) && pr.includes(id["home.protectText"]) && pr.includes(`<span class="sim">${id.sim}</span>`));
   assert.ok(page("#/account/about").includes(id["profile.aboutText"]));
   const sec = page("#/account/security");
-  assert.ok(sec.includes("+62 812 0000 1234") && sec.includes(id["account.until"]));
-  assert.ok(index.includes('data-open-sheet="logout-sheet"') && index.includes(id["logout.text"].replace("{phone}", "+62 812 0000 1234")));
+  assert.ok(sec.includes(phone) && sec.includes(id["account.until"]));
+  assert.ok(index.includes('data-open-sheet="logout-sheet"') && index.includes(id["logout.text"].replace("{phone}", phone)));
   // Every sub-page has a way back to the index: the back button of the pushed-screen header (design §10.3).
-  for (const s of ["history", "ratings", "reputation", "about", "security"]) { page("#/account/" + s); assert.ok(els.top.innerHTML.includes('class="back" href="#/account"'), s); }
+  for (const s of ["history", "ratings", "reputation", "protection", "about", "security"]) { page("#/account/" + s); assert.ok(els.top.innerHTML.includes('class="back" href="#/account"'), s); }
   ST.setRole("tukang");
+  for (const s of ["history", "work", "reputation", "strikes", "about", "security"]) { page("#/account/" + s); assert.ok(els.top.innerHTML.includes('class="back" href="#/account"'), s); }
   const strip = (h) => h.replace(/<p class="meta plain"[\s\S]*?<\/p>/g, "");
   for (const tid of ["t03", "t04", "t12"]) {
     PR.setProfileTukangId(tid);
-    const whole = TP.tukangProfile();
-    const parts = [TP.tukangHead(), TP.tukangWorkProfile(), TP.tukangPortfolio()];
+    const whole = TP.tukangProfile(phone);
+    const parts = [TP.tukangHead(phone), TP.tukangWorkProfile(), TP.tukangPortfolio()];
     // Every part is on a page (the work page is the Direction C profile, brief §5b; the
     // plain-word explanation layer is added on the page, so it is taken out to compare).
     assert.ok(page("#/account").includes(parts[0]) && strip(page("#/account/work")).includes(parts[1]) && page("#/account/history").includes(parts[2]), tid);
     for (const p of parts) for (const chunk of p.split("\n")) assert.ok(whole.includes(chunk), `${tid}: ${chunk.slice(0, 40)}`);
+    // The worker's reputation card is on Profil saya ("reputation" is its alias).
+    assert.ok(strip(page("#/account/reputation")).includes(parts[1]) && page("#/account/work").includes(id["rep.tukang"]), tid);
     // Nothing of the old page is lost: head, work (skills, area, rate, hours, overtime),
     // ladder, team, verification, BPJS and portfolio content are all on the Akun pages.
     const x = PR.getProfileTukang();
@@ -95,12 +110,21 @@ test("R3: the sub-pages carry the profile parts (work = the C profile); nothing 
 test("R3.2: row summaries come from the sub-page data (id + en)", () => {
   ST.setRole("homeowner");
   const jobs = DEMO_HOMEOWNER.jobs.length;
-  const rated = DEMO_HOMEOWNER.jobs.filter((j) => j.ratingGiven != null);
-  const avg = (rated.reduce((s, j) => s + j.ratingGiven, 0) / rated.length).toFixed(1).replace(".", ",");
+  const rep = A.getAccount().reputation.homeowner;
   let h = page("#/account");
   assert.ok(h.includes(id["acct.history.sumOwner"].replace("{n}", jobs)), "jobs done");
-  assert.ok(h.includes(id["acct.ratings.sum"].replace("{avg}", avg).replace("{n}", rated.length)), "average given");
+  // Penilaian Pemilik is fact-based, not stars (Final AD-12, §3.x two-sided rating): the row counts the
+  // assessments; the mockup's "4,8 dari 6" star summary is not adopted (Final > mockup). Reputation on its sub-page.
+  const sum = id["acct.ownerRatings.sum"].replace("{n}", rep.reviewCount);
+  assert.equal(sum, "Dari tukang: 6 penilaian, berdasarkan kejadian nyata");
+  assert.ok(h.includes(sum), "reputation received");
+  assert.ok(page("#/account/ratings").includes(`<strong>4,8</strong> <span class="meta">6 ${id["rep.reviews"]}</span>`));
+  // The average of the ratings given stays on the same sub-page.
+  const rated = DEMO_HOMEOWNER.jobs.filter((j) => j.ratingGiven != null);
+  const avg = (rated.reduce((s, j) => s + j.ratingGiven, 0) / rated.length).toFixed(1).replace(".", ",");
   assert.equal(avg, "4,7");
+  assert.ok(page("#/account/ratings").includes(`<strong>${avg}</strong>`));
+  h = page("#/account");
   // Settings row names the appearance (spec direction-c-implementation R15; was: the palette).
   assert.ok(h.includes(`${id["appearance." + T.getAppearance()]} · `), "settings summary names the appearance");
   T.setAppearance("gelap");
@@ -110,7 +134,7 @@ test("R3.2: row summaries come from the sub-page data (id + en)", () => {
   T.setAppearance("halloween");
   I.setLang("en");
   h = page("#/account");
-  assert.ok(h.includes(en["acct.history.sumOwner"].replace("{n}", jobs)) && h.includes(en["acct.ratings"]) && !h.includes(id["acct.ratings"]));
+  assert.ok(h.includes(en["acct.history.sumOwner"].replace("{n}", jobs)) && h.includes(en["acct.ownerRatings"]) && !h.includes(id["acct.ownerRatings"]));
   I.setLang("id");
 });
 

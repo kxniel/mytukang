@@ -133,23 +133,26 @@ check("reopened app shows Rumah with the house menu and the plain list", els.mai
 // Spec design-audit R3: Akun is an index; the profile parts moved unchanged to
 // its sub-pages. acct() reads the index plus every sub-page of the active role
 // (the same content the old single page showed) and ends on the index.
+// Direction C (design §10.6): "reputation" is merged into Penilaian Pemilik
+// (owner, "ratings") and Profil saya (worker, "work"); "protection" and
+// "strikes" are new sub-pages.
 const acct = () => {
   const role = JSON.parse(store["mytukang:role"] || '"homeowner"');
-  const out = (role === "tukang" ? ["", "history", "reputation", "work", "about", "security"] : ["", "history", "ratings", "reputation", "about", "security"])
+  const out = (role === "tukang" ? ["", "history", "work", "strikes", "about", "security"] : ["", "history", "ratings", "protection", "about", "security"])
     .map((sec) => { location.hash = "#/account" + (sec ? "/" + sec : ""); R.render(); return els.main.innerHTML; });
   location.hash = "#/account"; R.render();
   return out.join("\n");
 };
 location.hash = "#/profile"; R.render();
 check("old #/profile link opens Akun with the role switch and its confirmation sheet",
-  els.main.innerHTML.includes(`<h1>${id["account.hubTitle"]}</h1>`) && els.main.innerHTML.includes('data-open-sheet="role-sheet"')
+  els.top.innerHTML.includes(`<span class="title">${id["nav.account"]}</span>`) && els.main.innerHTML.includes('data-open-sheet="role-sheet"')
   && els.main.innerHTML.includes(id["roleSwitch.text.tukang"]) && els.main.innerHTML.includes('data-confirm="switch-role"'));
 const prof = acct();
 // Homeowner reputation comes from the account; tukang reputation from the shown tukang profile (t03, 4.8).
 check("Profile shows phone, logout and both role reputations",
   prof.includes("+62 812 0000 1234") && prof.includes(id["account.logout"]) && prof.includes("<strong>4,8</strong>")
   && prof.includes(`52 ${id["rep.reviews"]}`) && prof.includes(`6 ${id["rep.reviews"]}`)
-  && prof.includes(id["rep.homeowner"]) && prof.includes(id["rep.tukang"]) && prof.includes(`${id["rep.title"]} <span class="tag sim">${id.sim}</span>`));
+  && prof.includes(id["rep.homeowner"]) && prof.includes(id["rep.tukang"]) && prof.includes(`<h2 class="grow">${id["rep.title"]}</h2><span class="sim">${id.sim}</span>`));
 const acc = A.getAccount();
 check("reputation is stored per role", acc.reputation.homeowner.rating !== acc.reputation.tukang.rating && acc.reputation.homeowner !== acc.reputation.tukang);
 
@@ -161,22 +164,24 @@ const { ROLE_LADDER, byId } = await import(at("data/tukang.js"));
 const { DEMO_HOMEOWNER } = await import(at("data/account.js"));
 const { BEGINNER } = await import(at("lib/config.js"));
 const SIM = `<span class="tag sim">${id.sim}</span>`;
+const CSIM = `<span class="sim">${id.sim}</span>`;
 const count = (s, sub) => s.split(sub).length - 1;
 const tf_ = (tpl, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`).join(String(x)), tpl);
 
 // Req 6: one tap. The switch is the first control on Profile, a plain button per role.
+// Direction C (mockup account.html): the identity head, then the switch as the first index row.
 check("Akun starts with the role switch", prof.indexOf('data-open-sheet="role-sheet"') > -1
-  && prof.indexOf('data-open-sheet="role-sheet"') < prof.indexOf(DEMO_HOMEOWNER.name));
+  && prof.indexOf(DEMO_HOMEOWNER.name) < prof.indexOf('data-open-sheet="role-sheet"') && prof.indexOf('<ul class="surface idx sec" data-index><li class="on"><button type="button" class="rowlink" data-row="switch" data-open-sheet="role-sheet"') > -1);
 check("logout asks for confirmation naming the account",
   prof.includes('data-open-sheet="logout-sheet"') && prof.includes(id["logout.text"].replace("{phone}", "+62 812 0000 1234")));
 
 // Req 1 (homeowner): name, desa/kecamatan, job history, ratings given
 check("homeowner profile: name, desa and kecamatan",
-  prof.includes(`<h2>${DEMO_HOMEOWNER.name}</h2>`) && prof.includes("Desa Margahayu Utara, Kecamatan Babakan Ciparay"));
+  prof.includes(`<h1>${DEMO_HOMEOWNER.name}</h1>`) && prof.includes("Desa Margahayu Utara, Kecamatan Babakan Ciparay"));
 check("homeowner profile: job history with tukang names and sim label",
-  prof.includes(`${id["hp.jobsTitle"]} ${SIM}`) && DEMO_HOMEOWNER.jobs.every((j) => prof.includes(byId(j.tukangId).name)));
+  prof.includes(`${id["hp.jobsTitle"]}</h2>${CSIM}`) && DEMO_HOMEOWNER.jobs.every((j) => prof.includes(byId(j.tukangId).name)));
 check("homeowner profile: ratings given (average ★ 4,7 of 6) with sim label",
-  prof.includes(`${id["hp.ratingsTitle"]} ${SIM}`) && prof.includes("<strong>4,7</strong>") && count(prof, 'class="stars"') === 6);
+  prof.includes(`${id["hp.ratingsTitle"]}</h2>${CSIM}`) && prof.includes("<strong>4,7</strong>") && count(prof, 'class="stars"') === 6);
 check("homeowner profile hides tukang-only parts", !prof.includes(id["tp.teamTitle"]) && !prof.includes('data-action="pick-tukang"'));
 
 // Switch role (what the tap does), then the tukang profile
@@ -184,8 +189,9 @@ ST.setRole("tukang"); R.render();
 let tp = acct();
 const joko = byId("t03");
 check("default tukang profile is the team lead (t03)", PR.getProfileTukangId() === "t03" && tp.includes(`<h2>${joko.name}</h2>`));
+// Direction C: the photo is the .face initials circle of the identity head; the verification is a .ctag on Profil saya.
 check("tukang profile: photo, name, Terverifikasi badge",
-  tp.includes(`class="avatar lg" role="img" aria-label="${id["profile.photo"]}"`) && tp.includes(`${id["tp.verified"]}</span>`) && id["tp.verified"] === "Terverifikasi");
+  tp.includes(`class="face lg" role="img" aria-label="${id["profile.photo"]}"`) && tp.includes(`<h1>${joko.name}</h1>`) && tp.includes(`${id["tp.verified"]}</span>`) && id["tp.verified"] === "Terverifikasi");
 // Req 2: several skills as a list, all from the catalog
 // Direction C (brief §5b): the own work profile is the C profile; skills are .ctag tags under "Keahlian".
 check(`tukang profile: ${joko.skills.length} skills as a list`,
@@ -194,8 +200,11 @@ check("every tukang has 2+ skills, all from the catalog", TUKANG.every((x) => x.
 check("tukang profile: work area, daily rate, hours, overtime rate",
   tp.includes("Jakarta Timur, Bekasi") && tp.includes("Rp274.000") && tp.includes("08.00–17.00") && tp.includes("Rp45.000") && tp.includes(id["card.perHour"]));
 // Keputusan Final v1.1 E-25: the profile shows only the leaderboard badge + the review rating.
+// The Akun index row "Peringkatmu" is the tukang's own standing view (moved from Beranda,
+// feature map §4.3), so the E-25 check reads the profile pages, not the index.
+{ const pages = ["work", "history"].map((sec) => { location.hash = "#/account/" + sec; R.render(); return els.main.innerHTML; }).join("\n");
 check("tukang profile: review rating and the leaderboard badge only (no rank cell)",
-  tp.includes("<strong>4,8</strong>") && tp.includes("data-lb-badge") && tp.includes(id["lb.badgeOn"]) && !tp.includes("#1 dari 1") && !tp.includes('href="#/leaderboard?city='));
+  pages.includes("<strong>4,8</strong>") && pages.includes("data-lb-badge") && pages.includes(id["lb.badgeOn"]) && !pages.includes("#1 dari 1") && !pages.includes('href="#/leaderboard?city=')); }
 // P9 (spec leaderboard-escrow A1): the rank is per kabupaten/kota and skill, never national.
 // Req 4
 check("role ladder has 5 steps, current one marked",
@@ -208,7 +217,7 @@ check("verification path 'Berpengalaman Terverifikasi' (sim)", tp.includes(`<h3>
 check("BPJS Ketenagakerjaan BPU (JKK+JKM) status", tp.includes("BPJS Ketenagakerjaan BPU (JKK+JKM)") && tp.includes(`<strong>${id["bpjs.active"]}</strong>`));
 check("offline portfolio: past work photos and confirmed references",
   tp.includes(id["tp.offline"]) && tp.includes("3 foto") && tp.includes("2 foto") && !tp.includes('class="photo"') && tp.includes(id["portfolio.title.t03-2"])
-  && tp.includes(`${id["tp.refsTitle"]} ${SIM}`) && tp.includes("0812 •••• 1301") && !tp.includes("0812-0000-1301") && tp.includes(id["tp.confirmed"]));
+  && tp.includes(`${id["tp.refsTitle"]}</h2>${CSIM}`) && tp.includes("0812 •••• 1301") && !tp.includes("0812-0000-1301") && tp.includes(id["tp.confirmed"]));
 const dpanel = (await import("../components/demo-panel.js")).demoPanel();
 check(`demo profile picker lives in the demo panel only, labelled sim, lists all ${TUKANG.length}`, !tp.includes('data-action="pick-tukang"') && dpanel.includes(`${id["tp.pickerLabel"]} ${SIM}`) && count(dpanel, "<option ") === TUKANG.length);
 check("no raw-array markers on tukang profile", !/\['|\["|\[object|undefined|NaN/.test(tp));
@@ -269,8 +278,10 @@ for (const h of ["#/home", "#/search", "#/search?trade=tiling", "#/orders", "#/c
   // Akun and Settings open from the header avatar, which then carries aria-current.
   // Docked nav on tab roots only (spec direction-c-implementation R17): a tab root marks its tab; a pushed screen has no nav.
   // Pushed screens show back + title in the header instead (design §10.3).
-  const isRoot = ["#/home", "#/orders", "#/chat", "#/profile", "#/zzz", ""].includes(h) || ["#/account"].includes(h);
-  const pushedOk = els.nav.innerHTML === "" && els.nav.hidden && (h !== "#/settings" || els.top.innerHTML.includes('class="back" href="#/account"'));
+  // Akun is a pushed screen with back + title (mockup account.html header).
+  const isRoot = ["#/home", "#/orders", "#/chat", "#/zzz", ""].includes(h);
+  const pushedOk = els.nav.innerHTML === "" && els.nav.hidden && (h !== "#/settings" || els.top.innerHTML.includes('class="back" href="#/account"'))
+    && (!["#/account", "#/profile"].includes(h) || (els.top.innerHTML.includes('class="back" href="#/home"') && els.top.innerHTML.includes(`<span class="title">${id["nav.account"]}</span>`)));
   check(`route ${h || "(empty)"}`, els.main.innerHTML.length > 50 && (isRoot ? (els.nav.innerHTML + els.top.innerHTML).includes('aria-current="page"') : pushedOk));
 }
 
@@ -711,7 +722,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v28)", sw.includes('"v28"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v29)", sw.includes('"v29"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -837,7 +848,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
 }
 click("lang");
 check("guided-posting, AHSP, work-class and matching files are cached offline (v27)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v28"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+  return sw.includes('"v29"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
@@ -913,18 +924,20 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   {
     const PRF = await import(at("lib/profile.js"));
     STR.setRole("tukang"); PRF.setProfileTukangId("t19");
-    check("below the gate: the tukang's own Beranda card shows the progress in plain words", go("#/home").includes(tfill(id["lb.progress"], { jobs: 3, needJobs: 5, owners: 2, needOwners: 3 })));
+    // Feature map §4.3: the own standing moved from Beranda to the Akun row "Peringkatmu".
+    check("below the gate: the tukang's own Akun 'Peringkatmu' row shows the progress in plain words", go("#/account").includes(tfill(id["lb.progress"], { jobs: 3, needJobs: 5, owners: 2, needOwners: 3 })) && !go("#/home").includes("data-lb-entry"));
     PRF.setProfileTukangId("t03"); STR.setRole("homeowner");
   }
   hs = go("#/home");
   check("owner leaderboard entry lives in Akun, not on Rumah (feature map §4.5)", !hs.includes('data-lb-entry="owner"') && go("#/account").includes('href="#/leaderboard"'));
   STR.setRole("tukang");
-  hs = go("#/home");
+  // Feature map §4.3: the earnings and rank cards left Beranda; they are the Akun rows "Penghasilan" and "Peringkatmu".
+  hs = go("#/account");
   const earnHome = Number((hs.match(/data-earn-entry="(\d+)"/) || [])[1]);
   const earnPage = Number((go("#/earnings").match(/data-earn-total="(\d+)"/) || [])[1]);
-  check("tukang Beranda: 'Penghasilan bulan ini' card = the Earnings hero total, opens #/earnings", earnHome > 0 && earnHome === earnPage && hs.includes('href="#/earnings" data-earn-entry=') && hs.includes(id["home.earnTitle"]));
-  hs = go("#/home");
-  check("tukang Beranda: 'Peringkatmu' card with the own standing, opens the board", hs.includes('data-lb-entry="tukang"') && hs.includes(id["home.lbTukangTitle"]) && hs.includes("#/leaderboard?city="));
+  check("tukang Akun: 'Penghasilan' row = the Earnings hero total, opens #/earnings; not on Beranda", earnHome > 0 && earnHome === earnPage && hs.includes('href="#/earnings" data-row="earnings" data-earn-entry=') && hs.includes(`<strong>${id["earn.title"]}</strong>`) && !go("#/home").includes("data-earn-entry"));
+  hs = go("#/account");
+  check("tukang Akun: 'Peringkatmu' row with the own standing, opens the board; not on Beranda", hs.includes('data-lb-entry="tukang"') && hs.includes(id["home.lbTukangTitle"]) && hs.includes("#/leaderboard?city=") && !go("#/home").includes("data-lb-entry"));
   {
     // The tukang scope emptied for this check only, then restored.
     const keep = Object.fromEntries(Object.keys(store).filter((k) => /^mytukang:tukang:(bookings|notifications)$/.test(k)).map((k) => [k, store[k]]));

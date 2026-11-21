@@ -5,10 +5,10 @@ import { t, tf, tr } from "../lib/i18n.js";
 import {
   getProfileTukang, setProfileTukangId, statsFor, isVerified, teamOf, maskPhone,
 } from "../lib/profile.js";
-import { initials, verifiedTag, ratingLine } from "./tukang-card.js";
+import { initials } from "./tukang-card.js";
 import { icon } from "./icons.js";
 import { domicileRank } from "../lib/standing.js";
-import { rankBadge, rankTag } from "./rank.js";
+import { rankTag } from "./rank.js";
 import { mainTrade } from "../lib/search.js";
 import { stateOf } from "../lib/availability.js";
 import { matchCtx } from "../lib/interest.js";
@@ -26,24 +26,13 @@ export const picker = (cur) => `<div class="card">
 <p class="meta hint">${t("tp.pickerNote")}</p>
 </div>`;
 
-const head = (x) => {
-  const s = statsFor(x);
-  const rank = domicileRank(x);
-  return `<div class="card">
-<div class="phead">
-<div class="avatar lg" role="img" aria-label="${esc(t("profile.photo"))}">${esc(initials(x.name))}</div>
-<div class="body">
-<h2>${esc(x.name)}</h2>
-<p class="tags">${isVerified(x) ? verifiedTag() : ""}${rankBadge(rank)}</p>
-<p class="meta">${esc(tr("role", x.role))} · ${esc(tr("city", x.city))}</p>
-</div>
-</div>
-<dl class="stats">
-<div><dt>${t("tp.rating")}</dt><dd>${ratingLine(s)}</dd></div>
-<div><dt>${t("tp.rate")}</dt><dd><span class="nowrap">${rupiah(x.dailyRate)}</span>${t("card.perDay")}</dd></div>
-</dl>
+// Identity head on the Akun index (mockup account.html: face, name, side · place, phone).
+const head = (x, phone = "") => `<div class="hrow" data-identity>
+<span class="face lg" role="img" aria-label="${esc(t("profile.photo"))}">${esc(initials(x.name))}</span>
+<div class="grow"><h1>${esc(x.name)}</h1>
+<p class="meta">${t("roleMode.tukang")} · ${esc(tr("role", x.role))} · ${esc(tr("city", x.city))}</p>
+${phone ? `<p class="small nowrap">${esc(phone)}</p>` : ""}</div>
 </div>`;
-};
 
 const ladder = (x) => `<section class="surface sec">
 <h2>${t("tp.ladderTitle")}</h2>
@@ -143,40 +132,40 @@ ${works.length ? `<ul class="lines">${works.map((p) => `<li><span>${esc(tr("port
 ${self ? "" : `<p class="foot">${esc(tf("wcard.foot", { name: firstName(x.name) }))}</p>`}`;
 };
 
+// Portfolio and references (#/account/history in Worker Mode), Direction C.
 const portfolio = (x) => {
   const items = x.portfolio || [];
   const refs = x.references || [];
   const title = (id) => tr("portfolio.title", id);
-  return `<div class="card">
+  return `<section class="surface">
 <h2>${t("tp.portfolioTitle")}</h2>
 <p class="meta with-ic">${icon("download", { size: 16 })}${t("tp.offline")}</p>
-${items.length ? `<ul class="works">${items.map((p) => `<li>
-<h3>${esc(title(p.id))}</h3>
-<p class="meta">${esc(formatDate(p.date))} · ${esc(tr("portfolio.note", p.id))}</p>
-<p class="meta with-ic">${icon("image", { size: 16 })}${esc(tf("tp.photos", { n: p.photos || 0 }))}</p>
+${items.length ? `<ul class="lines">${items.map((p) => `<li>
+<span><strong>${esc(title(p.id))}</strong><span class="small d-block">${esc(formatDate(p.date))} · ${esc(tr("portfolio.note", p.id))}</span></span>
+<span class="meta nowrap">${icon("image", { size: 16 })} ${esc(tf("tp.photos", { n: p.photos || 0 }))}</span>
 </li>`).join("")}</ul>` : `<p class="meta">${t("tp.portfolioEmpty")}</p>`}
-<h3 class="sub">${t("tp.refsTitle")} ${sim()}</h3>
-${refs.length ? `<ul class="list">${refs.map((r) => `<li>
-<div class="avatar sm" aria-hidden="true">${esc(initials(r.name))}</div>
-<div class="body"><h3>${esc(r.name)}</h3><p class="meta nowrap">${esc(maskPhone(r.phone))}</p>
-<p class="meta">${esc(tf("tp.refFor", { job: title(r.portfolioId) }))}</p></div>
-${r.confirmed ? `<span class="tag ok">${icon("circle-check", { size: 16 })}${t("tp.confirmed")}</span>` : ""}
+</section>
+<section class="surface sec">
+<div class="hrow"><h2 class="grow">${t("tp.refsTitle")}</h2><span class="sim">${t("sim")}</span></div>
+${refs.length ? `<ul class="lines">${refs.map((r) => `<li>
+<span><strong>${esc(r.name)}</strong><span class="small d-block nowrap">${esc(maskPhone(r.phone))}</span>${r.portfolioId ? `<span class="small d-block">${esc(tf("tp.refFor", { job: title(r.portfolioId) }))}</span>` : ""}</span>
+${r.confirmed ? `<span class="ctag ok">${icon("circle-check", { size: 16 })}${t("tp.confirmed")}</span>` : `<span class="ctag">${t("tp.refPending")}</span>`}
 </li>`).join("")}</ul>` : `<p class="meta">${t("tp.refsEmpty")}</p>`}
-</div>`;
+</section>`;
 };
 
 // Own work profile (#/account/work): the same C profile as the homeowner sees,
 // without the booking bar, then the own-only parts (ladder, team, BPJS).
 const workProfile = (x) => [profileView(x, { self: true }), ladder(x), team(x), bpjs(x)].join("\n");
 
-export const tukangProfile = () => {
+export const tukangProfile = (phone = "") => {
   const x = getProfileTukang();
-  return [head(x), workProfile(x), portfolio(x)].join("\n");
+  return [head(x, phone), workProfile(x), portfolio(x)].join("\n");
 };
 
 // Parts for Akun (spec design-audit R3): the head card on the index, the rest
 // on sub-pages. Same HTML as in tukangProfile().
-export const tukangHead = () => head(getProfileTukang());
+export const tukangHead = (phone = "") => head(getProfileTukang(), phone);
 export const tukangWorkProfile = () => workProfile(getProfileTukang());
 export const tukangPortfolio = () => portfolio(getProfileTukang());
 export const tukangCounts = (x = getProfileTukang()) => ({

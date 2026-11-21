@@ -323,7 +323,9 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   delete store["mytukang:homeowner:chats"];
   console.log(JSON.stringify(counts));
   for (const [h, n] of Object.entries(counts)) assert.ok(n <= 1, `${h}: ${n}`);
-  for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/redirect/leaking_roof",
+  // Direction C (mockup account.html): Akun is an index of rows; the switch is a row, so no filled button.
+  assert.equal(counts["#/account"], 0, "Akun: rows only");
+  for (const h of ["#/orders", "#/chat", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/redirect/leaking_roof",
     "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review",
     "#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid, ...p8]) assert.equal(counts[h], 1, h);
   assert.equal(counts["#/search"], 0, "Cari shows the post-a-job card and the search bar, no filled button");
