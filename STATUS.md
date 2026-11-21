@@ -1,9 +1,18 @@
 # STATUS
 
-Last updated: 2026-11-21 (design audit "design-audit"; before it P12 "p12-residuals"; before it P11 "flow-simplification"; before it checklist audit A1 "checklist-audit"; before it repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-21 (Direction C implementation "direction-c-implementation", in progress; before it design audit "design-audit"; before it P12 "p12-residuals"; before it P11 "flow-simplification"; before it checklist audit A1 "checklist-audit"; before it repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Direction C implementation (`.kiro/specs/direction-c-implementation/`, branch `feat/direction-c-implementation`, PR #34, in progress)
+- Spec in three stages (requirements, design, tasks), each approved by the owner. Phases P0–P6; each phase ends green and committed.
+- P0: baseline recorded in `docs/baseline.md` (unit 162 / 161 pass before the Gate 2 scope fix, 162 / 162 after; smoke 296/296; browser check 3,801 OK; css/app.css 58,766 B; per-route JS per `tests/route-sizes.mjs`).
+- P1: Keputusan Final §3.29 "Account sides and cross-side sanctions (ratified 21 Nov 2026)" added, plus the Status-line amendment; nothing else in the Final changed. Its sanction classification table is proposed by the implementation session, pending owner ratification. Seven codes are left unclassified for the owner (S-19, S-21, S-22, S-23, S-25, S-30, S-33).
+- P1: `.kiro/steering/design.md` rewritten for Direction C (Midnight Violet, palettes, floating nav, the 24-screen list, the character placement table and the 8 animations deleted); `structure.md`, `testing.md` and `README.md` amended; "daftar sebagai" added to the banned words.
+- Halloween default (owner decision 4.4, deliberate and reversible): a first run with no saved choice opens in Kostum Halloween; picking Terang or Gelap turns it off. This supersedes feature map §8.6 "Default OFF".
+- Animation substitution (brief §2): the two animations are house pin press feedback and the attic ghost peek on the drawn house (Halloween only). They replace the feature map §5.2 ghost-peek/bat pair, because both residents live on the drawn house.
+- Known deviation from the Final (owner decision Q1, not changed in this session): the rate light and "Tawar harga" bounds use a median computed from the seed tukang (`lib/order.js` medianTeamWage), while the Final sets the seed cell median at Rp140.000 (D-05, AD-06). Follow-up listed under Next.
+- G-19 sub-jobs: still open, not addressed by this session.
 ### Design audit (`.kiro/specs/design-audit/`, branch `feat/design-audit`)
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. Governing source:
   Keputusan Final v1.1; no Final number or rule changed; no content deleted (content moved behind labelled rows).
@@ -869,6 +878,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Direction C follow-up (Q1): switch the rate-light / offer median to the Final's seed cell median Rp140.000 (D-05, AD-06) until a cell is filled; today it is computed from the seed tukang.
 - Project owner: review PR `feat/design-audit` (Akun index, palette tokens, Halloween hero) at 360 / 390 / 412 px in all three
   palettes; decide (13) / (14) on the Beranda cards and `#/worker` (add completed jobs + distance), and the red nav badge.
 - Project owner: confirm D2 (B-27 demotion 30 days per the Final vs 90 days in the P12 brief) and D4 (the guarded
