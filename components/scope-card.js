@@ -8,7 +8,7 @@ import { matName, unitName, itemName } from "./ahsp-card.js";
 import { className } from "./work-class.js";
 import { icon } from "./icons.js";
 import { layer } from "./summary-card.js";
-import { sizeText, daysText } from "../pages/post.js";
+import { sizeText, daysText } from "./post-text.js";
 import { esc, rupiah, formatDate, formatDay, formatTime, fixed } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 

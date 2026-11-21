@@ -17,11 +17,11 @@ import { miniHouse } from "../components/mini-house.js";
 import { className } from "../components/work-class.js";
 import { kmText } from "../components/match-card.js";
 import { mainTrade } from "../lib/search.js";
-import { sizeText, daysText } from "./post.js";
+import { sizeText, daysText } from "../components/post-text.js";
 import { esc, rupiah, formatDay } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 import { getBookings } from "../lib/booking.js";
-import { isOrder } from "../lib/order.js";
+import { isOrder } from "../lib/order-version.js";
 
 export const titleKey = "nav.requests";
 
