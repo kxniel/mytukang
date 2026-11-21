@@ -1,16 +1,10 @@
-// Guided posting entry points: the "post a job" card (Cari) and the
-// "continue your job" draft card (Home and Cari).
+// Guided posting entry point: the "continue your job" draft card (Rumah only;
+// Rumah owns "Posting Paket" in Direction C).
 import { jobById, packageById } from "../data/catalog.js";
 import { latestDraft, stepsFor } from "../lib/posting.js";
 import { icon } from "./icons.js";
 import { esc } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
-
-export const entryCard = () => `<a class="card entry-card" href="#/post">
-<span class="trade-ic">${icon("clipboard-list")}</span>
-<span class="body"><strong>${t("gp.entry.title")}</strong><span class="meta">${t("gp.entry.text")}</span></span>
-${icon("chevron-right", { size: 20 })}
-</a>`;
 
 export const draftCard = () => {
   const d = latestDraft();

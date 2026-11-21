@@ -24,7 +24,7 @@ export const mountSheets = (root, onConfirm) => {
       if (!wrap) return;
       opener = b;
       wrap.hidden = false;
-      const first = wrap.querySelector("[data-confirm]");
+      const first = wrap.querySelector("[data-confirm]") || wrap.querySelector(".sheet a[href], .sheet button");
       if (first) first.focus();
     }));
   root.querySelectorAll(".sheet-wrap").forEach((wrap) => {

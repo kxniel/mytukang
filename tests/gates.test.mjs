@@ -237,7 +237,8 @@ test("Gate 8: initials avatars on tonal containers, no grey placeholders", () =>
     assert.ok(!main.includes('class="photo"') && !/<img\b(?![^>]*class="(cat-ic|thumb|photo-preview|tk-photo|tk-sample|hero-photo)")/.test(main), h);
     for (const m of main.matchAll(/<img class="(?:tk-photo|tk-sample|hero-photo)" src="([^"]+)"/g)) assert.match(m[1], /^assets\/photos\/[a-z0-9-]+\.jpg$/, `${h}: self-hosted photo`);
   }
-  assert.match(page("#/worker/t03").main, /<span class="avatar lg" aria-hidden="true">JS<\/span>/);
+  // Direction C worker profile (mockup worker-profile.html .ph.lg): the initials circle is .face.lg.
+  assert.match(page("#/worker/t03").main, /<span class="face lg" aria-hidden="true">JS<\/span>/);
 });
 
 test("Gate 9: Kostum Halloween shows the residents, never in the header; Terang and Gelap remove every Halloween element", () => {
@@ -295,7 +296,8 @@ test("Gate 12: SIMULASI label on every simulation screen", () => {
   const book = page("#/book/t03").main;
   // Booking moves no money: the plain SIMULASI line (role-clarity C3); the escrow label is on the money screen.
   assert.ok(book.includes('<span class="tag sim">SIMULASI</span>') && book.includes(id["sim.noMoney"]));
-  assert.ok(page("#/worker/t03").main.includes('<span class="tag sim">SIMULASI</span>'));
+  // Direction C worker profile: the mockup's .sim pill on "Hasil kerja".
+  assert.ok(page("#/worker/t03").main.includes('<span class="sim">SIMULASI</span>'));
   // The protection card moved off Rumah (feature map §4.5): Rumah is not a simulation screen.
   assert.ok(page("#/post?step=review").main.includes('<span class="tag sim">SIMULASI</span>'), "summary estimate");
   assert.ok(ST.get("postDraft")?.job === "damp_wall");

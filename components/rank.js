@@ -22,6 +22,13 @@ export const rankBadge = (rank) => {
 };
 
 // The board's own rows and the tukang's own standing view (Beranda) only.
+// The same badge as a Direction C tag (worker profile tag row, mockup worker-profile.html).
+export const rankTag = (rank) => {
+  if (!rank) return "";
+  if (rank.ranked) return `<span class="ctag brand" data-lb-badge>${icon("trophy", { size: 16 })}${t("lb.badgeOn")}</span>`;
+  return rank.isNew ? `<span class="ctag">${t("lb.new")}</span>` : "";
+};
+
 export const rankCell = (rank) => {
   if (!rank) return `<span class="meta">${t("tp.unranked")}</span>`;
   const where = `<span class="meta rank-where">${esc(tf("tp.rankWhere", { skill: tr("skill", rank.skill), city: tr("city", rank.city) }))}</span>`;

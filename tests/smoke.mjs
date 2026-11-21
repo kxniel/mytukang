@@ -187,8 +187,9 @@ check("default tukang profile is the team lead (t03)", PR.getProfileTukangId() =
 check("tukang profile: photo, name, Terverifikasi badge",
   tp.includes(`class="avatar lg" role="img" aria-label="${id["profile.photo"]}"`) && tp.includes(`${id["tp.verified"]}</span>`) && id["tp.verified"] === "Terverifikasi");
 // Req 2: several skills as a list, all from the catalog
+// Direction C (brief §5b): the own work profile is the C profile; skills are .ctag tags under "Keahlian".
 check(`tukang profile: ${joko.skills.length} skills as a list`,
-  tp.includes(`Keahlian (${joko.skills.length})`) && joko.skills.every((k) => tp.includes(`<li>${id["skill." + k]}</li>`)));
+  tp.includes(`<h2>${id["wcard.skillsTitle"]}</h2>`) && joko.skills.every((k) => tp.includes(`<span class="ctag">${id["skill." + k]}</span>`)));
 check("every tukang has 2+ skills, all from the catalog", TUKANG.every((x) => x.skills.length >= 2 && x.skills.every((k) => SKILLS.includes(k))));
 check("tukang profile: work area, daily rate, hours, overtime rate",
   tp.includes("Jakarta Timur, Bekasi") && tp.includes("Rp274.000") && tp.includes("08.00–17.00") && tp.includes("Rp45.000") && tp.includes(id["card.perHour"]));
@@ -203,7 +204,7 @@ check("role ladder has 5 steps, current one marked",
 check("team list: Eko registered, Wawan not registered",
   tp.includes("<h3>Eko Prasetyo</h3>") && tp.includes(id["tp.registered"]) && tp.includes("<h3>Wawan Saputra</h3>")
   && tp.includes(id["tp.notRegistered"]) && tp.includes('data-open-tukang="t04"'));
-check("verification path 'Berpengalaman Terverifikasi' (sim)", tp.includes(`${id["tp.verifyTitle"]} ${SIM}`) && tp.includes("<strong>Berpengalaman Terverifikasi</strong>"));
+check("verification path 'Berpengalaman Terverifikasi' (sim)", tp.includes(`<h3>${id["wcard.checkedTitle"]}</h3>`) && tp.includes("<strong>Berpengalaman Terverifikasi</strong>") && tp.includes(id["wcard.noCrime"]));
 check("BPJS Ketenagakerjaan BPU (JKK+JKM) status", tp.includes("BPJS Ketenagakerjaan BPU (JKK+JKM)") && tp.includes(`<strong>${id["bpjs.active"]}</strong>`));
 check("offline portfolio: past work photos and confirmed references",
   tp.includes(id["tp.offline"]) && tp.includes("3 foto") && tp.includes("2 foto") && !tp.includes('class="photo"') && tp.includes(id["portfolio.title.t03-2"])
@@ -228,7 +229,7 @@ const fajar = byId("t12");
 PR.setProfileTukangId("t12"); tp = acct();
 check("no invented beginner label: no BEGINNER config, no isBeginner, no Pemula text; a never-paid tukang shows Tukang Baru",
   BEGINNER === undefined && PR.isBeginner === undefined && TUKANG.every((x) => !x.badge) && !/Pemula|Beginner/.test(tp) && tp.includes(id["lb.new"]) && !tp.includes('data-action="sim-job"'));
-check("tukang profile carries sim labels", count(tp, SIM) >= 3);
+check("tukang profile carries sim labels", count(tp, SIM) + count(tp, `<span class="sim">${id.sim}</span>`) >= 3);
 const homeBefore = JSON.stringify(A.getAccount().reputation.homeowner);
 PR.addDemoJob("t12", 2); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5);
 tp = acct();
@@ -248,7 +249,7 @@ check("reset clears the demo jobs", !tukangCard(fajar).includes("<strong>4,3</st
 ST.setRole("tukang"); PR.setProfileTukangId("t03"); location.hash = "#/profile"; R.render();
 click("lang"); tp = acct();
 check("tukang profile in English", tp.includes("Experienced Verified") && tp.includes(en["tp.teamTitle"]) && tp.includes("08:00–17:00")
-  && tp.includes(en["lb.badgeOn"]) && tp.includes("<li>Tiling</li>") && !tp.includes(id["tp.teamTitle"]) && !tp.includes(id["tp.pickerNote"]));
+  && tp.includes(en["lb.badgeOn"]) && tp.includes('<span class="ctag">Tiling</span>') && !tp.includes(id["tp.teamTitle"]) && !tp.includes(id["tp.pickerNote"]));
 ST.setRole("homeowner"); R.render();
 { const h = acct();
 check("homeowner profile in English", h.includes("Margahayu Utara village, Babakan Ciparay district") && h.includes(en["hp.jobsTitle"])
@@ -387,7 +388,7 @@ check("the 3 out-of-scope problems are redirects, never jobs", ["leaking_roof", 
 
 // A1-A3: Cari entry, screen 0 Package, then 6 trade cards
 let h = go("#/search");
-check("Cari shows the post-a-job entry; typed search still works", h.includes('href="#/post"') && h.includes("data-search") && !go("#/search?q=cat").includes("entry-card"));
+check("Cari shows Posting Paket and the search field (no trade chosen); typed search still works", h.includes('href="#/post"') && h.includes("data-search") && !go("#/search?q=cat").includes("entry-card"));
 h = go("#/post");
 check("posting starts at screen 0: Paket with 3 cards and the build-from-scratch referral", h.includes(id["gp.package.title"]) && count(h, 'data-set="package"') === 3 && h.includes('href="#/redirect/new_build"') && PO.getDraft().step === "package");
 h = go("#/redirect/new_build");
@@ -599,13 +600,14 @@ ST.setRole("homeowner");
   const day = BK.addDays(BK.isoDay(Date.now()), 7);
   let hs = go(`#/search?trade=painting&date=${day}`);
   const r = MT.rankFor(TUKANG, MT.searchJob("painting", day), IN.matchCtx());
+  // Direction C (mockup search.html): one .wcard link per tukang; the count line in mockup wording.
   check("Cari: at most 5 ranked cards, Disarankan first, exploration at 3 when 3+ pass",
-    r.list.length <= 5 && count(hs, "<article class=\"wk") === r.list.length && hs.includes(`data-tukang="${r.list[0].tukang.id}" data-position="1"`)
-    && (r.passed < 3 || hs.includes('data-position="3" data-explore')) && hs.includes(id["match.best"]) && hs.includes(tf_(id["match.count"], { n: r.passed })));
+    r.list.length <= 5 && count(hs, "<a class=\"wcard\"") === r.list.length && hs.includes(`data-tukang="${r.list[0].tukang.id}" data-position="1"`)
+    && (r.passed < 3 || hs.includes('data-position="3" data-explore')) && hs.includes(id["match.best"]) && hs.includes(tf_(id["search.count"], { n: r.passed, trade: "cat", day: formatDay(day), max: 5 })));
   check("Cari: no tukang from outside the radius (Bekasi painters t07, t12)", !hs.includes('data-tukang="t07"') && !hs.includes('data-tukang="t12"'));
-  check("Cari: Pilih books for the chosen date", hs.includes(`href="#/book/${r.list[0].tukang.id}?date=${day}"`));
+  check("Cari: the card opens the profile for the chosen date", hs.includes(`href="#/worker/${r.list[0].tukang.id}?date=${day}"`) && go(`#/worker/${r.list[0].tukang.id}?date=${day}`).includes(`href="#/book/${r.list[0].tukang.id}?date=${day}"`));
   click("lang"); hs = go(`#/search?trade=painting&date=${day}`);
-  check("Cari cards in English", hs.includes(en["match.best"]) && !hs.includes(id["match.best"]) && !hs.includes(id["match.pick"] + "<") && hs.includes(tf_(en["match.plate"], { plate: "D", city: en["city.kota_bandung"] })) && !hs.includes(id["card.perDay"]));
+  check("Cari cards in English", hs.includes(en["match.best"]) && !hs.includes(id["match.best"]) && !hs.includes(id["match.pick"] + "<") && hs.includes(tf_(en["wcard.aria"], { name: r.list[0].tukang.name })) && hs.includes(">Painting tukang<") && !hs.includes(id["card.perDay"]) && !hs.includes(id["wcard.done"]));
   click("lang");
   // Holiday and emergency rates, before booking, only on the holiday
   hs = go("#/book/t13?date=2026-12-25");
