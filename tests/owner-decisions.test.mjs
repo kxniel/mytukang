@@ -260,3 +260,135 @@ test("A4: the Tier 3 electrical referral (Listrik mati, Tier 3 card) points to t
   assert.ok(card.includes(`<a class="btn quiet block" href="#/partners" data-po-partners>${id["po.t3.link"]}</a>`));
   assert.ok(h.indexOf('href="#/partners"') > h.indexOf(id["po.t3.title"]));
 });
+
+// ---- A3: bottom-nav label scale (logic; the on-screen check is in tests/browser-check.mjs) ----
+
+const BN = await import(at("components/bottom-nav.js"));
+
+test("A3: the label scale follows the text size up to 130% and stops there", () => {
+  assert.equal(BN.navScale(16), 1);
+  assert.equal(BN.navScale(32), 2);
+  assert.equal(BN.navScale(NaN), 1);
+  assert.equal(BN.labelScale(1), 1);
+  assert.equal(BN.labelScale(1.2), 1.2);
+  assert.equal(BN.labelScale(2), 1.3);
+  assert.equal(BN.labelScale(0.8), 1, "never below 100%");
+  const css = read("css/app.css");
+  assert.match(css, /nav#nav\[data-big\] \.tl\{font-size:calc\(var\(--tl-base,14px\)\*var\(--tl-scale,1\)\)!important/);
+  // The nav carries the probe; icons stay 24 px (the icon size is not text-scaled).
+  login();
+  ST.setRole("tukang");
+  page("#/home");
+  assert.ok(els.nav.innerHTML.includes('<span class="tl-probe" aria-hidden="true">Aa</span>'));
+  assert.equal((els.nav.innerHTML.match(/width="24" height="24"/g) || []).length, 4);
+  ST.setRole("homeowner");
+});
+
+// ---- B1: the Scope of Work total is never covered by the deposit button ----
+
+test("B1: the sticky bar keeps the total at full width and wraps the button under it", () => {
+  const css = read("css/app.css");
+  assert.match(css, /\.bar\{flex-wrap:wrap\}\.bar \.sum\{flex:1 0 auto;max-width:100%/);
+  assert.match(css, /\.bar>\.btn\{flex:1 0 auto;max-width:100%;white-space:normal\}/);
+});
+
+// ---- B2: the header shows the official "Atap M" lockup ----
+
+const T = await import(at("lib/theme.js"));
+
+test("B2: the header brand is the Atap M lockup (light / dark file), not the Rumah tab's house glyph", () => {
+  login();
+  ST.setRole("homeowner");
+  for (const [ap, file] of [["terang", "light"], ["gelap", "dark"], ["halloween", "dark"]]) {
+    T.setAppearance(ap);
+    page("#/home");
+    const brand = els.top.innerHTML.slice(0, els.top.innerHTML.indexOf("</a>"));
+    assert.ok(brand.includes(`<img class="lockup" src="assets/mytukang-logo-${file}.svg" width="100" height="32" alt="">`), ap);
+    assert.ok(!brand.includes("<svg"), `${ap}: no icon glyph in the brand`);
+    assert.ok(brand.includes(`aria-label="${id["app.name"]}"`));
+  }
+  T.setAppearance("terang");
+  for (const f of ["light", "dark"]) assert.match(read(`assets/mytukang-logo-${f}.svg`), /Atap M/);
+});
+
+// ---- B3 and C: the Halloween characters on spec ----
+
+const HW = await import(at("components/halloween.js"));
+const tokens = (css, name) => [...css.matchAll(new RegExp(`--${name}:(#[0-9A-Fa-f]{6})`, "g"))].map((m) => m[1].toUpperCase());
+
+test("B3: the house bat is #2E1B10 with two red #FF5A5A eyes and a lavender #C4B5FD outline of width 2", () => {
+  T.setAppearance("halloween");
+  const b = HW.bat(60);
+  assert.ok(b.includes('<path class="wing" d="') && !/class="wing rim"/.test(b), "no grey rim");
+  assert.equal((b.match(/<circle /g) || []).length, 2, "two eyes");
+  const r = [...b.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map((m) => m.slice(1).map(Number));
+  assert.equal(r[0][1], r[1][1]);
+  assert.equal(r[0][2], r[1][2]);
+  const css = read("css/app.css");
+  assert.deepEqual(tokens(css, "hw-bat"), ["#2E1B10"]);
+  assert.deepEqual(tokens(css, "hw-bat-eye"), ["#FF5A5A"]);
+  assert.deepEqual(tokens(css, "hw-bat-line"), ["#C4B5FD"]);
+  assert.match(css, /\.hw-bat \.wing\{fill:var\(--hw-bat\);stroke:var\(--hw-bat-line\);stroke-width:2;/);
+  assert.match(css, /\.hw-bat \.eyes\{fill:var\(--hw-bat-eye\)\}/);
+  T.setAppearance("terang");
+});
+
+test("C: both ghosts are a white silhouette with exactly two equal solid black oval eyes, no mouth, no outline", () => {
+  T.setAppearance("halloween");
+  for (const g of [HW.ghost(52), HW.peekGhost(32)]) {
+    const eyes = [...g.matchAll(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"\/>/g)].map((m) => m.slice(1).map(Number));
+    assert.equal(eyes.length, 2, "exactly two eyes, no mouth");
+    assert.deepEqual([eyes[0][1], eyes[0][2], eyes[0][3]], [eyes[1][1], eyes[1][2], eyes[1][3]], "equal eyes at one height");
+    assert.equal(eyes[0][0] + eyes[1][0], 40, "placed symmetrically on the 40-wide sheet");
+    assert.ok(g.includes('<path class="sheet" d=') && !/class="sheet ln"|stroke/.test(g), "no outline");
+  }
+  const css = read("css/app.css");
+  assert.deepEqual(tokens(css, "hw-ghost"), ["#FFFFFF"]);
+  assert.deepEqual(tokens(css, "hw-ghost-eye"), ["#000000"]);
+  assert.equal(HW.stage, undefined, "the dead pre-C stage() is removed");
+  T.setAppearance("terang");
+});
+
+test("C: the roof cat is black #17102A with red #FF5A5A eyes and a lavender #C4B5FD outline in Kostum Halloween", () => {
+  const css = read("css/app.css");
+  const hw = css.match(/:root\[data-appearance="halloween"\]\{--sky[^}]*\}/)[0];
+  assert.match(hw, /--cat:#17102A;--cat-eye:#FF5A5A;--cat-line:#C4B5FD;/);
+  assert.ok(!/CFC3B4/.test(hw));
+});
+
+// ---- B4: the empty states draw the small house with its resident at the door ----
+
+test("B4: Pesanan, Chat and Search empty states draw the house, door open, the cat at the door (by day)", () => {
+  login();
+  ST.setRole("homeowner");
+  T.setAppearance("terang");
+  for (const h of ["#/orders", "#/chat"]) {
+    const m = page(h);
+    const house = m.slice(m.indexOf('<div class="house empty" aria-hidden="true">'), m.indexOf("data-empty"));
+    assert.ok(house.length > 0, h);
+    assert.ok(house.includes('viewBox="0 44 358 316"') && house.includes('fill="var(--glass)"/><path d="M126 226l-14 6v84l14-6z"'), `${h}: the door is open`);
+    assert.ok(house.includes('<g transform="translate(128 268) scale(0.62)">') && !house.includes("translate(66 66)"), `${h}: the cat waits at the door, not on the roof`);
+    assert.ok(!/class="hw/.test(m), `${h}: no Halloween resident by day`);
+  }
+  // Search with no result (a typed word nobody matches) shows the same house.
+  const s = page("#/search?q=zzzz");
+  assert.ok(s.includes('<div class="house empty"') && s.indexOf('class="house empty"') < s.indexOf("data-empty"));
+  // The worker side has no house metaphor (spec direction-c-implementation, out of scope).
+  ST.setRole("tukang");
+  assert.ok(!page("#/orders").includes("house empty") && !page("#/chat").includes("house empty"));
+  ST.setRole("homeowner");
+});
+
+test("B4: in Kostum Halloween the residents gather at the open door, the standard ghost among them", () => {
+  login();
+  ST.setRole("homeowner");
+  T.setAppearance("halloween");
+  const m = page("#/chat");
+  const house = m.slice(m.indexOf('<div class="house empty"'), m.indexOf("data-empty"));
+  for (const r of ["hw-moon", "hw-web", "hw-bat", "hw-ghost", "hw-pumpkin"]) assert.ok(house.includes(r), r);
+  assert.ok(!house.includes("hw-peek-ghost"), "the full ghost, not the attic peek");
+  assert.ok(house.includes('<g transform="translate(128 268) scale(0.62)">'), "the black cat at the door");
+  T.setAppearance("gelap");
+  assert.ok(!/class="hw/.test(page("#/chat")), "Gelap: the house cat only");
+  T.setAppearance("terang");
+});

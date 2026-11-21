@@ -24,17 +24,20 @@ export const pumpkin = (size = 20, { glow = false, bounce = false, cls = "" } = 
 <g class="face ln"><path d="M13 22.5l7.5 2.5-6 4.5z"/><path d="M35 22.5l-7.5 2.5 6 4.5z"/>
 <path d="M11.5 32l4.5 1.6 2-1.4 2 3.4 2-2.6 2 3.6 2-3.6 2 2.6 2-3.4 2 1.4 4.5-1.6c-1.6 6.6-6.8 9.6-12.5 9.6S13.1 38.6 11.5 32z"/></g>`);
 
-// Small ghost with an eerie face (hollow uneven eyes, small open mouth).
+// The ghost, owner's standard (mockup assets/halloween/ghost-colored.svg): a white
+// silhouette with exactly two equal solid black oval eyes, no mouth, no outline.
+// Its one home is the empty state, at the open door (components/house.js).
+const GHOST_EYES = (cy) => `<g class="eyes"><ellipse cx="14.5" cy="${cy}" rx="2.4" ry="3.4"/><ellipse cx="25.5" cy="${cy}" rx="2.4" ry="3.4"/></g>`;
 export const ghost = (size = 32, { cls = "" } = {}) => svg(
   `hw-ghost${cls ? " " + cls : ""}`, "0 0 40 48", size,
-  `<path class="sheet ln" d="M6 44V20a14 14 0 0 1 28 0v24l-4.7-3.6-4.6 3.6-4.7-3.6-4.7 3.6-4.6-3.6z"/>
-<g class="eyes"><ellipse cx="14.5" cy="20" rx="2.6" ry="4"/><ellipse cx="25.5" cy="21" rx="2.2" ry="3.4"/><ellipse cx="20" cy="30.5" rx="1.7" ry="2.6"/></g>`);
+  `<path class="sheet" d="M6 44V20a14 14 0 0 1 28 0v24l-4.7-3.6-4.6 3.6-4.7-3.6-4.7 3.6-4.6-3.6z"/>
+${GHOST_EYES(20)}`);
 
-// Ghost peeking over a card's top edge: only the head and eyes.
+// The same ghost peeking from the attic window of the house: only the head and eyes.
 export const peekGhost = (size = 36) => svg(
   "hw-ghost hw-peek-ghost", "0 0 40 22", size,
-  `<path class="sheet ln" d="M6 22V20a14 14 0 0 1 28 0v2z"/>
-<g class="eyes"><ellipse cx="14.5" cy="16" rx="2.4" ry="3.4"/><ellipse cx="25.5" cy="16.6" rx="2" ry="3"/></g>`);
+  `<path class="sheet" d="M6 22V20a14 14 0 0 1 28 0v2z"/>
+${GHOST_EYES(16)}`);
 
 // Black cat sitting, with glowing red eyes and a tail that swishes.
 export const cat = (size = 44, { cls = "" } = {}) => svg(
@@ -50,11 +53,14 @@ export const peekCat = (size = 40) => svg(
   `<path class="fur rim" d="M12 20V14L13.6 3.5l6.6 6.2c2.4-.6 5.2-.6 7.6 0l6.6-6.2L36 14v6z"/>
 <g class="eyes"><ellipse cx="19.4" cy="15" rx="2.6" ry="1.9"/><ellipse cx="28.6" cy="15" rx="2.6" ry="1.9"/></g>`);
 
-// Small bat. `hanging` turns it upside down, hanging from a top edge by its feet.
+// The house bat, owner's standard (mockup assets/halloween/bat-filled.svg): dark
+// brown fill, two red eyes, a lavender outline of width 2 (colours: --hw-bat*).
+// `hanging` turns it upside down, hanging from a top edge by its feet.
 export const bat = (size = 28, { hanging = false, cls = "" } = {}) => svg(
   `hw-bat${hanging ? " hanging" : ""}${cls ? " " + cls : ""}`, "0 0 48 26", size,
   `${hanging ? '<path class="feet" d="M22 26v-4M26 26v-4"/>' : ""}
-<path class="wing rim" d="M24 11.5 22.3 7l-1.2 3.4C17 8.2 11 7.4 3 10.4c4.4.8 5.8 4.4 5 8.4 3-2.4 6.6-1.8 7.8 1.6 2-3.4 5.6-3.6 8.2-.6 2.6-3 6.2-2.8 8.2.6 1.2-3.4 4.8-4 7.8-1.6-.8-4 .6-7.6 5-8.4-8-3-14-2.2-18.1 0L25.7 7z"/>`);
+<path class="wing" d="M24 11.5 22.3 7l-1.2 3.4C17 8.2 11 7.4 3 10.4c4.4.8 5.8 4.4 5 8.4 3-2.4 6.6-1.8 7.8 1.6 2-3.4 5.6-3.6 8.2-.6 2.6-3 6.2-2.8 8.2.6 1.2-3.4 4.8-4 7.8-1.6-.8-4 .6-7.6 5-8.4-8-3-14-2.2-18.1 0L25.7 7z"/>
+<g class="eyes"><circle cx="22.8" cy="13.4" r="0.9"/><circle cx="25.2" cy="13.4" r="0.9"/></g>`);
 
 // Fine white cobweb with a thin black outline, for a top-left corner.
 // `flip` mirrors it for a top-right corner.
@@ -74,11 +80,3 @@ export const moon = (size = 28) => (getTheme() === "dark" ? svg("hw-moon", "0 0 
 // not a decoration).
 export const ratingIcons = (n, starIcon) => starIcon(Math.max(0, Math.min(5, Math.round(n))));
 
-// The Halloween stage for empty screens: the ghost (its empty-state home) and
-// the cobweb in the corner. It drew all six details before; the placement rule
-// is at most 2 characters per screen region (spec design-audit R6.2). The other
-// characters keep their own homes (header pumpkin, Beranda bat and moon, Cari cat).
-export const stage = () => (isHalloween() ? `<div class="hw-stage" aria-hidden="true">
-<span class="s-web">${cobweb(72)}</span>
-<span class="s-ghost">${ghost(56)}</span>
-</div>` : "");
