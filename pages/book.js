@@ -81,7 +81,7 @@ ${row(esc(tf("book.subtotal", { days })), `<span class="nowrap">${rupiah(d.teamW
 ${d.price !== d.teamWage ? row(t("book.dealPrice"), `<span class="nowrap">${rupiah(d.price)}</span>`) : ""}
 ${row(`${t("book.fee")}<span class="meta d-block">${esc(d.firstJob ? t("book.feeFirst") : tf("book.feeLine", { pct: FEES.platformPct, cap: rupiah(FEES.capRupiah) }))}</span>`, `<span class="nowrap" data-book-fee="${d.fee}">${rupiah(d.fee)}</span>`)}
 ${row(`<strong>${t("book.total")}</strong>`, `<strong class="price nowrap" data-book-total="${d.buyerPrice}">${rupiah(d.buyerPrice)}</strong>`)}
-${d.materials.channel === "A" && d.materials.amount ? row(t("book.matOutside"), `<span class="nowrap">${rupiah(d.materials.amount)}</span>`) : ""}
+${d.materials.channel === "A" && d.materials.amount ? row(t("book.matOutside"), `<span class="nowrap">${esc(d.materials.range ? tf("gp.range", { low: rupiah(d.materials.range[0]), high: rupiah(d.materials.range[1]) }) : rupiah(d.materials.amount))}</span>`) : ""}
 ${row(t("scope.price.deposit"), `<span class="nowrap">${rupiah(d.deposit)}</span>`)}
 ${row(t("book.start"), `<span class="nowrap">${esc(time)}</span>`)}
 ${row(t("book.location"), esc(t("book.locationText")))}

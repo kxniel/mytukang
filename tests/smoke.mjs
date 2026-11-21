@@ -302,7 +302,7 @@ check("12 first seeds kept + 6 or more Bandung seeds in 2 domiciles (one on mudi
   && TUKANG.filter((t) => t.mudikUntil).length === 1 && TUKANG.filter((t) => t.badge).length === 0 && TUKANG.filter((t) => t.team.length).length === 1
   && TUKANG.filter((t) => t.teamWith).length === 1);
 check(`stores ${S.STORES.length}, prices ${P.PRICES.length}, holidays ${H.HOLIDAYS.length}`,
-  S.STORES.length === 3 && P.PRICES.every((p) => p.updatedAt && P.TIERS.every((t) => p[t]))
+  S.STORES.length === 3 && P.PRICES.every((p) => p.sampledAt && p.city && p.source && P.TIERS.every((t) => Array.isArray(p.range[t]) && p.range[t][0] <= p.range[t][1] && p[t] === undefined))
   && H.HOLIDAYS.some((h) => h.date.startsWith("2026")) && H.HOLIDAYS.some((h) => h.date.startsWith("2027")));
 
 // Every i18n key referenced by seed data exists in BOTH dictionaries.
@@ -321,7 +321,7 @@ for (const s of S.STORES) {
   need.add(`store.name.${s.id}`); need.add(`store.address.${s.id}`); need.add(`city.${s.city}`);
   s.categories.forEach((c) => need.add(`store.category.${c}`));
 }
-for (const p of P.PRICES) { need.add(`price.item.${p.id}`); need.add(`price.unit.${p.unit}`); }
+for (const p of P.PRICES) { need.add(`price.item.${p.id}`); need.add(`price.unit.${p.unit}`); need.add(`price.source.${p.source}`); }
 P.TIERS.forEach((t) => need.add(`tier.${t}`));
 H.HOLIDAYS.forEach((h) => need.add(`holiday.${h.key}`));
 const missing = [...need].filter((k) => !(k in id) || !(k in en));

@@ -229,7 +229,7 @@ test("stale prices (> 30 days) are marked, left out of the total and summed as e
   assert.ok(isStale("2026-10-15", "2026-11-19"), "35 days");
   assert.ok(isStale(undefined, "2026-11-19"));
   // Seed data: p03 (red brick, 2026-10-15) is the one deliberate stale row; every other row is November.
-  assert.deepEqual(PRICES.filter((p) => isStale(p.updatedAt, TODAY)).map((p) => p.id), ["p03"]);
+  assert.deepEqual(PRICES.filter((p) => isStale(p.sampledAt, TODAY)).map((p) => p.id), ["p03"]);
   const brick = est(jobById("brick_wall"), { size: { length: 3, width: 3 }, condition: "new_area" }, 2, TODAY);
   const bricks = brick.materials.find((m) => m.name === "Bata Merah");
   assert.equal(bricks.status, "stale");
@@ -292,4 +292,32 @@ test("packages: cement 50 kg bags, paint 5 kg pails, bricks by the piece, sand p
   assert.equal(purchase(647.19, p("p03")).n, 648);
   assert.equal(purchase(647.19, p("p03")).cost.standard, Math.round((648 * 1100000) / 1000));
   assert.equal(purchase(0.387, p("p02")).cost.standard, Math.round(0.387 * 260000));
+});
+
+// Keputusan Final v1.1 DB-06, DB-07 (repair R2, Task 17): ranges, never one "current" price.
+test("material prices are ranges per tier with city, sample date and source; screens show the range + the warning", async () => {
+  const { tierRange, tierMid, isThin } = await import(at("data/prices.js"));
+  for (const p of PRICES) {
+    assert.ok(p.city && p.sampledAt && p.source, p.id);
+    for (const t of TIERS) {
+      assert.equal(p[t], undefined, `${p.id}: no single ${t} price`);
+      const r = tierRange(p, t);
+      assert.ok(r[0] > 0 && r[0] <= r[1], `${p.id} ${t}`);
+      assert.equal(tierMid(p, t), Math.round((r[0] + r[1]) / 2));
+    }
+  }
+  assert.equal(isThin({ range: { standard: [100, 150] } }, "standard"), true, "> 40% wide = data tipis");
+  assert.equal(isThin({ range: { standard: [100, 140] } }, "standard"), false);
+  const x = est(jobById("paint_interior"), { size: { length: 3, width: 4 }, condition: "unknown" }, 2, TODAY);
+  const [lo, hi] = x.goodsRange.standard;
+  assert.ok(lo <= x.goodsTotal.standard && x.goodsTotal.standard <= hi);
+  assert.equal(x.priceCity, "kota_bandung");
+  const { ahspBreakdown, ahspSummary } = await import(at("components/ahsp-card.js"));
+  const { default: idd } = await import(at("lib/i18n/id.js"));
+  for (const html of [ahspBreakdown(x, { tier: "standard", pay: "daily" }), ahspSummary(x, { tier: "standard", pay: "daily" })]) {
+    assert.ok(html.includes("data-price-note"), "city + sample date + source");
+    assert.ok(html.includes("harga dapat berubah — konfirmasi ke toko"), "the DB-06 warning");
+    assert.ok(html.includes(`Rp${lo.toLocaleString("de-DE")}`) && html.includes(`Rp${hi.toLocaleString("de-DE")}`), "the range is shown");
+  }
+  assert.ok(idd["pricenote.warn"].startsWith("harga dapat berubah — konfirmasi ke toko"));
 });
