@@ -4,6 +4,7 @@
 import { TIERS } from "../data/prices.js";
 import { AHSP_GEOMETRY } from "../lib/config.js";
 import { totalOf } from "../lib/pricing/engine.js";
+import { transportRule } from "../lib/pricing/transport.js";
 import { trafficLight, bandRanges } from "../lib/pricing/traffic.js";
 import { icon } from "./icons.js";
 import { layer } from "./summary-card.js";
@@ -22,6 +23,8 @@ const oh = (n) => fixed(n, 4);
 const qty = (n) => fixed(n, 3).replace(/[.,]?0+$/, "");
 const payKey = (pay) => (pay === "borongan" ? "borongan" : "daily");
 const range = (o) => (o.low === o.high ? rupiah(o.mid) : tf("gp.range", { low: rupiah(o.low), high: rupiah(o.high) }));
+// Transport (D-07): the rule, counted from the chosen tukang's distance at booking.
+export const ruleText = (r = transportRule()) => esc(tf("tr.rule", { perKm: rupiah(r.perKm), free: r.freeKm, max: rupiah(r.max) }));
 const row = (k, v, cls = "") => `<div${cls ? ` class="${cls}"` : ""}><dt>${k}</dt><dd>${v}</dd></div>`;
 
 // "Item 3.8.11.1, 3.8.2 · SE 47/SE/Dk/2026 Lampiran VI"
@@ -118,7 +121,7 @@ ${geometry(x)}
 <h3>${t("ahsp.labour")}</h3>
 <ul class="lines meta">${labourLines}</ul>
 <dl class="rows">${roleRows}
-<div><dt>${esc(tf("ahsp.transportRow", { n: tr_.persons, days: tr_.days }))}<span class="meta">${t(tr_.rate == null ? "ahsp.transportUnset" : "ahsp.transportNote")}</span></dt><dd class="nowrap">${tr_.amount == null ? t("ahsp.notSet") : rupiah(tr_.amount)}</dd></div>
+<div><dt>${esc(tf("ahsp.transportRow", { n: tr_.persons, days: tr_.days }))} <span class="tag">${t("tr.provisional")}</span><span class="meta d-block">${tr_.rate == null ? ruleText() : t("ahsp.transportNote")}</span></dt><dd class="nowrap">${tr_.amount == null ? t("tr.atBooking") : rupiah(tr_.amount)}</dd></div>
 </dl>
 <p class="meta">${esc(tf("ahsp.teamNote", { tukang: x.team.tukang, kenek: x.team.kenek, days: x.team.days }))}</p>
 <h3>${t(goods.length ? "ahsp.materials" : "gp.sum.noMaterials")}</h3>
@@ -157,7 +160,7 @@ export const ahspSummary = (x, { tier, pay }) => {
 ${row(t("ahsp.labourTotal." + p), `<span class="nowrap">${esc(range(x.labour[p]))}</span>`)}
 ${row(esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) })), `<span class="nowrap">${goodsText(x, tier)}</span>`)}
 ${x.excluded[tier] ? row(esc(t("ahsp.excluded")), `<span class="nowrap">${rupiah(x.excluded[tier])}</span>`) : ""}
-${row(t("ahsp.transport"), x.transport.amount == null ? t("ahsp.notSet") : rupiah(x.transport.amount))}
+${row(`${t("ahsp.transport")} <span class="tag">${t("tr.provisional")}</span><span class="meta d-block">${ruleText()}</span>`, x.transport.amount == null ? t("tr.atBooking") : rupiah(x.transport.amount))}
 ${row(t("ahsp.total." + p), `<strong class="price nowrap">${rupiah(x.totals[p][tier].mid)}</strong>`, "total")}
 </dl>
 ${x.materials?.length ? noteOf(x) : ""}

@@ -13,6 +13,7 @@ import { scan } from "../lib/chat/filter.js";
 import { readPhoto } from "../lib/photo.js";
 import { avatar } from "../components/tukang-card.js";
 import { scopeCard } from "../components/scope-card.js";
+import { waitingLines } from "../components/materials.js";
 import { messageItem, visibleText, warning, bypassWarning } from "../components/chat-message.js";
 import { stateTag } from "./booking.js";
 import { backLink } from "./worker.js";
@@ -80,6 +81,7 @@ const threadView = (o) => {
 <p class="tags">${stateTag(o.escrow.state)}</p>
 </section>
 ${scopeCard(o.scope, { pinned: true })}
+${waitingLines(o, getRole() === "tukang" ? "tukang" : "owner")}
 ${bypassWarning()}
 <p class="sim-note">${t("chat.filterNote")}</p>
 ${draftError.id === o.id && draftError.key ? `<p class="error" role="alert">${t(draftError.key)}</p>` : ""}

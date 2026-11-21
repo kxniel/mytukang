@@ -42,7 +42,12 @@ const materialText = (m) => {
   return `${itemLabel(m.item)}${tier}`;
 };
 
+// Transport (D-07) as its own line, labelled provisional.
+export const transportRow = (amount, rule) => rule ? row(`${t("tr.line")} <span class="tag">${t("tr.provisional")}</span><span class="meta d-block">${esc(rule.km == null ? t("tr.unknownKm") : tf("tr.detail", { km: fmtKm(rule.km), perDay: rupiah(rule.perDay), persons: rule.persons, days: rule.days }))}</span>`, `<span class="nowrap" data-transport="${amount}">${rupiah(amount)}</span>`) : "";
+const fmtKm = (km) => String(km).replace(".", ",");
+
 const priceRows = (p) => `<dl class="rows">
+${transportRow(p.transport || 0, p.transportRule)}
 ${row(t("scope.price.deal"), `<span class="nowrap">${rupiah(p.price)}</span>`)}
 ${row(`${t("scope.price.fee")}<span class="meta d-block">${esc(p.firstJob ? t("scope.price.feeFirst") : tf("scope.price.feeRule", { pct: FEES.platformPct, cap: rupiah(FEES.capRupiah) }))}</span>`, `<span class="nowrap" data-fee="${p.fee}">${rupiah(p.fee)}</span>`)}
 ${row(`<strong>${t("scope.price.total")}</strong> <span class="tag">${icon("lock", { size: 16 })}${t("scope.locked")}</span>`, `<strong class="price nowrap">${rupiah(p.total)}</strong>`)}

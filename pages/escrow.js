@@ -3,15 +3,20 @@
 // BOTH parties approved the scope), the ledger with idempotency keys and the
 // audit log of every transition.
 import { byId } from "../data/tukang.js";
-import { getOrder, canPayDeposit, payDepositNow, fundStageNow } from "../lib/order.js";
+import { getOrder, canPayDeposit, payDepositNow, fundStageNow, updatePayoutNow, simulatePayoutFailureNow, resolveDisputeNow } from "../lib/order.js";
+import { mediationDueOf } from "../lib/completion.js";
+import { payoutCard, failToggle } from "../components/payout.js";
 import { hasStages, isFunded, nextUnfunded, fundAmountOf } from "../lib/escrow/index.js";
 import { moneyView } from "../lib/completion.js";
-import { ORDER } from "../lib/config.js";
+import { ORDER, BORONGAN } from "../lib/config.js";
+import { isBorongan, overrunFor } from "../lib/borongan.js";
+import { isoDay } from "../lib/booking.js";
 import { stateTag } from "./booking.js";
 import { backLink } from "./worker.js";
 import { icon } from "../components/icons.js";
 import { pumpkin } from "../components/halloween.js";
 import { layer } from "../components/summary-card.js";
+import { transportRow } from "../components/scope-card.js";
 import { esc, rupiah, stampOf, firstName, formatDate } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 
@@ -34,18 +39,35 @@ export const moneyRows = (o) => {
     : esc(tf(m.retentionStatus === "held" ? "escrow.ret.until" : "escrow.ret.done", { date: formatDate(isoOf(m.retentionUntil)) }));
   return `<dl class="rows money" data-money>
 ${row(t("scope.price.total"), `<span class="nowrap">${rupiah(m.total)}</span>`)}
+${transportRow(o.deal?.transport || 0, o.deal?.transportRule)}
 ${row(`<strong>${t("escrow.heldNow")}</strong>`, `<strong class="price nowrap" data-m="held">${rupiah(m.heldNow)}</strong>`, "total")}
 ${row(t("escrow.released"), `<span class="nowrap" data-m="released">${rupiah(m.released)}</span>`)}
 ${row(`${t("escrow.remainingAll")}<span class="meta d-block">${esc(tf("escrow.notFunded", { amount: rupiah(m.notFunded) }))}</span>`, `<span class="nowrap" data-m="remaining">${rupiah(m.remaining)}</span>`)}
 ${row(`${esc(tf("escrow.ret.title", { pct: ORDER.retentionPct }))}<span class="meta d-block">${ret}</span>`, `<span class="nowrap" data-m="retention">${rupiah(m.retentionAmount)}</span>`)}
+${overrunRow(o)}
 ${m.returned ? row(t("escrow.returned"), `<span class="nowrap">${rupiah(m.returned)}</span>`) : ""}
 </dl>`;
 };
+
+// Borongan overrun penalty (G-11): the rule, then what applies. Before the
+// handover: what it would be if handed over today (0 inside the grace).
+export const overrunRow = (o, now = Date.now()) => {
+  if (!isBorongan(o)) return "";
+  const R = BORONGAN.overrun;
+  const rec = o.completion?.overrun || null;
+  const x = rec || overrunFor(o, isoDay(now));
+  const rule = tf("ov.rule", { pct: fmtPct(R.pctPerDay), grace: R.graceDays, cap: fmtPct(R.capPct), capAmount: rupiah(x.cap) });
+  const state = rec ? (rec.applied ? tf("ov.applied", { days: rec.days }) : rec.amount ? tf("ov.due", { days: rec.days }) : t("ov.onTime"))
+    : x.amount ? tf("ov.ifToday", { days: x.days, end: formatDate(x.endIso) }) : tf("ov.deadline", { end: formatDate(x.endIso), grace: R.graceDays });
+  return row(`${t("ov.title")}<span class="meta d-block">${esc(rule)}</span><span class="meta d-block" data-overrun-state>${esc(state)}</span>`, `<span class="nowrap" data-overrun="${rec ? rec.applied || rec.amount : 0}">${rupiah(rec ? rec.applied || rec.amount : 0)}</span>`);
+};
+const fmtPct = (n) => String(n).replace(".", ",");
 
 const stageState = (o, s) => {
   if (s.state === "RETENSI_DITAHAN") return ["ok", tf("st.paidRetention", { when: stampOf(s.paidAt || s.releasedAt), amount: rupiah(s.retentionHeld) })];
   if (["RELEASED", "PAID"].includes(s.state) && s.releasedAt) return ["ok", tf("st.released", { when: stampOf(s.releasedAt) })];
   if (s.state === "DISPUTED") return ["todo", tf("st.disputed", { amount: rupiah(s.dispute?.frozen ?? s.amount) })];
+  if (s.resolution) return ["ok", tf("st.resolved." + s.resolution.outcome, { tukang: rupiah(s.resolution.toTukang), refund: rupiah(s.resolution.refund), when: stampOf(s.resolution.at) })];
   if (s.state === "NEGOSIASI") return ["", t("st.negotiating")];
   if (s.payoutFailedAt) return ["todo", t("st.payoutFailed")];
   if (s.proof) return ["", t("st.proof")];
@@ -61,6 +83,22 @@ const stageParts = (s) => {
   return `<p class="meta" data-stage-parts>${esc(parts.map(([k, v]) => `${k} ${rupiah(v)}`).join(" · "))}</p>
 <p class="meta">${esc(tf("st.part.retention", { amount: rupiah(sumObj(s.retention)) }))}</p>`;
 };
+
+// The mediator's decision on a disputed stage (SIMULASI: the mediation team is
+// not in the demo). Deadline F-12; three outcomes, each moves only this stage's money.
+const mediatorCard = (o) => (o.stages || []).filter((s) => s.state === "DISPUTED").map((s) => `<section class="card mediator" data-mediator="${s.no}">
+<h2>${icon("users", { size: 24 })}${t("md.title")} ${sim()}</h2>
+<p class="meta">${esc(tf("md.lead", { n: s.no, of: o.stages.length, amount: rupiah(s.dispute?.frozen ?? s.amount), reason: t("cp.dp.r." + (s.dispute?.reason || "other")) }))}</p>
+<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("md.due", { when: stampOf(mediationDueOf(o, s.dispute?.at ?? Date.now())), days: ORDER.mediationWorkingDays[o.deal?.cls] ?? 5 }))}</p>
+<p class="meta">${t("md.criteria")}</p>
+<div class="actions">
+<button type="button" class="btn tonal" data-md="release" data-n="${s.no}">${t("md.release")}</button>
+<button type="button" class="btn tonal" data-md="split" data-n="${s.no}">${t("md.split")}</button>
+<button type="button" class="btn tonal" data-md="refund" data-n="${s.no}">${t("md.refund")}</button>
+</div>
+<p class="meta">${t("md.kenek")}</p>
+${error.id === o.id + ":md" && error.key ? `<p class="error" role="alert">${t(error.key)}</p>` : ""}
+</section>`).join("");
 
 const canFund = (o) => hasStages(o) && ["HELD", "IN_PROGRESS"].includes(o.escrow.state) && nextUnfunded(o) !== null;
 
@@ -129,6 +167,8 @@ ${ok ? `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("order.pa
 <button type="button" class="btn block" data-action="pay"${ok ? "" : " disabled"} aria-disabled="${!ok}">${icon(ok ? "wallet" : "lock", { size: 20 })}${esc(tf("order.payDeposit", { amount: rupiah(e.deposit) }))}</button>
 ${error.id === o.id && error.key ? `<p class="error" role="alert">${t(error.key)}</p>` : ""}
 </section>` : fundCard(o) || `<section class="card escrow" data-held-card><h2>${t("escrow.heldNow")}</h2><p><strong class="price nowrap">${rupiah(moneyView(o).heldNow)}</strong></p></section>`}
+${payoutCard(o, x, { flash: error.id === o.id + ":pf" ? error.key : "" })}
+${mediatorCard(o)}
 ${["DRAFT", "MENUNGGU_DEPOSIT"].includes(e.state) ? "" : `<a class="btn ${canFund(o) ? "tonal " : ""}block" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>`}
 ${layer(t("escrow.details"), `<section>
 <h3>${t("escrow.statusTitle")}</h3>
@@ -148,10 +188,30 @@ ${e.ledger.length ? `<ul class="es-ledger">${e.ledger.map((m) => `<li><div class
 <ol class="es-log">${e.log.map((l) => `<li><strong>${esc(tf("escrow.logLine", { from: t("es." + l.from), to: t("es." + l.to) }))}</strong>
 <p class="meta">${esc(tf("escrow.logBy", { by: t("es.by." + l.by), when: stampOf(l.at) }))}</p></li>`).join("") || `<li class="meta">${t("escrow.logEmpty")}</li>`}</ol>
 </section>`, { cls: "card", key: "money" })}
-${["CANCELLED", "REFUNDED", "EXPIRED"].includes(e.state) ? "" : cashCard()}`;
+${["CANCELLED", "REFUNDED", "EXPIRED"].includes(e.state) ? "" : cashCard()}
+${payoutAhead(o) ? failToggle(o) : ""}`;
 };
 
+// A payout can still happen (a stage is not paid yet) and none is failing now.
+const payoutAhead = (o) => hasStages(o) && ["HELD", "IN_PROGRESS", "SUBMITTED"].includes(o.escrow.state) && o.stages.some((s) => !["PAID", "RETENSI_DITAHAN"].includes(s.state) && !s.payout?.failedAt);
+
 export const mount = (root, rerender, route = {}) => {
+  const pf = root.querySelector('[data-action="payout-update"]');
+  if (pf) pf.addEventListener("click", () => {
+    const r = updatePayoutNow(route.id, Number(pf.dataset.n));
+    error = r.ok ? { id: null, key: "" } : { id: route.id + ":pf", key: "pf.err." + r.error };
+    rerender();
+  });
+  root.querySelectorAll("[data-md]").forEach((b) => b.addEventListener("click", () => {
+    const r = resolveDisputeNow(route.id, Number(b.dataset.n), b.dataset.md, 0.5);
+    error = r.ok ? { id: null, key: "" } : { id: route.id + ":md", key: "md.err." + r.error };
+    rerender();
+  }));
+  const simFail = root.querySelector('[data-action="sim-fail"]');
+  if (simFail) simFail.addEventListener("click", () => {
+    simulatePayoutFailureNow(route.id, simFail.dataset.on === "1");
+    rerender();
+  });
   const fund = root.querySelector('[data-action="fund"]');
   if (fund) fund.addEventListener("click", () => {
     fund.disabled = true;

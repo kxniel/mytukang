@@ -116,8 +116,14 @@ const SPEC_EDGES = new Set(["DRAFT>MENUNGGU_DEPOSIT", "DRAFT>CANCELLED", "MENUNG
   "IN_PROGRESS>LINGKUP_TIDAK_DAPAT_DILAKSANAKAN", "LINGKUP_TIDAK_DAPAT_DILAKSANAKAN>REFUNDED",
   "SUBMITTED>RELEASED", "SUBMITTED>DISPUTED", "SUBMITTED>NEGOSIASI", "NEGOSIASI>SUBMITTED", "NEGOSIASI>DISPUTED",
   "RELEASED>PAID", "RELEASED>HELD", "PAID>RETENSI_DITAHAN", "RETENSI_DITAHAN>RELEASED",
-  "DISPUTED>RESOLVED_RELEASE", "DISPUTED>RESOLVED_REFUND", "DISPUTED>RESOLVED_SPLIT", "CANCELLED>REFUNDED"]);
+  "DISPUTED>RESOLVED_RELEASE", "DISPUTED>RESOLVED_REFUND", "DISPUTED>RESOLVED_SPLIT", "CANCELLED>REFUNDED",
+  // P12 (F-18): the one automatic payout retry after a failed transfer (guarded below).
+  "HELD>RELEASED"]);
 const allowed = (from, to) => SPEC_EDGES.has(`${from}>${to}`);
+// P12 guards on top of the edges: the retry needs its reason; only the mediator
+// decides a dispute (§2.9 "Mediator") and the mediator makes no other move.
+const guard = (from, to, by, reason) => (from === "HELD" && to === "RELEASED" ? reason === "payout_retry" : true)
+  && ((from === "DISPUTED" && String(to).startsWith("RESOLVED_")) === (by === "mediator"));
 
 test("Property 2: only the allowed edges are accepted; every audit entry is an edge with who and when", () => {
   const ALL = [...E.STATES, "PENDING", "", "held", null];
@@ -130,16 +136,19 @@ test("Property 2: only the allowed edges are accepted; every audit entry is an e
     const from = pick(E.STATES);
     const to = pick(ALL);
     const e = { ...E.newEscrow({ deposit: 1000 }), state: from };
-    const res = E.transition(e, to, { by: pick(E.ACTORS), at: T0 });
-    assert.equal(res.ok, allowed(from, to), `${from} -> ${to}`);
+    const by = pick(E.ACTORS);
+    const reason = from === "HELD" && to === "RELEASED" && r() < 0.5 ? "payout_retry" : undefined;
+    const res = E.transition(e, to, { by, at: T0, reason });
+    assert.equal(res.ok, allowed(from, to) && guard(from, to, by, reason), `${from} -> ${to} by ${by}`);
     if (!res.ok) assert.equal(res.escrow, e, "a refused move leaves the escrow untouched");
     // Random walks.
     let w = E.newEscrow();
     for (let s = 0, n = int(1, 15); s < n; s++) {
       const target = r() < 0.6 && E.EDGES[w.state].length ? pick(E.EDGES[w.state]) : pick(ALL);
       const actor = r() < 0.1 ? "stranger" : pick(E.ACTORS);
-      const next = E.transition(w, target, { by: actor, at: T0 + s });
-      assert.equal(next.ok, allowed(w.state, target) && actor !== "stranger");
+      const why = w.state === "HELD" && target === "RELEASED" && r() < 0.5 ? "payout_retry" : undefined;
+      const next = E.transition(w, target, { by: actor, at: T0 + s, reason: why });
+      assert.equal(next.ok, allowed(w.state, target) && actor !== "stranger" && guard(w.state, target, actor, why));
       w = next.escrow;
     }
     w.log.forEach((l, k) => {
@@ -543,7 +552,10 @@ test("Unit: the anti-bypass warning on the booking and chat screens is the Final
 });
 
 test("Unit: paying the deposit makes the tukang Working on the start date (JK-04)", () => {
-  const o = paidOrder();
+  // P12: a tukang who is not off by seed (a random pick could land on a seeded day off / homecoming).
+  let o = O.createOrder({ tukang: byId("t13"), now: T0, days: 2 });
+  o = O.approveOwner(O.approveTukang(o, { now: T0 + 1 }).order, { now: T0 + 2, answers: rightAnswers(o) }).order;
+  o = O.payDeposit(o, { now: T0 + 3 }).order;
   const x = byId(o.tukangId);
   assert.equal(availabilityOf(x, { bookings: [o], today: BK.addDays(o.date, -1) }).state, "available");
   assert.equal(availabilityOf(x, { bookings: [o], today: o.date }).state, "working");
