@@ -15,7 +15,7 @@ import {
   typesOf, conditionsOf, estimateFor, dateChips, dateRange, validDate, searchJobs, ahspFor, ahspTierOf, draftTotal, draftMoney,
   roomsOf, workClassFor,
 } from "../lib/posting.js";
-import { ahspBreakdown } from "../components/ahsp-card.js";
+import { ahspBreakdown, goodsText, priceNote } from "../components/ahsp-card.js";
 import { summaryCard } from "../components/summary-card.js";
 import { workClassCard, className, reasonText } from "../components/work-class.js";
 import { readPhoto } from "../lib/photo.js";
@@ -271,7 +271,7 @@ export const summaryRows = (d, job, e, x = null, wc = workClassFor(d)) => {
   const steps = stepsFor(d);
   const tier = ahspTierOf(d);
   const pay = d.pay === "borongan" ? "borongan" : "harian";
-  const mats = `<ul class="mats">${e.items.map((i) => `<li><span>${esc(tr("price.item", i.price))} · ${esc(i.qty)} ${esc(tr("price.unit", i.unit))} · ${t("gp.tier." + i.tier)}</span><span class="nowrap">${i.low === i.high ? rupiah(i.mid) : esc(range(i.low, i.high))}</span></li>`).join("")}${e.unpriced.map((u) => `<li><span>${esc(t("gp.mat." + u.item))} · ${t("gp.tier." + u.tier)}</span><span>${t("gp.sum.notListed")}</span></li>`).join("")}</ul>`;
+  const mats = `<ul class="mats">${e.items.map((i) => `<li><span>${esc(tr("price.item", i.price))} · ${esc(i.qty)} ${esc(tr("price.unit", i.unit))} · ${t("gp.tier." + i.tier)}</span><span class="nowrap">${esc(range(i.low, i.high))}</span></li>`).join("")}${e.unpriced.map((u) => `<li><span>${esc(t("gp.mat." + u.item))} · ${t("gp.tier." + u.tier)}</span><span>${t("gp.sum.notListed")}</span></li>`).join("")}</ul>`;
   const design = d.design ? `<p class="meta">${t("gp.sum.design")}: ${t(`gp.design.${job.design}.${d.design}`)}</p>` : "";
   return [
     [t("gp.sum.package"), esc(t("gp.pkg." + d.package)), `<p class="meta">${t("gp.pkg." + d.package + ".text")}</p>`, "package"],
@@ -282,8 +282,8 @@ export const summaryRows = (d, job, e, x = null, wc = workClassFor(d)) => {
     [t("gp.sum.class"), esc(className(wc.class)), `<p class="meta">${esc(reasonText(wc.reasons[0]))}</p><p class="meta">${t("gp.cond." + d.condition)}</p><p class="meta">${t("gp.sum.classNote")}</p>`, "condition"],
     x ? [t("gp.sum.duration"), esc(daysText(x.team.days)), `<p class="meta">${esc(tf("ahsp.teamNote", { tukang: x.team.tukang, kenek: x.team.kenek, days: x.team.days }))}</p>`, ""]
       : [t("gp.sum.duration"), esc(daysText(e.days)), `<p class="meta">${esc(tf("gp.sum.durationNote", { n: formatNumber(e.personDays), team: teamText(e.team) }))}</p>`, ""],
-    x ? [t("gp.sum.materials"), `<span class="nowrap">${rupiah(x.goodsTotal[tier])}</span>`, `<p class="meta">${esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) }))}</p>${design}`, steps.includes("material") ? "material" : steps.includes("design") ? "design" : ""]
-      : [t("gp.sum.materials"), job.materials.length ? `<span class="nowrap">${rupiah(e.materialsMid)}</span>` : esc(t("gp.sum.noMaterials")), `${job.materials.length ? mats : ""}${design}`, steps.includes("material") ? "material" : steps.includes("design") ? "design" : ""],
+    x ? [t("gp.sum.materials"), `<span class="nowrap">${goodsText(x, tier)}</span>`, `<p class="meta">${esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) }))}</p>${x.materials.length ? priceNote({ city: x.priceCity, from: x.sampledFrom, to: x.sampledTo, source: x.priceSource }) : ""}${design}`, steps.includes("material") ? "material" : steps.includes("design") ? "design" : ""]
+      : [t("gp.sum.materials"), job.materials.length ? `<span class="nowrap">${esc(range(e.materialsLow, e.materialsHigh))}</span>` : esc(t("gp.sum.noMaterials")), `${job.materials.length ? `${mats}${priceNote({ city: e.items[0]?.city, from: e.pricesSampledAt, to: e.items.map((i) => i.sampledAt).sort().at(-1), source: e.items[0]?.source })}` : ""}${design}`, steps.includes("material") ? "material" : steps.includes("design") ? "design" : ""],
     [t("gp.sum.team"), esc(teamText(e.team)), `<p class="meta">${esc(tf("gp.sum.teamNote", { n: teamText(e.suggestedTeam) }))}</p>`, "team"],
     x ? [t("gp.sum.wage"), esc(range(x.labour[pay].low, x.labour[pay].high)), `<p class="meta">${t("gp.pay." + d.pay)}</p><p class="meta">${t("ahsp.wageNote")}</p>`, "pay"]
       : [t("gp.sum.wage"), esc(t("money.unverifiedShort")), `<p class="meta">${t("gp.pay." + d.pay)}</p><p class="meta">${t("posted.unverifiedNote")}</p>`, "pay"],
@@ -319,7 +319,7 @@ const reviewStep = (d, job) => {
 ${workClassCard(wc)}
 ${x ? ahspBreakdown(x, { tier: ahspTierOf(d), pay: d.pay }) : ""}
 ${surveyRequired(d) ? surveyCard(d) : ""}
-${x ? "" : `<p class="sim-note">${esc(tf("gp.review.simNote", { date: e.pricesUpdatedAt ? formatDate(e.pricesUpdatedAt) : "—", city: tr("city", DEMO_HOMEOWNER.city) }))}</p>`}`;
+${x ? "" : `<p class="sim-note">${esc(tf("gp.review.simNote", { date: e.pricesSampledAt ? formatDate(e.pricesSampledAt) : "—", city: tr("city", DEMO_HOMEOWNER.city) }))}</p>`}`;
   return `${bat(40, { hanging: true, cls: "peek-bat" })}
 ${summaryCard({ title: `${tradeIcon(tradeById(d.trade).file, 32)}${t("gp.review.cardTitle")}`, tag: sim(), lines: summaryLines(d, job, e, x), more, cls: "summary", attrs: ' data-summary-card' })}`;
 };

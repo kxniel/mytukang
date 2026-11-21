@@ -54,7 +54,8 @@ ${row(t("scope.price.deposit"), `<span class="nowrap">${rupiah(p.deposit)}</span
 <p class="meta">${t("scope.price.locks")}</p>`;
 
 const materialsPart = (m, p) => `<p>${t("scope.mat.buyer." + m.buyer)}</p>
-${m.channel === "A" && p?.materials?.amount ? `<p class="meta">${esc(tf("scope.mat.outside", { amount: rupiah(p.materials.amount) }))}</p>` : ""}
+${m.channel === "A" && p?.materials?.amount ? `<p class="meta">${esc(tf("scope.mat.outside", { amount: p.materials.range ? tf("gp.range", { low: rupiah(p.materials.range[0]), high: rupiah(p.materials.range[1]) }) : rupiah(p.materials.amount) }))}</p>
+<p class="meta">${esc(t("pricenote.warn"))}</p>` : ""}
 ${m.tier ? `<p class="meta">${esc(tf("scope.mat.tier", { tier: t("tier." + m.tier) }))}</p>` : ""}
 ${m.items.length ? `<ul class="checks">${m.items.map((x) => li(materialText(x), "package")).join("")}</ul>` : `<p class="meta">${t("scope.mat.none")}</p>`}`;
 

@@ -44,6 +44,17 @@ const tierChips = (tier, interactive) => `<div class="quick tiers" role="group" 
     : (on ? `<span class="tag">${t("tier." + v)}</span>` : "");
 }).join("")}</div>`;
 
+// Material prices are ALWAYS a range + city + sample date + source + the
+// "prices may change" warning (Keputusan Final v1.1 DB-06); never one price.
+const rangeText = ([lo, hi]) => (lo === hi ? rupiah(lo) : tf("gp.range", { low: rupiah(lo), high: rupiah(hi) }));
+export const goodsText = (x, tier) => esc(x.goodsRange?.[tier] ? rangeText(x.goodsRange[tier]) : rupiah(x.goodsTotal[tier]));
+export const priceNote = ({ city, from, to, source }) => {
+  const date = from && to && from !== to ? `${formatDate(from)} – ${formatDate(to)}` : from ? formatDate(from) : "—";
+  return `<p class="meta price-note" data-price-note>${esc(tf("pricenote.notice", { city: city ? tr("city", city) : "—", date, source: t("price.source." + (source || "demo")) }))}</p>
+<p class="meta with-ic" role="note">${icon("triangle-alert", { size: 16 })}${esc(t("pricenote.warn"))}</p>`;
+};
+const noteOf = (x) => priceNote({ city: x.priceCity, from: x.sampledFrom, to: x.sampledTo, source: x.priceSource });
+
 const materialRow = (m, tier, x) => {
   const per = (code) => x.parts.find((q) => q.code === code)?.unit || "m2";
   const uses = m.uses.map((u) => esc(tf("ahsp.use", {
@@ -57,9 +68,10 @@ const materialRow = (m, tier, x) => {
     buy = esc(tf(pack ? "ahsp.buyPack" : "ahsp.buyQty", { n: m.buy.unit === "m3" ? qty(m.buy.n) : m.buy.n, unit: m.buy.unit === "pcs" ? unitName("buah") : tr("price.unit", m.buy.unit) }));
     const brands = t(`gp.brand.${m.price}.${tier}`);
     if (!brands.startsWith("gp.")) buy += ` · ${esc(tf("gp.tier.brands", { brands }))}`;
-    if (m.status === "stale") state = `<span class="tag warn">${t("ahsp.unverified")}</span> <span class="meta">${esc(tf("ahsp.staleNote", { date: formatDate(m.updatedAt), days: m.age }))}</span>`;
+    if (m.status === "stale") state = `<span class="tag warn">${t("ahsp.unverified")}</span> <span class="meta">${esc(tf("ahsp.staleNote", { date: formatDate(m.sampledAt), days: m.age }))}</span>`;
   }
-  const cost = m.status === "unlisted" ? "—" : m.status === "stale" ? `<s>${rupiah(m.buy.cost[tier])}</s>` : rupiah(m.buy.cost[tier]);
+  const r = m.buy?.range?.[tier];
+  const cost = m.status === "unlisted" ? "—" : !r ? rupiah(m.buy.cost[tier]) : m.status === "stale" ? `<s>${esc(rangeText(r))}</s>` : esc(rangeText(r));
   return `<li><div class="ln"><strong>${esc(matName(m.name))}</strong><span class="nowrap">${cost}</span></div>
 <p class="meta">${uses}</p>${buy ? `<p class="meta">${buy}</p>` : ""}${state ? `<p>${state}</p>` : ""}</li>`;
 };
@@ -112,12 +124,13 @@ ${geometry(x)}
 <h3>${t(goods.length ? "ahsp.materials" : "gp.sum.noMaterials")}</h3>
 ${goods.length ? `<ul class="goods">${goods.map((m) => materialRow(m, tier, x)).join("")}</ul>` : ""}
 <dl class="rows">
-${row(esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) })), `<span class="nowrap">${rupiah(x.goodsTotal[tier])}</span>`)}
+${row(esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) })), `<span class="nowrap">${goodsText(x, tier)}</span>`)}
 ${excluded ? row(esc(t("ahsp.excluded")), `<span class="nowrap">${rupiah(excluded)}</span>`) : ""}
 ${x.unlisted ? row(esc(t("ahsp.unlistedRow")), esc(tf("ahsp.unlistedCount", { n: x.unlisted }))) : ""}
 ${["borongan", "harian"].map((k) => row(`${t("ahsp.labourTotal." + k)}`, `<span class="nowrap">${esc(range(x.labour[k]))}</span>`)).join("")}
 ${["borongan", "harian"].filter((k) => k !== p).map((k) => row(t("ahsp.total." + k), `<strong class="price nowrap">${rupiah(x.totals[k][tier].mid)}</strong>`)).join("")}
 </dl>
+${goods.length ? noteOf(x) : ""}
 ${excluded ? `<p class="meta with-ic">${icon("info", { size: 16 })}${esc(tf("ahsp.excludedNote", { v: rupiah(excluded) }))}</p>` : ""}
 ${bandsBlock(x.totals[p][tier].mid, `${t("gp.pay." + (p === "borongan" ? "borongan" : "daily"))} · ${t("tier." + tier)}`)}
 <p class="sim-note">${esc(tf("ahsp.simNote", { date: formatDate(x.asOf) }))}</p>`;
@@ -142,11 +155,12 @@ export const ahspSummary = (x, { tier, pay }) => {
 <p class="meta">${ahspCodes(x)}</p>
 <dl class="rows">
 ${row(t("ahsp.labourTotal." + p), `<span class="nowrap">${esc(range(x.labour[p]))}</span>`)}
-${row(esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) })), `<span class="nowrap">${rupiah(x.goodsTotal[tier])}</span>`)}
+${row(esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) })), `<span class="nowrap">${goodsText(x, tier)}</span>`)}
 ${x.excluded[tier] ? row(esc(t("ahsp.excluded")), `<span class="nowrap">${rupiah(x.excluded[tier])}</span>`) : ""}
 ${row(t("ahsp.transport"), x.transport.amount == null ? t("ahsp.notSet") : rupiah(x.transport.amount))}
 ${row(t("ahsp.total." + p), `<strong class="price nowrap">${rupiah(x.totals[p][tier].mid)}</strong>`, "total")}
 </dl>
+${x.materials?.length ? noteOf(x) : ""}
 ${b ? `<p class="meta">${esc(tf("ahsp.band.short", { low: rupiah(b.greenFrom), high: rupiah(b.greenTo), red: rupiah(b.yellowFrom) }))}</p>` : ""}
 <p class="sim-note">${esc(tf("ahsp.simNote", { date: formatDate(x.asOf) }))}</p>
 </section>`;
