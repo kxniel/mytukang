@@ -43,7 +43,7 @@ The fourth session completed groups 4.2 (9b3e381) and 4.3 (4111637), each commit
 - [x] 4.1 House component, Rumah, power-out entry, draft card, arrival line. (Also: matching and booking read the §3.29 standing via `workerStanding`.)
 - [x] 4.2 Side choice gate on, login/OTP/returning.
 - [x] 4.3 Worker home feed (from Permintaan), Permintaan direct bookings only.
-- [ ] 4.4 Search, worker profile (+ booking sheet, Tawar harga), scope, order detail, orders, chat, complete.
+- [x] 4.4 Search, worker profile (+ booking sheet, Tawar harga), scope, order detail, orders, chat, complete. (Also: pushed-screen back + title header; mini-house glyph; shared C component CSS; tests/shots.mjs.)
 - [ ] 4.5 Account index, sub-pages, guard + add-side form, strikes screen, Penilaian Pemilik, settings, leaderboard, empty states.
 
 ## P5 Undrawn screens
