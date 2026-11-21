@@ -10,7 +10,7 @@
 import { t } from "../lib/i18n.js";
 import { HOUSE_PINS } from "../data/trades.js";
 import { isHalloween } from "../lib/theme.js";
-import { bat, cobweb, moon, pumpkin, peekGhost } from "./halloween.js";
+import { bat, cobweb, moon, pumpkin, peekGhost, ghost } from "./halloween.js";
 
 const cat = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="var(--cat)" stroke="var(--cat-line)" stroke-width="2" stroke-linejoin="round" d="M21.6,26.5C21.4,22.6 22.2,19.4 23.8,16.8L22.6,5.8C22.5,5 23.3,4.5 24,4.9L32,11.4C33.3,11.1 34.6,11 36,11S38.7,11.1 40,11.4L48,4.9C48.7,4.5 49.5,5 49.4,5.8L48.2,16.8C49.8,19.4 50.6,22.6 50.4,26.5C50.2,30 48.8,33 46.6,35.2C52.4,40.4 55.4,48.4 55,56.8C59.4,57 62.2,53.6 61.4,48.4C61,45.8 62.6,44.2 64.4,45C66.4,46 67,49 66.6,52C65.6,59.6 59.6,64.2 51.6,63.6C49.4,64.4 45.6,64.8 36,64.8C21.4,64.8 17.4,63.6 17,58.8C16.4,49.8 19.2,40.8 25.4,35.2C23.2,33 21.8,30 21.6,26.5Z"/><g fill="var(--cat-eye)"><ellipse cx="30.2" cy="25.06" rx="2.4" ry="3.4"/><ellipse cx="41.8" cy="25.06" rx="2.4" ry="3.4"/></g></g>`;
 
@@ -66,6 +66,26 @@ const residents = () => (isHalloween() ? [
   `<span class="ch" style="${at(0, 150, 32)}">${cobweb(32)}</span>`,
   `<span class="ch" style="${at(318, 318, 38)}">${pumpkin(38)}</span>`,
 ].join("") : "");
+
+// The empty state (mockup c-full empty.html / empty-halloween.html; feature map
+// §8.6; audit B4): the same house cropped to 358 x 316 (viewBox y 44), door open,
+// the house cat waiting on the doorstep instead of on the roof. In Kostum
+// Halloween the night residents gather at the open door (the standard ghost's
+// home is here). Decorative only: aria-hidden, no pins, no text.
+const CROP_Y = 44;
+const CROP_H = 316;
+const atCrop = (x, y, w) => `left:${pct(x, 358)};top:${pct(y - CROP_Y, CROP_H)};width:${pct(w, 358)}`;
+const gathered = () => (isHalloween() ? [
+  `<span class="ch" style="${atCrop(18, 60, 40)}">${moon(40)}</span>`,
+  `<span class="ch" style="${atCrop(182, 170, 30)}">${cobweb(30)}</span>`,
+  `<span class="ch" style="${atCrop(118, 178, 60)}">${bat(60)}</span>`,
+  `<span class="ch" style="${atCrop(186, 252, 52)}">${ghost(52)}</span>`,
+  `<span class="ch" style="${atCrop(66, 282, 48)}">${pumpkin(48)}</span>`,
+].join("") : "");
+export const emptyHouse = () => `<div class="house empty" aria-hidden="true">
+<svg class="scene" viewBox="0 ${CROP_Y} 358 ${CROP_H}" aria-hidden="true" focusable="false">${scene({ open: true, roofCat: false })}${cat(128, 268, 0.62)}</svg>
+${gathered()}
+</div>`;
 
 // The probe measures the rendered pin text size (a real trade name).
 const probeText = () => t("trade.ceiling");

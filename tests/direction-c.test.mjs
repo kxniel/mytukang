@@ -890,7 +890,11 @@ test("R19 (mockup orders.html): Pesanan is h1, the Berjalan / Selesai / Batal fi
   ST.setRole("homeowner");
   location.hash = "#/orders"; R.render();
   let h = els.main.innerHTML;
-  assert.ok(h.includes('<section class="surface sec" data-empty="owner">') && h.includes(`<a class="btn" href="#/search">${id["orders.cta"]}</a>`) && !/hw-|class="hw/.test(h), "empty: one surface, one button, no resident");
+  // Audit B4 (22 Nov 2026; design.md "In empty states they gather at the door", mockup empty.html): the
+  // empty state draws the house with its door open; residents appear only inside that drawn house.
+  const surf = h.slice(h.indexOf('<section class="surface sec" data-empty="owner">'));
+  assert.ok(h.includes('<div class="house empty" aria-hidden="true">') && h.indexOf('class="house empty"') < h.indexOf("data-empty"), "empty: the house is drawn above the surface");
+  assert.ok(surf.length < h.length && surf.includes(`<a class="btn" href="#/search">${id["orders.cta"]}</a>`) && !/hw-|class="hw/.test(surf), "empty: one surface, one button, no resident outside the house");
   const draft = await walk("t13", "DRAFT");
   const paid = await walk("t08", "PAID");
   NT.notify("owner", "nt.submitted", draft);

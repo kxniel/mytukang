@@ -19,6 +19,7 @@ import { messageItem, visibleText, warning, bypassWarning } from "../components/
 import { stateTag, houseOf, whenOf } from "./booking.js";
 import { backLink } from "./worker.js";
 import { icon } from "../components/icons.js";
+import { emptyHouse } from "../components/house.js";
 import { esc, rupiah, formatDay, clockOf, initials } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 import { getRole, get, set } from "../lib/store.js";
@@ -73,6 +74,7 @@ const listView = () => {
   // Empty state per role, the C pattern of Pesanan (mockup empty.html): one surface, text, one button.
   const tk = () => getRole() === "tukang";
   if (!list.length) return `<h1>${t("chat.title")}</h1>
+${tk() ? "" : emptyHouse()}
 <section class="surface sec" data-empty="${tk() ? "tukang" : "owner"}">
 <h2>${t("chat.emptyTitle")}</h2>
 <p class="meta">${t(tk() ? "chat.tk.emptyText" : "chat.emptyText")}</p>

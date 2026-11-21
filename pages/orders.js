@@ -11,6 +11,7 @@ import { getPosts, postTotal } from "../lib/posting.js";
 import { getRole } from "../lib/store.js";
 import { initials } from "../lib/format.js";
 import { icon } from "../components/icons.js";
+import { emptyHouse } from "../components/house.js";
 import { miniHouse } from "../components/mini-house.js";
 import { workClassLine } from "../components/work-class.js";
 import { line, shortTask } from "../components/scope-card.js";
@@ -113,6 +114,7 @@ export const render = (route = {}) => {
   const posts = tk() ? [] : getPosts();
   // Empty state per role: the homeowner finds a tukang; a tukang sees jobs near them (tukang home feed).
   if (!list.length && !posts.length) return `<h1>${t("orders.title")}</h1>
+${tk() ? "" : emptyHouse()}
 <section class="surface sec" data-empty="${tk() ? "tukang" : "owner"}">
 <h2>${t(tk() ? "orders.tk.emptyTitle" : "orders.emptyTitle")}</h2>
 <p class="meta">${t(tk() ? "orders.tk.emptyText" : "orders.emptyText")}</p>
