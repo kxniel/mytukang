@@ -27,7 +27,7 @@ finished green is not started; the PR is then finalised with the remaining phase
 - [x] 2.5 Chat sender per role, reply from counterpart, worker-side demo thread; tests.
 
 ## Session stop (21 Nov 2026)
-The first session stopped after P2 (brief §3); the continuation resumed at P3.
+The first session stopped after P2 (brief §3); the continuation resumed at P3 and stopped after P3, the last green phase, because P4 (every drawn screen with its tests) could not be finished green in the remaining session context. P4–P6 remain open.
 
 ## P3 Shell
 - [x] 3.1 Tokens: six appearance sets in `lib/tokens.js` mirrored in `css/app.css`; alias block; R5 rewrite.
