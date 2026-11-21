@@ -267,8 +267,10 @@ for (const h of ["#/home", "#/search", "#/search?trade=tiling", "#/orders", "#/c
   location.hash = h; R.render();
   // Akun and Settings open from the header avatar, which then carries aria-current.
   // Docked nav on tab roots only (spec direction-c-implementation R17): a tab root marks its tab; a pushed screen has no nav.
-  const isRoot = ["#/home", "#/orders", "#/chat", "#/profile", "#/zzz", ""].includes(h) || ["#/account", "#/settings"].includes(h);
-  check(`route ${h || "(empty)"}`, els.main.innerHTML.length > 50 && (isRoot ? (els.nav.innerHTML + els.top.innerHTML).includes('aria-current="page"') : els.nav.innerHTML === "" && els.nav.hidden));
+  // Pushed screens show back + title in the header instead (design §10.3).
+  const isRoot = ["#/home", "#/orders", "#/chat", "#/profile", "#/zzz", ""].includes(h) || ["#/account"].includes(h);
+  const pushedOk = els.nav.innerHTML === "" && els.nav.hidden && (h !== "#/settings" || els.top.innerHTML.includes('class="back" href="#/account"'));
+  check(`route ${h || "(empty)"}`, els.main.innerHTML.length > 50 && (isRoot ? (els.nav.innerHTML + els.top.innerHTML).includes('aria-current="page"') : pushedOk));
 }
 
 // Theme and language

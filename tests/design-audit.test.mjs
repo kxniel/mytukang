@@ -65,8 +65,8 @@ test("R3: the sub-pages carry the unchanged profile parts; nothing of the old pa
   const sec = page("#/account/security");
   assert.ok(sec.includes("+62 812 0000 1234") && sec.includes(id["account.until"]));
   assert.ok(index.includes('data-open-sheet="logout-sheet"') && index.includes(id["logout.text"].replace("{phone}", "+62 812 0000 1234")));
-  // Every sub-page has a way back to the index.
-  for (const s of ["history", "ratings", "reputation", "about", "security"]) assert.ok(page("#/account/" + s).includes('href="#/account"'), s);
+  // Every sub-page has a way back to the index: the back button of the pushed-screen header (design §10.3).
+  for (const s of ["history", "ratings", "reputation", "about", "security"]) { page("#/account/" + s); assert.ok(els.top.innerHTML.includes('class="back" href="#/account"'), s); }
   ST.setRole("tukang");
   for (const tid of ["t03", "t04", "t12"]) {
     PR.setProfileTukangId(tid);

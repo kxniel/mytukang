@@ -103,3 +103,4 @@ export const mountHouse = (root) => {
   fitPins(box);
   if (typeof ResizeObserver === "function") new ResizeObserver(() => fitPins(box)).observe(box);
 };
+
