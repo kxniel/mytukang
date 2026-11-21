@@ -62,7 +62,7 @@ const { default: en } = await import(at("lib/i18n/en.js"));
 
 const ROUTES = ["#/home", "#/search", "#/search?trade=tiling", "#/search?q=zzzz", "#/orders", "#/chat", "#/account",
   "#/settings", "#/worker/t03", "#/book/t03",
-  "#/requests", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=tiling", "#/earnings", "#/redirect/leaking_roof", "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review"];
+  "#/requests", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=tiling", "#/earnings", "#/redirect/leaking_roof", "#/power-out", "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review"];
 // A complete draft (Perbaikan > Cat > damp wall) so every post route renders its own step.
 const fullDraft = () => {
   PO.clearDraft();
