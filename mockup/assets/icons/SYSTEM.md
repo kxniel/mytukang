@@ -94,9 +94,9 @@ Revision fixes: `batu` is a running-bond brick wall with the Ridge Cap reduced t
 - Halloween: the glow sits on the handle (the primary), as on the other tools.
 - Closest confusion left: a wide paint brush. The blade-to-handle width ratio (18 : 5) and the missing ferrule band separate them; confirm with a 5-second test on people.
 
-## Nav toggle
+## Nav state (active / inactive tab)
 
-Active tab = filled icon + tinted pill + bold label. Inactive tab = `*-outline.svg` in the muted tone. The shape change is the state signal. `posting` and `akun` are not tabs and stay filled. The 6 category icons are always filled.
+Active tab = the filled `dark/<name>.svg` inside the 56 x 32 px active indicator, a solid tonal violet #46335E pill (999px radius; Halloween: the `halloween/<name>.svg` icon on tonal pumpkin-brown #54331A), label 12px weight 600 #E8DEF8. Inactive tab = `dark/<name>-outline.svg`, label 12px weight 500 #9CA3AF, no indicator. No ring. The filled-vs-outlined shape plus the indicator carry the state, never colour alone (design.md "Navigation"). `posting` and `akun` are not tabs and stay filled. The 6 category icons are always filled.
 
 ## Variant usage rules
 
@@ -125,7 +125,7 @@ Grid: 72 x 72 (`viewBox="0 0 72 72"`). The 24 x 24 grid stays for the 13 standar
 | `ghost-colored.svg` | Faithful vectorisation of the reference ghost: leaning dome, wavy hem, two solid black oval eyes | `#FFFFFF` 19.88:1; eyes `#000000` | Empty state, 64px, floating, centred above the text |
 | `ghost-peek.svg` | The same ghost, tilted -10 degrees (pose only; the design is identical) | `#FFFFFF` 19.88:1 | Chat: peeks over the top edge of the message composer when a reply arrives |
 | `pumpkin-colored.svg` | Wide lobed pumpkin body (5 lobes) and a green stem; two soft creases in a darker orange; face cut-outs: two triangle eyes and one jagged grin | `#FB923C` 8.78:1; creases `#F97316` 7.09:1; stem `#4ADE80` 11.41:1; face `#2A1206` (7.81:1 on the orange) | Beranda header, Login/splash 80px, toast |
-| `cat-redeye.svg` | Black cat. One sitting cat: head with two triangle ears, round body, tail curled at the side; two red oval eyes. Thin 2-unit lavender outline | body violet-black `#17102A` (1.08:1, reads as black); outline `#C4B5FD` 10.76:1 on `#0B0716`, 9.94:1 on the body; eyes red `#FF5A5A` 5.99:1 on the body | Cari Tukang corner + Akun drawer. Eye midpoint 50% / 34.8% (eye-pulse overlay) |
+| `cat-redeye.svg` | Black cat. One sitting cat: head with two triangle ears, round body, tail curled at the side; two red oval eyes. Thin 2-unit lavender outline | body violet-black `#17102A` (1.08:1, reads as black); outline `#C4B5FD` 10.76:1 on `#0B0716`, 9.94:1 on the body; eyes red `#FF5A5A` 5.99:1 on the body | Cari Tukang corner + Akun drawer. Eye midpoints 41.9% / 34.8% and 58.1% / 34.8% (one eye-pulse overlay per eye) |
 | `bat-filled.svg` | Flock of 3 bat silhouettes (scale .9 / .68 / .5) climbing to the right; each is a small body with two ears and wide wings with a mountain-shaped top edge and three scallops below. Two small red eyes per bat (radius 1.8 / 1.36 / 1 grid units, scaled with each bat). Thin lavender outline, stroke width 2 / scale so it is 2 grid units on every bat | body dark brown `#2E1B10` (1.21:1, reads as brown-black); outline `#C4B5FD` 10.76:1 on `#0B0716`, 8.88:1 on the body; eyes red `#FF5A5A` 5.35:1 on the body | Header of Beranda and Pesanan, 56px |
 | `cobweb-colored.svg` | Corner web from the top-left: 4 radii (18, 36, 54, 72 degrees) and 3 rings (radius 22 / 42 / 62, 10% sag); stroke 3, round caps and joins, opacity 1 | `#C4B5FD` 10.76:1 | Top-left corner of the main card on Beranda / Pesanan / Cari Tukang, 48px |
 | `moon-crescent-gold.svg` | One chunky crescent (circle r28 cut by r23) with round tips. No face | `#FACC15` 12.98:1 | Dark-mode header + Login, 48px |

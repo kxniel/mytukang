@@ -11,6 +11,7 @@ import { stateTag } from "./booking.js";
 import { backLink } from "./worker.js";
 import { icon } from "../components/icons.js";
 import { pumpkin } from "../components/halloween.js";
+import { layer } from "../components/summary-card.js";
 import { esc, rupiah, stampOf, firstName, formatDate } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 
@@ -65,9 +66,8 @@ const canFund = (o) => hasStages(o) && ["HELD", "IN_PROGRESS"].includes(o.escrow
 
 const stagesCard = (o) => {
   if (!hasStages(o)) return "";
-  const n = canFund(o) ? nextUnfunded(o) : null;
-  return `<section class="card stages" data-stages="${o.stages.length}">
-<h2>${icon("layers", { size: 24 })}${t("st.title")}</h2>
+  return `<section class="stages" data-stages="${o.stages.length}">
+<h3>${icon("layers", { size: 20 })}${t("st.title")}</h3>
 <p class="meta">${t("st.lead")}</p>
 <ol class="st-list">${o.stages.map((s) => {
     const [cls, text] = stageState(o, s);
@@ -75,9 +75,17 @@ const stagesCard = (o) => {
 ${stageParts(s)}
 <p class="meta">${esc(text)}</p></li>`;
   }).join("")}</ol>
-${o.stages.length && o.escrow.state === "HELD" && n === 1 ? `<p class="meta" data-topup>${esc(tf("st.topupLead", { deposit: rupiah(o.escrow.deposit), stage: rupiah(o.stages[0].amount), amount: rupiah(fundAmountOf(o, 1)) }))}</p>` : ""}
-${n ? `<button type="button" class="btn block" data-action="fund" data-n="${n}">${icon("wallet", { size: 20 })}${esc(tf(n === 1 ? "st.topup" : "st.fund", { n, amount: rupiah(fundAmountOf(o, n)) }))}</button>
-<p class="meta">${t("st.fundNote")}</p>` : ""}
+</section>`;
+};
+
+// The money decision after the deposit: fund the next stage (A-03).
+const fundCard = (o) => {
+  const n = canFund(o) ? nextUnfunded(o) : null;
+  if (!n) return "";
+  return `<section class="card escrow" data-fund-card>
+<h2>${icon("layers", { size: 24 })}${esc(tf("st.name", { n, of: o.stages.length }))}</h2>
+${o.escrow.state === "HELD" && n === 1 ? `<p class="meta" data-topup>${esc(tf("st.topupLead", { deposit: rupiah(o.escrow.deposit), stage: rupiah(o.stages[0].amount), amount: rupiah(fundAmountOf(o, 1)) }))}</p>` : `<p class="meta">${t("st.fundNote")}</p>`}
+<button type="button" class="btn block" data-action="fund" data-n="${n}">${icon("wallet", { size: 20 })}${esc(tf(n === 1 ? "st.topup" : "st.fund", { n, amount: rupiah(fundAmountOf(o, n)) }))}</button>
 ${error.id === o.id && error.key ? `<p class="error" role="alert">${t(error.key)}</p>` : ""}
 </section>`;
 };
@@ -115,31 +123,32 @@ export const render = (route = {}) => {
 <p class="sim-note">${t("escrow.notReal")}</p>
 ${fresh ? `<section class="card success" role="status"><div class="success-mark">${pumpkin(64, { glow: true })}<span class="success-ic">${icon("circle-check", { size: 32 })}</span></div>
 <h2>${t("escrow.paidTitle")}</h2><p class="meta">${esc(tf("escrow.paidText", { name: firstName(x.name) }))}</p></section>` : ""}
-<section class="card">
-<h2>${t("escrow.statusTitle")}</h2>
-${steps(e.state)}
-${moneyRows(o)}
-<p class="meta">${t("escrow.partner")}</p>
-</section>
-${stagesCard(o)}
 ${["DRAFT", "MENUNGGU_DEPOSIT"].includes(e.state) ? `<section class="card escrow">
 <h2>${t("order.depositTitle")}</h2>
 ${ok ? `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("order.payBefore", { when: stampOf(o.due.deposit), h: ORDER.depositHours }))}</p>` : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("order.depositLocked")}</p>`}
 <button type="button" class="btn block" data-action="pay"${ok ? "" : " disabled"} aria-disabled="${!ok}">${icon(ok ? "wallet" : "lock", { size: 20 })}${esc(tf("order.payDeposit", { amount: rupiah(e.deposit) }))}</button>
 ${error.id === o.id && error.key ? `<p class="error" role="alert">${t(error.key)}</p>` : ""}
-</section>` : `<a class="btn ${canFund(o) ? "tonal " : ""}block" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>`}
-${["CANCELLED", "REFUNDED", "EXPIRED"].includes(e.state) ? "" : cashCard()}
-<section class="card">
-<h2>${t("escrow.ledgerTitle")}</h2>
+</section>` : fundCard(o) || `<section class="card escrow" data-held-card><h2>${t("escrow.heldNow")}</h2><p><strong class="price nowrap">${rupiah(moneyView(o).heldNow)}</strong></p></section>`}
+${["DRAFT", "MENUNGGU_DEPOSIT"].includes(e.state) ? "" : `<a class="btn ${canFund(o) ? "tonal " : ""}block" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>`}
+${layer(t("escrow.details"), `<section>
+<h3>${t("escrow.statusTitle")}</h3>
+${steps(e.state)}
+${moneyRows(o)}
+<p class="meta">${t("escrow.partner")}</p>
+</section>
+${stagesCard(o)}
+<section>
+<h3>${t("escrow.ledgerTitle")}</h3>
 ${e.ledger.length ? `<ul class="es-ledger">${e.ledger.map((m) => `<li><div class="ln"><strong>${t("es.move." + m.kind)}${m.to ? ` · ${esc(toName(o, m.to))}` : ""}</strong><span class="nowrap">${rupiah(m.amount)}</span></div>
 <p class="meta">${esc(stampOf(m.at))} · <span class="mono">${esc(m.key)}</span></p></li>`).join("")}</ul>` : `<p class="meta">${t("escrow.ledgerEmpty")}</p>`}
 <p class="meta">${t("escrow.idempotent")}</p>
 </section>
-<section class="card">
-<h2>${t("escrow.logTitle")}</h2>
+<section>
+<h3>${t("escrow.logTitle")}</h3>
 <ol class="es-log">${e.log.map((l) => `<li><strong>${esc(tf("escrow.logLine", { from: t("es." + l.from), to: t("es." + l.to) }))}</strong>
 <p class="meta">${esc(tf("escrow.logBy", { by: t("es.by." + l.by), when: stampOf(l.at) }))}</p></li>`).join("") || `<li class="meta">${t("escrow.logEmpty")}</li>`}</ol>
-</section>`;
+</section>`, { cls: "card", key: "money" })}
+${["CANCELLED", "REFUNDED", "EXPIRED"].includes(e.state) ? "" : cashCard()}`;
 };
 
 export const mount = (root, rerender, route = {}) => {

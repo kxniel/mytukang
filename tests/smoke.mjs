@@ -22,6 +22,8 @@ globalThis.matchMedia = window.matchMedia;
 
 const at = (p) => new URL("../" + p, import.meta.url).href;
 const R = await import(at("lib/router.js"));
+// Pages and dictionaries load on demand (spec flow-simplification R6); load them all once.
+await R.preload();
 const { default: id } = await import(at("lib/i18n/id.js"));
 const { default: en } = await import(at("lib/i18n/en.js"));
 const { TUKANG } = await import(at("data/tukang.js"));
@@ -636,8 +638,10 @@ ST.setRole("homeowner");
     o.total === d.deal.buyerPrice && o.total === o.deal.price + o.deal.fee && o.deal.source === "ahsp" && o.deal.cls === post.workClass.class && o.money.sellerPayout === o.deal.price
     && o.scope.tasks.some((x) => x.k === "ahsp" && x.v.code === "3.8.11.1") && o.deal.warrantyDays === 30 && o.escrow.state === "DRAFT" && o.lock === false);
   hs = go(`#/booking/${o.id}?new=1`);
-  check("order screen: gate card, 3 questions, SIMULASI tukang approval, ask a human, deposit button DISABLED",
-    hs.includes("data-gate") && count(hs, 'class="group quiz-q"') === 3 && hs.includes('data-action="approve-tukang"') && hs.includes(id["gate.help"])
+  // Flow simplification R1.3-R1.4: the homeowner's approval is the one decision, one question per view;
+  // the SIMULASI tukang approval is the next decision (was: 3 questions + tukang button on one screen).
+  check("order screen: gate card, question 1 of 3 only, ask a human, deposit button DISABLED, tukang step not yet shown",
+    hs.includes("data-gate") && count(hs, 'class="group quiz-q"') === 1 && hs.includes('data-quiz-at="1"') && !hs.includes('data-action="approve-tukang"') && hs.includes(id["gate.help"])
     && /class="btn block" data-action="to-escrow" disabled/.test(hs) && count(hs, 'class="btn block"') + count(hs, 'class="btn"') === 1);
   check("Pesanan lists the order with its escrow state and the Scope", go("#/orders").includes(`data-order="${o.id}"`) && els.main.innerHTML.includes(id["es.DRAFT"]) && els.main.innerHTML.includes(`data-scope="${o.id}"`));
   check("before the tukang approves: no calendar lock", !MT.lockedOn(pick, o.date, IN.matchCtx()));
@@ -681,7 +685,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v19)", sw.includes('"v19"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v20)", sw.includes('"v20"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -806,8 +810,8 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
   check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
 }
 click("lang");
-check("guided-posting, AHSP, work-class and matching files are cached offline (v19)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v19"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v20)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v20"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.

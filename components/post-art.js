@@ -21,9 +21,6 @@ const ART = {
 <path class="l d" d="M40 61h120"/>
 <path class="p" d="M40 110h120M40 104v12M160 104v12M24 22v78M18 22h12M18 100h12"/>`,
   // Three material tiers: one, two or three filled marks.
-  tier1: `<rect class="t l" x="60" y="20" width="80" height="80" rx="10"/><circle class="dot" cx="100" cy="60" r="10"/>`,
-  tier2: `<rect class="t l" x="60" y="20" width="80" height="80" rx="10"/><circle class="dot" cx="84" cy="60" r="10"/><circle class="dot" cx="116" cy="60" r="10"/>`,
-  tier3: `<rect class="t l" x="60" y="20" width="80" height="80" rx="10"/><circle class="dot" cx="76" cy="60" r="9"/><circle class="dot" cx="100" cy="60" r="9"/><circle class="dot" cx="124" cy="60" r="9"/>`,
   // A house in section: two floors.
   floors: `<path class="l" d="M28 46 100 12l72 34"/>
 <rect class="t l" x="40" y="46" width="120" height="30"/>

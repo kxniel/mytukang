@@ -1,10 +1,9 @@
-import { esc, rupiah, decimal } from "../lib/format.js";
+import { esc, rupiah, decimal, initials } from "../lib/format.js";
 import { t, tr } from "../lib/i18n.js";
 import { isVerified, statsFor } from "../lib/profile.js";
 import { icon } from "./icons.js";
 
-export const initials = (name) =>
-  String(name ?? "").replace(/^(Pak|Bu)\s+/i, "").split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
+export { initials };
 
 // Initials on a tonal container: always renders, offline, never a broken image.
 export const avatar = (name, size = "") =>
