@@ -53,7 +53,7 @@ const paidOrder = (now = T0) => {
 };
 
 // Logged-in router for rendering checks.
-A.requestOtp("0812 0000 0000");
+A.requestOtp("0812 0000 1234");
 A.verifyOtp("123456");
 R.start();
 const page = (hash) => { location.hash = hash; R.render(); return els.main.innerHTML; };

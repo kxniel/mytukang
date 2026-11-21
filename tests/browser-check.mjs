@@ -54,7 +54,7 @@ const app = (fn, arg) => page.evaluate(fn, arg);
 await page.goto(BASE + "index.html");
 await page.evaluate(() => localStorage.clear());
 await page.reload();
-await page.fill("#phone", "081200000000");
+await page.fill("#phone", "081200001234");
 await page.press("#phone", "Enter");
 await page.waitForSelector("#otp");
 await page.fill("#otp", "123456");

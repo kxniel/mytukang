@@ -36,7 +36,7 @@ const reset = () => {
   ST.setRole("homeowner");
   I.setLang("id");
 };
-A.requestOtp("0812 0000 0000");
+A.requestOtp("0812 0000 1234");
 A.verifyOtp("123456");
 R.start();
 

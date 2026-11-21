@@ -3,9 +3,11 @@
 import { AUTH } from "../lib/config.js";
 import { esc } from "../lib/format.js";
 import { t } from "../lib/i18n.js";
-import { getOtp, requestOtp, resendOtp, cancelOtp, verifyOtp, formatPhone } from "../lib/auth.js";
+import { getOtp, requestOtp, resendOtp, cancelOtp, verifyOtp, formatPhone, isLoggedIn, chooseSide } from "../lib/auth.js";
+import { get, getRole, hasRole } from "../lib/store.js";
+import { house } from "../components/house.js";
+import { radioOption } from "../components/radio-option.js";
 import { icon } from "../components/icons.js";
-import { pumpkin } from "../components/halloween.js";
 
 export const titleKey = "login.title";
 
@@ -16,10 +18,16 @@ const clock = (ms) => {
 };
 const fill = (key, values) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, v), t(key));
 
-const phoneStep = () => `<section class="login-hero">
-${pumpkin(40, { cls: "corner-pumpkin" })}
-<h1>${t("login.title")}</h1>
-<p class="lead">${t("login.sub")}</p>
+// A device that has logged in before: the returning layout (mockup
+// login-returning.html). It names the remembered side and has no other-side
+// button: switching happens in Akun (owner decision 4.1).
+const returning = () => hasRole() && Object.keys(get("accounts", {}) || {}).length > 0;
+
+const phoneStep = () => `${returning() ? "" : house(null)}
+<section class="login-hero">
+<h1>${t(returning() ? "login.welcomeBack" : "login.title")}</h1>
+<p class="lead">${t(returning() ? "login.sameNumber" : "login.sub")}</p>
+${returning() ? `<p class="meta" data-returning>${t("login.enterAs")} <strong>${t("side." + getRole())}</strong></p>` : ""}
 </section>
 <form class="card" id="phone-form" novalidate>
 <label class="field" for="phone">${t("login.phoneLabel")}</label>
@@ -35,7 +43,6 @@ const otpStep = (o, now) => {
   const locked = Boolean(o.lockedUntil);
   const off = locked ? " disabled" : "";
   return `<section class="login-hero">
-${pumpkin(40, { cls: "corner-pumpkin" })}
 <h1>${t("otp.title")}</h1>
 <p class="lead">${t("otp.sub")} <strong class="nowrap">${esc(formatPhone(o.phone))}</strong></p>
 </section>
@@ -62,7 +69,22 @@ ${icon("shield-check")}
 const timerText = (o, now) =>
   now > o.expiresAt ? t("otp.expired") : fill("otp.validFor", { time: clock(o.expiresAt - now) });
 
+// First login, after OTP (mockup role.html; owner decision 4.1): one question.
+let picked = "homeowner";
+const sideStep = () => `<section class="login-hero">
+<h1>${t("side.title")}</h1>
+<p class="lead">${t("side.lead")}</p>
+</section>
+<form id="side-form" novalidate>
+<fieldset><legend class="sr-only">${t("side.title")}</legend>
+${["homeowner", "tukang"].map((x) => radioOption({ group: "side", value: x, checked: picked === x, title: t("side.option." + x), desc: t("side.option." + x + ".desc"), size: "side" })).join("")}
+</fieldset>
+<button class="btn block" type="submit" data-side-go>${t("side.go." + picked)}</button>
+</form>
+<p class="note">${t("side.remembered")}</p>`;
+
 export const render = (now = Date.now()) => {
+  if (isLoggedIn(now)) return sideStep();
   const o = getOtp(now);
   return o?.phone ? otpStep(o, now) : phoneStep();
 };
@@ -77,6 +99,18 @@ const stopTick = () => {
 export const mount = (root, rerender) => {
   stopTick();
   const $ = (sel) => root.querySelector(sel);
+
+  const sideForm = $("#side-form");
+  if (sideForm) {
+    root.querySelectorAll('input[name="side"]').forEach((r) => r.addEventListener("change", () => { picked = r.value; rerender(); root.querySelector(`input[value="${picked}"]`)?.focus(); }));
+    sideForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      chooseSide(picked);
+      if (location.hash !== "#/home") location.hash = "#/home";
+      else rerender();
+    });
+    return;
+  }
 
   const phoneForm = $("#phone-form");
   if (phoneForm) {

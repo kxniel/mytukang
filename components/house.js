@@ -71,11 +71,11 @@ const residents = () => (isHalloween() ? [
 const probeText = () => t("trade.ceiling");
 
 // href(id): where a trade leads (the same target as its list item).
-export const house = (href) => `<div class="house" data-house role="group" aria-label="${t("house.label")}">
+export const house = (href) => `<div class="house"${href ? ` data-house role="group" aria-label="${t("house.label")}"` : ' aria-hidden="true"'}>
 <svg class="scene" viewBox="0 0 358 360" aria-hidden="true" focusable="false">${scene()}</svg>
 ${residents()}
-${HOUSE_PINS.map(([id, x, y]) => `<a class="pin" href="${href(id)}" style="left:${pct(x, 358)};top:${pct(y, 360)}" aria-label="${tradeName(id)}" data-pin="${id}">${t("trade." + id)}</a>`).join("")}
-<span class="pin pin-probe" aria-hidden="true">${probeText()}</span>
+${!href ? "" : HOUSE_PINS.map(([id, x, y]) => `<a class="pin" href="${href(id)}" style="left:${pct(x, 358)};top:${pct(y, 360)}" aria-label="${tradeName(id)}" data-pin="${id}">${t("trade." + id)}</a>`).join("")}
+${href ? `<span class="pin pin-probe" aria-hidden="true">${probeText()}</span>` : ""}
 </div>`;
 
 // Hide the pins (the list stays) at large text or when two pins would touch

@@ -54,7 +54,7 @@ check("no dictionary value looks like a raw array or object",
 
 // Login gate (logged out)
 const MIN = 60 * 1000;
-const PHONE = "0812 0000 0000"; // fake demo number
+const PHONE = "0812 0000 1234"; // fake demo number
 R.start();
 for (const h of ["#/home", "#/profile", ""]) {
   location.hash = h; R.render();
@@ -73,7 +73,7 @@ T.setAppearance("terang"); R.render();
 // Phone validation
 check("normalizePhone accepts 08, 62, +62 forms",
   A.normalizePhone("0812-0000-0000") === "+6281200000000" && A.normalizePhone("62 812 0000 0000") === "+6281200000000"
-  && A.normalizePhone("+6281200000000") === "+6281200000000");
+  && A.normalizePhone("+6281200001234") === "+6281200001234");
 check("normalizePhone rejects non-Indonesian or short numbers",
   [null, "", "12345", "0212345678", "+1 555 0100", "0812", "abc"].every((v) => A.normalizePhone(v) === null));
 check("invalid phone does not start OTP", !A.requestOtp("12345").ok && A.getOtp() === null);
@@ -119,13 +119,13 @@ const now = Date.now();
 check("correct code within 5 minutes logs in", A.verifyOtp(AUTH.demoOtpCode, now + 4 * MIN).ok && A.isLoggedIn());
 const sess = JSON.parse(store["mytukang:session"]);
 const twelve = new Date(sess.createdAt); twelve.setMonth(twelve.getMonth() + 12);
-check("session stored in localStorage for 12 months", sess.phone === "+6281200000000" && sess.expiresAt === twelve.getTime());
+check("session stored in localStorage for 12 months", sess.phone === "+6281200001234" && sess.expiresAt === twelve.getTime());
 check("still logged in after 11 months", A.isLoggedIn(sess.createdAt + 335 * 24 * 60 * MIN));
 check("OTP challenge cleared after login", !("mytukang:otp" in store));
 
 // Req 3: close and reopen (fresh module instances read the same localStorage)
 const A2 = await import(at("lib/auth.js") + "?reopen");
-check("reopened app is still logged in without OTP", A2.isLoggedIn() && A2.getAccount().phone === "+6281200000000");
+check("reopened app is still logged in without OTP", A2.isLoggedIn() && A2.getAccount().phone === "+6281200001234");
 location.hash = "#/home"; R.render();
 check("reopened app shows Rumah with the house menu and the plain list", els.main.innerHTML.includes("data-house") && els.main.innerHTML.includes('class="tr-list"') && els.nav.innerHTML.includes('aria-current="page"'));
 
@@ -147,7 +147,7 @@ check("old #/profile link opens Akun with the role switch and its confirmation s
 const prof = acct();
 // Homeowner reputation comes from the account; tukang reputation from the shown tukang profile (t03, 4.8).
 check("Profile shows phone, logout and both role reputations",
-  prof.includes("+62 812 0000 0000") && prof.includes(id["account.logout"]) && prof.includes("<strong>4,8</strong>")
+  prof.includes("+62 812 0000 1234") && prof.includes(id["account.logout"]) && prof.includes("<strong>4,8</strong>")
   && prof.includes(`52 ${id["rep.reviews"]}`) && prof.includes(`6 ${id["rep.reviews"]}`)
   && prof.includes(id["rep.homeowner"]) && prof.includes(id["rep.tukang"]) && prof.includes(`${id["rep.title"]} <span class="tag sim">${id.sim}</span>`));
 const acc = A.getAccount();
@@ -168,7 +168,7 @@ const tf_ = (tpl, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`
 check("Akun starts with the role switch", prof.indexOf('data-open-sheet="role-sheet"') > -1
   && prof.indexOf('data-open-sheet="role-sheet"') < prof.indexOf(DEMO_HOMEOWNER.name));
 check("logout asks for confirmation naming the account",
-  prof.includes('data-open-sheet="logout-sheet"') && prof.includes(id["logout.text"].replace("{phone}", "+62 812 0000 0000")));
+  prof.includes('data-open-sheet="logout-sheet"') && prof.includes(id["logout.text"].replace("{phone}", "+62 812 0000 1234")));
 
 // Req 1 (homeowner): name, desa/kecamatan, job history, ratings given
 check("homeowner profile: name, desa and kecamatan",
@@ -310,8 +310,9 @@ check("toggle -> id", root.lang === "id");
 // Req 4: logout clears the session and shows login
 A.logout();
 location.hash = "#/profile"; R.render();
-check("logout clears session and shows login", !("mytukang:session" in store) && els.main.innerHTML.includes(id["login.title"]) && els.nav.innerHTML === "");
-check("logout keeps the local account data", JSON.parse(store["mytukang:accounts"])["+6281200000000"].reputation.tukang.rating === 4.6);
+// This device has logged in before: the returning layout, the remembered side, no other-side button (owner decision 4.1).
+check("logout clears session and shows the returning login", !("mytukang:session" in store) && els.main.innerHTML.includes(id["login.welcomeBack"]) && els.main.innerHTML.includes("data-returning") && !els.main.innerHTML.includes(id["side.go.tukang"]) && els.nav.innerHTML === "");
+check("logout keeps the local account data", JSON.parse(store["mytukang:accounts"])["+6281200001234"].reputation.tukang.rating === 4.6);
 A.requestOtp(PHONE); A.verifyOtp(AUTH.demoOtpCode);
 check("session expires after 12 months", A.isLoggedIn() && !A.isLoggedIn(Date.now() + 13 * 31 * 24 * 60 * MIN) && !("mytukang:session" in store));
 
@@ -703,7 +704,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v25)", sw.includes('"v25"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v26)", sw.includes('"v26"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -828,8 +829,8 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
   check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === (["#/orders", "#/home"].includes(hh) ? "Home,Orders,Chat" : ""));
 }
 click("lang");
-check("guided-posting, AHSP, work-class and matching files are cached offline (v25)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v25"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v26)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v26"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
