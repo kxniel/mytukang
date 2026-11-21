@@ -128,6 +128,18 @@ export const tukangProfile = () => {
   return [picker(x), head(x), work(x), ladder(x), team(x), verification(x), portfolio(x)].join("\n");
 };
 
+// Parts for Akun (spec design-audit R3): the head card on the index, the rest
+// on sub-pages. Same HTML as in tukangProfile().
+export const tukangHead = () => head(getProfileTukang());
+export const tukangWorkProfile = () => {
+  const x = getProfileTukang();
+  return [picker(x), work(x), ladder(x), team(x), verification(x)].join("\n");
+};
+export const tukangPortfolio = () => portfolio(getProfileTukang());
+export const tukangCounts = (x = getProfileTukang()) => ({
+  works: (x.portfolio || []).length, refs: (x.references || []).length, skills: x.skills.length, rate: x.dailyRate,
+});
+
 export const mountTukangProfile = (root, rerender) => {
   const x = getProfileTukang();
   const pick = root.querySelector('[data-action="pick-tukang"]');

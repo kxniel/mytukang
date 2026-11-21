@@ -6,9 +6,14 @@
 // All drawings are decorative: aria-hidden, never covering content.
 import { isHalloween, getTheme } from "../lib/theme.js";
 
-const svg = (cls, box, size, body) => (isHalloween()
-  ? `<svg class="hw ${cls}" viewBox="${box}" width="${size}" height="${size}" aria-hidden="true" focusable="false">${body}</svg>`
-  : "");
+// Wide drawings (bat, peeking cat and ghost) get a box as tall as the drawing,
+// so the box never reaches over nearby text (spec design-audit R6.2).
+const svg = (cls, box, size, body) => {
+  if (!isHalloween()) return "";
+  const [, , w, h] = box.split(" ").map(Number);
+  const height = h < w ? Math.round((size * h) / w) : size;
+  return `<svg class="hw ${cls}" viewBox="${box}" width="${size}" height="${height}" aria-hidden="true" focusable="false">${body}</svg>`;
+};
 
 // Carved jack-o'-lantern: angry slanted eyes that glow, sharp-toothed grin.
 // `glow` lights the face up (success). `bounce` is the loading animation.
@@ -63,19 +68,17 @@ export const cobweb = (size = 64, { flip = false } = {}) => {
 export const moon = (size = 28) => (getTheme() === "dark" ? svg("hw-moon", "0 0 32 32", size,
   `<circle class="disc ln" cx="16" cy="16" r="13"/><g class="crater"><circle cx="11.5" cy="12" r="2.6"/><circle cx="19.5" cy="19.5" r="3.2"/><circle cx="20" cy="10" r="1.4"/></g>`) : "");
 
-// Rating as small pumpkins (Halloween on) or stars (off). n of 5.
-export const ratingIcons = (n, starIcon) => {
-  const k = Math.max(0, Math.min(5, Math.round(n)));
-  if (!isHalloween()) return starIcon(k);
-  return Array.from({ length: 5 }, (_, i) => pumpkin(18, { cls: i < k ? "on" : "off" })).join("");
-};
+// Rating icons, n of 5. Always the functional stars: under Halloween they used
+// to turn into five pumpkins per row, which put up to 30 characters in one
+// region (spec design-audit R6.2: at most 2 per region; a rating is a function,
+// not a decoration).
+export const ratingIcons = (n, starIcon) => starIcon(Math.max(0, Math.min(5, Math.round(n))));
 
-// The Halloween stage for empty screens: all six details together.
+// The Halloween stage for empty screens: the ghost (its empty-state home) and
+// the cobweb in the corner. It drew all six details before; the placement rule
+// is at most 2 characters per screen region (spec design-audit R6.2). The other
+// characters keep their own homes (header pumpkin, Beranda bat and moon, Cari cat).
 export const stage = () => (isHalloween() ? `<div class="hw-stage" aria-hidden="true">
 <span class="s-web">${cobweb(72)}</span>
-<span class="s-moon">${moon(34)}</span>
-<span class="s-bat">${bat(34)}</span>
-<span class="s-ghost">${ghost(46)}</span>
-<span class="s-pumpkin">${pumpkin(72)}</span>
-<span class="s-cat">${cat(54)}</span>
+<span class="s-ghost">${ghost(56)}</span>
 </div>` : "");

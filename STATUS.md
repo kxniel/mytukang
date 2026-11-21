@@ -1,9 +1,88 @@
 # STATUS
 
-Last updated: 2026-11-21 (P11 "flow-simplification"; before it checklist audit A1 "checklist-audit"; before it repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-21 (design audit "design-audit"; before it P12 "p12-residuals"; before it P11 "flow-simplification"; before it checklist audit A1 "checklist-audit"; before it repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Design audit (`.kiro/specs/design-audit/`, branch `feat/design-audit`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. Governing source:
+  Keputusan Final v1.1; no Final number or rule changed; no content deleted (content moved behind labelled rows).
+  The owner's mid-session criteria (24 screens / one main action, the 17 known mistakes, design.md measurable checks,
+  surface glossary + §4.8 banned words) were added to the spec as R7.2, R8, R9.
+- Task A, Akun index: `#/account` = role-switch card, identity card, ONE menu of labelled rows (icon, title, one-line
+  summary, chevron): Pengaturan, [tukang: Penghasilan], Peringkat tukang, Riwayat pekerjaan, Rating yang saya berikan
+  (homeowner), Reputasi saya, [tukang: Profil kerja], Tentang MyTukang, Akun & keamanan, Keluar (opens the existing
+  logout sheet). Sub-pages `#/account/history | ratings | reputation | work | about | security` carry the unchanged
+  profile parts (components split into exported parts; a unit test checks the old full output = the parts). Summaries
+  come from the same data ("6 pekerjaan selesai", "rata-rata 4,7 dari 6 rating", "4,8 · 6 ulasan", palette · mode ·
+  language). E-25 kept: the Peringkat row is a link to the separate board, no score on the profile.
+  - Height at 390 x 844 (measured in Chromium): homeowner 2,656 px -> 1,165 px; tukang 3,670 px -> 1,316 px (id + en,
+    all three palettes). Pengaturan row bottom at 576 / 662 px, nav top 758 px: inside the first viewport.
+  - Decisions: in tukang mode "Rating yang saya berikan" is not shown (the tukang role gives fact-based Penilaian
+    Pemilik per order, not stars; no such list exists, none invented). The tukang's work profile (demo picker, work,
+    ladder, team, verification) is its own row "Profil kerja"; its portfolio + references are its Riwayat pekerjaan.
+    Keluar is a neutral row (red is for problems only); the confirm in its sheet stays the existing danger button.
+    The tukang index is 1,316 px, a little over the "roughly 1,300" target; the remaining height is the unchanged
+    tukang head card (rating + rate grid).
+- Task B, semantic tokens: every brand-coloured value is a palette token in `lib/tokens.js` (PALETTE: primary, tint,
+  surface, raised, background, border, shadow tint, hero A/B/blob/sub, brand ink, icon fills; NAV: pill tint,
+  indicator, active label, active icon) mirrored in the `css/app.css` token blocks. Violet keeps its exact old values.
+  New Navy / High Contrast sets measured with `lib/contrast.js` (gate 6 now checks every palette x mode): text on
+  surface >= 14.05, muted >= 6.11 (navy dark raised), nav label on indicator 8.56 / 9.43 / 9.86, hero text >= 8.98.
+  - Category tiles and the active nav icon are drawn inline from the final files' geometry
+    (`components/icon-shapes.js`) with token fills; a unit test re-reads every asset file and checks shapes and that
+    the files' colours are the Violet tokens. Inactive nav icons stay the grey outline files.
+  - Hero banner, Penghasilan hero, photo flag, search/scope shadows, palette swatches (now from `PALETTE`),
+    theme-color meta: all from tokens. A unit test finds no violet literal in app CSS/JS/HTML outside the token blocks
+    (favicon = logo mark and the logo SVGs excepted). The browser check reads computed colours of the hero, a tile
+    icon, the nav indicator, active icon, active label and tile surface in 3 palettes x 2 modes and finds 3 different
+    looks per mode, each equal to its tokens.
+  - Fixed on the way: Halloween tile icons on a light surface were invisible (their tint fill on the tint circle, also
+    on main); light tiles now use `--hw-tile-1` = primary.
+- Task C, Halloween: hero turns to night colours (palette hero tone to black) with a pumpkin-orange harvest-moon glow
+  behind the photo; characters in the hero: the cobweb + one bat under the link. Placement rules checked on every
+  route in the browser (both roles, light + dark, id + en, 360 / 390 / 412): no character over text, links, buttons,
+  inputs, prices, warnings, avatars or photos; none at the top edge; <= 2 per region. Defects found and fixed: the
+  empty stage drew all 6 characters in one block (now ghost + cobweb; every character keeps a home: header pumpkin,
+  Beranda bat + moon, Cari cat); ratings turned into 5 pumpkins per row (30 in one card), now always stars; the
+  wide characters had square boxes reaching over text (Settings cat at 360 px), now sized to their drawing; the chat
+  ghost hung over the thread, now it peeks from a 16 px lip inside the composer. Halloween off: zero `.hw` nodes,
+  no Halloween icon or shape, no seasonal hero, on every route (browser + unit).
+- Task D, density walk (390 x 844, both roles; heights before this session unless stated):
+  - Index treatment given: Akun (both roles), above.
+  - Stays, with the reason: Beranda homeowner 2,509 px (a discovery feed in grouped sections; one main action, the
+    search bar); Cari 2,505 px (one result list, max 5 by E-10, filters on top); Leaderboard 1,957 / 1,635 px (one board
+    with its per-row detail layers); tukang profile `#/worker` 1,913 px (the decision page before booking, grouped
+    cards + the sticky "Pesan" bar, the Airbnb listing pattern); Penghasilan 1,514 px (one calendar + its job list, one
+    data list); Pengaturan 1,295 px (it IS the overflow screen; 4 grouped fieldsets, frequent choice first); power-out
+    1,159 px; Profil kerja sub-page 1,772 px (grouped cards, one tap behind the index); posting steps (one question
+    per step); order / money / chat screens (already one decision + closed layers since P11); Pesanan, Chat lists,
+    Permintaan (short lists).
+  - 17-mistake assessment, still found in the app (not fixed here; feature work):
+    - (13) ratings without the completed-job count: Beranda "Tukang di sekitar Anda" cards and the `#/worker` head show
+      rating + review count only (Cari cards do show completed jobs); the Akun reputation row shows reviews.
+    - (14) distance not shown, only city: Beranda tukang cards and the `#/worker` head (Cari cards show km).
+    - (12) red for a neutral count: the nav badges are #FF3B30 for unread / active counts, as design.md prescribes
+      (Material 3 / Apple standard); reported, not changed.
+    - (6) partly: the tukang day rate on the Beranda cards has no source line on the card (the profile says "Tarif dari
+      tukang sendiri · data contoh"); material prices carry date + source (DB-06), unchanged.
+    - Not found: (1)-(5), (7)-(11), (15)-(17) (one primary per screen, 4-tab nav with filled + indicator active state,
+      id/en gates, SIMULASI gate, choice-based posting, photos 43-63 KB, CSS-only short animations off under reduced
+      motion, sheets stack confirm filled + cancel outline, weight >= 500, amber only on DEMO / stars).
+- Tests: `node --check` clean; `node --test` 162/162 (new `tests/design-audit.test.mjs`, 8 tests); smoke exit 0, 296 OK;
+  browser check 3,801 OK + ALL OK, zero console messages (new: Akun sub-pages in the 360/390/412 and id/en x light/dark
+  matrices; palettes x modes x id/en x 360/390/412 on Beranda, Akun, sub-pages, Settings, Cari, Penghasilan with
+  1 DEMO badge, <= 1 filled button, text >= 12 px / 500, 48 px targets, no horizontal scroll; Halloween placement and
+  off checks). Role-switch walk green both directions, id + en.
+- Assertions changed (they encoded the old layout or the old fixed colours; same content checked at its new place):
+  smoke profile checks read the Akun index + its sub-pages (`acct()`); gate 3 checks the nav tokens (Violet values
+  unchanged) and the inline active icon; gate 6 measures every palette's surfaces; gate 9 expects ghost + cobweb on
+  the empty stage and the six characters across Beranda / Cari / Pesanan; smoke cache pin v21 -> v22.
+- Steering: design.md now states the semantic-token rule, the palette nav values and the Halloween placement rules
+  (the brief's nav-indicator requirement replaced the fixed #46335E rule; Violet keeps #46335E).
+- Not checked: real phone, throttled 3G, 200% text on the new sub-pages (the existing 200% routes pass).
+- CSS now 58,766 bytes (55,699 before; budget 50 KB).
+
 ### P12 residuals (`.kiro/specs/p12-residuals/`, branch `feat/p12-residuals`)
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. Governing
   source: Keputusan Final v1.1. No other Final number changed.
@@ -790,6 +869,8 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Project owner: review PR `feat/design-audit` (Akun index, palette tokens, Halloween hero) at 360 / 390 / 412 px in all three
+  palettes; decide (13) / (14) on the Beranda cards and `#/worker` (add completed jobs + distance), and the red nav badge.
 - Project owner: confirm D2 (B-27 demotion 30 days per the Final vs 90 days in the P12 brief) and D4 (the guarded
   HELD -> RELEASED retry edge); review PR `feat/p12-residuals` at 360 / 390 / 412 px.
 - P12 open: G-19 sub-jobs, G-12 extra-day kenek pay, Channel C payout, B-21 strike recovery, S-13, same-day
@@ -984,6 +1065,8 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
+- design-audit: tukang Akun index 1,316 px (target roughly 1,300). CSS 58,766 bytes (budget 50 KB).
+- design-audit: mistakes (13) and (14) remain on the Beranda tukang cards and the `#/worker` head (see Done).
 - P11: logged-in routes download 427-594 KB of JavaScript (budget 300 KB); login 174 KB. CSS 54 KB (budget 50 KB).
 - P9: CSS about 53 KB raw (budget 50 KB). Total JavaScript about 688 KB raw (budget 300 KB).
 - P9: earnings sample penalties are fixed to days 10 / 15; in a month where those days come after today they are not
@@ -991,6 +1074,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - P9: the long skill chip list on the leaderboard (Kota Bandung has 15 skills) pushes the board down.
 - R1 code drifts: fixed in R2 (deposit minimum, mid-band split, 11 Scope parts, "Disarankan", catalog attribution).
   Still open: themes — the app ships 3 palettes + a Halloween toggle; design.md counts 4 themes x 2 modes = 8.
+  (design-audit: all 3 palettes now recolour every surface in both modes.)
 - R2 known gap (G-19, sub-jobs): not built. A post is one job of one trade, so no order has several trades to split
   into sub-jobs with their own price and release; the stage machinery would carry it once multi-trade packages exist.
 - R2 known gap (F-18 retry): fixed in P12 (guarded HELD -> RELEASED edge, one retry).
