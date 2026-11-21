@@ -283,3 +283,134 @@ test("R12: chat sender per role, text and photo; the simulated reply comes from 
   assert.equal(CP.seedWorkerThread(), null, "created once");
   ST.setRole("homeowner");
 });
+
+// ---- P3: shell ----
+
+const TH = await import(at("lib/theme.js"));
+const TOKS = await import(at("lib/tokens.js"));
+const CSS3 = read("css/app.css");
+
+test("R16: a first run with no saved choice is Kostum Halloween; Terang or Gelap turn Halloween off; Kontras tinggi overlays any", () => {
+  clear();
+  assert.equal(TH.getAppearance(), "halloween");
+  assert.equal(TH.isHalloween(), true);
+  TH.applyTheme();
+  assert.equal(document.documentElement.dataset.appearance, "halloween");
+  for (const a of ["terang", "gelap"]) {
+    TH.setAppearance(a);
+    assert.equal(TH.isHalloween(), false, a);
+    assert.equal(document.documentElement.dataset.halloween, "off");
+  }
+  for (const a of TOKS.APPEARANCES) {
+    TH.setAppearance(a);
+    TH.setContrast(true);
+    assert.equal(document.documentElement.dataset.contrast, "on");
+    assert.equal(TH.getAppearance(), a, "contrast does not change the appearance");
+    TH.setContrast(false);
+  }
+  assert.equal(TH.setAppearance("violet"), false, "no palette value is accepted");
+  clear();
+});
+
+test("R22.1-R22.3: each legacy appearance case migrates; the legacy keys are gone afterwards", () => {
+  const cases = [
+    [{ halloween: true, theme: "light" }, "halloween", false],
+    [{ theme: "dark" }, "gelap", false],
+    [{ theme: "light", halloween: false }, "terang", false],
+    [{ palette: "violet" }, "terang", false],
+    [{ palette: "navy" }, "gelap", false],
+    [{ palette: "contrast" }, "terang", true],
+    [{ palette: "contrast", theme: "dark" }, "gelap", true],
+    [{ palette: "violet", theme: "dark" }, "gelap", false],
+    [{ halloween: false }, "terang", false],
+    [{}, null, false],
+  ];
+  for (const [legacy, want, hc] of cases) {
+    clear();
+    for (const [k, v] of Object.entries(legacy)) store["mytukang:" + k] = JSON.stringify(v);
+    ST.migrateAppearance();
+    assert.equal(store["mytukang:appearance"] ? JSON.parse(store["mytukang:appearance"]) : null, want, JSON.stringify(legacy));
+    assert.equal(store["mytukang:contrast"] === "true", hc, JSON.stringify(legacy));
+    for (const k of ["theme", "palette", "halloween"]) assert.ok(!("mytukang:" + k in store), `${k} removed`);
+    assert.equal(TH.getAppearance(), want || "halloween");
+  }
+  // The pre-paint script in index.html applies the same mapping before the first paint.
+  const pre = read("index.html");
+  assert.match(pre, /a=h===true\?"halloween":m==="dark"\?"gelap":m==="light"\?"terang":p==="navy"\?"gelap":p\|\|h===false\?"terang":"halloween"/);
+  clear();
+});
+
+test("R23: ban-list gates (no gradient, no backdrop-filter, no BETA key, no palette key in settings or theme state)", () => {
+  assert.ok(!/gradient\(/.test(CSS3), "no gradient( in app CSS");
+  assert.ok(!/backdrop-filter/.test(CSS3), "no backdrop-filter in app CSS");
+  assert.ok(!Object.keys(id).some((k) => /beta/i.test(k)) && !Object.keys(en).some((k) => /beta/i.test(k)), "no BETA key");
+  assert.ok(!Object.values(id).includes("BETA"));
+  assert.ok(!Object.keys(id).some((k) => k.startsWith("palette.")), "no palette strings");
+  for (const f of ["pages/settings.js", "lib/theme.js", "lib/tokens.js"]) assert.ok(!/palette/i.test(read(f).replace(/^\/\/.*$/gm, "")), `${f} has no palette`);
+  assert.ok(!ST.SHARED_KEYS.includes("palette") && !ST.SHARED_KEYS.includes("theme") && !ST.SHARED_KEYS.includes("halloween"));
+});
+
+test("R18.1: the DEMO marker is a real button with a 48x48 padded box after login, a label before; one per screen", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  location.hash = "#/home";
+  R.render();
+  assert.ok(els.top.innerHTML.includes('<span class="demo-hit"><span class="demo">DEMO</span></span>') && !els.top.innerHTML.includes('data-action="demo"'), "before login: a label");
+  login("081200000000");
+  for (const role of ["homeowner", "tukang"]) {
+    ST.setRole(role);
+    for (const h of ["#/home", "#/orders", "#/chat", "#/account", "#/settings", "#/worker/t13", "#/post"]) {
+      location.hash = h;
+      R.render();
+      assert.ok(els.top.innerHTML.includes('<button type="button" class="demo-hit" data-action="demo" aria-haspopup="dialog"'), `${role} ${h}`);
+      assert.equal((els.top.innerHTML + els.main.innerHTML).split(">DEMO<").length - 1, 1, `one DEMO on ${h}`);
+    }
+  }
+  ST.setRole("homeowner");
+  assert.match(CSS3, /\.demo-hit\{[^}]*min-width:48px;min-height:48px;padding:0 4px/);
+  assert.ok(!/\.demo-hit::(before|after)/.test(CSS3), "the hit area is a real box, not a pseudo-element");
+});
+
+test("R18.2-R18.7: the demo panel holds every demo control; no user route renders one", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const OR = await import(at("lib/order.js"));
+  const DP = await import(at("components/demo-panel.js"));
+  const ESC = await import(at("pages/escrow.js"));
+  const BKP = await import(at("pages/booking.js"));
+  const CHP = await import(at("pages/chat.js"));
+  const PSP = await import(at("pages/posted.js"));
+  clear();
+  login("081200000000");
+  ST.setRole("homeowner");
+  const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
+  const CONTROLS = /data-demo=|data-md=|data-action="(sim-fail|sim-reply|sim-replies|approve-tukang|pick-tukang)"|class="es-ledger"|class="es-log"/;
+  const routes = ["#/home", "#/search", "#/orders", "#/chat", `#/chat/${o.id}`, `#/booking/${o.id}`, `#/escrow/${o.id}`, `#/book/t13`, "#/worker/t13", "#/account", "#/account/work", "#/settings", "#/leaderboard", "#/post", "#/requests", "#/earnings"];
+  for (const role of ["homeowner", "tukang"]) {
+    ST.setRole(role);
+    for (const h of routes) {
+      location.hash = h;
+      R.render();
+      assert.ok(!CONTROLS.test(els.main.innerHTML + els.top.innerHTML + els.nav.innerHTML), `${role} ${h} renders a demo control`);
+    }
+  }
+  ST.setRole("homeowner");
+  const order = ESC.orderDemo(o.id).html + BKP.demo({ id: o.id }).html;
+  assert.ok(order.includes('data-demo="approve-tukang"') && order.includes(id["escrow.ledgerTitle"]) && order.includes('class="es-log"') && order.includes(id["escrow.idempotent"]));
+  assert.ok(CHP.demo({ id: o.id }).html.includes('data-action="sim-reply"'));
+  ST.setRole("tukang");
+  const panel = DP.demoPanel();
+  assert.ok(panel.includes('data-action="pick-tukang"') && panel.includes('data-demo="sanction-fraud"') && panel.includes('data-demo="sanction-service"') && panel.includes(`<span class="tag sim">${id.sim}</span>`));
+  assert.ok(CHP.demo({}).html.includes('data-demo="worker-thread"'));
+  // Sanction simulators write events that sanctionsOf reads: service stays on its side, fraud reaches both.
+  const e1 = DP.simulateSanction("service");
+  assert.equal(e1.code, "B-09");
+  const e2 = DP.simulateSanction("fraud");
+  assert.equal(e2.code, "S-32");
+  const s = SK.sanctionsOf({ events: SD.sanctionEvents(), now: Date.now() + 1 });
+  assert.equal(s.tukang.strikes.length, 2);
+  assert.equal(s.homeowner.strikes.length, 1);
+  ST.setRole("homeowner");
+  assert.ok(typeof PSP.demo === "function");
+});

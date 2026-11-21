@@ -12,7 +12,8 @@ import { rankBadge } from "./rank.js";
 
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
 
-const picker = (cur) => `<div class="card">
+// The demo tukang picker: rendered only inside the demo panel (spec R18.3).
+export const picker = (cur) => `<div class="card">
 <label class="field" for="tp-pick">${t("tp.pickerLabel")} ${sim()}</label>
 <select id="tp-pick" class="input select" data-action="pick-tukang">${TUKANG.map(
   (x) => `<option value="${esc(x.id)}"${x.id === cur.id ? " selected" : ""}>${esc(x.name)} · ${esc(tr("role", x.role))}</option>`
@@ -125,7 +126,7 @@ ${r.confirmed ? `<span class="tag ok">${icon("circle-check", { size: 16 })}${t("
 
 export const tukangProfile = () => {
   const x = getProfileTukang();
-  return [picker(x), head(x), work(x), ladder(x), team(x), verification(x), portfolio(x)].join("\n");
+  return [head(x), work(x), ladder(x), team(x), verification(x), portfolio(x)].join("\n");
 };
 
 // Parts for Akun (spec design-audit R3): the head card on the index, the rest
@@ -133,7 +134,7 @@ export const tukangProfile = () => {
 export const tukangHead = () => head(getProfileTukang());
 export const tukangWorkProfile = () => {
   const x = getProfileTukang();
-  return [picker(x), work(x), ladder(x), team(x), verification(x)].join("\n");
+  return [work(x), ladder(x), team(x), verification(x)].join("\n");
 };
 export const tukangPortfolio = () => portfolio(getProfileTukang());
 export const tukangCounts = (x = getProfileTukang()) => ({

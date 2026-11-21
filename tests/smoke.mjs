@@ -66,9 +66,9 @@ check("login shows sim label and no-SMS note", loginHtml.includes(`<span class="
 click("lang");
 check("language toggle works on login (en)", root.lang === "en" && els.main.innerHTML.includes(en["login.title"]));
 click("lang");
-T.toggleTheme(); R.render();
-check("dark mode applies on login", root.dataset.theme === "dark");
-T.toggleTheme(); R.render();
+T.setAppearance("gelap"); R.render();
+check("Gelap applies on login", root.dataset.appearance === "gelap" && root.dataset.theme === "dark");
+T.setAppearance("terang"); R.render();
 
 // Phone validation
 check("normalizePhone accepts 08, 62, +62 forms",
@@ -208,7 +208,8 @@ check("BPJS Ketenagakerjaan BPU (JKK+JKM) status", tp.includes("BPJS Ketenagaker
 check("offline portfolio: past work photos and confirmed references",
   tp.includes(id["tp.offline"]) && tp.includes("3 foto") && tp.includes("2 foto") && !tp.includes('class="photo"') && tp.includes(id["portfolio.title.t03-2"])
   && tp.includes(`${id["tp.refsTitle"]} ${SIM}`) && tp.includes("0812 •••• 1301") && !tp.includes("0812-0000-1301") && tp.includes(id["tp.confirmed"]));
-check(`demo profile picker is labelled sim and lists all ${TUKANG.length}`, tp.includes(`${id["tp.pickerLabel"]} ${SIM}`) && count(tp, "<option ") === TUKANG.length);
+const dpanel = (await import("../components/demo-panel.js")).demoPanel();
+check(`demo profile picker lives in the demo panel only, labelled sim, lists all ${TUKANG.length}`, !tp.includes('data-action="pick-tukang"') && dpanel.includes(`${id["tp.pickerLabel"]} ${SIM}`) && count(dpanel, "<option ") === TUKANG.length);
 check("no raw-array markers on tukang profile", !/\['|\["|\[object|undefined|NaN/.test(tp));
 
 // The kenek of the pair points back to the lead
@@ -265,16 +266,19 @@ location.hash = "#/profile"; R.render();
 for (const h of ["#/home", "#/search", "#/search?trade=tiling", "#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/profile", "#/zzz", ""]) {
   location.hash = h; R.render();
   // Akun and Settings open from the header avatar, which then carries aria-current.
-  check(`route ${h || "(empty)"}`, els.main.innerHTML.length > 50 && (els.nav.innerHTML + els.top.innerHTML).includes('aria-current="page"'));
+  // Docked nav on tab roots only (spec direction-c-implementation R17): a tab root marks its tab; a pushed screen has no nav.
+  const isRoot = ["#/home", "#/orders", "#/chat", "#/profile", "#/zzz", ""].includes(h) || ["#/account", "#/settings"].includes(h);
+  check(`route ${h || "(empty)"}`, els.main.innerHTML.length > 50 && (isRoot ? (els.nav.innerHTML + els.top.innerHTML).includes('aria-current="page"') : els.nav.innerHTML === "" && els.nav.hidden));
 }
 
 // Theme and language
 location.hash = "#/home"; R.render();
-check("default theme light", root.dataset.theme === "light");
-T.toggleTheme(); R.render();
-check("toggle -> dark, saved", root.dataset.theme === "dark" && store["mytukang:theme"] === '"dark"');
-T.toggleTheme(); R.render();
-check("toggle -> light", root.dataset.theme === "light");
+delete store["mytukang:appearance"]; R.render();
+check("first run with no saved choice: Kostum Halloween (owner decision 4.4)", root.dataset.appearance === "halloween" && root.dataset.halloween === "on");
+T.setAppearance("gelap"); R.render();
+check("Gelap -> saved, Halloween off", root.dataset.appearance === "gelap" && store["mytukang:appearance"] === '"gelap"' && root.dataset.halloween === "off");
+T.setAppearance("terang"); R.render();
+check("Terang -> light", root.dataset.theme === "light" && root.dataset.appearance === "terang");
 // Tukang card skills: clean joined text, no raw-array markers, in both languages.
 const skillsText = (dict, t) => t.skills.slice(0, 3).map((k) => dict[`skill.${k}`]).join(" · ");
 const cardSkillsCheck = (lang, dict) => {
@@ -285,7 +289,7 @@ const cardSkillsCheck = (lang, dict) => {
   check(`card skills (${lang}) have no raw-array markers`, !/\['|\["|\[object|undefined/.test(html));
 };
 const { rankNearby } = await import(at("lib/search.js"));
-check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.home"]) && els.main.innerHTML.includes(id["role.builder"]));
+check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.orders"]) && els.main.innerHTML.includes(id["role.builder"]));
 cardSkillsCheck("id", id);
 click("lang");
 check("toggle -> en, saved", root.lang === "en" && store["mytukang:lang"] === '"en"' && els.nav.innerHTML.includes("Home")
@@ -295,7 +299,7 @@ cardSkillsCheck("en", en);
 for (const h of ["#/orders", "#/account", "#/settings", "#/search", "#/chat", "#/worker/t03", "#/book/t03"]) {
   location.hash = h; R.render();
   check(`route ${h} in English has no Indonesian copy`, !els.main.innerHTML.includes(id["orders.emptyTitle"]) && !els.main.innerHTML.includes(id["roleCard.current"])
-    && !els.main.innerHTML.includes(id["settings.halloweenText"]) && !els.main.innerHTML.includes(id["home.protectText"]) && !els.main.innerHTML.includes(id["book.ruleScope"]));
+    && !els.main.innerHTML.includes(id["settings.contrastText"]) && !els.main.innerHTML.includes(id["home.protectText"]) && !els.main.innerHTML.includes(id["book.ruleScope"]));
 }
 click("lang");
 check("toggle -> id", root.lang === "id");
@@ -476,7 +480,7 @@ check("work class: Pesanan shows the class and its reasons in plain words (mappe
 check("the published job is listed in Pesanan with its status", h.includes(`href="#/posted/${post.id}"`) && h.includes(id["jobStatus.open"]) && h.includes(id["gp.job.paint_interior"]));
 check("Pesanan badge counts the published job", els.nav.innerHTML.includes('class="dotn" aria-hidden="true">1<') && els.nav.innerHTML.includes(tf_(id["nav.badgeAria"], { label: id["nav.full.orders"], n: 1 })));
 h = go("#/posted/" + post.id + "?new=1");
-check("success screen: nobody said Saya bisa yet; SIMULASI replies button", h.includes(id["posted.noneTitle"]) && h.includes('data-action="sim-replies"') && h.includes("hw-pumpkin"));
+check("success screen: nobody said Saya bisa yet; the SIMULASI replies control lives in the demo panel only", h.includes(id["posted.noneTitle"]) && !h.includes('data-action="sim-replies"') && (await import("../pages/posted.js")).demo({ id: post.id }).html.includes('data-action="sim-replies"'));
 const replied = IN.simulateReplies(post);
 const cand = IN.candidatesFor(PO.getPost(post.id));
 h = go("#/posted/" + post.id);
@@ -670,8 +674,8 @@ ST.setRole("homeowner");
   check("escrow screen: SIMULASI banner, status, audit log, pay enabled", hs.includes(id["escrow.notReal"]) && hs.includes('<span class="tag sim">SIMULASI</span>') && hs.includes('data-action="pay" aria-disabled="false"') && hs.includes(id["es.MENUNGGU_DEPOSIT"]));
   CH.send(o.id, { text: "WA saya 0812 3456 7890 ya, transfer saja" });
   hs = go(`#/chat/${o.id}`);
-  check("chat BETA before the deposit: number masked, warning shown, contact hidden, Scope pinned",
-    hs.includes(id["chat.beta"]) && !hs.includes("3456") && hs.includes(id["chat.masked"]) && hs.includes(id["bypass.warning"]) && hs.includes(id["chat.hidden"]) && hs.includes('class="card scope pinned"'));
+  check("chat (no BETA tag) before the deposit: number masked, warning shown, contact hidden, Scope pinned",
+    !hs.includes("BETA") && !("chat.beta" in id) && !hs.includes("3456") && hs.includes(id["chat.masked"]) && hs.includes(id["bypass.warning"]) && hs.includes(id["chat.hidden"]) && hs.includes('class="card scope pinned"'));
   CH.simulateReply(o.id);
   go("#/orders");
   check("Chat badge counts the tukang's unread reply; opening the thread reads it",
@@ -697,7 +701,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v23)", sw.includes('"v23"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v24)", sw.includes('"v24"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -819,11 +823,11 @@ ST.setRole("homeowner");
 click("lang");
 for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/posted/" + demoPost.id, "#/redirect/leaking_roof", "#/home"]) {
   const out = go(hh);
-  check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
+  check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === (["#/orders", "#/home"].includes(hh) ? "Home,Orders,Chat" : ""));
 }
 click("lang");
-check("guided-posting, AHSP, work-class and matching files are cached offline (v23)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v23"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v24)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v24"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.

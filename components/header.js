@@ -1,16 +1,17 @@
 import { t, getLang } from "../lib/i18n.js";
-import { pumpkin } from "./halloween.js";
 import { icon } from "./icons.js";
 import { esc, initials } from "../lib/format.js";
 
-// App header: brand with the small pumpkin (Halloween), the one DEMO tag and,
-// after login, ONE avatar on the right that opens Akun (design.md "Header").
-// Before login there is no Akun, so the login gate gets a language button.
-// name: the display name of the current role; current: true on Akun/Settings.
-export const header = ({ gated = false, name = "", current = false } = {}) => `<a class="brand" href="#/home" aria-label="${t("app.name")}">
-<img class="brand-logo logo-l" src="assets/mytukang-logo-light.svg" alt="" width="120" height="34"><img class="brand-logo logo-d" src="assets/mytukang-logo-dark.svg" alt="" width="120" height="34">${pumpkin(22, { cls: "brand-pumpkin" })}</a>
-<span class="tag demo">${t("app.demo")}</span>
+// App header, Direction C (feature map §4.1; mockup c-full .top): the mark
+// (house + "MyTukang"), ONE DEMO marker and, after login, the avatar to Akun.
+// After login the DEMO marker is a real button (a padded 48x48 box; the drawn
+// pill keeps its size) that opens the demo panel (spec R18.1). Before login
+// it is a plain label and the language button takes the avatar's place. No
+// character is ever drawn in the header.
+export const header = ({ gated = false, name = "", current = false } = {}) => `<a class="brand" href="#/home" aria-label="${t("app.name")}">${icon("house", { size: 22, filled: true })}<span class="brand-name">${t("app.name")}</span></a>
 <span class="spacer"></span>
 ${gated
-  ? `<button type="button" class="icon-btn" data-action="lang" aria-label="${t("lang.switch")}" lang="${getLang() === "id" ? "en" : "id"}">${icon("languages", { size: 20 })}<span>${t("lang.short")}</span></button>`
-  : `<a class="head-avatar" href="#/account" aria-label="${t("nav.account")}"${current ? ' aria-current="page"' : ""}><span class="avatar sm" aria-hidden="true">${esc(initials(name))}</span></a>`}`;
+  ? `<span class="demo-hit"><span class="demo">${t("app.demo")}</span></span>
+<button type="button" class="icon-btn" data-action="lang" aria-label="${t("lang.switch")}" lang="${getLang() === "id" ? "en" : "id"}">${icon("languages", { size: 20 })}<span>${t("lang.short")}</span></button>`
+  : `<button type="button" class="demo-hit" data-action="demo" aria-haspopup="dialog" aria-label="${t("demo.open")}"><span class="demo">${t("app.demo")}</span></button>
+<a class="head-avatar" href="#/account" aria-label="${t("nav.account")}"${current ? ' aria-current="page"' : ""}><span class="avatar sm" aria-hidden="true">${esc(initials(name))}</span></a>`}`;

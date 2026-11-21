@@ -11,7 +11,7 @@ import { homeownerHead, homeownerJobs, homeownerRatings, homeownerStats } from "
 import { sheet, mountSheets } from "../components/sheet.js";
 import { icon } from "../components/icons.js";
 import { getProfileTukang, statsFor } from "../lib/profile.js";
-import { getPalette, getTheme } from "../lib/theme.js";
+import { getAppearance, isContrast } from "../lib/theme.js";
 import { isoDay } from "../lib/booking.js";
 import { esc, decimal, formatDate, rupiah } from "../lib/format.js";
 import { t, tf, getLang } from "../lib/i18n.js";
@@ -75,7 +75,7 @@ const securityCard = (session) => `<section class="card">
 const row = (href, ic, title, sum, attrs = "") => `<li><a href="${href}"${attrs}>${icon(ic)}<span class="body"><strong>${esc(title)}</strong><span class="meta">${esc(sum)}</span></span>${icon("chevron-right", { size: 20, cls: "chev" })}</a></li>`;
 
 const settingsSummary = () => {
-  return [t("palette.short." + getPalette()), t("display." + getTheme()), t("acct.lang." + getLang())].join(" · ");
+  return [t("appearance." + getAppearance()), ...(isContrast() ? [t("settings.contrastOn")] : []), t("acct.lang." + getLang())].join(" · ");
 };
 
 const repSummary = (r) => (r?.rating == null ? t("card.noReviews") : tf("acct.rep.sum", { rating: decimal(r.rating), n: r.reviewCount }));

@@ -32,6 +32,7 @@ import { sheet, mountSheets } from "../components/sheet.js";
 import { icon } from "../components/icons.js";
 import { pumpkin, peekGhost } from "../components/halloween.js";
 import { esc, rupiah, formatDay, formatTime, firstName, stampOf } from "../lib/format.js";
+import { orderDemo } from "./escrow.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const titleKey = "booked.title";
@@ -101,7 +102,7 @@ const tukangCard = (o, x) => `<section class="card gate" data-gate data-step="tu
 <h2>${icon("shield-check", { size: 24 })}${esc(tf("gate.tukangTitle", { name: firstName(x.name) }))}</h2>
 ${o.approvals.owner ? approvedLine("owner", o.approvals.owner) : ""}
 <p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("gate.due", { when: stampOf(o.due.tukang), h: ORDER.approveHours.tukang }))}</p>
-<button type="button" class="btn block" data-action="approve-tukang">${icon("hammer", { size: 20 })}${t("gate.simTukang")} ${sim()}</button>
+<p class="meta">${t("gate.tukangWaiting")}</p>
 ${flash.id === o.id && flash.key ? `<p class="error" role="alert">${t(flash.key)}</p>` : ""}
 </section>`;
 
@@ -334,7 +335,6 @@ export const mount = (root, rerender, route = {}) => {
   root.querySelectorAll("[data-action]").forEach((btn) => btn.addEventListener("click", () => {
     const a = btn.dataset.action;
     if (a === "scope-stop") say(id + ":co", scopeNotPossibleNow(id, btn.dataset.coId), "co.err.");
-    if (a === "approve-tukang") say(id, approveTukangNow(id));
     if (a === "payout-update") say(id + ":pf", updatePayoutNow(id, Number(btn.dataset.n)), "pf.err.");
     if (a === "help") requestHelpNow(id);
     if (a === "quiz-reset") quiz = { id, answers: {}, tried: false, wrong: null };
@@ -425,3 +425,6 @@ export const mount = (root, rerender, route = {}) => {
 };
 
 export { bothApproved };
+
+// Demo panel controls of this order (spec R18): see pages/escrow.js orderDemo.
+export const demo = (route) => (route.id ? orderDemo(route.id) : null);

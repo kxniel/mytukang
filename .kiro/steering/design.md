@@ -29,6 +29,44 @@ exact string differs between this file and a drawn mockup, the mockup string win
   and names Plus Jakarta Sans 700; body Inter 500.
 - Spacing: 4 / 8 / 12 / 16 / 24.
 
+## Token table (mirrors `lib/tokens.js`; measured with `lib/contrast.js`, 21 Nov 2026)
+
+| Token | Terang | Terang + Kontras tinggi | Gelap | Gelap + Kontras tinggi | Kostum Halloween | Kostum Halloween + Kontras tinggi |
+|---|---|---|---|---|---|---|
+| `--bg` | #F6EEE1 | #FBF6EE | #17120F | #000000 | #130E0C | #0A0706 |
+| `--sheet` | #FFFFFF | #FFFFFF | #211A16 | #120E0C | #1E1714 | #15100E |
+| `--sunk` | #EDE2D1 | #F1E8DA | #2A221D | #1C1613 | #271E1A | #1E1714 |
+| `--line` | #D3C2A9 | #6B5B47 | #3D322A | #8F7D69 | #3A2E26 | #8A7866 |
+| `--edge` | #927E62 | #5A4A38 | #8A7764 | #B8A58F | #7A6858 | #A8957F |
+| `--text` | #1F1A17 | #000000 | #F6EEE1 | #FFFFFF | #F8F1E7 | #FFFFFF |
+| `--meta` | #4E4741 | #2B2520 | #D5C9BA | #EDE4D8 | #CFC3B4 | #E9E0D4 |
+| `--brand` | #A3461F | #8A3A18 | #E8875A | #F4A37C | #F97316 | #FB923C |
+| `--brand-text` | #8A3A18 | #6E2E12 | #EE9A70 | #F7B796 | #FB923C | #FDBA74 |
+| `--on-brand` | #FFFFFF | #FFFFFF | #1F1A17 | #000000 | #1A0D03 | #000000 |
+| `--brand-soft` | #F6E3D6 | #F6E3D6 | #3A2519 | #3A2519 | #3A2414 | #3A2414 |
+| `--ok` | #14532D | #0B3B1F | #86EFAC | #A7F3C0 | #86EFAC | #A7F3C0 |
+| `--ok-bg` | #DCFCE7 | #DCFCE7 | #0F2E1C | #0F2E1C | #0F2E1C | #0F2E1C |
+| `--warn` | #78350F | #5C2808 | #FCD34D | #FDE68A | #FCD34D | #FDE68A |
+| `--warn-bg` | #FEF3C7 | #FEF3C7 | #3A2A06 | #3A2A06 | #3A2A06 | #3A2A06 |
+| `--bad` | #7F1D1D | #5F1414 | #FCA5A5 | #FECACA | #FCA5A5 | #FECACA |
+| `--bad-bg` | #FEE2E2 | #FEE2E2 | #3B1111 | #3B1111 | #3B1111 | #3B1111 |
+| `--focus` | #A3461F | #6E2E12 | #EE9A70 | #F7B796 | #FB923C | #FDBA74 |
+| `--ic-1` | #E9A47E | #E9A47E | #5A3A28 | #5A3A28 | #FED7AA | #FED7AA |
+| `--ic-2` | #A3461F | #8A3A18 | #E8875A | #F4A37C | #F97316 | #FB923C |
+
+Lowest measured ratio per text class (floor in brackets):
+
+| State | body [7] | meta [7] | link [4.5] | tag / avatar [4.5] | button [4.5] | control edge [3] |
+|---|---|---|---|---|---|---|
+| Terang | 13.46 | 7.13 | 6.76 | 6.25 | 6.08 | 3.05 |
+| Terang + Kontras tinggi | 17.30 | 12.46 | 9.46 | 8.18 | 7.78 | 7.00 |
+| Gelap | 13.56 | 9.59 | 7.75 | 6.51 | 6.60 | 3.65 |
+| Gelap + Kontras tinggi | 17.89 | 14.22 | 11.12 | 8.34 | 10.38 | 7.51 |
+| Kostum Halloween | 14.55 | 9.42 | 7.81 | 6.43 | 6.79 | 3.07 |
+| Kostum Halloween + Kontras tinggi | 17.68 | 13.53 | 11.19 | 8.63 | 9.28 | 6.12 |
+
+Nav and order badges: white on `#B91C1C` (6.47:1) in every state. Terang and Kostum Halloween are the mockup values (no token needed deepening); Gelap and the three Kontras tinggi sets are new.
+
 ## Shell
 - Header on tab roots: the mark, one DEMO marker, the avatar (48px) to Akun. Pushed screens: back
   (48px), title, DEMO. Before login: the mark, DEMO and the "ID" language chip. No character in

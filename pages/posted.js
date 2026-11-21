@@ -154,7 +154,6 @@ ${stage()}
 <h2>${t("posted.noneTitle")}</h2>
 <p class="meta">${t("posted.noneText")}</p>
 </section>`}
-${post.status === "open" ? `<button type="button" class="btn tonal block" data-action="sim-replies">${icon("users", { size: 20 })}${t("posted.simReplies")} <span class="tag sim">${t("sim")}</span></button>` : ""}
 ${post.survey.required && post.survey.status !== "done" ? "" : `<a class="btn block" href="#/orders">${t("posted.toOrders")}</a>`}
 <p class="note">${t("home.note")}</p>`;
 };
@@ -167,7 +166,6 @@ export const mount = (root, rerender, route = {}) => {
   root.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.action === "pay-survey") paySurvey(route.id);
     if (b.dataset.action === "finish-survey") finishSurvey(route.id);
-    if (b.dataset.action === "sim-replies") simulateReplies(getPost(route.id));
     rerender();
   }));
   root.querySelectorAll("[data-see]").forEach((b) => b.addEventListener("click", () => {
@@ -206,4 +204,17 @@ export const mount = (root, rerender, route = {}) => {
     mmPhoto = null;
     rerender();
   });
+};
+
+// Demo panel (R18): tukang answers "Saya bisa" to this open post (SIMULASI).
+export const demo = (route) => {
+  const post = route.id ? getPost(route.id) : null;
+  if (!post || post.status !== "open") return null;
+  return {
+    html: `<section class="demo-sec"><h3>${t("demo.postTitle")}</h3><button type="button" class="btn tonal block" data-action="sim-replies">${t("posted.simReplies")}</button></section>`,
+    mount: (root, done) => {
+      const b = root.querySelector('[data-action="sim-replies"]');
+      if (b) b.addEventListener("click", () => { simulateReplies(getPost(route.id)); done(); });
+    },
+  };
 };
