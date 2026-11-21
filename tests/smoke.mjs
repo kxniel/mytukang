@@ -679,7 +679,7 @@ ST.setRole("homeowner");
   check("right answers: both approved -> MENUNGGU_DEPOSIT, deposit enabled", OR.approveOwnerNow(o.id, right).ok && OR.getOrder(o.id).escrow.state === "MENUNGGU_DEPOSIT"
     && /class="btn block" data-action="to-escrow" aria-disabled="false"/.test(go(`#/booking/${o.id}`)));
   hs = go(`#/escrow/${o.id}`);
-  check("escrow screen: SIMULASI banner, status, audit log, pay enabled", hs.includes(id["escrow.notReal"]) && hs.includes('<span class="tag sim">SIMULASI</span>') && hs.includes('data-action="pay" aria-disabled="false"') && hs.includes(id["es.MENUNGGU_DEPOSIT"]));
+  check("escrow screen: SIMULASI banner, status, audit log, pay enabled", hs.includes(id["escrow.notReal"]) && hs.includes('<span class="sim">SIMULASI</span>') && hs.includes('data-action="pay" aria-disabled="false"') && hs.includes(id["es.MENUNGGU_DEPOSIT"]));
   CH.send(o.id, { text: "WA saya 0812 3456 7890 ya, transfer saja" });
   hs = go(`#/chat/${o.id}`);
   check("chat (no BETA tag) before the deposit: number masked, warning shown, contact hidden, Scope pinned",

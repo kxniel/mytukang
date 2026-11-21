@@ -30,7 +30,8 @@ export const warning = (f) => (f.phone || f.keywords.length
 // Final v1.1 §3.7; the Indonesian sentence is the Final's own UI string). The
 // Final fixes the wording, so the term "escrow" stays in the default view and
 // is explained right under it in plain words (data-fixed marks fixed text).
-export const bypassWarning = () => `<div class="bypass" data-fixed="final-3.7"><p class="warn-line" role="note" data-bypass>${icon("triangle-alert", { size: 20 })}<strong>${t("bypass.warning")}</strong></p>${plainLine("escrow")}</div>`;
+// plain: the text only, for a C .callout that already carries the warning colour.
+export const bypassWarning = ({ plain = false } = {}) => `<div class="bypass" data-fixed="final-3.7"><p${plain ? "" : ' class="warn-line"'} role="note" data-bypass>${plain ? "" : icon("triangle-alert", { size: 20 })}<strong>${t("bypass.warning")}</strong></p>${plainLine("escrow")}</div>`;
 
 // `me` is the reader's side in the thread ("owner" | "tukang"); every caller
 // passes it (spec direction-c-implementation R12.1).
