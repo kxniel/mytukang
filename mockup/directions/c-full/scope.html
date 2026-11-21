@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingkup Pekerjaan · Direction C refined · MyTukang mockup</title>
+<!-- The agreed work list (Lingkup Pekerjaan), owner side, after "Pesan Budi". One decision: approve it.
+     Money (Keputusan A-01/A-02/A-05, C-05/C-06, D-07): wages 2 x Rp230.000 = Rp460.000; transport Rp0 (<= 2 km);
+     platform fee 10% = Rp46.000 on top; total Rp506.000. The order is <= Rp500.000 of wages + escrowed
+     materials, so the full Rp460.000 is held up front in 1 stage. Warranty retention 10% of wages = Rp46.000,
+     held 7 days (light work). Materials go through Channel A (the owner buys them), so they are not in escrow.
+     This is where the old Home "protection card" now lives: the promise is shown where money is asked. -->
+<link rel="stylesheet" href="c.css">
+<script src="c.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="worker-profile.html" aria-label="Kembali"><i data-ic="back"></i></a>
+  <span class="title">Pesan Budi</span>
+  <span class="sp"></span>
+  <span class="demo">DEMO</span>
+</header>
+
+<main class="wrap">
+  <div class="row" style="margin-top:8px">
+    <span class="mh lg" data-part="cat"></span>
+    <div style="min-width:0"><h1>Lingkup Pekerjaan</h1><p class="meta">Daftar kerja yang disepakati Anda dan Budi</p></div>
+  </div>
+
+  <section class="sheet sec">
+    <h2>Yang dikerjakan</h2>
+    <ol class="stack-8" style="margin:12px 0 0;padding-left:24px">
+      <li>Kerok cat lama yang mengelupas</li>
+      <li>Plamir retak rambut di dinding</li>
+      <li>Cat 2 lapis dinding ruang tamu, 24 m²</li>
+    </ol>
+    <p class="meta" style="margin-top:12px">Tidak termasuk: plafon, kusen, dan pintu.</p>
+    <ul class="rows" style="margin-top:12px">
+      <li class="money"><span class="meta">Jadwal</span><span>Sen–Sel, 23–24 Nov · 08.00–16.00</span></li>
+      <li class="money"><span class="meta">Bahan</span><span>Anda beli sendiri (2 pail cat)</span></li>
+      <li class="money"><span class="meta">Keselamatan</span><span>Lantai ditutup plastik</span></li>
+    </ul>
+  </section>
+
+  <section class="sheet sec">
+    <div class="row"><h2 style="flex:1">Uang</h2><span class="sim">SIMULASI</span></div>
+    <ul class="rows" style="margin-top:8px">
+      <li class="money"><span>Upah Budi, 2 hari × Rp230.000</span><span class="price">Rp460.000</span></li>
+      <li class="money"><span>Transport (sampai 2 km gratis)</span><span class="price">Rp0</span></li>
+      <li class="money"><span>Biaya aplikasi 10% dari upah</span><span class="price">Rp46.000</span></li>
+      <li class="money total"><span>Total yang Anda bayar</span><span class="price">Rp506.000</span></li>
+    </ul>
+    <p class="meta" style="margin-top:8px">Seluruh upah Rp460.000 ditahan MyTukang dan baru diteruskan ke Budi setelah Anda konfirmasi selesai. Uang jaminan Rp46.000 (10% upah) ditahan 7 hari lagi untuk garansi.</p>
+  </section>
+
+  <section class="sheet sunk sec">
+    <ul class="rows">
+      <li class="money"><span>Budi</span><span class="tag ok"><i data-ic="check" data-size="14"></i>Sudah setuju</span></li>
+      <li class="money"><span>Anda</span><span class="tag warn">Belum setuju</span></li>
+    </ul>
+    <p class="meta" style="margin-top:8px">Pembayaran terbuka setelah Anda berdua setuju. Perubahan nanti harus disetujui berdua di aplikasi.</p>
+  </section>
+
+  <p class="note bad sec">Jangan pernah membayar uang muka di luar aplikasi. Pekerjaan yang dibayar di luar aplikasi tidak dilindungi dan tidak bergaransi.</p>
+  <p class="foot">Batal sebelum membayar: gratis.</p>
+</main>
+
+<div class="bar">
+  <span class="sum"><span class="meta">Total</span><span class="price">Rp506.000</span></span>
+  <a class="btn" href="order-detail.html">Setujui Lingkup</a>
+</div>
+</body>
+</html>

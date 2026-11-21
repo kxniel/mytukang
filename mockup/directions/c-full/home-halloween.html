@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id" class="hw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Halloween] Rumah (Beranda pemilik) · Direction C refined · MyTukang mockup</title>
+<!-- Direction C refined, owner Home (tab Rumah). Static mockup at 390 px, no app code.
+     Changes from direction-c.html: title + hint ABOVE the house (not over it), every pin 48 px tall,
+     a plain list of the same 6 trades under the house, search copy without "las" (no welding trade),
+     availability shown as one row (no duplicate list), no photos (no licence on record). -->
+<!-- Halloween variant ("Rumah Hantu"): same screen, class "hw" on <html> switches to the night tokens.
+     Residents appear only where the house is drawn, one home each; none touches a button, price or warning. -->
+<link rel="stylesheet" href="c.css">
+<script src="c.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="home.html" aria-label="MyTukang, Rumah"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--brand)" d="M2 11L12 3l10 8v2h-2v9H4v-9H2z"/><path fill="var(--bg)" d="M9 22v-6h6v6z"/></svg>MyTukang</a>
+  <span class="sp"></span>
+  <span class="demo">DEMO</span>
+  <a class="ava" href="account.html" aria-label="Akun Rina Kusuma">RK</a>
+</header>
+
+<main class="wrap">
+  <h1 style="margin-top:12px">Selamat pagi, Rina</h1>
+  <p class="lead row" style="gap:8px"><i data-ic="pin" data-size="18"></i>Rumah di Babakan Ciparay, Kota Bandung</p>
+
+  <a class="field" href="search.html" role="search" aria-label="Cari tukang" style="margin-top:16px;border-radius:999px;min-height:52px;color:var(--meta)">
+    <i data-ic="search" data-size="22"></i><span class="nowrap" style="overflow:hidden;text-overflow:ellipsis">Cari: plafon bocor, cat dinding…</span>
+  </a>
+
+  <section class="sec" aria-labelledby="hq">
+    <h2 id="hq">Apa yang perlu dikerjakan?</h2>
+    <p class="meta" style="margin-top:4px">Ketuk bagian rumah, atau pilih dari daftar.</p>
+    <div class="house" data-house="menu" style="margin-top:12px" role="group" aria-label="Rumah: 6 jenis pekerjaan"></div>
+    <ul class="trades" aria-label="Daftar jenis pekerjaan">
+      <li><a class="tr" href="search.html"><i data-tr="plafon"></i><span><b>Plafon</b><small>langit-langit</small></span></a></li>
+      <li><a class="tr" href="search.html"><i data-tr="kayu"></i><span><b>Kayu</b><small>pintu, jendela</small></span></a></li>
+      <li><a class="tr" href="search.html"><i data-tr="serabutan"></i><span><b>Serabutan</b><small>perbaikan kecil</small></span></a></li>
+      <li><a class="tr" href="search.html"><i data-tr="cat"></i><span><b>Cat</b><small>dinding</small></span></a></li>
+      <li><a class="tr" href="search.html"><i data-tr="batu"></i><span><b>Batu</b><small>tembok, bata</small></span></a></li>
+      <li><a class="tr" href="search.html"><i data-tr="keramik"></i><span><b>Keramik</b><small>lantai</small></span></a></li>
+    </ul>
+  </section>
+
+  <a class="btn block" href="posting.html" style="margin-top:16px"><i data-ic="plus" data-size="20"></i>Posting paket pekerjaan</a>
+
+  <a class="sheet row sec" href="search.html" aria-label="8 tukang tersedia hari ini, lihat semua">
+    <span class="mh" style="background:var(--ok-bg);color:var(--ok)"><i data-ic="user" data-size="24"></i></span>
+    <span class="t" style="flex:1;min-width:0"><strong style="display:block;font-size:17px">8 tukang tersedia</strong><span class="meta">hari ini, dekat rumah</span></span>
+    <span class="link">Lihat</span>
+  </a>
+
+  <p class="foot">MyTukang mempertemukan Anda dengan tukang mandiri, bukan kontraktor.</p>
+</main>
+
+<nav class="nav" aria-label="Menu utama">
+  <a href="home.html" aria-current="page" aria-label="Rumah"><i data-ic="home"></i>Rumah</a>
+  <a href="orders.html" aria-label="Pesanan, 1 aktif"><i data-ic="ordersO" data-size="26"></i>Pesanan<span class="badge">1</span></a>
+  <a href="chat.html" aria-label="Chat, 2 belum dibaca"><i data-ic="chatO" data-size="26"></i>Chat<span class="badge">2</span></a>
+</nav>
+</body>
+</html>
