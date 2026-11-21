@@ -1,5 +1,8 @@
 # Booking, Chat BETA, Scope Gate and Escrow Simulation (P7): Design
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.1, round 5).** The Final wins over this design. Repair R2 superseded: `makeOffer` / `answerOffer` and `offers` (offers are made before booking, `pages/book.js`); the deposit minimum (none now); the deal money (`money = { buyerPrice, sellerPayout, fee }`, per-person `deal.persons`, `deal.fee`, `deal.depositBase`); the 10-part Scope (now header + 11 parts); the mid-band 100%-to-team split (90/10 at every tier); the 14 states (now 17, §2.9). See `.kiro/specs/repo-repair-r2/design.md`.
+
+
 ## Overview
 Booking turns into an **order**: one record in the existing `mytukang:bookings`
 list that carries the frozen deal, the Scope of Work, the two approvals and
@@ -144,7 +147,7 @@ router sweeps the stored orders before every render (`sweepOrders`).
   Scope; legacy bookings as before.
 
 ## Config (`lib/config.js`, `ORDER`)
-Binding numbers from the brief / Keputusan Final: deposit 40%, min 150.000, max
+Binding numbers from Keputusan Final v1.1: deposit 40% of the A-01 base (no minimum), max
 1.500.000, full escrow <= 500.000; approvals 24 h / 48 h; deposit window 24 h;
 change orders cap 50%, de minimis 50.000 / 15 min; cancellation 48 h / 24 h,
 50% max 100.000, 1 day max 200.000, platform 10% max 50.000; offers 70%-200%;

@@ -1,6 +1,12 @@
 # Leaderboard, Stage Escrow and Earnings (P9): Requirements (Feature Spec, Requirements-First)
 
-Sources: the owner brief for P9, `.kiro/steering/` (product.md "Money (binding
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final
+v1.1, round 5).** Where anything below, a steering file or the code disagrees
+with the Final, the Final wins. Repair session R2 (`.kiro/specs/repo-repair-r2/`)
+brought this spec in line with it (§2.1, §2.3, §2.4, §2.9, §2.10, A-01..A-07,
+C-01, C-06, E-14, E-22, E-25, F-03).
+
+Other sources: the project owner's brief for P9, `.kiro/steering/` (product.md "Money (binding
 numbers)", "Penalties, strikes, warranty, guarantee", "Matching and ranking";
 structure.md entities Escrow, Termin, Payout, Penalty and the escrow state
 machine; tech.md "Ranking (E-11) and leaderboard"; design.md "Penghasilan
@@ -18,10 +24,9 @@ Notes:
   every new screen follows it.
 - The mockup has no leaderboard screen. The leaderboard reuses the app's
   existing list, chip and layered-detail patterns.
-- P8 closed the flow with a stop-gap: the part of the deal not yet in escrow
-  was recorded as funded at release (`balance` row). Stage funding replaces it
-  for every order booked from P9 on; orders stored before P9 (no stage plan)
-  keep the P8 behaviour so nothing stored is lost.
+- There is no `balance` row: unfunded money is never recorded as funded (R2).
+  Every order has a stage plan; orders stored by builds before R2 (record v7)
+  are not read as orders any more (demo data only).
 
 ## User stories
 - As a homeowner, I want to fund each stage before it is worked and pay each
@@ -38,14 +43,16 @@ Notes:
 ## A. Leaderboard (per kabupaten/kota and per skill)
 A1. THE SYSTEM SHALL rank tukang only within one kabupaten/kota (the tukang's
     domicile city) AND one skill. THE SYSTEM SHALL NOT offer a national or
-    all-cities ranking anywhere (leaderboard screen, tukang profile, worker profile).
+    all-cities ranking anywhere. The leaderboard is a SEPARATE screen (E-25):
+    the tukang and worker profiles show only the leaderboard badge + the
+    review rating, never a rank number or a rank cell.
 A2. THE SYSTEM SHALL compute a score 0-100 as the weighted sum of five
     components: quality 30%, punctuality 20%, price/material honesty 20%,
     warranty/disputes 15%, responsiveness 15%. The five weights sum to 1.0.
 A3. THE SYSTEM SHALL use only jobs of that tukang in that skill whose
     completion falls in the last 90 days.
 A4. THE SYSTEM SHALL count a job only when it is completed AND paid (escrow
-    PAID with a recorded completion, the P8 definition). Unpaid, unfinished,
+    PAID or RETENSI_DITAHAN with a recorded completion). Unpaid, unfinished,
     disputed, cancelled or expired jobs are never an input.
 A5. WHEN a tukang has no counted job in the window THEN THE SYSTEM SHALL give
     a score of exactly 50. Each component starts at 50 and moves with counted
@@ -55,7 +62,9 @@ A6. WHEN a tukang has never had a completed, paid job THEN THE SYSTEM SHALL
 A7. THE SYSTEM SHALL show each component's meaning in plain language in the
     default view. The weights may appear only in the detail layer.
 A8. Inputs per counted job: quality = the revealed homeowner stars (P8,
-    collusion-capped jobs only); punctuality = finished on or before the
+    collusion-capped jobs only), combined as the E-14 Bayesian rating
+    (sum of stars + 3.5 x 5) / (reviews + 5) and scaled (rating - 1) / 4; with
+    no review the component stays at the start score 50 (E-25); punctuality = finished on or before the
     agreed end day (P8 `onTime`); price/material honesty = the team was paid
     no more than the agreed price plus funded change orders, and no change
     order was left open or unfunded; warranty/disputes = no dispute and no
@@ -69,8 +78,9 @@ A9. (Correction round, Keputusan Final v1.1 E-22, binding) THE SYSTEM SHALL rank
     pair per 90 days, the review module) count for nothing: not toward the gate
     and not toward any score component.
 A10. WHEN a tukang is below the gate THEN THE SYSTEM SHALL leave them off the
-    board, and their own standing (tukang and worker profile) SHALL show the
-    progress in plain words, id + en: "Belum masuk papan peringkat — {jobs} dari 5
+    board, and their own standing view (the tukang's Beranda "Peringkatmu" /
+    "Your ranking" card; not the profile, E-25) SHALL show the progress in plain
+    words, id + en: "Belum masuk papan peringkat — {jobs} dari 5
     pekerjaan selesai, {owners} dari 3 pemilik berbeda." / "Not on the leaderboard
     yet — {jobs} of 5 completed jobs, {owners} of 3 different homeowners." (counts
     after the pair cap). A tukang with zero eligible jobs keeps "Tukang Baru" and
@@ -78,42 +88,62 @@ A10. WHEN a tukang is below the gate THEN THE SYSTEM SHALL leave them off the
 A11. The seed history SHALL make the top tukang of every seeded city + skill
     board pass the gate.
 
-## B. Escrow stage funding (closes the money flow)
-B1. WHEN an order is booked THE SYSTEM SHALL freeze a stage plan: an order
-    held in full (<= Rp500.000) has 1 stage; otherwise stage 1 equals the
-    deposit and the rest of the price is split over 1 stage (1-2 work days)
-    or 2 stages (3+ work days). Stage amounts sum to the price. An accepted
-    "Tawar harga" offer re-plans before the deposit.
-B2. THE SYSTEM SHALL fund each stage into escrow BEFORE that stage is worked:
-    the deposit funds stage 1; the homeowner funds each next stage with its
-    own ledger movement. A stage cannot be started until its funding exists.
-B3. WHEN a stage (not the last) is worked THE SYSTEM SHALL release it only
-    after the tukang records progress proof (at least one time + GPS stamped
-    photo) AND the homeowner confirms. The release is one ledger movement.
-B4. The last stage is the P8 handover: after photos, checklist and note as
-    proof; the homeowner's confirmation (or the P8 class-window auto-release)
-    releases it, minus the warranty retention (10% of the team wage, P8).
-B5. Only one stage is open at a time: stage n+1 can be started only after
-    stage n is released. A dispute freezes every stage movement.
+## B. Escrow stage funding (closes the money flow; Keputusan Final §2.1, §2.3, §2.10)
+B1. WHEN an order is booked THE SYSTEM SHALL freeze a stage plan that is never
+    re-planned: an order whose address total is held in full (A-02, <= Rp500.000)
+    has 1 stage; otherwise 2 stages, or 3 from 3 work days (the count is a
+    proposal). Each stage is a termin with its OWN cost composition: each
+    person's wage, each person's transport, the Channel B materials and the
+    platform fee of that part, with each person's 10% retention. Stage amounts
+    sum to the buyer price (deal price + platform fee). "Tawar harga" happens
+    before booking (§3.4); nothing after booking re-plans the stages.
+B2. THE SYSTEM SHALL fund each stage into escrow BEFORE that stage is worked
+    (A-03): the deposit counts TOWARD Stage 1, and the homeowner tops up the
+    shortfall so Stage 1 is fully funded BEFORE work starts (§2.10 step 3); a
+    deposit larger than Stage 1 carries over to Stage 2 (§2.3 step 2). The
+    homeowner may fund several stages at once. A stage cannot be started until
+    its funding exists.
+B3. WHEN a stage (not the last) is worked THE SYSTEM SHALL release it after the
+    tukang records progress proof (at least one time + GPS stamped photo) AND
+    either the homeowner confirms ("Cairkan sekarang") or the homeowner stays
+    silent for the work class's inspection window (C-01: Light 24 h, Medium 48 h,
+    Heavy 72 h, from the proof): then the system auto-releases it at the deadline.
+B4. Every stage release pays each person to their OWN sub-escrow row (the
+    tukang and each kenek directly; kenek money never passes through the
+    tukang, F-03, §2.1 point 3), the Channel B materials to the store, and the
+    stage's fee to the platform. The 10% warranty retention of each person's
+    wage (C-06) is carved out at EVERY stage release and stays held: the stage
+    moves PAID -> RETENSI_DITAHAN (§2.9). The retention is released per person
+    when the warranty ends without a claim. The last stage is the handover.
+B5. A later stage can start after the previous stage is released (or parked
+    in a dispute / direct settlement). A dispute freezes ONLY the disputed
+    stage (and in it only the tukang's part: the kenek's share is still paid,
+    §3.6); undisputed stages still fund, work and release (§2.4, §3.13).
 B6. Every escrow screen SHALL carry "SIMULASI — bukan escrow bank sungguhan"
     (EN "SIMULATION — not a real bank escrow").
 B7. Cash SHALL NOT be a main path. It appears only as an exception, behind a
-    disclosure, with the written warning "Pembayaran tunai di luar escrow tidak
-    dilindungi." (product.md full sentence). No cash button moves money.
+    disclosure, with the full written warning of A-04: "Pembayaran tunai di
+    luar escrow tidak dilindungi — bila terjadi sengketa, platform tidak bisa
+    membantu menagih." (Indonesian UI string). No cash button moves money.
 B8. THE SYSTEM SHALL show the order's money view with: held now, released so
-    far, remaining, and the warranty retention as its own line.
+    far, remaining, and the warranty retention as its own line; each stage
+    shows its composition.
 
 ## C. Ledger (P7 rules, extended)
-C1. Stage funding (`stage_fund`) and stage release (`stage_release`) are
-    ledger movements of the P7 ledger, each with an idempotency key
-    (`<order>:stage:<n>:fund`, `<order>:stage:<n>:release`). Replaying a key
-    moves nothing.
-C2. THE SYSTEM SHALL never let the escrow balance go negative.
-C3. For every sequence of funding, stage releases, change-order top-ups, the
-    final release and the retention release: released + remaining = the
-    funded total (deal price + funded change orders), where remaining = held
+C1. Stage funding (`stage_fund`), per-person stage release (`stage_release` with
+    `to`), the stage fee (`fee`), retention release (`retention_release`) and a
+    failed payout coming back (`payout_return`) are ledger movements, each with
+    an idempotency key (`<order>:stage:<n>:fund`, `<order>:stage:<n>:release:<person>`,
+    `<order>:stage:<n>:fee`, `<order>:stage:<n>:retention:<person>`). Replaying
+    a key moves nothing.
+C2. THE SYSTEM SHALL never let the escrow balance go negative, and SHALL never
+    record unfunded money as funded.
+C3. For every sequence of funding, stage releases, change-order top-ups and
+    the retention release: released + remaining = what the homeowner pays
+    (buyer price + funded change orders with their fee), where remaining = held
     now (retention included) + not yet funded.
-C4. The escrow state machine is unchanged; stages live inside IN_PROGRESS.
+C4. Each stage runs the §2.9 escrow state machine itself (escrow isolation per
+    stage, §3.14); the order runs it for the whole job.
 
 ## D. Earnings (tukang mode, design.md screen 24, mockup "11 · Penghasilan")
 D1. THE SYSTEM SHALL show, for one month: the total paid for the month on the
@@ -137,8 +167,9 @@ D6. Data: the tukang's own paid orders (tukang scope) plus DEMO sample jobs
 
 ## E. Screens and quality
 E1. Routes `#/leaderboard` and `#/earnings` open from the Akun drawer
-    (Penghasilan only in tukang mode). The tukang and worker profiles show the
-    domicile rank and link to the leaderboard.
+    (Penghasilan only in tukang mode) and from the Beranda entry cards. The
+    tukang and worker profiles show only the leaderboard badge (a label, not a link)
+    and the review rating (E-25).
 E2. Every new or changed screen renders at 360 / 390 / 412 px with no
     horizontal scroll, every tappable >= 48 x 48, content clear of the nav,
     text growing at 200%, in id + en, light + dark; zero console errors.
@@ -151,7 +182,7 @@ E3. All copy exists in both languages; no technical term in default views
   1. escrow balance never negative;
   2. released + remaining always equals the funded total;
   3. a stage is never released before its funding exists and its proof +
-     confirmation are recorded;
+     the homeowner's confirmation or the class inspection window are recorded;
   4. leaderboard inputs never include an unpaid or incomplete job, and a new
      tukang's score is exactly 50 with the "Tukang Baru" label.
 - Units: the five weights sum to 1.0; a penalty day is the only red day type.

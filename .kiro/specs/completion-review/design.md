@@ -1,5 +1,7 @@
 # Completion, Handover and Double-Blind Review (P8): Design
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.1, round 5).** The Final wins. Repair R2 (`.kiro/specs/repo-repair-r2/`) superseded here: disputes open only from a SUBMITTED stage (no IN_PROGRESS -> DISPUTED) and freeze only that stage; the 10% retention is carved out at every stage release (PAID -> RETENSI_DITAHAN) and released per person at the warranty end; the warranty is the longer of the class and the category warranty (C-10); the release is per person (F-03); there is no `balance` row.
+
 ## Overview
 Pure logic in two new modules, storage wrappers in `lib/order.js`, two new
 screens. Nothing in `lib/escrow/states.js` changes: every move uses the

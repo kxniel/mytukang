@@ -11,3 +11,7 @@
 - [x] 9. Tests: `tests/find-tukang.test.mjs` (Properties 1-4, units); gate 8 allows the self-hosted tukang photos; smoke checks updated for the new matching
 - [x] 10. Verify: `node --check`, `node --test`, smoke, headless browser at 390px (Cari and a job candidate list, id + en, light + dark, zero console errors, no horizontal scroll)
 - [x] 11. Update STATUS.md; commit; open a pull request against main (do not merge)
+
+## Repair R2 (Keputusan Final v1.1 governs; spec `.kiro/specs/repo-repair-r2/`)
+- [x] R2.1 Quality (rating - 1) / 4; FairPrice min(1, total / median); step table removed from config.
+- [x] R2.2 "Disarankan" / "Recommended"; SIMULASI on the search screen.

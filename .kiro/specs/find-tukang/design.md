@@ -1,5 +1,10 @@
 # Find a Tukang (P6): Design
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final
+v1.1, round 5).** Where anything below, a steering file or the code disagrees
+with the Final, the Final wins. Repair session R2 (`.kiro/specs/repo-repair-r2/`)
+amended this spec: FairPrice = min(1, total / median), Quality = (rating - 1) / 4, label "Disarankan".
+
 ## Overview
 A pure matching module `lib/matching/` takes seed tukang, one job and a
 context (date, today, places, bookings, Libur switches, feedback, holidays) and
@@ -49,8 +54,7 @@ Weights and priors are binding (E-11). Every other number is a proposal
 `priorWeight` 5 pseudo-counts, `defaultRadiusKm` 10, ETA = km x 1.4 road
 factor / 20 km/h, Proximity = 1 - ETA / 60 min (clamped), load window +-7 days
 (0 booked days = idle +0.10, 4 or more = busy -0.05), exploration = fewer than
-10 completed jobs, FairPrice green 1 / yellow 0.5 / premium 0.5 / red and over
-0, "Saya bisa" 10 per day, holiday +25%, emergency +50%, risky jobs
+10 completed jobs, "Saya bisa" 10 per day, holiday +25%, emergency +50%, risky jobs
 (paint_exterior, ceiling_new, ceiling_damaged = height; wall_crack with large
 cracks = structure).
 
@@ -97,7 +101,7 @@ The median is the P4 `wageBands(job, TUKANG).tukang.mid`.
 
 ## Screens
 - Card `components/match-card.js`: mockup `.wk` card. Big card (position 1):
-  216px photo, "Pilihan terbaik" chip on the photo, info plate overlapping the
+  216px photo, "Disarankan" (Recommended) chip on the photo, info plate overlapping the
   photo by 40px. Grid cards (positions 2-5, 2 per row): 150px photo, plate
   overlapping by 28px. Content: name + verified, kecamatan + km, plate label,
   skills, stars + Bayesian value + reviews, completed jobs, sample work

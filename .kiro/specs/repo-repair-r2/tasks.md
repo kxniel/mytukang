@@ -1,0 +1,26 @@
+# Repair R2: Tasks (in order; Keputusan Final v1.1 governs)
+
+- [x] 0. Merge `main` (R1 steering, PR #24) into `feat/leaderboard-escrow`; conflicts resolved toward the Final (design.md from main; STATUS keeps both sections).
+- [x] 1. Platform fee wired (A-05..A-07); buyer_price / seller_payout once; real fee on the booking screen; booking-chat spec cites the Final.
+- [x] 2. Deposit base, no minimum, full escrow <= Rp500.000, cumulative per address (E-21).
+- [x] 3. Stage composition; deposit counts toward Stage 1 + top-up; "stage 1 = deposit" removed.
+- [x] 4. Retention per stage (PAID -> RETENSI_DITAHAN).
+- [x] 5. Per-person ledger rows and releases; proportional forfeit split.
+- [x] 6. §2.9 states/edges; disputes from SUBMITTED only; per-stage freeze; no `balance` row.
+- [x] 7. Cancellation tiers (exactly 24 h = late), 90/10 everywhere, tukang cancel + strike, legacy quote retired.
+- [x] 8. Scope 11 parts (daily schedule, safety).
+- [x] 9. Per-category warranty, the longer wins (C-10).
+- [x] 10. System-priced change orders, fee on the wage part, photo mandatory, safety type.
+- [x] 11. Anti-bypass sentence; offers before booking, bounded by the median, never re-planning.
+- [x] 12. No demo fallback (DB-01).
+- [x] 13. Quality (rating - 1) / 4; FairPrice min(1, total / median).
+- [x] 14. Profile badge + rating only; E-22 gate tests; leaderboard-escrow spec fixed.
+- [x] 15. Orders empty state (tukang) and Beranda entry cards; owner card wording.
+- [x] 16. "Disarankan" / "Recommended"; SIMULASI on leaderboard + search; beginner label removed.
+- [x] 17. Price ranges + city + sample date + source + warning.
+- [x] 18. "Listrik mati" Tier 2 in app; guided-posting spec updated.
+- [x] 19. Privacy scrub.
+- [x] 20. Reference images archived outside the repo; `assets/photos/PROVENANCE.md`.
+- [x] 21. English enum identifiers.
+- [ ] 22. Sub-jobs (G-19): not built — a post is one job of one trade, so there is no multi-trade order to split; recorded in STATUS.md as a known gap.
+- [x] Finish: specs cite the Final; STATUS.md; `node --test` + smoke green; push; PR #23 title.

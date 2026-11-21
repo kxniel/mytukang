@@ -13,3 +13,6 @@
 - [x] 12. Public preview: closed by the independent 390px verification by the user in a real browser (task 6), instead of a public preview. Repository visibility and GitHub Pages were NOT changed.
 - [x] 10. Convert the whole repo to English (file names, identifiers, comments, docs)
 - [x] 13. Fix defect: tukang card skills rendered as a raw array (cause: skill entries in `lib/i18n/id.js` and `en.js` were stored as stringified arrays); smoke test now asserts clean joined text in both languages
+
+## Repair R2 (Keputusan Final v1.1 governs; spec `.kiro/specs/repo-repair-r2/`)
+- [x] R2.1 `FEES` = the decided platform fee (A-05..A-07); BEGINNER rule removed; prices as ranges.

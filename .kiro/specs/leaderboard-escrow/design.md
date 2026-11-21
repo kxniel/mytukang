@@ -1,5 +1,14 @@
 # Leaderboard, Stage Escrow and Earnings (P9): Design
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.1, round 5).** The Final wins over this design. Repair R2 superseded the parts listed here (see `.kiro/specs/repo-repair-r2/design.md` for the current model):
+- "Stage 1 = the deposit" is gone: a stage is a termin with its own cost composition; the deposit counts toward Stage 1 and the homeowner tops up the shortfall before work starts (§2.10).
+- The `balance` row is gone (unfunded money is never recorded as funded); `funded = deposit + stage_fund + topup`.
+- Releases are per person (`stage_release` rows with `to`), the fee is its own row, the retention is carved out at every stage (stage PAID -> RETENSI_DITAHAN) and released per person at the warranty end.
+- Stages before the last auto-release at the class inspection window (C-01); a dispute freezes only the disputed stage.
+- The profile shows only the leaderboard badge + rating (E-25); the quality component uses the E-14 Bayesian rating.
+- "Tawar harga" happens before booking and never re-plans stages.
+
+
 ## Overview
 Pure logic in new modules, thin storage readers, three screens touched or added.
 `lib/escrow/states.js` does not change: stages live inside IN_PROGRESS.
@@ -29,38 +38,47 @@ pages/complete.js      stage start / progress proof / confirm for stages before 
 
 ## Stage plan (B1)
 ```
-stagePlan({ total, deposit, full, days }):
-  full or total <= 0       -> [total]
-  rest = total - deposit; n = days >= threeFromDays ? 2 : 1
-  -> [deposit, ...split(rest, n)]   split: equal floors, remainder on the last
-order.stages = [{ no, amount, startedAt, proof: { at, photos } | null, confirmedAt, releasedAt }]
+stagePlan(deal, { days }):            (repair R2; Keputusan Final §2.10)
+  n = deal.full ? 1 : days >= threeFromDays ? 3 : 2
+  every component split over n stages (equal floors, remainder on the last):
+    wages[person], transport[person], escrow materials, platform fee
+  retention[person] = round(10% x wages[person])   (C-06, per stage)
+  amount = sum of the stage's own components
+order.stages = [{ no, wages, transport, materials, fee, retention, amount,
+                  state (the §2.9 machine), log, startedAt, proof, autoReleaseAt,
+                  confirmedAt, releasedAt, paidAt, by, negotiation, dispute }]
 ```
-Stage 1 = the deposit, so paying the deposit IS funding stage 1. With the
-deposit <= 40% the last stage is >= 30% of the price, always above the
-retention (10% of the team wage <= 10% of the price).
+The deposit counts TOWARD Stage 1 (`isFunded` reads deposit + stage_fund
+rows); when it is smaller than Stage 1 the homeowner tops up the shortfall
+before work starts; when it is larger the rest carries over to Stage 2.
 
 ## Funding and release (B2-B5, C1-C4)
 - `fundedBase(o)` = deposit + stage_fund rows. `isFunded(o, n)` = fundedBase >=
   sum of amounts 1..n (read from the ledger, never from a flag).
-- `fundStage(o, { n, now })`: HELD or IN_PROGRESS; n = the first unfunded
-  stage; moves `cum(n) - fundedBase` as `stage_fund`, key `<id>:stage:<n>:fund`.
-- `startWork` (P8, HELD -> IN_PROGRESS) needs stage 1 funded and marks it started.
-- `startStage(o, { n, now })`: IN_PROGRESS, n >= 2, stage n-1 released, n funded.
-- `submitStageProof(o, { n, now, photos })`: n < last, started, >= 1 stamped photo.
-- `confirmStage(o, { n, now })`: proof recorded; records `confirmedAt`, then
-  `stage_release` of the stage amount (key `<id>:stage:<n>:release`), `releasedAt`.
-- Last stage: `submitCompletion` (P8) additionally needs every earlier stage
-  released and the last stage funded and started; `release()` marks the last
-  stage confirmed + released at `doneAt`. The P8 `balance` row is used only for
-  orders without a stage plan (stored before P9).
-- Disputes: every function above needs IN_PROGRESS (or HELD to fund), so
-  DISPUTED freezes them.
+- `fundStage(o, { n, now })`: HELD or IN_PROGRESS; funds every stage up to n
+  in one `stage_fund` row (A-03), key `<id>:stage:<n>:fund`; already funded = replay.
+- `startWork` (HELD -> IN_PROGRESS) needs Stage 1 fully funded and starts it.
+- `startStage(o, { n, now })`: IN_PROGRESS, n >= 2, stage n-1 finished or parked
+  in a dispute / negotiation, n funded, work not paused by a safety change order.
+- `submitStageProof(o, { n, now, photos })`: n < last, started, >= 1 stamped
+  photo; stage -> SUBMITTED; its class inspection timer starts (C-01).
+- `confirmStage(o, { n, now })` (homeowner, before the deadline) or
+  `autoReleaseStages(o, now)` (silence, AT the deadline): `releaseStage` writes
+  one `stage_release` row per person (`to`), the store row and the `fee` row,
+  then `settlePayout`: RELEASED -> PAID -> RETENSI_DITAHAN (the retention stays
+  held). A failed transfer: RELEASED -> HELD with `payout_return` rows (F-18).
+- Last stage: `submitCompletion` needs every earlier stage finished or parked,
+  the last funded and started; `release()` releases it the same way and moves
+  the order SUBMITTED -> RELEASED -> PAID -> RETENSI_DITAHAN. At the warranty
+  end `releaseRetention` pays every stage's retention per person.
+- Disputes (`disputeStage`): SUBMITTED (or NEGOSIASI) stage -> DISPUTED; only
+  that stage is frozen; the kenek share of it is released (§3.6).
 
 ## Money view (B8, C3) - `moneyOf(o)`
 ```
-total      = deal price + funded change orders (topup rows)
-funded     = deposit + stage_fund + topup + balance
-released   = stage_release + release + retention_release       (to the team)
+total      = buyer price + funded change orders (price + fee, topup rows)
+funded     = deposit + stage_fund + topup          (no balance row: never unfunded money)
+released   = stage_release + fee + retention_release - payout_return
 returned   = refund + forfeit_team + forfeit_platform           (cancellation only)
 held       = ledger balance; retention = held part kept for the warranty
 heldNow    = held - retention

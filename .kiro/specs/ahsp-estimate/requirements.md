@@ -1,5 +1,10 @@
 # AHSP Estimate Engine (P4): Requirements (Feature Spec, Requirements-First)
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final
+v1.1, round 5).** Where anything below, a steering file or the code disagrees
+with the Final, the Final wins. Repair session R2 (`.kiro/specs/repo-repair-r2/`)
+amended this spec: no demo fallback for unmapped jobs (DB-01); material prices as ranges with city, sample date and source (DB-06); the pay key `daily` (was `harian`) and the AHSP roles `head` / `foreman` (were `kepala` / `mandor`).
+
 Sources: `.kiro/steering/` (tech.md "AHSP estimator", "Pricing rules";
 structure.md data model `Estimate`, `Material`, `TeamMember`), STATUS.md, the
 owner brief for P4, `data/catalog.js`, `data/prices.js` and
@@ -45,10 +50,16 @@ A2. "Painted before" SHALL be derived from the painting condition: "faded",
     "peeling" and "damp_mould" mean the wall carries old paint. "new_area"
     means a new wall; "unknown" means an old wall that is not washed (the
     survey is mandatory for "unknown" already).
-A3. WHERE a job is not in A1 (or the A1 rule falls back to demo) THE SYSTEM
-    SHALL keep the existing demo estimate with its SIMULASI label, SHALL never
-    add a demo figure to an AHSP total, and STATUS.md SHALL list the job as
-    "belum terverifikasi" (Indonesian UI string; English "not yet verified").
+A3. WHERE a job is not in A1 (or the A1 rule falls back) THE SYSTEM SHALL show
+    "Harga belum terverifikasi" (Indonesian UI string; English "Price not yet
+    verified") instead of a price, SHALL never add a demo figure to an AHSP
+    total, and the job CANNOT be booked (DB-01: no demo fallback, no manual
+    mode); STATUS.md lists the job as not yet verified.
+A4. Material prices are RANGES (DB-06): every price item carries a min-max per
+    tier, the city, the sample date and the source; every screen shows the
+    range + city + sample date + source + "harga dapat berubah — konfirmasi ke
+    toko" (Indonesian UI string) and the 7-day validity (BH-18). The range
+    midpoint is only the arithmetic basis of a total, never shown as "the price".
 
 ## B. Volume
 B1. Volume SHALL follow the existing posting basis rules
