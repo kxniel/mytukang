@@ -16,7 +16,7 @@ Source of truth: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.
 
 ## Data model (31 entities)
 1. User (id, phone, name, role, sessionExpiry) — one phone number = one account, two roles.
-2. TukangProfile (userId, skills[] verified per skill, area, plat, dailyRate, hours, overtimeRate, rating, jobsCompleted, verified, mudikUntil) — reputation separated per role; label "Plat D · Kota Bandung" (Indonesian UI string).
+2. TukangProfile (userId, skills[] verified per skill, area, plat, dailyRate, hours, overtimeRate, rating, jobsCompleted, verified, homecomingUntil) — reputation separated per role; label "Plat D · Kota Bandung" (Indonesian UI string).
 3. HomeownerProfile (userId, name, village, district, jobHistory[], ownerRating) — ownerRating = objective behaviour facts (cancellations, no-shows, on-time payment) (F-23).
 4. Job (id, ownerId, package [Renovasi/Finishing/Perbaikan], type, category, area, rooms, floors, photos[], status) — work class locked after posting; 19 core questions + 4–8 per trade.
 5. Estimate (jobId, laborCost, materials[], totalHemat, totalStandar, totalPremium, trafficLight) — total = sum of volume × unit price; rate light from the median.

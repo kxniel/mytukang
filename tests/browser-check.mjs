@@ -87,7 +87,7 @@ const ROUTES = ["#/home", "#/search", "#/search?trade=painting", "#/orders", "#/
   "#/worker/t13", "#/book/t13?post=" + ids.post, "#/booking/" + ids.order, "#/escrow/" + ids.order, "#/posted/" + ids.post,
   "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=photo", "#/post?step=room", "#/post?step=floor",
   "#/post?step=size", "#/post?step=condition", "#/post?step=material", "#/post?step=pay", "#/post?step=team", "#/post?step=schedule",
-  "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey"];
+  "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey", "#/power-out", "#/leaderboard"];
 const TUKANG_ROUTES = ["#/home", "#/requests", "#/orders", "#/chat", "#/account"];
 
 // Measures one screen. Opens every detail layer first, so the deep views are measured too.
@@ -275,6 +275,150 @@ for (const lang of ["id", "en"]) {
     S.setRole("homeowner");
   });
 }
+
+// ---- P9: leaderboard, stage escrow money view, earnings (spec leaderboard-escrow E2) ----
+// A staged order waiting for stage 2 funding, one with stage 2 proof waiting, and a paid one.
+await page.reload();
+await page.waitForSelector("nav#nav:not([hidden])");
+const p9 = await app(async () => {
+  const OR = await import("./lib/order.js");
+  const SC = await import("./lib/scope.js");
+  const CP = await import("./lib/completion.js");
+  const S = await import("./lib/store.js");
+  const { byId } = await import("./data/tukang.js");
+  S.setRole("homeowner");
+  const PH = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==";
+  const mk = (t, k, stop) => {
+    const id = OR.bookOrder({ tukang: byId(t), days: 4, now: Date.now() - 100000 + k }).id;
+    OR.approveTukangNow(id);
+    OR.approveOwnerNow(id, Object.fromEntries(SC.quizFor(OR.getOrder(id).scope).map((q) => [q.id, q.correct])));
+    OR.payDepositNow(id);
+    OR.fundStageNow(id, 1); // Stage-1 top-up (Keputusan Final §2.10)
+    OR.startWorkNow(id, [PH]);
+    OR.submitStageProofNow(id, 1, [PH]);
+    OR.confirmStageNow(id, 1);
+    if (stop === "fund") return id;
+    for (let n = 2; n < OR.getOrder(id).stages.length; n++) { OR.fundStageNow(id, n); OR.startStageNow(id, n); OR.submitStageProofNow(id, n, [PH]); if (stop === "proof") return id; OR.confirmStageNow(id, n); }
+    const N = OR.getOrder(id).stages.length;
+    OR.fundStageNow(id, N); OR.startStageNow(id, N);
+    const o = OR.getOrder(id);
+    OR.submitCompletionNow(id, { after: o.work.before.map((b) => ({ beforeId: b.id, src: PH, sameAngle: true })), checks: CP.checklistOf(o), note: "Selesai" });
+    OR.confirmCompletionNow(id, CP.checklistOf(o));
+    return id;
+  };
+  return { fund: mk("t13", 1, "fund"), proof: mk("t22", 2, "proof"), paid: mk("t14", 3, "paid") };
+});
+const P9_OWNER = ["#/home", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=painting", "#/escrow/" + p9.fund, "#/escrow/" + p9.proof, "#/escrow/" + p9.paid,
+  "#/booking/" + p9.fund, "#/complete/" + p9.fund, "#/complete/" + p9.proof, "#/account"];
+const P9_TUKANG = ["#/home", "#/orders", "#/earnings", "#/earnings?m=-1", "#/leaderboard", "#/account"];
+const style = () => page.evaluate(() => {
+  const bad = [];
+  // Native <option> rows are drawn by the system picker, not by the app's CSS.
+  for (const el of document.querySelectorAll("main *:not(option)")) {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const s = getComputedStyle(el);
+    if (s.display === "none" || el.closest("[hidden]")) continue;
+    if (parseFloat(s.fontSize) < 12 || Number(s.fontWeight) < 500 || Number(s.opacity) < 1) bad.push(`${el.tagName}.${el.className} ${s.fontSize}/${s.fontWeight}`);
+  }
+  const filled = [...document.querySelectorAll("main .btn")].filter((b) => !b.closest(".sheet-wrap") && !/(tonal|outline|danger)/.test(b.className)).length;
+  return { bad, filled };
+});
+for (const lang of ["id", "en"]) {
+  for (const mode of ["light", "dark"]) {
+    await app(async ([l, m]) => { (await import("./lib/i18n.js")).setLang(l); (await import("./lib/theme.js")).setTheme(m); }, [lang, mode]);
+    for (const width of [360, 390, 412]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const role of ["homeowner", "tukang"]) {
+        await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+        for (const h of role === "homeowner" ? P9_OWNER : P9_TUKANG) {
+          await go(h);
+          const tag = `P9 ${lang} ${mode} ${width}px ${role} ${h}`;
+          const a = await audit();
+          check(`${tag}: no horizontal scroll`, a.hscroll <= 0, `${a.hscroll}px`);
+          check(`${tag}: ${a.n} tappable, all >= 48x48`, a.n > 0 && a.small.length === 0, a.small.slice(0, 6).join(" | "));
+          const c = await clearance();
+          check(`${tag}: clear of the nav`, c <= 0, `${c}px under`);
+          const st = await style();
+          check(`${tag}: text >= 12px / 500 / opaque, at most one filled button`, st.bad.length === 0 && st.filled <= 1, st.bad.slice(0, 4).join(" | ") + ` filled ${st.filled}`);
+          if (width === 390) await page.screenshot({ path: `${process.env.SHOTS || "/projects/sandbox/shots"}/${lang}-${mode}-${role}-${h.replace(/[#/?=&]+/g, "_")}.png`, fullPage: true });
+        }
+      }
+      await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
+    }
+  }
+}
+await app(async () => { (await import("./lib/i18n.js")).setLang("id"); (await import("./lib/theme.js")).setTheme("light"); });
+// Beranda entry cards: one tap opens the leaderboard (both roles); tukang Pesanan empty state.
+for (const role of ["homeowner", "tukang"]) {
+  await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await go("#/home");
+  const card = await page.$("[data-lb-entry]");
+  const box = card ? await card.boundingBox() : null;
+  check(`P9 Beranda ${role}: leaderboard card present, >= 48 px tall, inside 360 px`, Boolean(box) && box.height >= 48 && box.x >= 0 && box.x + box.width <= 360, JSON.stringify(box));
+  if (card) {
+    await card.click();
+    await page.waitForTimeout(80);
+    check(`P9 Beranda ${role}: the card opens the leaderboard`, (await page.evaluate(() => location.hash)).startsWith("#/leaderboard") && Boolean(await page.$(".lb-list, .lb-pick")));
+  }
+}
+// Tukang Beranda: the earnings card shows the Earnings total and opens it.
+await page.setViewportSize({ width: 360, height: 800 });
+await go("#/home");
+const ec = await page.$("[data-earn-entry]");
+const ebox = ec ? await ec.boundingBox() : null;
+const eAmount = ec ? await ec.getAttribute("data-earn-entry") : null;
+check("P9 Beranda tukang: earnings card present, >= 48 px tall, inside 360 px", Boolean(ebox) && ebox.height >= 48 && ebox.x >= 0 && ebox.x + ebox.width <= 360, JSON.stringify(ebox));
+if (ec) {
+  await ec.click();
+  await page.waitForTimeout(80);
+  const hero = await page.evaluate(() => document.querySelector(".earn-hero")?.dataset.earnTotal);
+  check("P9 Beranda tukang: the earnings card opens #/earnings with the same total", (await page.evaluate(() => location.hash)) === "#/earnings" && hero === eAmount, `${hero} vs ${eAmount}`);
+}
+await go("#/orders");
+const emptyTk = await page.evaluate(() => { const e = document.querySelector("[data-empty]"); return e ? { who: e.dataset.empty, href: e.querySelector("a.btn")?.getAttribute("href") } : null; });
+check("P9 tukang Pesanan: tukang empty state with the link to the tukang home", !emptyTk || (emptyTk.who === "tukang" && emptyTk.href === "#/home"), JSON.stringify(emptyTk));
+await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
+// Escrow screens: the SIMULASI label, the four money lines, cash only behind a disclosure.
+await go("#/escrow/" + p9.fund);
+const es = await page.evaluate(() => ({
+  label: document.querySelector("main").textContent.includes("SIMULASI — bukan escrow bank sungguhan"),
+  lines: ["held", "released", "remaining", "retention"].every((k) => document.querySelector(`[data-m="${k}"]`)),
+  cashClosed: !document.querySelector("details.cash").open,
+  fund: Boolean(document.querySelector('[data-action="fund"]')),
+}));
+check("P9 escrow: SIMULASI label, held / released / remaining / retention lines, cash closed by default, fund button for stage 2", es.label && es.lines && es.cashClosed && es.fund, JSON.stringify(es));
+await page.click('[data-action="fund"]');
+await page.waitForTimeout(80);
+check("P9 escrow: funding stage 2 from the screen moves one ledger row", await app(async (id) => (await import("./lib/order.js")).getOrder(id).escrow.ledger.some((m) => m.key === id + ":stage:2:fund"), p9.fund));
+// Earnings: 7 columns >= 48 px at 360, a penalty tile opens its sheet with the deduction.
+await app(async () => (await import("./lib/store.js")).setRole("tukang"));
+await page.setViewportSize({ width: 360, height: 800 });
+await go("#/earnings");
+const cols = await page.evaluate(() => [...document.querySelectorAll(".cal .d-cell, .cal .d.none")].map((e) => Math.round(e.getBoundingClientRect().width)));
+check("P9 earnings at 360px: every day column >= 48 px wide", cols.length >= 28 && Math.min(...cols) >= 48, String(Math.min(...cols)));
+const pen = await page.$('[data-day-type="penalty"]');
+check("P9 earnings: a penalty day exists in the sample month", Boolean(pen));
+if (pen) {
+  await pen.click();
+  await page.waitForTimeout(60);
+  const sh = await page.evaluate(() => { const w = [...document.querySelectorAll(".sheet-wrap")].find((x) => !x.hidden); return w ? { ded: Boolean(w.querySelector(".ded")), text: w.textContent } : null; });
+  check("P9 earnings: the day sheet opens with the penalty as a deduction, no platform line", sh && sh.ded && !/platform/i.test(sh.text), JSON.stringify(sh));
+  await page.keyboard.press("Escape");
+}
+const types = await page.evaluate(() => [...document.querySelectorAll(".cal .d")].filter((d) => !d.classList.contains("pad")).map((d) => ({ red: getComputedStyle(d).backgroundColor === "rgb(254, 226, 226)", type: d.dataset.dayType || (d.classList.contains("none") ? "none" : "?") })));
+check("P9 earnings: red tiles are exactly the penalty days", types.filter((x) => x.red).length > 0 && types.every((x) => x.red === (x.type === "penalty")), JSON.stringify(types.filter((x) => x.red)));
+// 200% text on the new screens.
+await page.setViewportSize({ width: 390, height: 800 });
+for (const [role, h] of [["tukang", "#/earnings"], ["homeowner", "#/leaderboard"], ["homeowner", "#/escrow/" + p9.proof], ["homeowner", "#/complete/" + p9.proof]]) {
+  await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+  await go(h);
+  const clipped = await bigText();
+  check(`P9 200% text ${h}: no clipped text`, clipped.length === 0, clipped.slice(0, 5).join(" | "));
+  await page.reload();
+  await page.waitForSelector("nav#nav:not([hidden])");
+}
+await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
 
 check("zero console errors or warnings", consoleMsgs.length === 0, consoleMsgs.slice(0, 5).join(" | "));
 await browser.close();

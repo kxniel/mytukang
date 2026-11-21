@@ -21,7 +21,7 @@ export const TERMS = {
 const textOf = (html) => String(html).replace(/<[^>]*>/g, " ");
 export const termsIn = (html) => Object.keys(TERMS).filter((k) => TERMS[k].test(textOf(html)));
 
-const plainLine = (k) => `<p class="meta plain" data-plain="${k}">${icon("info", { size: 16 })}<span>${t("plain." + k)}</span></p>`;
+export const plainLine = (k) => `<p class="meta plain" data-plain="${k}">${icon("info", { size: 16 })}<span>${t("plain." + k)}</span></p>`;
 
 // Index of the </details> that closes the <details> opening at `from`.
 const closeOf = (html, from) => {

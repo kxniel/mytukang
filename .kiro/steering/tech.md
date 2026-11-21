@@ -8,8 +8,8 @@ Source of truth: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.
 
 ## AHSP estimator (Permen PUPR 8/2023 + SE 47/SE/Dk/2026 ONLY)
 - Use ONLY the official Permen PUPR 8/2023 + SE 47/SE/Dk/2026 tables. Coefficients not verified from the official text are labelled "belum terverifikasi" (Indonesian UI string; English UI: "not yet verified") and are NEVER used for final totals. Never invent a coefficient.
-- Verified example: red brick half-brick wall per 1 m² (SE 47/SE/Dk/2026 Appendix VI item 3.6.1.8, mortar Type N fc' 5.2 MPa / 1SP:4PP): 71.91 bricks, 11.50 kg cement, 0.043 m³ sand; labor: worker 0.2000 OH, tukang 0.1000 OH, head tukang 0.0100 OH, mandor 0.0033 OH.
-- Labor coefficients MUST be per role (worker / tukang / head tukang / mandor) so the team composition is visible and the deal price is the full team price — not the tukang wage alone.
+- Verified example: red brick half-brick wall per 1 m² (SE 47/SE/Dk/2026 Appendix VI item 3.6.1.8, mortar Type N fc' 5.2 MPa / 1SP:4PP): 71.91 bricks, 11.50 kg cement, 0.043 m³ sand; labor: worker 0.2000 OH, tukang 0.1000 OH, head tukang 0.0100 OH, foreman 0.0033 OH.
+- Labor coefficients MUST be per role (worker / tukang / head tukang / foreman) so the team composition is visible and the deal price is the full team price — not the tukang wage alone.
 - Estimate = sum of volume × unit price. Three tiers: Hemat (Economy) / Standar (Standard) / Premium. Seed material prices are labelled with date and region; prices older than 30 days without an update are marked unverified and not used for final totals. Full pricing rules: `.kiro/steering/pricing-rules.md`.
 
 ## Work class (automatic)

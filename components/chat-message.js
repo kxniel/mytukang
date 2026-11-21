@@ -3,8 +3,9 @@
 // message carries the off-app warning (filter shown as SIMULASI).
 import { scan, maskPhones } from "../lib/chat/filter.js";
 import { icon } from "./icons.js";
-import { esc, rupiah, clockOf } from "../lib/format.js";
-import { t, tf } from "../lib/i18n.js";
+import { plainLine } from "./summary-card.js";
+import { esc, clockOf } from "../lib/format.js";
+import { t } from "../lib/i18n.js";
 
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
 
@@ -22,8 +23,14 @@ export const flagsOf = (m, revealed) => {
 };
 
 export const warning = (f) => (f.phone || f.keywords.length
-  ? `<p class="chat-warn" role="note">${icon("info", { size: 16 })}<span>${t(f.phone ? "chat.flag.phone" : "chat.flag.keyword")} ${t("chat.flag.warn")} ${sim()}</span></p>`
+  ? `<p class="chat-warn" role="note">${icon("info", { size: 16 })}<span>${t(f.phone ? "chat.flag.phone" : "chat.flag.keyword")} ${t("bypass.warning")} ${sim()}</span></p>`
   : "");
+
+// The fixed anti-bypass warning of the booking and chat screens (Keputusan
+// Final v1.1 §3.7; the Indonesian sentence is the Final's own UI string). The
+// Final fixes the wording, so the term "escrow" stays in the default view and
+// is explained right under it in plain words (data-fixed marks fixed text).
+export const bypassWarning = () => `<div class="bypass" data-fixed="final-3.7"><p class="warn-line" role="note" data-bypass>${icon("triangle-alert", { size: 20 })}<strong>${t("bypass.warning")}</strong></p>${plainLine("escrow")}</div>`;
 
 export const messageItem = (m, { revealed = false, me = "owner" } = {}) => {
   if (m.from === "system") return `<li class="chat-sys" data-msg="${esc(m.id)}"><span class="meta">${esc(visibleText(m, revealed))}</span></li>`;
@@ -37,12 +44,3 @@ ${warning(flagsOf(m, revealed))}
 <p class="chat-meta"><span class="meta">${esc(clockOf(m.at))}</span>${status}</p>
 </li>`;
 };
-
-// A "Tawar harga" offer in the thread. actions: SIMULASI tukang answer buttons.
-export const offerItem = (o, { actions = false } = {}) => `<li class="bubble offer${o.by === "owner" ? " mine" : ""}" data-offer="${esc(o.id)}">
-<p><strong>${esc(tf("offer.line", { who: t("offer.by." + o.by), amount: rupiah(o.amount) }))}</strong></p>
-<p><span class="tag">${t("offer.status." + o.status)}</span></p>
-${actions ? `<div class="actions"><button type="button" class="btn tonal" data-offer-answer="accept" data-id="${esc(o.id)}">${t("offer.simAccept")}</button>
-<button type="button" class="btn outline" data-offer-answer="decline" data-id="${esc(o.id)}">${t("offer.simDecline")}</button> ${sim()}</div>` : ""}
-<p class="chat-meta"><span class="meta">${esc(clockOf(o.at))}</span></p>
-</li>`;

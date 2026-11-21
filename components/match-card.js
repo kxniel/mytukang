@@ -1,6 +1,6 @@
 // Tukang cards for a ranked list (spec .kiro/specs/find-tukang/ D1-D4), drawn
 // after the approved mockup "2 · Cari Tukang": position 1 = full-width photo
-// card with "Pilihan terbaik"; the next ones = 2-up photo cards; position 3
+// card with the "Disarankan" (Recommended) label; the next ones = 2-up photo cards; position 3
 // carries the exploration label. Location is kecamatan level, never an address.
 import { PLACES } from "../data/places.js";
 import { MATCHING } from "../lib/config.js";

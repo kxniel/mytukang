@@ -12,3 +12,10 @@
 - [x] 10. Tests: `tests/booking-chat.test.mjs` (Properties 1-5, units); smoke: full flow through the router; gates: new routes in the language and button checks
 - [x] 11. Verify: `node --check`, `node --test`, smoke, headless Chromium at 390px: post -> match -> book -> approve x2 -> deposit -> chat in id and en, zero console errors, no horizontal scroll
 - [x] 12. Update STATUS.md; commit; open a pull request against main (do not merge)
+
+## Repair R2 (Keputusan Final v1.1 governs; spec `.kiro/specs/repo-repair-r2/`)
+- [x] R2.1 Platform fee wired; buyer_price / seller_payout computed once; real fee on the booking screen.
+- [x] R2.2 Deposit base + no minimum + E-21; Stage-1 top-up.
+- [x] R2.3 §2.9 states and edges; dispute only from SUBMITTED; per-stage freeze.
+- [x] R2.4 90/10 at every tier, exactly 24 h = late tier, proportional team split, tukang cancel + strike; legacy quote retired.
+- [x] R2.5 11-part Scope; system-priced change orders with photo and safety type; anti-bypass sentence; offers before booking.

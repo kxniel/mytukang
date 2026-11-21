@@ -1,5 +1,10 @@
 # AHSP Estimate Engine (P4): Design
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final
+v1.1, round 5).** Where anything below, a steering file or the code disagrees
+with the Final, the Final wins. Repair session R2 (`.kiro/specs/repo-repair-r2/`)
+amended this spec: prices are ranges (`range: { tier: [min, max] }`, `sampledAt`, `city`, `source`; `purchase()` returns `range` per tier and the midpoint `cost`); no demo price is ever shown.
+
 Follows `.kiro/steering/`. Stack unchanged: vanilla ES modules, no build step,
 no dependency. Requirement ids refer to `requirements.md`.
 
@@ -20,8 +25,8 @@ All of `lib/pricing/` is pure: no storage, no DOM, no clock (today is an input).
 ## Data loading
 `data/ahsp.js` uses top-level await. In the browser it fetches the JSON next to
 it (cached by the Service Worker). Under `file:` (Node tests) it reads the file
-with `node:fs`. Any failure yields `AHSP = null`; every job then falls back to
-the demo estimate, so the app never breaks. The JSON is never copied or edited.
+with `node:fs`. Any failure yields `AHSP = null`; every job then shows "price
+not yet verified" and cannot be booked (DB-01), so the app never breaks. The JSON is never copied or edited.
 
 ## Mapping (`lib/pricing/map.js`)
 `ahspPlan(job, answers)` returns `{ parts, assumption }` or null.
@@ -39,10 +44,10 @@ the demo estimate, so the app never breaks. The JSON is never copied or edited.
   Cat Tembok Interior kg -> p05. Every other material has no example price.
 
 ## Wages (`lib/pricing/wages.js`)
-`wageBands(job, tukang)` -> `{ tukang, kepala, mandor, kenek }`, each
+`wageBands(job, tukang)` -> `{ tukang, head, foreman, kenek }`, each
 `{ low, mid, high, n, basis }` (`basis`: `match` | `all` | `seed`).
 - tukang: seed `builder` rates with a matching skill (else all builders).
-- kepala: seed `head_builder` rates. mandor: seed `foreman` rates.
+- head: seed `head_builder` rates. foreman: seed `foreman` rates.
 - low = min, mid = median (mean of the two middle values, rounded to rupiah),
   high = max.
 - kenek: seed `helper` rate (lowest), then per band
@@ -55,7 +60,7 @@ the demo estimate, so the app never breaks. The JSON is never copied or edited.
    finite number above 0 (returns null).
 2. Labour lines per item and role: `oh = coef x volume` (6-decimal float
    clean-up). Roles: `Pekerja` -> kenek; `Tukang`, `Tukang Cat/Pelitur`,
-   `Tukang Kayu` -> tukang; `Kepala Tukang` -> kepala; `Mandor` -> mandor.
+   `Tukang Kayu` -> tukang; `Kepala Tukang` -> head; `Mandor` -> foreman.
 3. Materials merged by name + unit across items (bought together), with the
    per-item coefficient kept for display. `qty = sum(coef x volume)`.
    Purchase: `pack` -> ceil(qty / size) packages x price; `per` -> ceil(qty)

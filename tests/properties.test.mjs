@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 const { contrast, luminance, hexToRgb } = await import(at("lib/contrast.js"));
-const { quote, nextWorkDay, addDays, makeBooking } = await import(at("lib/booking.js"));
+const { nextWorkDay, addDays, makeBooking } = await import(at("lib/booking.js"));
 const { weekday, formatDay, greetingKey } = await import(at("lib/format.js"));
 const { searchTukang, rankNearby, inTrade, normalize } = await import(at("lib/search.js"));
 const { TUKANG } = await import(at("data/tukang.js"));
@@ -44,19 +44,19 @@ test("Property 1: contrast ratio bounds and symmetry", () => {
   assert.equal(Math.floor(contrast("#000000", "#FFFFFF") * 100) / 100, 21);
 });
 
-// Feature: midnight-violet, Property 2: escrow quote never goes negative and held + released == deposit
-test("Property 2: quote and escrow invariants", () => {
+// Feature: midnight-violet, Property 2 (repair R2): the booking record carries no
+// second money model. The legacy quote (100% held, 24 h full refund) is retired;
+// the only money model is the order (lib/order.js, Keputusan Final v1.1).
+test("Property 2: a booking record has no money model of its own (legacy quote retired)", async () => {
+  const BK = await import(at("lib/booking.js"));
+  assert.equal(BK.quote, undefined);
+  const { BOOKING } = await import(at("lib/config.js"));
+  assert.deepEqual(Object.keys(BOOKING), ["defaultDays"]);
   for (let i = 0; i < N; i++) {
-    const rate = int(0, 2_000_000);
-    const days = int(-3, 30);
-    const pct = int(-50, 150);
-    const q = quote({ dailyRate: rate }, days, pct);
-    assert.ok(Number.isInteger(q.total) && q.total >= 0);
-    assert.equal(q.total, q.rate * q.days);
-    assert.ok(q.days >= 1);
-    assert.ok(q.deposit >= 0 && q.deposit <= q.total);
-    assert.equal(q.held + q.released, q.deposit);
-    assert.ok(q.held >= 0 && q.released >= 0);
+    const b = makeBooking(TUKANG[int(0, TUKANG.length - 1)], { now: Date.UTC(2026, 0, 1) + i * 3600000, days: int(-3, 30) });
+    assert.equal(b.escrow, undefined);
+    assert.equal(b.total, undefined);
+    assert.ok(b.days >= 1);
   }
 });
 
@@ -74,16 +74,15 @@ test("Property 3: nextWorkDay is after today, not Sunday, not a holiday, within 
   }
 });
 
-// Feature: midnight-violet, Property 4: a booking record matches its tukang and quote
-test("Property 4: makeBooking locks tukang, price and escrow", () => {
+// Feature: midnight-violet, Property 4: a booking record matches its tukang (calendar lock)
+test("Property 4: makeBooking locks tukang, rate and date", () => {
   for (let i = 0; i < N; i++) {
     const x = TUKANG[int(0, TUKANG.length - 1)];
     const now = Date.UTC(2026, 0, 1) + Math.floor(r() * 700 * 86400000);
     const b = makeBooking(x, { now });
     assert.equal(b.tukangId, x.id);
     assert.equal(b.rate, x.dailyRate);
-    assert.equal(b.total, b.rate * b.days);
-    assert.equal(b.escrow.held + b.escrow.released, b.escrow.deposit);
+    assert.ok(b.days >= 1);
     assert.equal(b.status, "active");
     assert.ok(x.skills.includes(b.skill));
     assert.match(b.date, /^\d{4}-\d{2}-\d{2}$/);
@@ -249,10 +248,10 @@ test("Property 4 (guided-posting): drafts are sanitised; survey, Borongan, photo
 });
 
 // Feature: guided-posting (revised), Property 5: availability. Working wins over Off; Off is only ever the manual flag
-// (find-tukang: a mudik trip is the tukang's own dated Libur; it is cleared here and pinned in tests/find-tukang.test.mjs)
+// (find-tukang: a homecoming trip is the tukang's own dated Libur; it is cleared here and pinned in tests/find-tukang.test.mjs)
 test("Property 5 (guided-posting): three availability states", () => {
   for (let i = 0; i < N; i++) {
-    const x = { ...one(TUKANG), seedStatus: undefined, mudikUntil: undefined };
+    const x = { ...one(TUKANG), seedStatus: undefined, homecomingUntil: undefined };
     const offIds = r() < 0.5 ? [x.id] : [];
     const bookings = Array.from({ length: int(0, 3) }, () => ({ tukangId: r() < 0.5 ? x.id : "other", status: one(["active", "in_progress", "done"]) }));
     const s = AV.availabilityOf(x, { offIds, bookings });

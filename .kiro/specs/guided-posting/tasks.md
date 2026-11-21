@@ -13,3 +13,7 @@
 - [x] 11. Tests: update smoke, gates and property tests that encoded v1 behaviour; cover the new rules (redirects, reno referral, survey, Borongan gate, publish -> Orders, availability, 4-tab nav)
 - [x] 12. Verify (result: `node --check` all JS; smoke 180/180; `node --test` 26/26; Playwright headless Chromium at 390 and 320px, light/dark/Halloween, id/en: zero console messages, full posting to Orders, 3 redirects, nav measured equal to the mockup, availability walk-through; not checked: a physical phone, throttled 3G): `node --check`, smoke, `node --test`, headless browser at 390px (light, dark, Halloween; id and en): no console errors, full posting to Orders, 3 redirects, nav against the mockup, availability states
 - [x] 13. Update STATUS.md and README; commit; open a pull request (do not merge)
+
+## Repair R2 (Keputusan Final v1.1 governs; spec `.kiro/specs/repo-repair-r2/`)
+- [x] R2.1 "Listrik mati" as the in-app Tier 2 emergency job (`pages/power-out.js`): PLN 123 guidance only when the cause is outside; diagnosis + repair inside; Tier 3 stays the directory.
+- [x] R2.2 Unmapped jobs show "price not yet verified" and cannot be booked (DB-01).

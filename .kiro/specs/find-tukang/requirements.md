@@ -1,5 +1,10 @@
 # Find a Tukang (P6): Requirements (Feature Spec, Requirements-First)
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final
+v1.1, round 5).** Where anything below, a steering file or the code disagrees
+with the Final, the Final wins. Repair session R2 (`.kiro/specs/repo-repair-r2/`)
+amended this spec: Quality = (Bayesian rating - 1) / 4 and a continuous FairPrice (E-11, E-14, AD-06); the position-1 label "Disarankan" (E-10); the search screen carries a SIMULASI label (§3.28); the availability state key `homecoming` (was `mudik`).
+
 Sources: the owner brief for P6, `.kiro/steering/` (product.md "Matching and
 ranking", "Plate-code geography"; tech.md "Ranking (E-11) and leaderboard";
 design.md "Tukang list row", "Imagery and copy"; structure.md `TukangProfile`),
@@ -45,8 +50,8 @@ A4. Availability (JK-04): THE SYSTEM SHALL pass a tukang only WHEN their
     "Available"):
     a. WHILE the tukang's Libur switch is on (manual, or the seed day off)
        THE SYSTEM SHALL hide them from matching entirely, for every date.
-    b. WHEN a day of the job is on or before the tukang's mudik return date
-       (`mudikUntil`) THE SYSTEM SHALL treat that day as Libur; the tukang is
+    b. WHEN a day of the job is on or before the tukang's homecoming return date
+       (`homecomingUntil`) THE SYSTEM SHALL treat that day as Libur; the tukang is
        bookable only for jobs that start after the return date.
     c. WHEN the tukang has a job in progress on a day of the job (Bekerja)
        THE SYSTEM SHALL treat them as unavailable for that job.
@@ -68,22 +73,24 @@ B1. THE SYSTEM SHALL score each candidate as
     to 0..1 (never above 1.0).
 B2. THE SYSTEM SHALL compute every input from seed data in a pure module
     (`lib/matching/`); no score or input value SHALL be written per tukang.
-    a. P(accept) and P(complete) per work class (Ringan / Sedang / Berat):
+    a. P(accept) and P(complete) per work class (Light / Medium / Heavy):
        counts of offers, acceptances and completions smoothed towards the
        prior 0.5. A new tukang (no counts) gets exactly 0.5.
-    b. Quality: Bayesian rating = (sum of stars + 3.5 x 5) / (reviews + 5);
-       a tukang with no reviews gets 3.5. The score uses rating / 5.
+    b. Quality: Bayesian rating = (sum of stars + 3.5 x 5) / (reviews + 5)
+       (E-14); a tukang with no reviews gets 3.5. The score uses
+       (rating - 1) / 4 (E-11), so a new tukang's Quality is 0.625 (E-12).
     c. Proximity: ETA from the distance (A3), scaled to 0..1 (0 minutes = 1).
     d. Response: share of fast replies smoothed towards the prior 0.5; a new
        tukang gets exactly 0.5.
-    e. FairPrice: from the P4 traffic light of the tukang's day rate against
-       the P4 median for the job (green = 1).
+    e. FairPrice (E-11, AD-06): continuous, min(1, total compensation /
+       the median for the job). Total compensation = the day wage (+ the
+       suguhan value once postings carry one). No step table.
 B3. New-tukang priors SHALL be P(accept) 0.5, P(complete) 0.5, Quality 3.5,
     Response 0.5.
 B4. THE SYSTEM SHALL add +0.10 for an idle tukang and -0.05 for a busy tukang
     (booked days around the job date); the result SHALL never exceed 1.0.
 B5. THE SYSTEM SHALL show AT MOST 5 tukang per list. Position 1 = the highest
-    score, labelled "Pilihan terbaik" (English UI "Best choice"). Position 3 =
+    score, labelled "Disarankan" (English UI "Recommended"; E-10). Position 3 =
     the exploration slot: a newer / less-booked tukang who passed the filter,
     labelled "Eksplorasi" ("Exploration"). WHEN at least 3 candidates pass,
     position 3 SHALL always be the exploration slot. The other positions
@@ -125,7 +132,7 @@ E3. THE SYSTEM SHALL state that the tukang may decline holiday work without
 F1. THE SYSTEM SHALL keep the 12 existing seed tukang and add at least 6
     tukang across 2 domiciles (Kota Bandung and Kabupaten Bandung, plate D),
     with different ratings and job counts.
-F2. One seed tukang SHALL be on mudik: unavailable until a return date,
+F2. One seed tukang SHALL be on homecoming: unavailable until a return date,
     bookable after it.
 F3. Seed data SHALL hold only raw facts (counts, stars, dates, places,
     radius, competences); no ranking number.
@@ -138,7 +145,7 @@ G3. THE SYSTEM SHALL allow at most 10 "Saya bisa" per tukang per calendar day
     (E-07). WHEN a tukang taps an 11th THE SYSTEM SHALL refuse it and show a
     message; nothing is stored.
 G4. The homeowner's job page SHALL list the interested tukang who still pass
-    the filter, ranked by B1-B5 (max 5, best choice, exploration slot), with
+    the filter, ranked by B1-B5 (max 5, "Disarankan" first, exploration slot), with
     "Pilih" leading to a direct booking for the job's date.
 G5. A demo control labelled SIMULASI MAY register "Saya bisa" for the seed
     tukang who pass the filter, so the job page can be shown without switching
@@ -158,4 +165,4 @@ I1. Property tests (seeded fast-check-style harness, at least 100 iterations
     4. the score never exceeds 1.0 and the exploration slot is position 3
        whenever at least 3 candidates pass.
 I2. Unit tests: Bayesian rating on a known case; the holiday +25% display
-    rule; a mudik tukang is bookable only after the return date.
+    rule; a homecoming tukang is bookable only after the return date.

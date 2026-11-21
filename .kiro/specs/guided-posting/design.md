@@ -1,5 +1,10 @@
 # Guided Posting (revised, P3): Design
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final
+v1.1, round 5).** Where anything below, a steering file or the code disagrees
+with the Final, the Final wins. Repair session R2 (`.kiro/specs/repo-repair-r2/`)
+amended this spec: the power outage opens `pages/power-out.js` (Tier 2 in-app, EL-01); unmapped jobs show "price not yet verified".
+
 Follows `.kiro/steering/`. Stack unchanged (vanilla ES modules, hash routing,
 localStorage, no build step). Login is not touched. Requirement ids refer to
 `requirements.md`.
@@ -10,7 +15,8 @@ Home search bar / Cari tab -> #/search  (entry card "Post a job" + draft card + 
 #/post                         resume the draft at its step, or start at "package"
 #/post?step=<step>             one topic per screen
 #/post?step=job&all=1&q=<w>    "See all" + job search
-#/redirect/<id>                referral: leaking_roof | clogged_drain | power_out | new_build | large_reno
+#/redirect/<id>                referral: leaking_roof | clogged_drain | new_build | large_reno
+#/power-out                    "Listrik mati": the in-app Tier 2 emergency job (EL-01); #/redirect/power_out opens it too
 #/posted/<postId>[?new=1]      success (new=1) or job status + survey card + matching tukang
 #/orders                       published jobs (homeowner) + bookings
 #/requests                     tukang tab "Permintaan": open jobs that match my skills

@@ -55,7 +55,7 @@ condition, material, design, pay, team, schedule, time, access, location,
 meals, survey, review`. New steps reuse the existing answers (`floor`,
 `window`, `location`, `surveyOptIn`), so stored drafts stay valid; a draft
 saved on a removed combined step is still on a valid step name. `stepError`
-splits accordingly. `meals` and `survey` are shown for Sedang / Berat jobs
+splits accordingly. `meals` and `survey` are shown for Medium / Heavy jobs
 (the existing rule).
 
 Repeated notes are removed from the step bodies; the h1 + lead say what is
