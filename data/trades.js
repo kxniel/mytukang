@@ -19,3 +19,15 @@ export const TRADES = [
 ];
 
 export const tradeById = (id) => TRADES.find((t) => t.id === id) || null;
+
+// Trade -> pin position in the 358 x 360 drawing (mockup PINS), in the order
+// of the plain list (the brief's tab-order rule; the mockup array differs).
+export const HOUSE_PINS = [
+  ["ceiling", 137, 136],
+  ["carpentry", 118, 252],
+  ["handyman", 196, 206],
+  ["painting", 48, 244],
+  ["masonry", 222, 262],
+  ["tiling", 122, 308], // mockup x 131: 9px left so "Keramik" clears the "Batu" pin corner
+];
+

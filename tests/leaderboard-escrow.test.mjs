@@ -587,7 +587,8 @@ test("Unit: Beranda entry cards open the leaderboard; the tukang card shows the 
     const D = lang === "id" ? id : en;
     ST.setRole("homeowner");
     const h = page("#/home");
-    assert.ok(h.includes('data-lb-entry="owner"') && h.includes('href="#/leaderboard"') && h.includes(D["home.lbOwnerTitle"]));
+    // The owner leaderboard card moved off Rumah to Akun > Peringkat tukang (feature map §4.5).
+    assert.ok(!h.includes('data-lb-entry="owner"') && page("#/account").includes('href="#/leaderboard"'));
     ST.setRole("tukang");
     for (const [tid, ranked] of [["t03", "1"], ["t19", "0"], ["t18", "0"]]) {
       PR.setProfileTukangId(tid);

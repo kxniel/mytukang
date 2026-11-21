@@ -38,7 +38,7 @@ The first session stopped after P2 (brief §3); the continuation resumed at P3 a
 - [x] 3.6 design.md token table with measurements.
 
 ## P4 Drawn screens
-- [ ] 4.1 House component, Rumah, power-out entry, draft card, arrival line.
+- [x] 4.1 House component, Rumah, power-out entry, draft card, arrival line.
 - [ ] 4.2 Side choice gate on, login/OTP/returning.
 - [ ] 4.3 Worker home feed (from Permintaan), Permintaan direct bookings only.
 - [ ] 4.4 Search, worker profile (+ booking sheet, Tawar harga), scope, order detail, orders, chat, complete.

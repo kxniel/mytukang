@@ -12,6 +12,7 @@ import { sheet, mountSheets } from "../components/sheet.js";
 import { icon } from "../components/icons.js";
 import { getProfileTukang, statsFor } from "../lib/profile.js";
 import { getAppearance, isContrast } from "../lib/theme.js";
+import { recordSwitch } from "../lib/sides.js";
 import { isoDay } from "../lib/booking.js";
 import { esc, decimal, formatDate, rupiah } from "../lib/format.js";
 import { t, tf, getLang } from "../lib/i18n.js";
@@ -160,7 +161,7 @@ export const mount = (root, rerender) => {
   if (getRole() === "tukang") mountTukangProfile(root, rerender);
   mountSheets(root, (action) => {
     if (action === "switch-role") {
-      setRole(other(getRole()));
+      (setRole(other(getRole())), recordSwitch(getRole()));
       rerender();
       window.scrollTo(0, 0);
     } else if (action === "logout") {

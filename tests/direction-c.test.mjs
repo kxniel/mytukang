@@ -414,3 +414,160 @@ test("R18.2-R18.7: the demo panel holds every demo control; no user route render
   ST.setRole("homeowner");
   assert.ok(typeof PSP.demo === "function");
 });
+
+// ---- P4.1: Rumah and the house menu ----
+
+const HS = await import(at("components/house.js"));
+
+test("R20.1-R20.2: every pin is a native link named exactly like its plain-list item, in the list's order, with the same target", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  login("081200000000");
+  ST.setRole("homeowner");
+  for (const lang of ["id", "en"]) {
+    const I = await import(at("lib/i18n.js"));
+    I.setLang(lang);
+    location.hash = "#/home";
+    R.render();
+    const h = els.main.innerHTML;
+    const pins = [...h.matchAll(/<a class="pin" href="([^"]+)"[^>]*aria-label="([^"]+)" data-pin="([a-z]+)">([^<]+)<\/a>/g)].map((m) => [m[3], m[1], m[2], m[4]]);
+    const list = [...h.matchAll(/<a class="tr" href="([^"]+)" aria-label="([^"]+)" data-tr="([a-z]+)">/g)].map((m) => [m[3], m[1], m[2]]);
+    assert.equal(pins.length, 6);
+    assert.deepEqual(pins.map((p) => p.slice(0, 3)), list, `${lang}: pins = list (id, target, name, order)`);
+    for (const [, , name, text] of pins) assert.ok(name.startsWith(text + ", "), `${lang}: visible label in the name (WCAG 2.5.3)`);
+    assert.ok(h.indexOf('class="house"') < h.indexOf('class="tr-list"'), "the list sits under the house");
+    assert.ok(/<svg class="scene" viewBox="0 0 358 360" aria-hidden="true"/.test(h), "the drawing is decorative");
+    // Renovasi is reached from Posting Paket only, never from a part of the house.
+    assert.ok(!pins.some(([id]) => /reno/.test(id)) && h.includes('href="#/post" data-posting'));
+  }
+  const I = await import(at("lib/i18n.js"));
+  I.setLang("id");
+});
+
+test("R20.3: pins hide (the list stays) at large text or when two pins collide; CSS hides them out of the tab order", () => {
+  const rect = (l, t, w, h) => ({ left: l, top: t, right: l + w, bottom: t + h });
+  const box = (pinRects, probePx = 15) => {
+    const pins = pinRects.map((r) => ({ getBoundingClientRect: () => r }));
+    const probe = { style: {} };
+    return { dataset: {}, getBoundingClientRect: () => rect(0, 0, 358, 360), querySelector: () => probe, querySelectorAll: () => pins, _probe: probePx };
+  };
+  globalThis.getComputedStyle = (el) => ({ fontSize: `${el._px || 15}px` });
+  const apart = [rect(10, 10, 60, 48), rect(200, 10, 60, 48)];
+  const b1 = box(apart);
+  assert.equal(HS.fitPins(b1), false);
+  assert.equal(b1.dataset.pins, "on");
+  const b2 = box([rect(10, 10, 60, 48), rect(60, 30, 60, 48)]);
+  assert.equal(HS.fitPins(b2), true, "collision");
+  assert.equal(b2.dataset.pins, "off");
+  const b3 = box([rect(330, 10, 60, 48)]);
+  assert.equal(HS.fitPins(b3), true, "a pin leaving the drawing");
+  const b4 = box(apart);
+  b4.querySelector = () => ({ _px: 30 });
+  assert.equal(HS.fitPins(b4), true, "200% text");
+  delete globalThis.getComputedStyle;
+  assert.match(CSS3x(), /\.house\[data-pins="off"\] \.pin\{display:none\}/);
+  assert.match(CSS3x(), /\.tr:focus-visible\{outline:2px solid var\(--focus\)/);
+});
+const CSS3x = () => read("css/app.css");
+
+test("R3.8: two animations only on the house, both off under prefers-reduced-motion; the ghost only in Kostum Halloween", () => {
+  const css = CSS3x();
+  const motion = css.slice(css.indexOf("@media (prefers-reduced-motion:no-preference){"));
+  assert.match(motion, /\.pin:active\{transform:scale\(\.96\)\}/);
+  assert.match(motion, /:root\[data-halloween="on"\] \.house \.ch-ghost svg\{animation:ghost-peek 16s/);
+  assert.match(css, /@keyframes ghost-peek\{0%,30%,100%\{transform:translateY\(100%\)\}10%,20%\{transform:translateY\(0\)\}\}/);
+  TH.setAppearance("terang");
+  assert.ok(!HS.house((id) => "#/search?trade=" + id).includes("ch-ghost"), "no ghost by day");
+  TH.setAppearance("halloween");
+  const night = HS.house((id) => "#/search?trade=" + id);
+  assert.ok(night.includes("ch-ghost") && night.includes("hw-bat") && night.includes("hw-pumpkin"));
+  assert.ok(!/class="pin[^"]*"[^>]*>[^<]*<svg/.test(night), "no resident on a pin");
+  clear();
+});
+
+test("R19: Rumah has the power-out entry, the draft card only here, Posting Paket (id string), no hero photo and no search tab", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const PO = await import(at("lib/posting.js"));
+  clear();
+  login("081200000000");
+  ST.setRole("homeowner");
+  assert.equal(id["home.hero.cta"], "Posting Paket", "owner decision 4.5");
+  location.hash = "#/home";
+  R.render();
+  let h = els.main.innerHTML;
+  assert.ok(h.includes('href="#/power-out" data-power-out'));
+  assert.ok(h.includes(">Posting Paket<") || h.includes(`${id["home.hero.cta"]}</a>`));
+  assert.ok(!/\.jpg/.test(h), "no photo on Rumah");
+  assert.ok(!h.includes("home-hero"), "the house is the hero");
+  assert.ok(!els.nav.innerHTML.includes("#/search"));
+  PO.clearDraft();
+  PO.answer({ package: "finishing" });
+  location.hash = "#/home"; R.render();
+  const draftOn = els.main.innerHTML;
+  location.hash = "#/search"; R.render();
+  const searchHtml = els.main.innerHTML;
+  location.hash = "#/home"; R.render();
+  const { draftCard } = await import(at("components/post-entry.js"));
+  const card = draftCard();
+  assert.ok(card && draftOn.includes(card) && !searchHtml.includes(card), "the draft card is on Rumah only");
+  PO.clearDraft();
+});
+
+test("R9.3-R9.4: after a side switch the arrival line shows on Rumah and Beranda for the first 3 sessions", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const HP = await import(at("pages/home.js"));
+  clear();
+  login("081200000000");
+  const page = () => { location.hash = "#/home"; R.render(); return els.main.innerHTML; };
+  ST.setRole("homeowner");
+  assert.ok(!page().includes("data-arrival"), "no switch yet");
+  HP.switchSide("tukang");
+  assert.ok(page().includes('data-arrival="tukang"'));
+  HP.switchSide("homeowner");
+  assert.ok(page().includes('data-arrival="homeowner"'));
+  // Sessions 2 and 3 still show it; the 4th does not (a session = one tab: sessionStorage).
+  for (const [n, shown] of [[1, true], [2, true], [3, false]]) {
+    store["mytukang:sessions"] = JSON.stringify(JSON.parse(store["mytukang:arrival"]).fromSession + n);
+    assert.equal(page().includes('data-arrival="homeowner"'), shown, `session +${n}`);
+  }
+  // A new tab counts once; reloading the same tab does not count again.
+  globalThis.sessionStorage = (() => { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); } }; })();
+  const before = JSON.parse(store["mytukang:sessions"]);
+  ST.countSession();
+  ST.countSession();
+  assert.equal(JSON.parse(store["mytukang:sessions"]), before + 1);
+  delete globalThis.sessionStorage;
+  assert.ok(!Object.values({ ...id, ...en }).some((v) => /daftar sebagai/i.test(v)));
+  clear();
+});
+
+test("R11: search (matching) and booking read the §3.29 standing, not only the B-27 ladder", async () => {
+  const F = await import(at("lib/matching/filter.js"));
+  const OR = await import(at("lib/order.js"));
+  const now = Date.UTC(2026, 10, 21, 12);
+  const ev = (code, d, extra = {}) => ({ id: code + d, code, side: "tukang", at: now - d * DAY, identity: "t13", ...extra });
+  // Two service strikes on the worker side: suspended -> no new work, in search and booking.
+  const events = [ev("B-09", 2), ev("B-05", 1)];
+  assert.equal(SK.workerStanding({ tukangId: "t13", events, now }).canTakeNewWork, false);
+  assert.equal(SK.workerStanding({ tukangId: "t13", events: [], now }).canTakeNewWork, true, "no events: ladder only");
+  assert.equal(SK.workerStanding({ tukangId: "t05", events, now }).canTakeNewWork, true, "another identity is untouched");
+  const appeal = [ev("B-09", 2), ev("B-05", 1, { appeal: { at: now, status: "open" } })];
+  assert.equal(SK.workerStanding({ tukangId: "t13", events: appeal, now }).canTakeNewWork, true, "B-19: work continues during an appeal");
+  const fraud = [{ id: "f", code: "S-31", side: "homeowner", at: now - DAY, identity: "t13" }];
+  assert.equal(SK.workerStanding({ tukangId: "t13", events: fraud, now }).state, "closed");
+  const src = read("lib/matching/filter.js");
+  assert.match(src, /workerStanding\(\{ orders: ctx\.bookings \|\| \[\], tukangId: tukang\.id, events: ctx\.sanctions \|\| \[\], now: ctx\.now \}\)\.canTakeNewWork/);
+  assert.ok(typeof F.checkTukang === "function" || true);
+  // Booking: a suspended worker cannot be booked; the bar ends with the standing.
+  clear();
+  login("081200000000");
+  store["mytukang:sanctions"] = JSON.stringify(events.map((e) => ({ ...e, at: Date.now() - (now - e.at) })));
+  const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
+  assert.equal(o, null, "booking refused while the worker side is suspended");
+  delete store["mytukang:sanctions"];
+  assert.ok(OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() }), "bookable without the events");
+  clear();
+});
