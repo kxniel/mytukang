@@ -26,6 +26,7 @@ import { bat } from "../components/halloween.js";
 import { sheet, mountSheets } from "../components/sheet.js";
 import { backLink } from "./worker.js";
 import * as redirectPage from "./redirect.js";
+import * as powerOut from "./power-out.js";
 import { esc, rupiah, formatDate, formatDay, formatNumber } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
@@ -106,7 +107,7 @@ const tradeStep = (d) => `<div class="trade-cards">${TRADES.map((x) => `<button 
 ${tradeIcon(x.file)}<strong>${t("trade." + x.id)}</strong><span class="meta">${t("gp.trade." + x.id + ".example")}</span>
 ${d.trade === x.id ? icon("circle-check", { size: 24, cls: "on-ic" }) : ""}</button>`).join("")}</div>`;
 
-const redirectRow = (r) => `<a class="card link-card redirect-row" href="#/redirect/${r.id}">${icon(r.icon)}<span class="body"><strong>${t("gp.redirect." + r.id)}</strong><span class="meta">${t("gp.redirect.target." + r.target)}</span></span>${icon("chevron-right", { size: 20 })}</a>`;
+const redirectRow = (r) => `<a class="card link-card redirect-row" href="${r.href || "#/redirect/" + r.id}">${icon(r.icon)}<span class="body"><strong>${t("gp.redirect." + r.id)}</strong><span class="meta">${t("gp.redirect.target." + r.target)}</span></span>${icon("chevron-right", { size: 20 })}</a>`;
 
 const jobCard = (d, j) => pickCard(j.trade === d.trade ? "job" : "jobOther", j.id, t("gp.job." + j.id),
   j.trade === d.trade ? t("gp.job." + j.id + ".hint") : `${t("trade." + j.trade)} · ${t("gp.job." + j.id + ".hint")}`, "", d.job === j.id);
@@ -334,7 +335,7 @@ const GATES = ["package", "reno", "trade", "job"];
 
 export const render = (route = {}) => {
   // v1 links (#/post/<problem>): out-of-scope problems open their redirect.
-  if (route.id && LEGACY_REDIRECTS[route.id]) return redirectPage.render({ id: LEGACY_REDIRECTS[route.id] });
+  if (route.id && LEGACY_REDIRECTS[route.id]) return LEGACY_REDIRECTS[route.id] === "power_out" ? powerOut.render() : redirectPage.render({ id: LEGACY_REDIRECTS[route.id] });
   let d = openDraft();
   const wanted = route.query?.step;
   if (wanted && wanted !== d.step && stepsFor(d).includes(wanted)) d = setStep(wanted);
@@ -388,7 +389,8 @@ export const next = (d = getDraft()) => {
   return { step: steps[steps.indexOf(d.step) + 1] || "review" };
 };
 
-export const mount = (root, rerender) => {
+export const mount = (root, rerender, route = {}) => {
+  if (route.id && LEGACY_REDIRECTS[route.id] === "power_out") return powerOut.mount(root, rerender);
   const host = root.querySelector("[data-post]");
   if (!host) return;
   const save = (changes, key) => {

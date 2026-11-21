@@ -3,8 +3,9 @@
 // perDay and material amounts are rough demo proposals, NOT AHSP coefficients
 // (AHSP pricing is a later session). Every figure is shown with the `sim` label.
 
-// Screen 0: the 3 packages (Kaniel's decision). "Build from scratch" is not a
-// package; it opens the referral screen (REDIRECTS.new_build).
+// Screen 0: the 3 packages (Keputusan Final v1.1 §3.10, decided by the project
+// owner). "Build from scratch" is not a package; it opens the referral screen
+// (REDIRECTS.new_build).
 export const PACKAGES = [
   { id: "renovation", icon: "hammer" },
   { id: "finishing", icon: "paint-roller" },
@@ -108,12 +109,30 @@ export const JOBS = [
 // Problems that are NOT Phase 1 jobs. They are shown only as redirects and can
 // never become a draft or a post. target: gp.redirect.target.<target>.
 // show: listed under "Not here?" on the job screen and found by job search.
+// power_out is NOT a redirect (Keputusan Final v1.1 EL-01, §3.15): it is the
+// in-app Tier 2 emergency job (href: its own screen, CERTIFIED_JOBS below);
+// it is listed here only so the job screen and job search show it.
 export const REDIRECTS = [
   { id: "leaking_roof", target: "phase2_roofing", icon: "droplets", show: true },
   { id: "clogged_drain", target: "phase2_plumbing", icon: "bath", show: true },
-  { id: "power_out", target: "certified_partners", icon: "zap", show: true },
+  { id: "power_out", target: "tier2_in_app", icon: "zap", show: true, href: "#/power-out" },
   { id: "new_build", target: "sbu_partners", icon: "house", show: false },
   { id: "large_reno", target: "sbu_partners", icon: "brick-wall", show: false },
+];
+
+// Tier 2 "Listrik Bersertifikat" jobs inside the app (EL-01): outside the
+// Shopping List mapping gate (DB-01 exception). respondHours: EL-07 (2 hours
+// to respond, not to arrive; provisional). points: EL-08 Bandung labour-only
+// per-point medians with their ranges (provisional - field verification).
+export const CERTIFIED_JOBS = [
+  { id: "power_out", tier: 2, trade: "electrical", emergency: true, respondHours: 2,
+    points: [
+      { id: "light", price: 65000, range: [50000, 80000] },
+      { id: "socket", price: 70000, range: [55000, 85000] },
+      { id: "switch", price: 62500, range: [50000, 75000] },
+      { id: "mcb_box", price: 125000, range: [100000, 150000] },
+      { id: "fuse", price: 75000 },
+    ] },
 ];
 
 // v1 problem ids (old links) that were out of scope -> redirect id.

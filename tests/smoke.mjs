@@ -377,15 +377,28 @@ check("6 big trade cards with final icons and one example sentence each", count(
 PO.answer({ trade: "painting" });
 h = go("#/post?step=job");
 const common = C.jobsFor("painting", "repair").filter((j) => j.common);
-check("job screen: common jobs first, See all link, 3 redirect rows", count(h, 'data-set="job"') === common.length && h.includes("&all=1") && ["leaking_roof", "clogged_drain", "power_out"].every((r) => h.includes(`href="#/redirect/${r}"`)));
+// Keputusan Final v1.1 EL-01, §3.15: "Listrik mati" is the in-app Tier 2 job, not a redirect.
+const hrefOf = (r) => (r === "power_out" ? 'href="#/power-out"' : `href="#/redirect/${r}"`);
+check("job screen: common jobs first, See all link, 2 redirect rows + the in-app Listrik mati job", count(h, 'data-set="job"') === common.length && h.includes("&all=1") && ["leaking_roof", "clogged_drain", "power_out"].every((r) => h.includes(hrefOf(r))));
 check("See all lists every job of the trade and package with a search box", (() => { const a = go("#/post?step=job&all=1"); return count(a, 'data-set="job"') === C.jobsFor("painting", "repair").length && a.includes("data-job-search"); })());
 for (const [q, r] of [["atap bocor", "leaking_roof"], ["saluran mampet", "clogged_drain"], ["listrik mati", "power_out"]]) {
   const res = go("#/post?step=job&all=1&q=" + encodeURIComponent(q));
-  check(`search "${q}" offers only the redirect`, res.includes(`href="#/redirect/${r}"`) && !/data-set="job(Other)?" data-val="(leaking_roof|clogged_drain|power_out)"/.test(res));
+  check(`search "${q}" offers only ${r === "power_out" ? "the in-app Tier 2 job" : "the redirect"}`, res.includes(hrefOf(r)) && !/data-set="job(Other)?" data-val="(leaking_roof|clogged_drain|power_out)"/.test(res));
 }
-check("redirect targets: roof -> Phase 2 Roofing, drain -> Phase 2 Plumbing, power -> certified partners",
-  go("#/redirect/leaking_roof").includes(id["gp.redirect.target.phase2_roofing"]) && go("#/redirect/clogged_drain").includes(id["gp.redirect.target.phase2_plumbing"]) && go("#/redirect/power_out").includes(id["gp.redirect.target.certified_partners"]));
-check("old v1 links to the 3 problems open the redirect, not a draft job", go("#/post/leaking_roof").includes(id["gp.redirect.target.phase2_roofing"]) && go("#/post/electrical_problem").includes(id["gp.redirect.target.certified_partners"]) && PO.getDraft().job === null);
+check("redirect targets: roof -> Phase 2 Roofing, drain -> Phase 2 Plumbing; power -> the in-app Tier 2 screen",
+  go("#/redirect/leaking_roof").includes(id["gp.redirect.target.phase2_roofing"]) && go("#/redirect/clogged_drain").includes(id["gp.redirect.target.phase2_plumbing"]) && go("#/redirect/power_out").includes(id["po.lead"]));
+{
+  const POW = await import(at("pages/power-out.js"));
+  POW.setAnswer("outside");
+  const out = go("#/power-out");
+  POW.setAnswer("inside");
+  const inn = go("#/power-out");
+  POW.setAnswer(null);
+  check("Listrik mati: outside the house -> PLN 123 guidance only; inside -> diagnosis + repair (Tier 2, 2 h response, per-point ranges), Tier 3 stays the directory",
+    out.includes('data-po-path="outside"') && out.includes(id["po.out.call"]) && !out.includes('data-po-path="inside"')
+    && inn.includes('data-po-path="inside"') && inn.includes(tf_(id["po.in.respond"], { h: 2 })) && inn.includes(id["po.pt.mcb_box"]) && inn.includes(id["po.t3.title"]) && inn.includes(id["sim"]));
+}
+check("old v1 links open the redirect (or the in-app Tier 2 screen), not a draft job", go("#/post/leaking_roof").includes(id["gp.redirect.target.phase2_roofing"]) && go("#/post/electrical_problem").includes(id["po.lead"]) && PO.getDraft().job === null);
 check("search 'pintu' finds the door job in another trade", go("#/post?step=job&all=1&q=pintu").includes('data-set="jobOther" data-val="door_repair"'));
 
 // A6-A8: guided questions, one topic per screen
