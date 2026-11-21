@@ -28,6 +28,7 @@ finished green is not started; the PR is then finalised with the remaining phase
 
 ## Session stop (21 Nov 2026)
 The first session stopped after P2 (brief §3); the continuation resumed at P3 and stopped after P3, the last green phase, because P4 (every drawn screen with its tests) could not be finished green in the remaining session context. P4–P6 remain open.
+The third session completed P4 group 4.1 (committed and green, 512e15e) and stopped before group 4.2. Groups 4.2–4.5, P5 and P6 remain open.
 
 ## P3 Shell
 - [x] 3.1 Tokens: six appearance sets in `lib/tokens.js` mirrored in `css/app.css`; alias block; R5 rewrite.
@@ -38,7 +39,7 @@ The first session stopped after P2 (brief §3); the continuation resumed at P3 a
 - [x] 3.6 design.md token table with measurements.
 
 ## P4 Drawn screens
-- [x] 4.1 House component, Rumah, power-out entry, draft card, arrival line.
+- [x] 4.1 House component, Rumah, power-out entry, draft card, arrival line. (Also: matching and booking read the §3.29 standing via `workerStanding`.)
 - [ ] 4.2 Side choice gate on, login/OTP/returning.
 - [ ] 4.3 Worker home feed (from Permintaan), Permintaan direct bookings only.
 - [ ] 4.4 Search, worker profile (+ booking sheet, Tawar harga), scope, order detail, orders, chat, complete.
