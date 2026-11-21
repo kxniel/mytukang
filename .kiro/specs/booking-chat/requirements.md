@@ -1,6 +1,13 @@
 # Booking, Chat BETA, Scope Gate and Escrow Simulation (P7): Requirements (Feature Spec, Requirements-First)
 
-Sources: the owner brief for P7, `.kiro/steering/` (product.md "Money", "Scope of
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final
+v1.1, round 5).** Where anything below, a steering file or the code disagrees
+with the Final, the Final wins. Repair session R2 (`.kiro/specs/repo-repair-r2/`)
+brought this spec in line with it: platform fee (A-05..A-07), deposit (A-01,
+A-02, BH-03, E-21), §2.9 states, cancellation (B-10..B-15, A-19), Scope (§3.1),
+change orders (§2.8, D-11, D-12), anti-bypass (§3.7) and offers (§3.4, G-04).
+
+Other sources: the project owner's brief for P7, `.kiro/steering/` (product.md "Money", "Scope of
 Work (contract)", "Penalties, strikes, warranty, guarantee"; structure.md
 "Escrow state machine", entities Booking, Scope, Escrow, ChangeOrder, Chat;
 tech.md "Security and demo honesty"; design.md "DEMO and SIMULASI markers",
@@ -16,10 +23,9 @@ Notes:
   parties) -> deposit -> chat. Start work, handover and release stay the
   existing SIMULASI steps; review is a later session.
 - Everything about money is a SIMULATION. No payment, bank or SMS call exists.
-- Conflict found: product.md says the late-cancellation money goes 100% to the
-  team; the P7 brief (Keputusan Final) says platform 10% of the forfeited money,
-  capped at Rp50.000, and 90% to the team. The P7 brief wins (newer, explicit);
-  the timing bands (48 h / 24 h) come from product.md. Recorded in STATUS.md.
+- Keputusan Final v1.1 A-19 / B-12 / B-13: every homeowner-cancellation tier
+  (24-48 h too) splits the forfeit 90% to the team / 10% platform levy (at most
+  Rp50.000 per incident). Exactly 24 hours is the < 24 hours tier (B-14).
 
 ## User stories
 - As a homeowner, I want the deal (scope, price, team, schedule, warranty,
@@ -40,41 +46,48 @@ Notes:
 ## A. Booking locks the deal (EARS)
 A1. WHEN the homeowner confirms a booking ("Ya, pesan") THE SYSTEM SHALL
     create one order that records, frozen: the Scope of Work, the work class,
-    the deal price (buyer price and seller payout, calculated once), the
-    materials tier, the team, the schedule (start date, days, start time,
+    the money (buyer_price and seller_payout, calculated ONCE and never
+    recalculated, Final §2.1 point 4), the materials tier and channel, the team
+    (one record per person), the schedule (start date, days, start time,
     arrival window), the warranty and the cancellation rules.
-A2. THE SYSTEM SHALL compute the deal price once at booking: for a booking
-    from a published job, the job's estimate total for its pay system and tier
-    (AHSP when mapped, else the demo estimate); for a direct booking from Cari,
-    the tukang's day rate x days. The seller payout equals the deal price
-    (tukang fee 0%).
-A3. THE SYSTEM SHALL never change the deal price from a chat message. The deal
-    price changes only through (a) a formal "Tawar harga" (English UI "Make an
-    offer") price offer accepted by the other party before the deposit, or
-    (b) an approved change order after the deposit.
-A4. WHEN a "Tawar harga" offer is accepted THE SYSTEM SHALL set the new deal
-    price, regenerate the price part of the Scope, clear both scope approvals
-    (the changed scope must be approved again) and release the tukang's
-    calendar lock until the tukang approves again. Approval deadlines stay the
-    ones set at booking.
-A5. THE SYSTEM SHALL refuse a "Tawar harga" offer below 70% or above 200% of the
-    price set at booking (rate light: red is rejected, premium max 200%), an
-    offer while another offer is open, and any offer once the deposit is paid.
+A2. THE SYSTEM SHALL compute the money once at booking. Deal price (=
+    seller_payout; the tukang pays 0%) = team wages (tukang + kenek, per person)
+    + transport + materials passing through escrow (Channel B; Channel A
+    materials are bought by the homeowner outside escrow, BH-02). For a booking
+    from a published job the wages come from its AHSP estimate; a job without
+    an AHSP basis CANNOT be booked (DB-01: no demo fallback; it shows "price not
+    yet verified"). For a direct booking from Cari: the tukang's day rate x days.
+    Platform fee = 10% of the total team wage, at most Rp500.000 per order, 0%
+    on a new homeowner's first job (A-05, A-06, A-07). buyer_price = deal price
+    + platform fee. The booking screen shows the real fee amount.
+A3. THE SYSTEM SHALL never change the money from a chat message, and nothing
+    after booking re-plans the price or the stages. The rate locks when the
+    tukang is chosen and the borongan deal price locks at booking (§3.4, G-04).
+    Extra work changes the total only through an approved, funded change order.
+A4. "Tawar harga" (English UI "Make an offer") happens on the booking screen
+    BEFORE booking: the homeowner proposes a team wage; the booking is made at
+    that wage and the tukang accepts it by approving the Scope (or lets the
+    approval deadline lapse).
+A5. THE SYSTEM SHALL refuse any agreement below 70% of the MEDIAN team wage
+    (Red is rejected even if both parties agree) and above 200% of the median
+    (D-01..D-04): an offer outside the bounds, or a day rate in the Red band,
+    cannot be booked.
 
-## B. Scope of Work (10 parts)
+## B. Scope of Work (11 parts, Final §3.1)
 B1. THE SYSTEM SHALL generate the Scope of Work automatically from the posting
-    answers and the estimate (AHSP or demo), in these 10 parts:
-    (1) header: parties (homeowner, head tukang) and the date of the scope;
-    (2) task list; (3) "NOT included" list; (4) materials (with tier, quantity
-    when known, who buys); (5) team (size, roles); (6) schedule; (7) price
-    (deal price, pay system, deposit, what is locked); (8) completion criteria
-    (checklist, same-angle photos, owner confirmation, digital handover,
-    inspection window per class); (9) warranty (days per class, Jaminan
-    MyTukang); (10) change rules (change order, de minimis, 50% cap, chat
-    agreements do not count).
-B2. A direct booking (no published job) SHALL still get all 10 parts, built
-    from the skill, the date and the day rate (materials: bought by the
-    homeowner unless agreed in a change order).
+    answers and the AHSP estimate, with a header (parties and the date) and the
+    11 parts of §3.1: (1) task list; (2) "NOT included" list; (3) materials
+    (tier, quantity, channel: who buys); (4) team (size, roles; each person is
+    paid directly); (5) schedule; (6) price (deal price, platform fee, total,
+    deposit, what is locked); (7) completion criteria (checklist, same-angle
+    photos, owner confirmation, digital handover, inspection window per class);
+    (8) warranty (the longer of the class and the category warranty, C-10;
+    Jaminan MyTukang); (9) change rules (system-priced change order, de minimis,
+    50% cap, safety change order, chat agreements do not count) with the
+    cancellation rules; (10) daily schedule (working days, hours, break);
+    (11) safety (PPE, ladder/scaffolding, risks, MCB off for electricity).
+B2. A direct booking (no published job) SHALL still get all 11 parts, built
+    from the skill, the date and the day rate.
 B3. THE SYSTEM SHALL store the Scope as data (i18n keys and values), so it shows
     fully in the current language, and never as text in one language.
 B4. THE SYSTEM SHALL show the same Scope on the booking confirmation, in
@@ -102,10 +115,15 @@ C6. WHEN an approval deadline passes without that approval THE SYSTEM SHALL
     auto-cancel the order (actor: system), release the calendar lock, and move
     no money (nothing was paid).
 
-## D. Deposit
-D1. Deposit = 40% of the deal total, at least Rp150.000 and at most
-    Rp1.500.000. WHEN the deal total is at most Rp500.000 the deposit is the
-    whole total (full escrow, 1 stage). The deposit is never above the total.
+## D. Deposit (A-01, A-02, BH-03, E-21)
+D1. Deposit base = team wages + materials passing through escrow (the platform
+    fee, transport and Channel A materials are NOT in it). Deposit = 40% of the
+    base, at most Rp1.500.000, with NO minimum. WHEN the total of the active
+    jobs at the same address is at most Rp500.000 the whole buyer price goes
+    into escrow up front (1 stage). Active jobs at the same address are summed
+    for the threshold and the Rp1.500.000 cap (E-21); completed + paid jobs are
+    not. The deposit counts toward Stage 1; the shortfall is topped up before
+    work starts.
 D2. THE SYSTEM SHALL take the deposit on the escrow screen, labelled
     "SIMULASI — bukan escrow bank sungguhan" (English UI "SIMULATION — not a
     real bank escrow"), showing the escrow status, the amount held, the
@@ -117,23 +135,31 @@ D4. WHEN the deposit is recorded THE SYSTEM SHALL show the tukang as Bekerja
     (Working) on the job's start date (JK-04), without any manual step, and
     the phone number in the chat.
 
-## E. Escrow state machine (`lib/escrow/`, simulation)
+## E. Escrow state machine (`lib/escrow/`, simulation; Final §2.9)
 E1. States: DRAFT, MENUNGGU_DEPOSIT, HELD, IN_PROGRESS, SUBMITTED, RELEASED,
-    PAID, DISPUTED, RESOLVED_RELEASE, RESOLVED_REFUND, RESOLVED_SPLIT,
+    PAID, RETENSI_DITAHAN, NEGOSIASI, DISPUTED, RESOLVED_RELEASE,
+    RESOLVED_REFUND, RESOLVED_SPLIT, LINGKUP_TIDAK_DAPAT_DILAKSANAKAN,
     CANCELLED, REFUNDED, EXPIRED.
-E2. Allowed edges ONLY: DRAFT -> MENUNGGU_DEPOSIT | CANCELLED;
+E2. Allowed edges ONLY (§2.9 table): DRAFT -> MENUNGGU_DEPOSIT | CANCELLED;
     MENUNGGU_DEPOSIT -> HELD | CANCELLED | EXPIRED; HELD -> IN_PROGRESS |
-    CANCELLED; IN_PROGRESS -> SUBMITTED | DISPUTED; SUBMITTED -> RELEASED |
-    DISPUTED; RELEASED -> PAID; DISPUTED -> RESOLVED_RELEASE | RESOLVED_REFUND
-    | RESOLVED_SPLIT; CANCELLED -> REFUNDED. Every other transition SHALL be
-    rejected and leave the escrow unchanged.
+    CANCELLED; IN_PROGRESS -> SUBMITTED | LINGKUP_TIDAK_DAPAT_DILAKSANAKAN;
+    SUBMITTED -> RELEASED | DISPUTED | NEGOSIASI; NEGOSIASI -> SUBMITTED |
+    DISPUTED; RELEASED -> PAID | HELD (payout failure, F-18); PAID ->
+    RETENSI_DITAHAN; RETENSI_DITAHAN -> RELEASED; DISPUTED -> RESOLVED_RELEASE
+    | RESOLVED_REFUND | RESOLVED_SPLIT; LINGKUP_TIDAK_DAPAT_DILAKSANAKAN ->
+    REFUNDED; CANCELLED -> REFUNDED. There is no IN_PROGRESS -> DISPUTED:
+    disputes open from SUBMITTED. Every other transition SHALL be rejected and
+    leave the escrow unchanged. The same machine runs per stage.
 E3. Every transition SHALL append an audit entry { by, at, from, to } (and an
     optional reason) to the order. Entries are never edited or removed.
 E4. Every money movement SHALL carry an idempotency key. Replaying a key SHALL
     return the escrow unchanged (no second movement). Movements are append-only
-    rows; a refund is a new row.
+    rows, per person where money goes to the team; a refund is a new row.
 E5. The held balance SHALL never go negative; a movement that would make it
-    negative is rejected.
+    negative is rejected. Unfunded money is never recorded as funded.
+E6. A dispute freezes ONLY the disputed stage; undisputed stages still release
+    (§2.4, §3.13). Direct settlement (NEGOSIASI) pauses the inspection timer
+    for up to 7 calendar days, then goes to mediation.
 
 ## F. Chat BETA
 F1. THE SYSTEM SHALL keep one thread per booking, labelled "BETA", with text and
@@ -146,39 +172,54 @@ F3. The chat filter (shown as SIMULASI) SHALL flag Indonesian phone numbers
     written in digits (08..., 628..., +62 8..., 8..., with spaces, dots or
     dashes) and spelled out in words (Indonesian and English digit words, also
     mixed with digits), and the keywords "WA", "WhatsApp", "transfer",
-    "rekening"; a flagged message shows the warning that deals outside the app
-    lose escrow and warranty protection.
+    "rekening"; a flagged message shows "Pesan ini mengandung nomor kontak.
+    Koordinasi tetap di aplikasi agar pekerjaan Anda terlindungi." (Indonesian
+    UI string, §3.7).
+F3a. The booking and chat screens SHALL show the fixed §3.7 warning: "Pekerjaan
+    yang dibayar di luar aplikasi tidak dilindungi escrow, tidak bergaransi,
+    tidak bisa dimediasi, dan tidak menambah rating Anda." (Indonesian UI string).
 F4. The Chat tab badge SHALL count unread messages from the other party.
 F5. The demo SHALL simulate the tukang side with a SIMULASI reply button (the
     tukang reads my messages and replies with a fixed demo line).
 
-## G. Change orders
+## G. Change orders (§2.8, D-09..D-12, G-13)
 G1. A change order has no effect (price, escrow, scope) until both parties
-    approve it.
-G2. WHEN a change order is approved by both THE SYSTEM SHALL require the escrow
-    top-up of its full price BEFORE the extra work starts (status "approved,
-    waiting for top-up" -> "funded"). Only funded change orders count in the
-    deal total.
+    approve it, and every change-order record carries at least one photo.
+G2. The price of a change order is calculated by the system from the AHSP
+    basis (item + volume, at the rates locked on the deal) or extra team days x
+    the locked day wages; it is never typed. Unverified prices are labelled
+    "belum terverifikasi". Funding tops up price + the platform fee on its wage
+    part (10%, sharing the order's Rp500.000 cap) BEFORE the extra work starts.
 G3. De minimis: WHEN a change is below Rp50.000 AND below 15 minutes the tukang
     notes it and the homeowner approves with 1 tap (approval and top-up in one
     step); no full procedure.
 G4. THE SYSTEM SHALL refuse a change order WHEN the sum of all open and
     approved change orders would exceed 50% of the deal price set at booking.
 G5. Change orders are possible only after the deposit (HELD or IN_PROGRESS).
+G6. Safety change order (D-12): a separate type; work pauses up to 72 hours
+    without penalty.
+G7. WHEN a change order is rejected and the original scope cannot be carried
+    out THE SYSTEM SHALL stop pro rata (IN_PROGRESS ->
+    LINGKUP_TIDAK_DAPAT_DILAKSANAKAN -> REFUNDED) without strike or penalty.
 
-## H. Cancellation (Keputusan Final)
+## H. Cancellation (B-10..B-15, A-19)
 H1. WHEN the homeowner cancels before the deposit THE SYSTEM SHALL cancel for
     free (no money moves) and release the calendar lock.
 H2. WHEN the homeowner cancels after the deposit and before the work starts
-    THE SYSTEM SHALL compute the forfeited money from the time before the
-    start: more than 48 hours = 0; 24 to 48 hours = 50% of one day's team wage,
-    at most Rp100.000; under 24 hours = one day's team wage, at most
-    Rp200.000; never above the money held. Of the forfeited money the platform
-    gets 10%, at most Rp50.000; the rest (90% or more) goes to the team. The
-    rest of the held money is refunded to the homeowner (CANCELLED ->
-    REFUNDED), each movement with its own idempotency key.
+    THE SYSTEM SHALL compute the forfeit from the time before the start: more
+    than 48 hours = 0; more than 24 up to and including 48 hours = 50% of one
+    day's team wage, at most Rp100.000; 24 hours or less (exactly 24 hours is
+    here) = one day's team wage, at most Rp200.000; never above the money held.
+    At EVERY tier the platform levy is 10%, at most Rp50.000 per incident; the
+    rest goes to the team, split proportionally between the tukang and each
+    kenek. The rest of the held money (the platform fee included) is refunded
+    (CANCELLED -> REFUNDED), each movement with its own idempotency key.
+H2a. WHEN the tukang cancels unilaterally (after approving the Scope) THE
+    SYSTEM SHALL refund the homeowner in full and record 1 strike for the
+    tukang (B-10), with no money penalty.
 H3. THE SYSTEM SHALL show these rules in the Scope and on the confirmation
-    before booking.
+    before booking. There is only one money model (the order); the earlier
+    100%-held / 24 h full-refund quote model is retired.
 
 ## I. Screens and quality
 I1. Routes: booking confirmation `#/book/<tukang>` (existing), order and scope
@@ -194,5 +235,6 @@ P1. The deposit is never payable (and the button never enabled) before both
 P2. No transition outside the allowed edges is ever accepted; every audit entry
     is an allowed edge with who and when.
 P3. Replaying an idempotency key never moves money twice.
-P4. Change orders never take the deal total above the booked price + 50%.
+P4. Change orders never take the deal price above the booked price + 50%; every
+    funded change order is in escrow with its fee.
 P5. Phone numbers never render in the chat before the deposit.

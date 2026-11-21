@@ -1,5 +1,10 @@
 # Guided Posting (revised, P3): Requirements (Feature Spec, Requirements-First)
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final
+v1.1, round 5).** Where anything below, a steering file or the code disagrees
+with the Final, the Final wins. Repair session R2 (`.kiro/specs/repo-repair-r2/`)
+amended this spec: "Listrik mati" is an in-app Tier 2 emergency job (EL-01), not a redirect; no demo price for unmapped jobs (DB-01); price ranges (DB-06).
+
 Revision of `.kiro/specs/archive/guided-posting-v1/` (superseded). Sources:
 `.kiro/steering/` (product.md, design.md, tech.md, structure.md), the final
 approved mockup `mockup/index.html` (nav source of truth) and the owner brief
@@ -34,11 +39,19 @@ A3. WHEN a package is chosen THEN THE SYSTEM SHALL show the 6 trades as big
 A4. WHEN a trade is chosen THEN THE SYSTEM SHALL show everyday-language jobs
     from the job catalog for that trade and package, the most common first,
     the rest under "See all" with a search box.
-A5. WHEN the homeowner picks or searches for a leaking roof, a clogged drain
-    or a power outage THEN THE SYSTEM SHALL redirect: leaking roof -> Phase 2
-    (Roofing); clogged drain -> Plumbing (Phase 2); power outage -> the
-    certified partner directory. These three SHALL never be offered as a
-    Phase 1 job (no draft, no publish).
+A5. WHEN the homeowner picks or searches for a leaking roof or a clogged drain
+    THEN THE SYSTEM SHALL redirect: leaking roof -> Phase 2 (Roofing); clogged
+    drain -> Plumbing (Phase 2). These two SHALL never be offered as a Phase 1
+    job (no draft, no publish).
+A5a. "Listrik mati" (power outage) is NOT redirected (EL-01, §3.8, §3.15): it is
+    a Tier 2 "Listrik Bersertifikat" emergency job inside the app
+    (`#/power-out`). One question decides the path: the cause is outside the
+    house (neighbours / street lights out too) -> PLN 123 guidance only; inside
+    the house (or not sure) -> diagnosis + repair by a tukang with a verified
+    Tier 2 certificate, response within 2 hours (EL-07), Bandung per-point
+    labour ranges (EL-08), 30-day warranty (EL-04), the NIDI/SLO warning
+    (EL-05). New installations, new panels and power upgrades stay Tier 3: the
+    certified partner directory (Phase 2).
 A6. WHEN a job is chosen THEN THE SYSTEM SHALL ask guided questions, one topic
     per screen, as big choice cards, in this order (a topic is skipped only
     when it does not apply):
@@ -75,11 +88,10 @@ A9. WHEN all questions are answered THEN THE SYSTEM SHALL show an expandable
     summary of 12 lines — package, trade, job, work type, size, class,
     duration, materials, team, wage, total, schedule — each with a "Change"
     link, before publishing.
-A10. Estimates SHALL stay demo estimates from the seed price list and seed
-    rates, labelled "SIMULASI" and "estimasi demo" (English "demo
-    estimate"). No AHSP coefficient SHALL be invented in this session
-    (AHSP pricing is the next session). Class (Light / Medium / Heavy) is the
-    demo scale of the estimate, labelled as such.
+A10. (Superseded by P4 and repair R2.) A job with an AHSP mapping shows the
+    AHSP estimate; a job without one shows "price not yet verified" and cannot
+    be booked (DB-01). Material prices are ranges (DB-06). No AHSP coefficient
+    is ever invented.
 A11. Every tap SHALL save the draft at once (auto-save, as in v1). Closing and
     reopening the app SHALL restore the answers and the step. A draft is
     deleted only after a confirmation sheet.
@@ -149,8 +161,8 @@ C5. WHEN Libur is switched on during a job in progress THEN it SHALL take
 - Change the login flow (OTP 123456, SIMULASI label, lock rules).
 - Use real money, real payment, a backend, a network call or a new dependency.
 - Invent AHSP coefficients or present an estimate as a quote.
-- Offer "build from scratch", leaking roof, clogged drain or power outage as
-  a Phase 1 job.
+- Offer "build from scratch", leaking roof or clogged drain as a Phase 1 job
+  (the power outage IS a Phase 1 job: the Tier 2 in-app category, A5a).
 - Show a disabled-looking (faded) button; a blocked action explains why.
 - Use the word "rekomendasi"/"recommended" in the UI (design.md); the team
   suggestion is called "Saran sistem" (Indonesian UI string; English

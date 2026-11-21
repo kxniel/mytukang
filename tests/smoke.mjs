@@ -182,7 +182,7 @@ check("tukang profile: work area, daily rate, hours, overtime rate",
   tp.includes("Jakarta Timur, Bekasi") && tp.includes("Rp300.000") && tp.includes("08.00–17.00") && tp.includes("Rp45.000") && tp.includes(id["card.perHour"]));
 // Keputusan Final v1.1 E-25: the profile shows only the leaderboard badge + the review rating.
 check("tukang profile: review rating and the leaderboard badge only (no rank cell)",
-  tp.includes("<strong>4,8</strong>") && tp.includes("data-lb-badge") && tp.includes(id["lb.badgeOn"]) && !tp.includes("#1 dari 1") && tp.includes('href="#/leaderboard?city=east_jakarta&amp;skill=tiling"'));
+  tp.includes("<strong>4,8</strong>") && tp.includes("data-lb-badge") && tp.includes(id["lb.badgeOn"]) && !tp.includes("#1 dari 1") && !tp.includes('href="#/leaderboard?city='));
 // P9 (spec leaderboard-escrow A1): the rank is per kabupaten/kota and skill, never national.
 // Req 4
 check("role ladder has 5 steps, current one marked",

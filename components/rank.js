@@ -1,6 +1,7 @@
 // Domicile rank cell (spec leaderboard-escrow A1, E1): "#1 of 3" on the board
 // of the tukang's kabupaten/kota and first skill, linking to that board.
 import { esc } from "../lib/format.js";
+import { icon } from "./icons.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const boardHref = (city, skill) => `#/leaderboard?city=${encodeURIComponent(city)}&skill=${encodeURIComponent(skill)}`;
@@ -12,10 +13,11 @@ export const progressText = (g) => tf("lb.progress", { jobs: g.jobs, needJobs: g
 
 // The profile shows only the leaderboard BADGE and the review rating; the board
 // is its own screen (Keputusan Final v1.1 E-25). Ranked past the E-22 gate: the
-// "on the leaderboard" badge (it opens that board); never a paid job: "Tukang Baru".
+// "on the leaderboard" badge (a label, not a link: the board is its own
+// screen); never a paid job: "Tukang Baru".
 export const rankBadge = (rank) => {
   if (!rank) return "";
-  if (rank.ranked) return `<a class="tag lb-badge" href="${esc(boardHref(rank.city, rank.skill))}" data-lb-badge>${t("lb.badgeOn")}</a>`;
+  if (rank.ranked) return `<span class="tag lb-badge" data-lb-badge>${icon("trophy", { size: 16 })}${t("lb.badgeOn")}</span>`;
   return rank.isNew ? newTag() : "";
 };
 

@@ -13,3 +13,8 @@
 - [x] 10. Correction round (Keputusan Final v1.1 E-22): ranking gate >= 5 jobs from >= 3 homeowners after the pair cap; progress line below the gate; seeds pass the gate; units (a)-(e); STATUS.md; push to PR #23 (A9-A11)
 - [x] 11. Correction round 2: role-aware Pesanan empty state (tukang copy + link to the tukang home); Beranda entry cards to the leaderboard for both roles (tukang card shows the own standing / E-22 progress); tests; STATUS.md; push to PR #23
 - [x] 12. Correction round 3: tukang Beranda earnings card (this month's total so far, same source as #/earnings, opens it); tests; STATUS.md; push to PR #23
+
+## Repair R2 (Keputusan Final v1.1 governs; spec `.kiro/specs/repo-repair-r2/`)
+- [x] R2.1 Stage composition + Stage-1 top-up; no "stage 1 = deposit"; plan never re-planned.
+- [x] R2.2 Per-person releases, per-stage retention (PAID -> RETENSI_DITAHAN), per-stage auto-release (C-01), dispute freezes only the disputed stage.
+- [x] R2.3 Profile shows only the badge + rating (E-25); E-14 quality; tests updated.

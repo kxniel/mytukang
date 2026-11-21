@@ -11,3 +11,7 @@
 - [x] 9. Tests: `tests/pricing.test.mjs` (5 properties, unit pins, worked example); smoke checks for the summary and job page (F1-F3)
 - [x] 10. Verify: `node --check` on new files, `node --test`, smoke, headless browser (zero console errors, worked example on screen)
 - [x] 11. Update STATUS.md (mapped jobs, "belum terverifikasi" list, decisions, known gaps); commit; open a pull request against main (do not merge)
+
+## Repair R2 (Keputusan Final v1.1 governs; spec `.kiro/specs/repo-repair-r2/`)
+- [x] R2.1 Unmapped jobs: "price not yet verified", no booking (DB-01).
+- [x] R2.2 Price ranges with city, sample date and source on every price screen (DB-06).

@@ -1,9 +1,57 @@
 # STATUS
 
-Last updated: 2026-11-20 (P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-20 (repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Repair R2, full repair against Keputusan Final v1.1 (`.kiro/specs/repo-repair-r2/`, branch `feat/leaderboard-escrow`, PR #23)
+- Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (round 5). `main` (R1 steering, PR #24) was merged in
+  first; conflicts resolved toward the Final (design.md from main; STATUS keeps both sections).
+- Money model (order record v8, `lib/order-version.js`; v7 records are no longer read as orders, demo data only):
+  - Platform fee (A-05..A-07): `FEES` = 10% of the team wage, cap Rp500.000, 0% on a first job (`orderContext`).
+    buyer_price = deal price + fee, seller_payout = deal price, frozen once (`o.money`). The booking screen shows the
+    fee amount and the total; "Not decided yet" is gone.
+  - Deposit (A-01, A-02, BH-03, E-21): base = team wages + Channel B materials; 40%, max Rp1.500.000, no minimum;
+    address total <= Rp500.000 = full escrow; active jobs at the address summed (a Rp0 deposit is possible at the cap).
+  - Stages (§2.10): each stage has its own composition (per-person wage + transport, Channel B materials, fee,
+    per-person retention); the deposit counts toward Stage 1 and the shortfall is topped up before work
+    (`fundStage` funds several stages at once, A-03). Each stage runs the §2.9 machine; stages before the last
+    auto-release at the class window (C-01) or on "Cairkan sekarang"; every release carves out the 10% retention
+    (PAID -> RETENSI_DITAHAN); per-person rows (`to`); payout failure RELEASED -> HELD with `payout_return` rows.
+  - State machine: 17 states incl. NEGOSIASI, RETENSI_DITAHAN, LINGKUP_TIDAK_DAPAT_DILAKSANAKAN; no IN_PROGRESS ->
+    DISPUTED; a dispute freezes only its stage (the kenek share of it is still paid, §3.6); direct settlement pauses
+    the timer and escalates after 7 days; no `balance` row.
+  - Cancellation: > 48 h free, > 24..48 h mid, <= 24 h late; 90/10 (cap Rp50.000) at every tier; team share split
+    proportionally per person; tukang cancel = full refund + 1 strike (`cancel.strike`, `strikesOf`). The legacy
+    quote model (`quote`, `BOOKING.heldPercent/fullRefundHours`, booking start/handover) is retired.
+  - Change orders: price from AHSP (`priceChange`, locked rates) or extra team days; top-up = price + fee on the wage
+    part; photo mandatory; safety type pauses work 72 h; rejected + scope impossible -> pro-rata stop -> REFUNDED.
+  - Offers: "Tawar harga" on the booking screen before booking, bounded 70%..200% of the MEDIAN team wage; Red
+    rates cannot be booked; the chat offer flow is removed; stages are never re-planned.
+- Scope: header + 11 parts (daily schedule, safety). Warranty: longer of class and category (C-10).
+- Chat / booking: the full §3.7 anti-bypass sentence and the phone-flag sentence; the no-DP line (§3.7).
+- No demo fallback (DB-01): unmapped jobs show "Harga belum terverifikasi" and cannot be booked.
+- Matching: Quality = (Bayesian - 1) / 4; FairPrice = min(1, total / median); step table removed.
+- Leaderboard: profiles show only the badge ("Masuk papan peringkat", a label) + rating; progress on the Beranda
+  card; quality component uses the E-14 Bayesian rating; E-22 gate tests (4/3, 5/2, 5/3, pair cap) kept.
+- Labels: "Disarankan" / "Recommended"; SIMULASI on leaderboard + search; beginner rule and label removed; owner
+  Beranda card "Peringkat tukang di kotamu" / "Top-rated tukang in your city".
+- Prices: ranges per tier + city + sample date + source (`data/prices.js`, demo source), the DB-06 warning on every
+  price screen; the midpoint is only the arithmetic basis.
+- "Listrik mati": in-app Tier 2 screen `#/power-out` (PLN 123 only when outside; diagnosis + repair inside;
+  EL-07 2 h response; EL-08 per-point ranges; Tier 3 directory stays Phase 2).
+- Privacy: no account identifier in LICENSE/STATUS; catalog comment reworded. Reference images (13 third-party
+  screenshots, 4 Irasutoya PNGs) archived outside the repo; notices say so; `assets/photos/PROVENANCE.md` added.
+- Enum renames: work class light/medium/heavy (was ringan/sedang/berat), AHSP pay key daily (was harian), AHSP roles
+  head/foreman (were kepala/mandor), availability homecoming (was mudik, `homecomingUntil`, `onHomecoming`).
+- Specs citing the Final: booking-chat, find-tukang, ahsp-estimate, guided-posting, foundation, leaderboard-escrow,
+  completion-review.
+- Tests: `node --test` 129/129; `node tests/smoke.mjs` exit 0, 296 OK, 0 FAIL; browser check 1159/1159
+  (`PLAYWRIGHT_BROWSERS_PATH=/inner_container/opt/playwright`; `#/power-out` and `#/leaderboard` added to the matrix).
+  New tests: fee, deposit + E-21, stage composition + top-up, per-stage retention, per-person rows, §2.9 edges,
+  per-stage dispute, negotiation, payout failure, scope stop, cancellation tiers + tukang cancel, change-order
+  pricing, offers, anti-bypass text, Quality/FairPrice, warranty per category, price ranges, Listrik mati.
+
 ### Leaderboard, stage escrow and earnings, P9 (`.kiro/specs/leaderboard-escrow/`, branch `feat/leaderboard-escrow`)
 - Correction round 3 (same PR #23), item C, earnings discoverability: tukang Beranda has a "Penghasilan bulan
   ini" / "This month's earnings" card (`pages/home.js`, `.earn-entry`, wallet icon, month name, amount) that opens
@@ -501,11 +549,10 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 
 ## Next
 - Reviewer: review PR `feat/leaderboard-escrow` at 390px (light, dark, Halloween). Decide the P9 proposals below.
-- P9 open: a homeowner silent on a stage before the last has no auto-release (only the last stage has the P8 timer);
-  decide whether mid stages get the class window too.
+- Reviewer: review PR #23 (P9 + R2) at 360/390/412 px, light/dark, id/en. Decide the R2 proposals: stage count
+  (2, or 3 from 3 work days), the kenek share released at a dispute (§3.6 reading), the first-job rule (the first
+  order that is not ended without a deposit).
 - P9 open: CSS is now about 53 KB (budget 50 KB; 47.5 KB before P9). Trim or accept.
-- Reviewer: review PR "R1: rebuild steering from Keputusan Final v1.1 round 5" (steering only). Next repair
-  session: bring app code in line with the R1 steering (see Known bugs, R1 list).
 - Reviewer: review PR `feat/role-clarity` at 390px (light, dark, Halloween). Decide the open points below.
 - Needs decision: the nav pill padding 6px (owner correction 2026-11-19) is off the new 4/8 grid; kept, and named as
   the one exception in gate RC-2. 4px would keep the 64px bar.
@@ -687,15 +734,20 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - P9: earnings sample penalties are fixed to days 10 / 15; in a month where those days come after today they are not
   shown. The tiles show amounts rounded to whole thousands (exact amounts in the label and the sheet).
 - P9: the long skill chip list on the leaderboard (Kota Bandung has 15 skills) pushes the board down.
-- R1 (app code drifts from the Final; NOT fixed in R1 because R1 is steering-only — next repair session):
-  - `lib/config.js` deposit `min: 150000`; the Final has no minimum (A-01).
-  - `lib/escrow/cancel.js` pays the 24–48 h band 100% to the team; the Final splits 90/10 at every tier (A-19, B-12).
-  - `lib/scope.js` builds 10 Scope parts; the Final has 11 (daily schedule + safety are separate parts, §3.1).
-  - `lib/i18n/id.js` / `en.js` key `match.best` = "Pilihan terbaik" / "Best choice"; the Final label is
-    "Disarankan" and "best" is a banned word (E-10, §4.8). Also in `components/match-card.js`,
-    `lib/matching/rank.js` comments, `mockup/`, and `.kiro/specs/find-tukang/`.
-  - `data/catalog.js` comment carries a personal attribution; reword to "decided in Keputusan Final v1.1".
-  - Themes: the app ships 3 palettes + a Halloween toggle; design.md now counts 4 themes × 2 modes = 8.
+- R1 code drifts: fixed in R2 (deposit minimum, mid-band split, 11 Scope parts, "Disarankan", catalog attribution).
+  Still open: themes — the app ships 3 palettes + a Halloween toggle; design.md counts 4 themes x 2 modes = 8.
+- R2 known gap (G-19, sub-jobs): not built. A post is one job of one trade, so no order has several trades to split
+  into sub-jobs with their own price and release; the stage machinery would carry it once multi-trade packages exist.
+- R2 known gap (F-18 retry): §2.9 has RELEASED -> HELD for a failed payout but no edge back from HELD to RELEASED for
+  the automatic retry; the retry is not built. Reported for the project owner.
+- R2 known gaps: no Channel A/B chooser on the posting screen (BH-02 default only); transport stays 0 until the D-07
+  per-km rule is wired; strikes are recorded on the order (no Strike entity, no B-18/B-27 ladder); the Tier 2
+  electrical category has no verified certified tukang in the seed (the screen says "ketersediaan terbatas") and no
+  posting/booking flow yet; mediation (RESOLVED_*) is not built; suguhan is not part of FairPrice's total yet.
+- R2: posts stored by earlier builds keep the old work-class keys (ringan/sedang/berat) and are not migrated.
+- R2 note for the project owner: the task list named "K3" (SIMULASI labels) and "K9" (enum rename); in the Final,
+  K-3 is "Demo categories" and K-9 is "Plat B". The work followed the task text (§3.28 for SIMULASI). Reported.
+- R2: CSS about 53 KB raw (budget 50 KB); total JavaScript about 770 KB raw (budget 300 KB).
 - R1 note for the owner: A-18 names "main partner down >24 hours" as the DOKU trigger while §3.14 names "payout
   delayed >3 working days"; product.md states both. Reported, not resolved (Edition note).
 - role-clarity: total JavaScript is about 625 KB raw (budget 300 KB). Lazy-load decision still open.
