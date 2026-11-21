@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id" class="hw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Halloween] Masuk (nomor HP) · Direction C refined · MyTukang mockup</title>
+<!-- Login, step 1 of 2: phone number. One decision: send the code. The house is the one strong visual,
+     door open (you are about to come in). Language toggle lives here before login (design.md rule kept). -->
+<!-- Halloween variant ("Rumah Hantu"): same screen, class "hw" on <html> switches to the night tokens.
+     Residents appear only where the house is drawn, one home each; none touches a button, price or warning. -->
+<link rel="stylesheet" href="c.css">
+<script src="c.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <span class="mark"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--brand)" d="M2 11L12 3l10 8v2h-2v9H4v-9H2z"/><path fill="var(--bg)" d="M9 22v-6h6v6z"/></svg>MyTukang</span>
+  <span class="sp"></span>
+  <span class="demo">DEMO</span>
+  <a class="chip" href="#" aria-label="Bahasa: Indonesia. Ketuk untuk English"><i data-ic="globe" data-size="18"></i>ID</a>
+</header>
+
+<main class="wrap">
+  <div class="house" data-house="login" data-crop="0 44 358 316" style="margin-top:12px"></div>
+  <h1 style="margin-top:24px">Tukang ke rumahmu</h1>
+  <p class="lead">Masuk dengan nomor HP. Tanpa kata sandi.</p>
+
+  <form class="sec" action="otp.html">
+    <label class="label" for="hp">Nomor HP</label>
+    <div class="field"><span class="pre">+62</span><input id="hp" inputmode="numeric" autocomplete="tel-national" placeholder="812 0000 1234" value="812 0000 1234"></div>
+    <p class="small" style="margin-top:8px">Kami kirim kode 6 angka ke nomor ini.</p>
+    <a class="btn block" href="otp.html" style="margin-top:24px">Kirim kode</a>
+  </form>
+
+  <p class="note sec"><span class="sim">SIMULASI</span> Tidak ada SMS yang dikirim. Kode demo ditampilkan di langkah berikutnya.</p>
+  <p class="foot">Dengan masuk, Anda menyetujui Syarat dan Kebijakan Privasi MyTukang.</p>
+</main>
+</body>
+</html>
