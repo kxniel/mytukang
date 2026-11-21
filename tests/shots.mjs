@@ -25,21 +25,27 @@ const args = process.argv.slice(2);
 const OUT = resolve(ROOT, args[0] && !/^[\w-]+=/.test(args[0]) ? args.shift() : "docs/shots-c-app");
 await mkdir(OUT, { recursive: true });
 const DEFAULT = ["home=homeowner:#/home", "search=homeowner:#/search?trade=painting", "worker=homeowner:#/worker/t13"];
-const LIST = (args.length ? args : DEFAULT).map((a) => { const j = a.indexOf("="); const name = a.slice(0, j), rest = a.slice(j + 1); const i = rest.indexOf(":"); return { name, role: rest.slice(0, i), hash: rest.slice(i + 1) }; });
+// name=role:hash[@selector]: role "out" = logged out, "fresh" = a new number with no side yet;
+// @selector = click it before the shot (open a sheet or the demo panel).
+const LIST = (args.length ? args : DEFAULT).map((a) => { const j = a.indexOf("="); const name = a.slice(0, j), rest = a.slice(j + 1); const i = rest.indexOf(":"); const [hash, click] = rest.slice(i + 1).split("@"); return { name, role: rest.slice(0, i), hash, click }; });
 
 const now = Date.now();
 const session = JSON.stringify({ phone: "+6281200001234", createdAt: now, expiresAt: now + 365 * 864e5 });
 const accounts = JSON.stringify({ "+6281200001234": { phone: "+6281200001234", createdAt: now, reputation: { homeowner: { rating: 4.8, reviewCount: 6 }, tukang: { rating: 4.6, reviewCount: 14 } }, schema: 2,
   sides: { homeowner: { active: true, since: now }, tukang: { active: true, since: now, profileId: "t03", status: "complete" } } } });
 const errors = [];
-for (const { name, role, hash } of LIST) {
+for (const { name, role, hash, click } of LIST) {
   for (const appearance of ["terang", "halloween"]) {
     const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
     await ctx.addInitScript(([s, r, a, ap, seed]) => {
       if (sessionStorage.getItem("shots:seeded")) return;
       sessionStorage.setItem("shots:seeded", "1");
       localStorage.setItem("mytukang:appearance", JSON.stringify(ap));
-      if (r !== "out") { localStorage.setItem("mytukang:session", s); localStorage.setItem("mytukang:role", JSON.stringify(r)); localStorage.setItem("mytukang:accounts", a); }
+      if (r === "fresh") {
+        const t = Date.now();
+        localStorage.setItem("mytukang:session", JSON.stringify({ phone: "+6281299990000", createdAt: t, expiresAt: t + 864e5 }));
+        localStorage.setItem("mytukang:accounts", JSON.stringify({ "+6281299990000": { phone: "+6281299990000", createdAt: t, schema: 2, sides: { homeowner: { active: false, since: null }, tukang: { active: false, since: null, profileId: null, status: null } } } }));
+      } else if (r !== "out") { localStorage.setItem("mytukang:session", s); localStorage.setItem("mytukang:role", JSON.stringify(r)); localStorage.setItem("mytukang:accounts", a); }
       for (const [k, v] of Object.entries(seed || {})) localStorage.setItem(k, v);
     }, [session, role, accounts, appearance, globalThis.SHOT_SEED || null]);
     const page = await ctx.newPage();
@@ -48,6 +54,7 @@ for (const { name, role, hash } of LIST) {
     await page.goto(BASE + hash, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(200);
+    if (click) { await page.click(click); await page.waitForTimeout(300); }
     const file = join(OUT, `${name}-${role}-${appearance}.png`);
     // A viewport as tall as the page, so sticky bars sit at the end as on a phone after scrolling.
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
