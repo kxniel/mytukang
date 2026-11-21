@@ -345,7 +345,7 @@ const P12_OWNER = ["#/booking/" + p12.mat, "#/booking/" + p12.pf, "#/escrow/" + 
   "#/power-out", "#/book/t23?job=power_out"];
 const P9_OWNER = [...P12_OWNER, "#/home", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=painting", "#/escrow/" + p9.fund, "#/escrow/" + p9.proof, "#/escrow/" + p9.paid,
   "#/booking/" + p9.fund, "#/complete/" + p9.fund, "#/complete/" + p9.proof, "#/account", "#/account/history", "#/account/ratings", "#/account/reputation", "#/account/security",
-  // Flow simplification (P11): the booking and chat screens in id + en x light + dark x 360 / 390 / 412.
+  // Flow simplification (P11): the booking and chat screens in id + en x the six appearance states x 360 / 390 / 412.
   "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/booking/" + ids.order, "#/chat/" + ids.order, "#/chat", "#/escrow/" + ids.order];
 const P9_TUKANG = ["#/home", "#/orders", "#/earnings", "#/earnings?m=-1", "#/leaderboard", "#/account", "#/account/work", "#/account/history"];
 const style = () => page.evaluate(() => {
@@ -357,12 +357,22 @@ const style = () => page.evaluate(() => {
     if (s.display === "none" || el.closest("[hidden]")) continue;
     if (parseFloat(s.fontSize) < 12 || Number(s.fontWeight) < 500 || Number(s.opacity) < 1) bad.push(`${el.tagName}.${el.className} ${s.fontSize}/${s.fontWeight}`);
   }
-  const filled = [...document.querySelectorAll("main .btn")].filter((b) => !b.closest(".sheet-wrap") && !/(tonal|outline|danger)/.test(b.className)).length;
+  // Not filled: the pre-C tonal / outline / danger variants and Direction C's quiet button.
+  const filled = [...document.querySelectorAll("main .btn")].filter((b) => !b.closest(".sheet-wrap") && !/(tonal|outline|danger|quiet)/.test(b.className)).length;
   return { bad, filled };
 });
+// The six appearance states (owner decision 4.4): Terang / Gelap / Kostum Halloween x Kontras tinggi.
+const STATES = [["terang", false], ["terang", true], ["gelap", false], ["gelap", true], ["halloween", false], ["halloween", true]];
+const stName = ([a, hc]) => a + (hc ? "+hc" : "");
+const setLook = (a, hc, l) => app(async ([a, hc, l]) => {
+  const T = await import("./lib/theme.js");
+  T.setAppearance(a); T.setContrast(hc);
+  (await import("./lib/i18n.js")).setLang(l);
+}, [a, hc, l]);
 for (const lang of ["id", "en"]) {
-  for (const mode of ["light", "dark"]) {
-    await app(async ([l, m]) => { (await import("./lib/i18n.js")).setLang(l); (await import("./lib/theme.js")).setTheme(m); }, [lang, mode]);
+  for (const st of STATES) {
+    const mode = stName(st);
+    await setLook(st[0], st[1], lang);
     for (const width of [360, 390, 412]) {
       await page.setViewportSize({ width, height: 800 });
       for (const role of ["homeowner", "tukang"]) {
@@ -384,33 +394,34 @@ for (const lang of ["id", "en"]) {
     }
   }
 }
-await app(async () => { (await import("./lib/i18n.js")).setLang("id"); (await import("./lib/theme.js")).setTheme("light"); });
-// Beranda entry cards: one tap opens the leaderboard (both roles); tukang Pesanan empty state.
+await setLook("terang", false, "id");
+// Akun entry rows (the leaderboard stays in Akun, decision 4.3): one tap opens the leaderboard (both roles); tukang Pesanan empty state.
 for (const role of ["homeowner", "tukang"]) {
   await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
   await page.setViewportSize({ width: 360, height: 800 });
-  await go("#/home");
-  const card = await page.$("[data-lb-entry]");
+  await go("#/account");
+  // The worker row carries data-lb-entry; the owner row is the plain Akun row to #/leaderboard.
+  const card = await page.$('[data-lb-entry], main a[href^="#/leaderboard"]');
   const box = card ? await card.boundingBox() : null;
-  check(`P9 Beranda ${role}: leaderboard card present, >= 48 px tall, inside 360 px`, Boolean(box) && box.height >= 48 && box.x >= 0 && box.x + box.width <= 360, JSON.stringify(box));
+  check(`P9 Akun ${role}: leaderboard row present, >= 48 px tall, inside 360 px`, Boolean(box) && box.height >= 48 && box.x >= 0 && box.x + box.width <= 360, JSON.stringify(box));
   if (card) {
     await card.click();
     await page.waitForTimeout(80);
-    check(`P9 Beranda ${role}: the card opens the leaderboard`, (await page.evaluate(() => location.hash)).startsWith("#/leaderboard") && Boolean(await page.$(".lb-list, .lb-pick")));
+    check(`P9 Akun ${role}: the row opens the leaderboard`, (await page.evaluate(() => location.hash)).startsWith("#/leaderboard") && Boolean(await page.$(".lb-list, .lb-pick")));
   }
 }
-// Tukang Beranda: the earnings card shows the Earnings total and opens it.
+// Tukang Akun: the earnings row shows the Earnings total and opens it.
 await page.setViewportSize({ width: 360, height: 800 });
-await go("#/home");
+await go("#/account");
 const ec = await page.$("[data-earn-entry]");
 const ebox = ec ? await ec.boundingBox() : null;
 const eAmount = ec ? await ec.getAttribute("data-earn-entry") : null;
-check("P9 Beranda tukang: earnings card present, >= 48 px tall, inside 360 px", Boolean(ebox) && ebox.height >= 48 && ebox.x >= 0 && ebox.x + ebox.width <= 360, JSON.stringify(ebox));
+check("P9 Akun tukang: earnings row present, >= 48 px tall, inside 360 px", Boolean(ebox) && ebox.height >= 48 && ebox.x >= 0 && ebox.x + ebox.width <= 360, JSON.stringify(ebox));
 if (ec) {
   await ec.click();
   await page.waitForTimeout(80);
-  const hero = await page.evaluate(() => document.querySelector(".earn-hero")?.dataset.earnTotal);
-  check("P9 Beranda tukang: the earnings card opens #/earnings with the same total", (await page.evaluate(() => location.hash)) === "#/earnings" && hero === eAmount, `${hero} vs ${eAmount}`);
+  const hero = await page.evaluate(() => document.querySelector("[data-earn-total]")?.dataset.earnTotal);
+  check("P9 Akun tukang: the earnings row opens #/earnings with the same total", (await page.evaluate(() => location.hash)) === "#/earnings" && hero === eAmount, `${hero} vs ${eAmount}`);
 }
 await go("#/orders");
 const emptyTk = await page.evaluate(() => { const e = document.querySelector("[data-empty]"); return e ? { who: e.dataset.empty, href: e.querySelector("a.btn")?.getAttribute("href") } : null; });
@@ -421,7 +432,8 @@ await go("#/escrow/" + p9.fund);
 const es = await page.evaluate(() => ({
   label: document.querySelector("main").textContent.includes("SIMULASI — bukan escrow bank sungguhan"),
   lines: ["held", "released", "remaining", "retention"].every((k) => document.querySelector(`[data-m="${k}"]`)),
-  cashClosed: !document.querySelector("details.cash").open,
+  // Cash is never shown open by default (the Rincian uang screen may omit it: brief §4.3).
+  cashClosed: !document.querySelector("details.cash")?.open,
   fund: Boolean(document.querySelector('[data-action="fund"]')),
 }));
 check("P9 escrow: SIMULASI label, held / released / remaining / retention lines, cash closed by default, fund button for stage 2", es.label && es.lines && es.cashClosed && es.fund, JSON.stringify(es));
@@ -439,7 +451,7 @@ check("P9 earnings: a penalty day exists in the sample month", Boolean(pen));
 if (pen) {
   await pen.click();
   await page.waitForTimeout(60);
-  const sh = await page.evaluate(() => { const w = [...document.querySelectorAll(".sheet-wrap")].find((x) => !x.hidden); return w ? { ded: Boolean(w.querySelector(".ded")), text: w.textContent } : null; });
+  const sh = await page.evaluate(() => { const w = [...document.querySelectorAll(".sheet-wrap")].find((x) => !x.hidden); return w ? { ded: Boolean(w.querySelector('.ded, [data-deduction="penalty"]')), text: w.textContent } : null; });
   check("P9 earnings: the day sheet opens with the penalty as a deduction, no platform line", sh && sh.ded && !/platform/i.test(sh.text), JSON.stringify(sh));
   await page.keyboard.press("Escape");
 }
@@ -453,26 +465,39 @@ for (const [role, h] of [["tukang", "#/earnings"], ["homeowner", "#/leaderboard"
   const clipped = await bigText();
   check(`P9 200% text ${h}: no clipped text`, clipped.length === 0, clipped.slice(0, 5).join(" | "));
   await page.reload();
-  await page.waitForSelector("nav#nav:not([hidden])");
+  // Pushed screens have no nav (R17): wait for the rendered page instead.
+  await page.waitForFunction(() => !document.querySelector("main .loading") && document.querySelector("main").children.length > 0);
 }
 await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
+
+// ---- Demo actions go through the demo panel (spec direction-c-implementation R18, decision 4.3) ----
+// A new order waiting for the tukang: no approve control on the page; DEMO (header) opens the
+// panel; its SIMULASI approval moves the order with the same lib/order transition.
+await page.setViewportSize({ width: 390, height: 844 });
+const dOrder = await app(async () => (await import("./lib/order.js")).bookOrder({ tukang: (await import("./data/tukang.js")).byId("t16"), now: Date.now() - 300000 }).id);
+await go("#/booking/" + dOrder);
+check("demo panel: no approve-tukang control on the order page itself", !(await page.$('main [data-demo="approve-tukang"]')));
+await page.click('header#top [data-action="demo"]');
+await page.waitForSelector('#demo:not([hidden]) [data-demo="approve-tukang"]');
+await page.click('#demo [data-demo="approve-tukang"]');
+const approved = await page.waitForFunction(async (id) => Boolean((await import("./lib/order.js")).getOrder(id)?.approvals?.tukang), dOrder, { timeout: 3000 }).then(() => true, () => false);
+check("demo panel: SIMULASI approve-tukang from the panel approves the order", approved, await app(async (id) => JSON.stringify((await import("./lib/order.js")).getOrder(id)?.approvals), dOrder));
+await page.keyboard.press("Escape");
+await page.reload();
+await page.evaluate(() => { location.hash = "#/home"; });
+await page.waitForSelector("nav#nav:not([hidden])");
 
 // ---- Design audit (spec .kiro/specs/design-audit/) -----------------------------
 await page.reload();
 // The docked nav shows on tab roots only (spec direction-c-implementation R17).
 await page.evaluate(() => { location.hash = "#/home"; });
 await page.waitForSelector("nav#nav:not([hidden])");
-const setLook = (p, m, hw, l) => app(async ([p, m, hw, l]) => {
-  const T = await import("./lib/theme.js");
-  T.setPalette(p); T.setTheme(m); T.setHalloween(hw);
-  (await import("./lib/i18n.js")).setLang(l);
-}, [p, m, hw, l]);
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`; };
-const TOK = await app(async () => { const m = await import("./lib/tokens.js"); return { PALETTE: m.PALETTE, NAV: m.NAV }; });
+const TOK = await app(async () => (await import("./lib/tokens.js")).TOKENS);
 // R4: the Akun index height at 390 x 844, both roles, id + en; Pengaturan in the first viewport.
 await page.setViewportSize({ width: 390, height: 844 });
 for (const lang of ["id", "en"]) {
-  await setLook("violet", "light", false, lang);
+  await setLook("terang", false, lang);
   for (const role of ["homeowner", "tukang"]) {
     await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
     await go("#/home");
@@ -480,21 +505,25 @@ for (const lang of ["id", "en"]) {
     const m = await page.evaluate(() => {
       const rows = [...document.querySelectorAll("[data-index] [data-row]")].map((r) => r.dataset.row);
       const set = document.querySelector('[data-row="settings"]').getBoundingClientRect();
-      const nav = document.querySelector("nav#nav").getBoundingClientRect();
-      return { h: document.documentElement.scrollHeight, rows, settingsBottom: Math.round(set.bottom), navTop: Math.round(nav.top) };
+      // Akun is a pushed screen without the nav (R17): the limit is the viewport bottom then.
+      const nav = document.querySelector("nav#nav");
+      return { h: document.documentElement.scrollHeight, rows, settingsBottom: Math.round(set.bottom), navTop: Math.round(nav.hidden ? innerHeight : nav.getBoundingClientRect().top) };
     });
     console.log(`INFO design-audit Akun ${lang} ${role}: ${m.h}px tall (before: homeowner 2656, tukang 3670); Pengaturan bottom ${m.settingsBottom} / nav top ${m.navTop}`);
-    const order = role === "tukang" ? ["settings", "earnings", "leaderboard", "history", "reputation", "work", "about", "security", "logout"]
-      : ["settings", "leaderboard", "history", "ratings", "reputation", "about", "security", "logout"];
-    check(`design-audit Akun ${lang} ${role}: index rows in order, Pengaturan first, Keluar last`, JSON.stringify(m.rows) === JSON.stringify(order), m.rows.join(","));
+    // Design §10.6 (account.html order): the side switch, then Pengaturan, ..., Keluar last.
+    const order = role === "tukang" ? ["switch", "settings", "earnings", "work", "strikes", "history", "leaderboard", "security", "about", "logout"]
+      : ["switch", "settings", "history", "ratings", "leaderboard", "protection", "security", "about", "logout"];
+    check(`design-audit Akun ${lang} ${role}: index rows in design §10.6 order, Pengaturan right after the switch, Keluar last`, JSON.stringify(m.rows) === JSON.stringify(order), m.rows.join(","));
     check(`design-audit Akun ${lang} ${role}: <= 1320 px at 390 x 844, Pengaturan visible in the first viewport`, m.h <= 1320 && m.settingsBottom <= m.navTop, JSON.stringify(m));
   }
 }
 await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
-// R5: palettes x modes x widths x languages; hero, tile icon, nav indicator and active icon follow the tokens.
+// R5: the six appearance states x widths x languages; page, surfaces, tile icon, nav indicator and
+// primary button follow the tokens of the state (lib/tokens.js TOKENS[appearance][base|hc]).
 const looks = {};
-for (const p of ["violet", "navy", "contrast"]) for (const mode of ["light", "dark"]) for (const lang of ["id", "en"]) {
-  await setLook(p, mode, false, lang);
+for (const st0 of STATES) for (const lang of ["id", "en"]) {
+  const [p, hc] = st0, mode = hc ? "hc" : "base";
+  await setLook(p, hc, lang);
   for (const width of [360, 390, 412]) {
     await page.setViewportSize({ width, height: 800 });
     for (const role of ["homeowner", "tukang"]) {
@@ -504,44 +533,46 @@ for (const p of ["violet", "navy", "contrast"]) for (const mode of ["light", "da
         const tag = `design-audit ${p} ${mode} ${lang} ${width}px ${role} ${h}`;
         const a = await audit();
         const st = await style();
-        const demo = await page.evaluate(() => document.querySelectorAll(".tag.demo").length);
+        // One visible DEMO marker (the header DEMO button's pill, .demo).
+        const demo = await page.evaluate(() => [...document.querySelectorAll(".demo")].filter((e) => e.getBoundingClientRect().width > 0 && !e.closest("[hidden]")).length);
         check(`${tag}: no horizontal scroll, tappable >= 48, text >= 12/500, <= 1 filled button, 1 DEMO badge`,
           a.hscroll <= 0 && a.small.length === 0 && st.bad.length === 0 && st.filled <= 1 && demo === 1, `${a.hscroll} ${a.small.slice(0, 3).join(" | ")} ${st.bad.slice(0, 3).join(" | ")} filled ${st.filled} demo ${demo}`);
         if (h === "#/home" && role === "homeowner") {
           const c = await page.evaluate(() => ({
-            hero: getComputedStyle(document.querySelector(".home-hero")).backgroundImage,
-            tile: getComputedStyle(document.querySelector(".trades .cat-ic path")).fill,
-            tile2: getComputedStyle(document.querySelector(".trades .cat-ic > :last-child")).fill,
-            ind: getComputedStyle(document.querySelector('nav#nav .tab[aria-current="page"] .ti')).backgroundColor,
-            navIc: getComputedStyle(document.querySelector('nav#nav .tab[aria-current="page"] .ico > :last-child')).fill,
-            label: getComputedStyle(document.querySelector('nav#nav .tab[aria-current="page"] .tl')).color,
-            surface: getComputedStyle(document.querySelector(".trades a")).backgroundColor,
+            bg: getComputedStyle(document.body).backgroundColor,
+            surface: getComputedStyle(document.querySelector(".tr-list a")).backgroundColor,
+            tile: getComputedStyle(document.querySelector(".tr-list .cat-ic > :first-child")).fill,
+            tile2: getComputedStyle(document.querySelector(".tr-list .cat-ic > :last-child")).fill,
+            ind: getComputedStyle(document.querySelector('nav#nav .tab[aria-current="page"]')).backgroundColor,
+            label: getComputedStyle(document.querySelector('nav#nav .tab[aria-current="page"]')).color,
+            btn: getComputedStyle(document.querySelector("main [data-posting]")).backgroundColor,
           }));
-          const T0 = TOK.PALETTE[p][mode], N = TOK.NAV[p];
-          check(`${tag}: hero, tiles, nav indicator, active icon and label use the ${p} tokens`,
-            c.hero.includes(rgb(T0.heroA)) && c.hero.includes(rgb(T0.heroB)) && c.tile === rgb(T0.ic1) && c.tile2 === rgb(T0.ic2) && c.ind === rgb(N.indicator)
-            && c.navIc === rgb(N.ic2) && c.label === rgb(N.onIndicator) && c.surface === rgb(T0.surface), JSON.stringify(c));
-          looks[`${p}/${mode}`] = JSON.stringify(c);
-          if (width === 390 && lang === "id") await page.screenshot({ path: `${process.env.SHOTS || "/projects/sandbox/shots"}/audit-${p}-${mode}-home.png`, fullPage: true });
+          const T0 = TOK[p][mode];
+          // Kostum Halloween draws its own trade shapes (--hw-*), so the tile icon check is for Terang / Gelap.
+          check(`${tag}: page, surfaces, tile icon, nav indicator and primary button use the ${stName(st0)} tokens`,
+            c.bg === rgb(T0.bg) && c.surface === rgb(T0.sheet) && (p === "halloween" || (c.tile === rgb(T0.ic1) && c.tile2 === rgb(T0.ic2)))
+            && c.ind === rgb(T0.brand) && c.label === rgb(T0.onBrand) && c.btn === rgb(T0.brand), JSON.stringify(c));
+          looks[stName(st0)] = JSON.stringify(c);
+          if (width === 390 && lang === "id") await page.screenshot({ path: `${process.env.SHOTS || "/projects/sandbox/shots"}/audit-${stName(st0)}-home.png`, fullPage: true });
         }
         if (width === 390 && h === "#/account") {
           const ht = await page.evaluate(() => document.documentElement.scrollHeight);
           check(`${tag}: Akun index <= 1320 px tall`, ht <= 1320, `${ht}px`);
         }
-        if (width === 390 && lang === "id" && h === "#/account") await page.screenshot({ path: `${process.env.SHOTS || "/projects/sandbox/shots"}/audit-${p}-${mode}-${role}-account.png`, fullPage: true });
+        if (width === 390 && lang === "id" && h === "#/account") await page.screenshot({ path: `${process.env.SHOTS || "/projects/sandbox/shots"}/audit-${stName(st0)}-${role}-account.png`, fullPage: true });
       }
     }
   }
 }
-for (const mode of ["light", "dark"]) {
-  const set = new Set(["violet", "navy", "contrast"].map((p) => looks[`${p}/${mode}`]));
-  check(`design-audit ${mode}: switching palette recolours the accent surfaces (3 different looks)`, set.size === 3);
-}
+check("design-audit: the six appearance states give six different looks on Rumah", new Set(STATES.map((x) => looks[stName(x)])).size === 6, Object.keys(looks).join(","));
 await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
-// R6: Halloween placement on every route (on), nothing seasonal (off).
+// R6 (brief §2, design §16.2): residents live only on the drawn house. On every route under
+// Kostum Halloween: residents only inside .house, none in the header, none on a route where the
+// house is not drawn, none over text / buttons / prices / faces / warnings, none at the top edge.
+// Terang and Gelap: nothing seasonal.
 const hwAudit = () => page.evaluate(() => {
   window.scrollTo(0, 0);
-  const out = { bad: [], regions: {}, n: 0 };
+  const out = { bad: [], n: 0 };
   const visRect = (el) => {
     let r = el.getBoundingClientRect();
     let box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
@@ -559,6 +590,8 @@ const hwAudit = () => page.evaluate(() => {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walker.nextNode());) {
     if (!n.textContent.trim() || n.parentElement.closest(".hw, .sr-only, [hidden], nav#nav, .sheet-wrap, script, style")) continue;
+    // Invisible text (the house's measuring probe) cannot be covered.
+    if (getComputedStyle(n.parentElement).visibility === "hidden") continue;
     const range = document.createRange();
     range.selectNodeContents(n);
     for (const r of range.getClientRects()) guarded.push({ r, el: n.parentElement, what: `text "${n.textContent.trim().slice(0, 20)}"` });
@@ -583,14 +616,15 @@ const hwAudit = () => page.evaluate(() => {
     const g = guarded.find(({ r, el: x }) => hit(box, r) && !(own && own.contains(x)) && !(onBar && !bar.contains(x)));
     if (g) out.bad.push(`${el.getAttribute("class")} over ${g.what}`);
     if (box.t + window.scrollY < 1) out.bad.push(`${el.getAttribute("class")} touches the top edge`);
-    const region = el.closest("header#top") ? "header" : [...document.querySelectorAll("main > *")].findIndex((k) => k.contains(el));
-    out.regions[region] = (out.regions[region] || 0) + 1;
+    if (el.closest("header#top")) out.bad.push(`${el.getAttribute("class")} in the header`);
+    else if (!el.closest(".house")) out.bad.push(`${el.getAttribute("class")} outside the house`);
   }
-  out.crowded = Object.entries(out.regions).filter(([, k]) => k > 2).map(([r, k]) => `region ${r}: ${k}`);
+  out.houses = document.querySelectorAll("main .house").length;
   return out;
 });
-for (const mode of ["light", "dark"]) for (const lang of ["id", "en"]) {
-  await setLook("violet", mode, true, lang);
+for (const hc of [false, true]) for (const lang of ["id", "en"]) {
+  const mode = hc ? "contrast on" : "contrast off";
+  await setLook("halloween", hc, lang);
   for (const width of [360, 390, 412]) {
     await page.setViewportSize({ width, height: 800 });
     for (const role of ["homeowner", "tukang"]) {
@@ -598,36 +632,35 @@ for (const mode of ["light", "dark"]) for (const lang of ["id", "en"]) {
       for (const h of role === "homeowner" ? [...ROUTES, ...P9_OWNER] : [...TUKANG_ROUTES, ...P9_TUKANG]) {
         await go(h);
         const r = await hwAudit();
-        check(`design-audit Halloween on ${mode} ${lang} ${width}px ${role} ${h}: ${r.n} characters, none over text / buttons / prices / faces / warnings, none at the top edge, <= 2 per region`,
-          r.bad.length === 0 && r.crowded.length === 0, [...r.bad, ...r.crowded].slice(0, 4).join(" | "));
+        check(`design-audit Halloween ${mode} ${lang} ${width}px ${role} ${h}: ${r.n} residents (${r.houses} house), all inside the house, none in the header, none over text / buttons / prices / faces / warnings, none at the top edge`,
+          r.bad.length === 0 && (r.houses > 0 || r.n === 0), r.bad.slice(0, 4).join(" | "));
       }
       if (role === "homeowner") {
         await go("#/home");
-        const hero = await page.evaluate(() => ({ bg: getComputedStyle(document.querySelector(".home-hero")).backgroundImage, chars: document.querySelectorAll(".home-hero .hw").length }));
-        check(`design-audit Halloween on ${mode} ${lang} ${width}px: seasonal hero (pumpkin glow + 2 characters)`, hero.bg.includes("rgb(249, 115, 22)") || hero.bg.includes("249, 115, 22"), JSON.stringify(hero));
+        const hh = await page.evaluate(() => ({ residents: document.querySelectorAll("main .house[data-house] .ch").length, ghost: Boolean(document.querySelector("main .house .ch-ghost")) }));
+        check(`design-audit Halloween ${mode} ${lang} ${width}px: Rumah's house is haunted (residents + the attic ghost)`, hh.residents >= 1 && hh.ghost, JSON.stringify(hh));
         if (width === 390 && lang === "id") await page.screenshot({ path: `${process.env.SHOTS || "/projects/sandbox/shots"}/audit-halloween-${mode}-home.png`, fullPage: true });
       }
     }
   }
 }
-for (const mode of ["light", "dark"]) {
-  await setLook("violet", mode, false, "id");
+for (const mode of ["terang", "gelap"]) {
+  await setLook(mode, false, "id");
   await page.setViewportSize({ width: 390, height: 800 });
   for (const role of ["homeowner", "tukang"]) {
     await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
     for (const h of role === "homeowner" ? [...ROUTES, ...P9_OWNER] : [...TUKANG_ROUTES, ...P9_TUKANG]) {
       await go(h);
       const r = await page.evaluate(() => ({
-        hw: document.querySelectorAll(".hw, .hw-stage").length,
+        hw: document.querySelectorAll(".hw, .hw-stage, .ch").length,
         icons: [...document.querySelectorAll("img")].filter((i) => (i.getAttribute("src") || "").includes("halloween")).length,
         shapes: /--hw-(ic|tile)-/.test(document.body.innerHTML),
-        hero: document.querySelector(".home-hero") ? getComputedStyle(document.querySelector(".home-hero")).backgroundImage.includes("249, 115, 22") : false,
       }));
-      check(`design-audit Halloween off ${mode} ${role} ${h}: zero seasonal elements`, !r.hw && !r.icons && !r.shapes && !r.hero, JSON.stringify(r));
+      check(`design-audit Halloween off ${mode} ${role} ${h}: zero seasonal elements`, !r.hw && !r.icons && !r.shapes, JSON.stringify(r));
     }
   }
 }
-await setLook("violet", "light", true, "id");
+await setLook("halloween", false, "id");
 await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
 
 check("zero console errors or warnings", consoleMsgs.length === 0, consoleMsgs.slice(0, 5).join(" | "));

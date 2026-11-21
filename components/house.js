@@ -101,6 +101,11 @@ export const mountHouse = (root) => {
   const box = root.querySelector("[data-house]");
   if (!box) return;
   fitPins(box);
-  if (typeof ResizeObserver === "function") new ResizeObserver(() => fitPins(box)).observe(box);
+  if (typeof ResizeObserver !== "function") return;
+  // The probe too: a text-size change resizes it without resizing the house (200% text).
+  const ro = new ResizeObserver(() => fitPins(box));
+  ro.observe(box);
+  const probe = box.querySelector(".pin-probe");
+  if (probe) ro.observe(probe);
 };
 
