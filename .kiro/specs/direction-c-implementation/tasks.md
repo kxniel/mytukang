@@ -1,0 +1,52 @@
+# Direction C Implementation: Tasks
+
+Design approved 21 Nov 2026 with answers Q1–Q5 (all defaults; Q3 = always hide).
+Phases run in order. Each phase ends with `node --test` all green, `node tests/smoke.mjs`
+exit 0, and a commit on `feat/direction-c-implementation`. A phase that cannot be
+finished green is not started; the PR is then finalised with the remaining phases listed.
+
+## P0 Baseline
+- [ ] 0.1 Install the Playwright Chromium build (or record NOT RUN with the reason).
+- [ ] 0.2 Add `tests/route-sizes.mjs` (P11 method) and measure per-route JS.
+- [ ] 0.3 Write `docs/baseline.md` (unit, smoke, CSS bytes, per-route JS, browser check).
+- [ ] 0.4 Gate 2: scan `APP_CODE` instead of `CODE` (R1.2).
+- [ ] 0.5 Commit, push, open the draft PR.
+
+## P1 Documents (no app code)
+- [ ] 1.1 Final: §3.29 (account sides, cross-side sanctions, Q2 interpretation, proposed classification table) + Status-line amendment; diff limited to those two places.
+- [ ] 1.2 Rewrite `.kiro/steering/design.md` for C (principles and rules; token table deferred to P3).
+- [ ] 1.3 Amend `structure.md` (entities 1, 2, Strike; lines 10–11), `testing.md` (six states), `README.md` (lines 16–21, 32).
+- [ ] 1.4 Banned-word test gains "daftar sebagai" (R9.5).
+- [ ] 1.5 STATUS.md notes (Halloween default, animation substitution, median deviation Q1, G-19 open).
+
+## P2 Logic and data (current look)
+- [ ] 2.1 Rates ≤ Rp280.000 per design §13, `rateUpdatedAt`, rate-cap loop test; update pinned tests (smoke:194, pricing kenek).
+- [ ] 2.2 Account sides model + migration + demo number + gate flag (off); own-profile lookup without t03 fallback; draft exclusion.
+- [ ] 2.3 `lib/identity.js` NIK HMAC, index, blocklist; raw-NIK-never-stored test.
+- [ ] 2.4 `lib/strikes.js` `sanctionsOf` (classes, ladders, B-28, B-21/S-05, appeal, S-07) + property test.
+- [ ] 2.5 Chat sender per role, reply from counterpart, worker-side demo thread; tests.
+
+## P3 Shell
+- [ ] 3.1 Tokens: six appearance sets in `lib/tokens.js` mirrored in `css/app.css`; alias block; R5 rewrite.
+- [ ] 3.2 Appearance model + migration + pre-paint; Halloween default test.
+- [ ] 3.3 Header + DEMO button; docked nav (3/4 tabs), nav on tab roots only.
+- [ ] 3.4 Demo panel; move every demo control off user routes; tests.
+- [ ] 3.5 Settings radio + one radio-option component; remove BETA; ban-list gates; sw bump.
+- [ ] 3.6 design.md token table with measurements.
+
+## P4 Drawn screens
+- [ ] 4.1 House component, Rumah, power-out entry, draft card, arrival line.
+- [ ] 4.2 Side choice gate on, login/OTP/returning.
+- [ ] 4.3 Worker home feed (from Permintaan), Permintaan direct bookings only.
+- [ ] 4.4 Search, worker profile (+ booking sheet, Tawar harga), scope, order detail, orders, chat, complete.
+- [ ] 4.5 Account index, sub-pages, guard + add-side form, strikes screen, Penilaian Pemilik, settings, leaderboard, empty states.
+
+## P5 Undrawn screens
+- [ ] 5.1 Convert or STOP each undrawn screen (design §10.8).
+- [ ] 5.2 Photo removal, sw bump, PROVENANCE.md, Gate 8/RC-3 rewrite.
+- [ ] 5.3 Posted → summary link; survey SIMULASI; remove alias block.
+
+## P6 Checks and PR
+- [ ] 6.1 `tests/c-check.mjs`, browser check, route sizes, CSS bytes.
+- [ ] 6.2 Screenshots to `docs/shots-c-app/`.
+- [ ] 6.3 STATUS.md final; PR description finalised; not merged.
