@@ -56,7 +56,7 @@ export const workClassLine = (rec) => {
   return `<div class="wc-line" data-work-class="${esc(rec.class)}" data-wc-source="${esc(rec.source)}">
 <p class="tags"><span class="meta">${t("wc.title")}</span> ${classTag(rec)}</p>
 ${lines.map((r) => `<p class="meta">${esc(reasonText(r))}</p>`).join("")}
-<p class="meta">${rec.source === "ahsp" ? t("wc.source.official") : `${t("wc.source.example")} ${sim()}`}</p>
+<p class="meta">${rec.source === "ahsp" ? t("wc.source.official") : t("wc.source.example")}</p>
 </div>`;
 };
 

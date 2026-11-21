@@ -41,7 +41,7 @@ const row = ({ p, job: m }, me, said) => {
 <p class="meta">${esc(`${sizeText(job, p.answers.size)} · ${formatDay(m.date)}`)}</p></div></div>
 <p class="tags">${statusTag(p)}</p>
 ${workClassLine(p.workClass)}
-<div class="card-foot"><span class="meta">${t("gp.estTotal")} <span class="tag sim">${t("sim")}</span></span><strong class="price nowrap">${postTotal(p) == null ? t("money.unverified") : rupiah(postTotal(p))}</strong></div>
+<div class="card-foot"><span class="meta">${t("gp.estTotal")}</span><strong class="price nowrap">${postTotal(p) == null ? t("money.unverified") : rupiah(postTotal(p))}</strong></div>
 <div class="req-actions">
 ${said
     ? `<span class="tag avail-available">${icon("check", { size: 16 })}${t("req.sent")}</span>`
@@ -59,7 +59,9 @@ ${said
 export const render = (_route, now = Date.now()) => {
   const me = getProfileTukang();
   const s = stateOf(me);
-  const head = `<h1>${t("req.title")}</h1><p class="tags">${availTag(s.state)}</p>`;
+  // One SIMULASI label for the whole list (the estimate totals), never one per card.
+  const heading = (sim = false) => `<h1>${t("req.title")}${sim ? ` <span class="tag sim">${t("sim")}</span>` : ""}</h1><p class="tags">${availTag(s.state)}</p>`;
+  const head = heading();
   if (s.state === "off") return `${head}
 <section class="card empty">${icon("moon", { size: 32 })}
 <h2>${t("req.offTitle")}</h2><p class="meta">${t("req.offText")}</p>
@@ -73,7 +75,7 @@ export const render = (_route, now = Date.now()) => {
 <section class="card empty">${icon("clipboard-list", { size: 32 })}
 <h2>${t("req.emptyTitle")}</h2><p class="meta">${t("req.emptyText")}</p>
 <a class="btn" href="#/home">${t("req.offCta")}</a></section>`;
-  return `${head}
+  return `${heading(true)}
 <p class="meta" role="status">${esc(tf("req.count", { n: list.length }))}</p>
 <p class="meta with-ic" data-req-used>${icon("hammer", { size: 16 })}${esc(tf("req.used", { n: used, max: MATCHING.interestPerDay }))}</p>
 ${msg}
