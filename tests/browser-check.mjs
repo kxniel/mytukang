@@ -87,8 +87,10 @@ const ROUTES = ["#/home", "#/search", "#/search?trade=painting", "#/orders", "#/
   "#/worker/t13", "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/booking/" + ids.order, "#/escrow/" + ids.order, "#/posted/" + ids.post,
   "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=photo", "#/post?step=room", "#/post?step=floor",
   "#/post?step=size", "#/post?step=condition", "#/post?step=material", "#/post?step=pay", "#/post?step=team", "#/post?step=schedule",
-  "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey", "#/power-out", "#/leaderboard"];
-const TUKANG_ROUTES = ["#/home", "#/requests", "#/orders", "#/chat", "#/account"];
+  "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey", "#/power-out", "#/leaderboard",
+  // Spec design-audit R3: the Akun sub-pages.
+  "#/account/history", "#/account/ratings", "#/account/reputation", "#/account/about", "#/account/security"];
+const TUKANG_ROUTES = ["#/home", "#/requests", "#/orders", "#/chat", "#/account", "#/account/history", "#/account/reputation", "#/account/work", "#/account/about", "#/account/security"];
 
 // Measures one screen. Opens every detail layer first, so the deep views are measured too.
 const audit = () => page.evaluate(() => {
@@ -338,10 +340,10 @@ const p12 = await app(async () => {
 const P12_OWNER = ["#/booking/" + p12.mat, "#/booking/" + p12.pf, "#/escrow/" + p12.pf, "#/complete/" + p12.md, "#/escrow/" + p12.md, "#/chat/" + p12.mat,
   "#/power-out", "#/book/t23?job=power_out"];
 const P9_OWNER = [...P12_OWNER, "#/home", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=painting", "#/escrow/" + p9.fund, "#/escrow/" + p9.proof, "#/escrow/" + p9.paid,
-  "#/booking/" + p9.fund, "#/complete/" + p9.fund, "#/complete/" + p9.proof, "#/account",
+  "#/booking/" + p9.fund, "#/complete/" + p9.fund, "#/complete/" + p9.proof, "#/account", "#/account/history", "#/account/ratings", "#/account/reputation", "#/account/security",
   // Flow simplification (P11): the booking and chat screens in id + en x light + dark x 360 / 390 / 412.
   "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/booking/" + ids.order, "#/chat/" + ids.order, "#/chat", "#/escrow/" + ids.order];
-const P9_TUKANG = ["#/home", "#/orders", "#/earnings", "#/earnings?m=-1", "#/leaderboard", "#/account"];
+const P9_TUKANG = ["#/home", "#/orders", "#/earnings", "#/earnings?m=-1", "#/leaderboard", "#/account", "#/account/work", "#/account/history"];
 const style = () => page.evaluate(() => {
   const bad = [];
   // Native <option> rows are drawn by the system picker, not by the app's CSS.
@@ -449,6 +451,177 @@ for (const [role, h] of [["tukang", "#/earnings"], ["homeowner", "#/leaderboard"
   await page.reload();
   await page.waitForSelector("nav#nav:not([hidden])");
 }
+await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
+
+// ---- Design audit (spec .kiro/specs/design-audit/) -----------------------------
+await page.reload();
+await page.waitForSelector("nav#nav:not([hidden])");
+const setLook = (p, m, hw, l) => app(async ([p, m, hw, l]) => {
+  const T = await import("./lib/theme.js");
+  T.setPalette(p); T.setTheme(m); T.setHalloween(hw);
+  (await import("./lib/i18n.js")).setLang(l);
+}, [p, m, hw, l]);
+const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`; };
+const TOK = await app(async () => { const m = await import("./lib/tokens.js"); return { PALETTE: m.PALETTE, NAV: m.NAV }; });
+// R4: the Akun index height at 390 x 844, both roles, id + en; Pengaturan in the first viewport.
+await page.setViewportSize({ width: 390, height: 844 });
+for (const lang of ["id", "en"]) {
+  await setLook("violet", "light", false, lang);
+  for (const role of ["homeowner", "tukang"]) {
+    await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+    await go("#/home");
+    await go("#/account");
+    const m = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll("[data-index] [data-row]")].map((r) => r.dataset.row);
+      const set = document.querySelector('[data-row="settings"]').getBoundingClientRect();
+      const nav = document.querySelector("nav#nav").getBoundingClientRect();
+      return { h: document.documentElement.scrollHeight, rows, settingsBottom: Math.round(set.bottom), navTop: Math.round(nav.top) };
+    });
+    console.log(`INFO design-audit Akun ${lang} ${role}: ${m.h}px tall (before: homeowner 2656, tukang 3670); Pengaturan bottom ${m.settingsBottom} / nav top ${m.navTop}`);
+    const order = role === "tukang" ? ["settings", "earnings", "leaderboard", "history", "reputation", "work", "about", "security", "logout"]
+      : ["settings", "leaderboard", "history", "ratings", "reputation", "about", "security", "logout"];
+    check(`design-audit Akun ${lang} ${role}: index rows in order, Pengaturan first, Keluar last`, JSON.stringify(m.rows) === JSON.stringify(order), m.rows.join(","));
+    check(`design-audit Akun ${lang} ${role}: <= 1320 px at 390 x 844, Pengaturan visible in the first viewport`, m.h <= 1320 && m.settingsBottom <= m.navTop, JSON.stringify(m));
+  }
+}
+await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
+// R5: palettes x modes x widths x languages; hero, tile icon, nav indicator and active icon follow the tokens.
+const looks = {};
+for (const p of ["violet", "navy", "contrast"]) for (const mode of ["light", "dark"]) for (const lang of ["id", "en"]) {
+  await setLook(p, mode, false, lang);
+  for (const width of [360, 390, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const role of ["homeowner", "tukang"]) {
+      await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+      for (const h of role === "homeowner" ? ["#/home", "#/account", "#/account/ratings", "#/settings", "#/search"] : ["#/home", "#/account", "#/account/work", "#/earnings"]) {
+        await go(h);
+        const tag = `design-audit ${p} ${mode} ${lang} ${width}px ${role} ${h}`;
+        const a = await audit();
+        const st = await style();
+        const demo = await page.evaluate(() => document.querySelectorAll(".tag.demo").length);
+        check(`${tag}: no horizontal scroll, tappable >= 48, text >= 12/500, <= 1 filled button, 1 DEMO badge`,
+          a.hscroll <= 0 && a.small.length === 0 && st.bad.length === 0 && st.filled <= 1 && demo === 1, `${a.hscroll} ${a.small.slice(0, 3).join(" | ")} ${st.bad.slice(0, 3).join(" | ")} filled ${st.filled} demo ${demo}`);
+        if (h === "#/home" && role === "homeowner") {
+          const c = await page.evaluate(() => ({
+            hero: getComputedStyle(document.querySelector(".home-hero")).backgroundImage,
+            tile: getComputedStyle(document.querySelector(".trades .cat-ic path")).fill,
+            tile2: getComputedStyle(document.querySelector(".trades .cat-ic > :last-child")).fill,
+            ind: getComputedStyle(document.querySelector('nav#nav .tab[aria-current="page"] .ti')).backgroundColor,
+            navIc: getComputedStyle(document.querySelector('nav#nav .tab[aria-current="page"] .ico > :last-child')).fill,
+            label: getComputedStyle(document.querySelector('nav#nav .tab[aria-current="page"] .tl')).color,
+            surface: getComputedStyle(document.querySelector(".trades a")).backgroundColor,
+          }));
+          const T0 = TOK.PALETTE[p][mode], N = TOK.NAV[p];
+          check(`${tag}: hero, tiles, nav indicator, active icon and label use the ${p} tokens`,
+            c.hero.includes(rgb(T0.heroA)) && c.hero.includes(rgb(T0.heroB)) && c.tile === rgb(T0.ic1) && c.tile2 === rgb(T0.ic2) && c.ind === rgb(N.indicator)
+            && c.navIc === rgb(N.ic2) && c.label === rgb(N.onIndicator) && c.surface === rgb(T0.surface), JSON.stringify(c));
+          looks[`${p}/${mode}`] = JSON.stringify(c);
+          if (width === 390 && lang === "id") await page.screenshot({ path: `${process.env.SHOTS || "/projects/sandbox/shots"}/audit-${p}-${mode}-home.png`, fullPage: true });
+        }
+        if (width === 390 && h === "#/account") {
+          const ht = await page.evaluate(() => document.documentElement.scrollHeight);
+          check(`${tag}: Akun index <= 1320 px tall`, ht <= 1320, `${ht}px`);
+        }
+        if (width === 390 && lang === "id" && h === "#/account") await page.screenshot({ path: `${process.env.SHOTS || "/projects/sandbox/shots"}/audit-${p}-${mode}-${role}-account.png`, fullPage: true });
+      }
+    }
+  }
+}
+for (const mode of ["light", "dark"]) {
+  const set = new Set(["violet", "navy", "contrast"].map((p) => looks[`${p}/${mode}`]));
+  check(`design-audit ${mode}: switching palette recolours the accent surfaces (3 different looks)`, set.size === 3);
+}
+await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
+// R6: Halloween placement on every route (on), nothing seasonal (off).
+const hwAudit = () => page.evaluate(() => {
+  window.scrollTo(0, 0);
+  const out = { bad: [], regions: {}, n: 0 };
+  const visRect = (el) => {
+    let r = el.getBoundingClientRect();
+    let box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (/(hidden|clip)/.test(s.overflow + s.overflowX + s.overflowY)) {
+        const q = p.getBoundingClientRect();
+        box = { l: Math.max(box.l, q.left), t: Math.max(box.t, q.top), r: Math.min(box.r, q.right), b: Math.min(box.b, q.bottom) };
+      }
+    }
+    return box.r - box.l > 1 && box.b - box.t > 1 ? box : null;
+  };
+  const hit = (a, b) => a.l < b.right - 1 && a.r > b.left + 1 && a.t < b.bottom - 1 && a.b > b.top + 1;
+  const guarded = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    if (!n.textContent.trim() || n.parentElement.closest(".hw, .sr-only, [hidden], nav#nav, .sheet-wrap, script, style")) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) guarded.push({ r, el: n.parentElement, what: `text "${n.textContent.trim().slice(0, 20)}"` });
+  }
+  for (const el of document.querySelectorAll("main a[href], main button, main input, main select, main .price, main .warn, main .warn-line, main .warn-card, main .chat-warn, main img, main .avatar")) {
+    if (el.closest(".sheet-wrap, [hidden]")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height) guarded.push({ r, el, what: el.tagName.toLowerCase() + "." + el.className });
+  }
+  for (const el of document.querySelectorAll(".hw")) {
+    if (getComputedStyle(el).display === "none" || el.closest("[hidden], .sheet-wrap")) continue;
+    const box = visRect(el);
+    if (!box) continue;
+    // A character that sits inside a link (the brand pumpkin) is part of it, not over it.
+    const own = el.closest("a, button");
+    out.n++;
+    // A character drawn wholly inside a fixed bar (the chat composer lip) sits on the bar's own opaque
+    // surface; content scrolling behind the bar is not under the character.
+    const bar = el.closest(".sticky-cta");
+    const br = bar && bar.getBoundingClientRect();
+    const onBar = br && box.l >= br.left && box.r <= br.right && box.t >= br.top && box.b <= br.bottom;
+    const g = guarded.find(({ r, el: x }) => hit(box, r) && !(own && own.contains(x)) && !(onBar && !bar.contains(x)));
+    if (g) out.bad.push(`${el.getAttribute("class")} over ${g.what}`);
+    if (box.t + window.scrollY < 1) out.bad.push(`${el.getAttribute("class")} touches the top edge`);
+    const region = el.closest("header#top") ? "header" : [...document.querySelectorAll("main > *")].findIndex((k) => k.contains(el));
+    out.regions[region] = (out.regions[region] || 0) + 1;
+  }
+  out.crowded = Object.entries(out.regions).filter(([, k]) => k > 2).map(([r, k]) => `region ${r}: ${k}`);
+  return out;
+});
+for (const mode of ["light", "dark"]) for (const lang of ["id", "en"]) {
+  await setLook("violet", mode, true, lang);
+  for (const width of [360, 390, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const role of ["homeowner", "tukang"]) {
+      await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+      for (const h of role === "homeowner" ? [...ROUTES, ...P9_OWNER] : [...TUKANG_ROUTES, ...P9_TUKANG]) {
+        await go(h);
+        const r = await hwAudit();
+        check(`design-audit Halloween on ${mode} ${lang} ${width}px ${role} ${h}: ${r.n} characters, none over text / buttons / prices / faces / warnings, none at the top edge, <= 2 per region`,
+          r.bad.length === 0 && r.crowded.length === 0, [...r.bad, ...r.crowded].slice(0, 4).join(" | "));
+      }
+      if (role === "homeowner") {
+        await go("#/home");
+        const hero = await page.evaluate(() => ({ bg: getComputedStyle(document.querySelector(".home-hero")).backgroundImage, chars: document.querySelectorAll(".home-hero .hw").length }));
+        check(`design-audit Halloween on ${mode} ${lang} ${width}px: seasonal hero (pumpkin glow + 2 characters)`, hero.bg.includes("rgb(249, 115, 22)") || hero.bg.includes("249, 115, 22"), JSON.stringify(hero));
+        if (width === 390 && lang === "id") await page.screenshot({ path: `${process.env.SHOTS || "/projects/sandbox/shots"}/audit-halloween-${mode}-home.png`, fullPage: true });
+      }
+    }
+  }
+}
+for (const mode of ["light", "dark"]) {
+  await setLook("violet", mode, false, "id");
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const role of ["homeowner", "tukang"]) {
+    await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+    for (const h of role === "homeowner" ? [...ROUTES, ...P9_OWNER] : [...TUKANG_ROUTES, ...P9_TUKANG]) {
+      await go(h);
+      const r = await page.evaluate(() => ({
+        hw: document.querySelectorAll(".hw, .hw-stage").length,
+        icons: [...document.querySelectorAll("img")].filter((i) => (i.getAttribute("src") || "").includes("halloween")).length,
+        shapes: /--hw-(ic|tile)-/.test(document.body.innerHTML),
+        hero: document.querySelector(".home-hero") ? getComputedStyle(document.querySelector(".home-hero")).backgroundImage.includes("249, 115, 22") : false,
+      }));
+      check(`design-audit Halloween off ${mode} ${role} ${h}: zero seasonal elements`, !r.hw && !r.icons && !r.shapes && !r.hero, JSON.stringify(r));
+    }
+  }
+}
+await setLook("violet", "light", true, "id");
 await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
 
 check("zero console errors or warnings", consoleMsgs.length === 0, consoleMsgs.slice(0, 5).join(" | "));

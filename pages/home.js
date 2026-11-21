@@ -108,13 +108,16 @@ const tukangBoardCard = (x) => {
 // Hero banner (the approved mockup, Beranda "ref 02"; spec p12-residuals R9.4):
 // gradient card, painter photo, one line, a white "Posting Paket" link that
 // starts posting. The mockup's carousel dots are left out: there is one slide.
-// Halloween: the cobweb sits on the top-left corner, never on the link.
+// Halloween: the cobweb sits on the top-left corner, never on the link; the
+// hero turns to night colours with a harvest-moon glow and one bat flies
+// under the link (spec design-audit R6: 2 characters in this region).
 const hero = () => `<section class="home-hero" data-hero>
 <span class="blob" aria-hidden="true"></span>
 <span class="shot"><img class="hero-photo" src="assets/photos/tukang-3.jpg" alt="${esc(t("home.hero.alt"))}" width="178" height="160" loading="lazy"></span>
 ${cobweb(44)}
 <div class="txt"><h2>${t("home.hero.title")}</h2>
-<a class="hero-cta" href="#/post">${icon("plus", { size: 20 })}${t("home.hero.cta")}</a></div>
+<a class="hero-cta" href="#/post">${icon("plus", { size: 20 })}${t("home.hero.cta")}</a>
+${bat(44, { cls: "hero-bat" })}</div>
 </section>`;
 
 const customer = (hour) => {
