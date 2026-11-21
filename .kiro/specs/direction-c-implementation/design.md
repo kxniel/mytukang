@@ -644,7 +644,8 @@ says nothing about light versus dark. This is logged as a decision.
   already exists in the router (homeowner → `"owner"`, tukang → `"tukang"`); it moves
   to `lib/chat.js`. Both `send()` calls use `from: me`.
 - **Default.** `messageItem(m, { revealed, me })` drops its `"owner"` default.
-  Callers pass `me`, and a missing `me` throws in tests.
+  Every caller passes `me` explicitly. A test renders a Worker Mode thread and
+  checks which side the messages appear on.
 - **Simulated reply.** `simulateReply(id, me)` replies as the other party, so in
   Worker Mode the reply comes from `"owner"`.
 - **Worker-side thread.** On the first entry to the worker side for a seed-backed
