@@ -6,17 +6,16 @@ import { tukangCard, avatar, ratingLine, priceBadge, availTag, initials } from "
 import { icon } from "../components/icons.js";
 import { tradeIcon } from "../components/trade-icon.js";
 import { house, mountHouse, HOUSE_PINS, tradeName } from "../components/house.js";
-import { showArrival, recordSwitch } from "../lib/sides.js";
+import { showArrival } from "../lib/sides.js";
+import { switchSide, sideActive, guardSheet, mountSwitch, onGuardConfirm } from "../components/side-switch.js";
+import { mountSheets } from "../components/sheet.js";
 import { feedSection, mountFeed } from "./requests.js";
 import { draftCard } from "../components/post-entry.js";
 import { stateOf, availableNow, setOff, isOffSwitchOn } from "../lib/availability.js";
-import { getRole, setRole } from "../lib/store.js";
+import { getRole } from "../lib/store.js";
 import { getProfileTukang, statsFor } from "../lib/profile.js";
 import { rankNearby, mainTrade } from "../lib/search.js";
-import { domicileRank, earningsInput, monthAt } from "../lib/standing.js";
-import { monthView } from "../lib/earnings.js";
-import { boardHref, progressText } from "../components/rank.js";
-import { esc, greetingKey, firstName, rupiah } from "../lib/format.js";
+import { esc, greetingKey, firstName } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const titleKey = "nav.home";
@@ -42,45 +41,6 @@ export const tradeGrid = (active = "") => `<ul class="trades">${TRADES.map((tr0)
 <a href="#/search?trade=${tr0.id}"${tr0.id === active ? ' aria-current="true"' : ""}><span class="trade-ic">${tradeIcon(tr0.file, 32)}</span><span>${t("trade." + tr0.id)}</span></a>
 </li>`).join("")}</ul>`;
 
-// Leaderboard entry cards (spec leaderboard-escrow, correction round): one tap
-// to the board. The homeowner opens the board of their own city; the tukang
-// sees their own standing (rank past the E-22 gate, else the progress line).
-const lbCard = (href, title, line, attrs = "") => `<a class="card lb-entry" href="${esc(href)}"${attrs}>
-<span class="ic-box" aria-hidden="true">${icon("trophy", { size: 20 })}</span>
-<span class="body"><strong>${esc(title)}</strong><span class="meta">${esc(line)}</span></span>
-${icon("chevron-right", { size: 20, cls: "chev" })}
-</a>`;
-
-export const myRankLine = (rank) => {
-  if (!rank) return t("tp.unranked");
-  const where = tf("tp.rankWhere", { skill: tr("skill", rank.skill), city: tr("city", rank.city) });
-  if (rank.ranked) return `${tf("tp.rankValue", rank)} · ${where}`;
-  if (rank.isNew) return `${t("lb.new")} · ${tf("lb.startScore", { score: Math.round(rank.score) })} · ${where}`;
-  return progressText(rank.progress);
-};
-
-// Earnings entry card (correction round, item C): this month's total so far,
-// from the same list as the Penghasilan screen, so both always show one number.
-export const monthTotal = (x, now = Date.now()) => monthView({ ...earningsInput(x, now), ...monthAt(now, 0) }).total;
-
-const earningsCard = (x) => {
-  const now = Date.now();
-  const total = monthTotal(x, now);
-  const { month, year } = monthAt(now, 0);
-  return `<a class="card lb-entry earn-entry" href="#/earnings" data-earn-entry="${total}">
-<span class="ic-box" aria-hidden="true">${icon("wallet", { size: 20 })}</span>
-<span class="body"><strong>${t("home.earnTitle")}</strong><span class="meta">${esc(`${t("cal.m" + month)} ${year}`)}</span></span>
-<strong class="price nowrap">${rupiah(total)}</strong>
-${icon("chevron-right", { size: 20, cls: "chev" })}
-</a>`;
-};
-
-const tukangBoardCard = (x) => {
-  const rank = domicileRank(x);
-  const href = rank ? boardHref(rank.city, rank.skill) : "#/leaderboard";
-  return lbCard(href, t("home.lbTukangTitle"), myRankLine(rank), ` data-lb-entry="tukang" data-ranked="${rank?.ranked ? "1" : "0"}"`);
-};
-
 // Rumah, Direction C (mockup c-full home.html; feature map §4.2): greeting
 // and the house's address, the search field, the draft card (only with a
 // draft), the house menu with the plain list under it (same 6 trades, same
@@ -93,7 +53,12 @@ const tradeList = () => `<ul class="tr-list" aria-label="${t("house.listLabel")}
   return `<li><a class="tr" href="${tradeHref(id)}" aria-label="${tradeName(id)}" data-tr="${id}"><span class="tr-ic" aria-hidden="true">${tradeIcon(x.file, 24)}</span><span><b>${t("trade." + id)}</b><small>${t("house.hint." + id)}</small></span></a></li>`;
 }).join("")}</ul>`;
 
-export const arrivalLine = (side) => (showArrival(side) ? `<p class="arrival" data-arrival="${side}">${t("arrival." + side)} <button type="button" data-switch-side="${side === "tukang" ? "homeowner" : "tukang"}">${t("arrival.switch." + side)}</button></p>` : "");
+// The arrival line's switch goes through the same guard as Akun (design §10.5).
+export const arrivalLine = (side) => {
+  if (!showArrival(side)) return "";
+  const to = side === "tukang" ? "homeowner" : "tukang";
+  return `<p class="arrival" data-arrival="${side}">${t("arrival." + side)} <button type="button" data-switch-side="${to}">${t("arrival.switch." + side)}</button></p>${sideActive(to) ? "" : guardSheet(to)}`;
+};
 
 const customer = (hour) => {
   const free = availableNow(rankNearby(TUKANG, DEMO_HOMEOWNER.city)).length;
@@ -150,9 +115,7 @@ ${avatar(x.name)}
 </div>
 </div>
 ${statusCard(x)}
-${feedSection()}
-${earningsCard(x)}
-${tukangBoardCard(x)}`;
+${feedSection()}`;
 };
 
 export const render = (_route, hour = new Date().getHours()) =>
@@ -168,15 +131,15 @@ export const mountSearch = (root) => {
   });
 };
 
-// The arrival line's switch: the same switch as Akun (recorded for the arrival line).
-export const switchSide = (side) => { setRole(side); recordSwitch(side); };
+// The arrival line's switch: the same guarded switch as Akun (components/side-switch.js).
+export { switchSide };
 
 export const mount = (root, rerender) => {
   mountSearch(root);
   mountHouse(root);
   if (getRole() === "tukang") mountFeed(root, rerender);
-  const sw0 = root.querySelector("[data-switch-side]");
-  if (sw0) sw0.addEventListener("click", () => { switchSide(sw0.dataset.switchSide); rerender(); });
+  mountSwitch(root, rerender);
+  mountSheets(root, onGuardConfirm);
   const sw = root.querySelector("[data-off]");
   if (sw) sw.addEventListener("change", () => {
     setOff(sw.dataset.off, sw.checked);

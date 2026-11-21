@@ -969,3 +969,255 @@ test("R19 (mockup complete.html): PAID is the mini house + Pekerjaan selesai, th
   TH.setAppearance("terang");
   clear();
 });
+
+// ---- P4.4: Akun (mockup c-full account.html; design §10.6, §10.7) ----
+
+const SS = await import(at("components/side-switch.js"));
+const AS = await import(at("lib/add-side.js"));
+const AF = await import(at("components/add-side-form.js"));
+const DP = await import(at("components/demo-panel.js"));
+const { isoDay: isoDayOf } = await import(at("lib/booking.js"));
+const { formatDate: fmtDate } = await import(at("lib/format.js"));
+const I18 = await import(at("lib/i18n.js"));
+const accountRows = (h) => [...h.split('data-index>')[1].split("</ul>")[0].matchAll(/data-row="([a-z]+)"/g)].map((m) => m[1]);
+const RETIRED_ACCT = /class="(card|tag|tag sim|menu|role-card|rep|reps|phead|stats|works|avatar lg|lb-entry)[ "]/;
+const NIK = "3273010101900077";
+const goodWorker = (over = {}) => ({ name: "Asep Sunandar", trade: "painting", rate: "150000", nik: NIK, bank: "BRI", account: "0123456789", refName: "Ujang", refPhone: "0812 0000 7777", ...over });
+const noRawNik = (nik) => { for (const [k, v] of Object.entries(store)) assert.ok(!v.includes(nik), `raw NIK in ${k}`); };
+
+test("R8.1, R19 (design §10.6): Akun rows in the §10.6 order for both roles; 'Tambah Mode Tukang/Pemilik' when the other side is inactive", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  clear();
+  login("0812 0000 1234");
+  ST.setRole("homeowner");
+  let h = page("#/account");
+  assert.deepEqual(accountRows(h), ["switch", "settings", "history", "ratings", "leaderboard", "protection", "security", "about", "logout"]);
+  inOrder(h, ['<span class="face lg"', "<h1>Rina Kusuma</h1>", '<ul class="surface idx sec" data-index>',
+    `<strong>${id["acct.switch.tukang"]}</strong>`, `<strong>${id["settings.title"]}</strong>`, `<strong>${id["acct.history"]}</strong>`, `<strong>${id["acct.ownerRatings"]}</strong>`,
+    `<strong>${id["lb.title"]}</strong>`, `<strong>${id["acct.protect"]}</strong>`, `<strong>${id["acct.security"]}</strong>`, `<strong>${id["acct.about"]}</strong>`, `<strong>${id["account.logout"]}</strong>`]);
+  assert.equal(id["acct.ownerRatings"], "Penilaian Pemilik");
+  assert.equal(id["acct.protect"], "Cara uang Anda dilindungi");
+  assert.ok(els.top.innerHTML.includes('class="back" href="#/home"') && els.top.innerHTML.includes(`<span class="title">${id["nav.account"]}</span>`), "pushed header");
+  assert.ok(h.includes('data-open-sheet="logout-sheet"') && h.includes('href="#/leaderboard"') && !RETIRED_ACCT.test(h), "no retired markup");
+  ST.setRole("tukang");
+  h = page("#/account");
+  assert.deepEqual(accountRows(h), ["switch", "settings", "earnings", "work", "strikes", "history", "leaderboard", "security", "about", "logout"]);
+  assert.ok(h.includes('href="#/earnings" data-row="earnings"') && h.includes(`<strong>${id["home.lbTukangTitle"]}</strong>`) && h.includes('href="#/leaderboard?city='));
+  assert.ok(h.includes(`<strong>${id["strikes.title"]}</strong>`) && id["strikes.title"] === "Aturan Kejujuran" && !RETIRED_ACCT.test(h));
+  // Owner-only account: row 1 adds the worker side (brief §4.1 fixed strings), with the guard sheet.
+  for (const [only, to, key] of [["homeowner", "tukang", "Tambah Mode Tukang"], ["tukang", "homeowner", "Tambah Mode Pemilik"]]) {
+    clear();
+    login("081244440000");
+    A.chooseSide(only, Date.now(), () => 0.5);
+    h = page("#/account");
+    assert.equal(accountRows(h)[0], "add", only);
+    assert.equal(id["acct.add." + to], key);
+    assert.ok(h.includes(`data-switch-side="${to}"`) && h.includes(`<strong>${key}</strong>`) && !h.includes('id="role-sheet"'), only);
+    assert.ok(h.includes(`id="${SS.GUARD_ID}"`) && h.includes(id["guard.title." + to]) && h.includes(`data-confirm="add-side:${to}"`), "guard sheet");
+    I18.setLang("en");
+    const e = page("#/account");
+    assert.ok(e.includes(`<strong>${en["acct.add." + to]}</strong>`) && e.includes(en["guard.title." + to]) && !e.includes(key) && !e.includes(id["guard.title." + to]), "en");
+    I18.setLang("id");
+  }
+  assert.equal(id["guard.title.tukang"], "Mode Tukang belum aktif, aktifkan?");
+  assert.equal(id["guard.title.homeowner"], "Mode Pemilik belum aktif, aktifkan?");
+  assert.deepEqual([en["acct.add.tukang"], en["acct.add.homeowner"]], ["Add Worker Mode", "Add Homeowner Mode"]);
+  assert.deepEqual([en["guard.title.tukang"], en["guard.title.homeowner"]], ["Worker Mode is not active yet. Turn it on?", "Homeowner Mode is not active yet. Turn it on?"]);
+  clear();
+});
+
+test("R8.3 (design §10.5-§10.6): one guarded switch for Akun and the arrival line; confirming the guard opens the add-side form", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const HP = await import(at("pages/home.js"));
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  assert.equal(HP.switchSide, SS.switchSide, "the arrival line calls the Akun switch");
+  clear();
+  login("081244441111");
+  A.chooseSide("homeowner", Date.now(), () => 0.5);
+  assert.equal(SS.switchSide("tukang"), false, "inactive side: no switch");
+  assert.equal(ST.getRole(), "homeowner");
+  // The arrival line (after a switch was recorded) offers the inactive side through the guard.
+  SD.recordSwitch("homeowner");
+  const home = page("#/home");
+  assert.ok(home.includes('data-arrival="homeowner"') && home.includes('data-switch-side="tukang"') && home.includes(`id="${SS.GUARD_ID}"`) && home.includes(id["guard.title.tukang"]));
+  assert.ok(SS.onGuardConfirm("add-side:tukang"));
+  assert.equal(location.hash, "#/account/add-side?side=tukang");
+  // An active side switches at once (both entry points).
+  clear();
+  login("0812 0000 1234");
+  ST.setRole("homeowner");
+  assert.equal(SS.switchSide("tukang"), true);
+  assert.equal(ST.getRole(), "tukang");
+  assert.ok(!page("#/home").includes(`id="${SS.GUARD_ID}"`), "no guard for an active side");
+  clear();
+});
+
+test("R7.3, R8.2, R6.2-R6.3 (design §10.6): the add-side form creates the own profile a-<hash>, activates the side, never stores the raw NIK", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  clear();
+  login("081266661111");
+  A.chooseSide("homeowner", Date.now(), () => 0.5);
+  // The form: every field SIMULASI, the D-band bounds, the NIK never rendered back.
+  let h = page("#/account/add-side?side=tukang");
+  assert.ok(els.top.innerHTML.includes(`<span class="title">${id["acct.add.tukang"]}</span>`));
+  for (const f of ["as-name", "as-rate", "as-nik", "as-bank", "as-account", "as-ref-name", "as-ref-phone"]) assert.ok(new RegExp(`<label class="label" for="${f}">[^<]+ <span class="sim">SIMULASI</span></label>`).test(h), f);
+  assert.ok(h.includes(`<legend class="label">${id["addSide.trade"]} <span class="sim">SIMULASI</span></legend>`));
+  assert.equal(h.split('name="as-trade"').length - 1, 6, "one trade of the six (radio-option)");
+  assert.ok(h.includes('min="98000" max="280000"') && h.includes('id="as-nik" name="as-nik" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="16" autocomplete="off" value=""'));
+  assert.deepEqual(AS.rateBounds(), { min: 98000, max: 280000 });
+  assert.ok(!/class="(card|tag sim)[ "]/.test(h));
+  // Field checks (no NIK is claimed for a refused form).
+  for (const [over, err] of [[{ rate: "97000" }, "rate"], [{ rate: "281000" }, "rate"], [{ nik: "123" }, "nik"], [{ trade: "" }, "trade"], [{ refPhone: "12" }, "ref"], [{ name: " " }, "name"]]) {
+    assert.deepEqual(await AS.addWorkerSide(goodWorker(over)), { ok: false, error: err }, JSON.stringify(over));
+  }
+  assert.deepEqual(JSON.parse(store["mytukang:nikIndex"] || "{}"), {}, "nothing claimed yet");
+  // Submit through the page's own handler (a stub form), the way the browser does.
+  let submit = null;
+  const vals = { "as-name": "Asep Sunandar", "as-rate": "150000", "as-bank": "BRI", "as-account": "0123456789", "as-ref-name": "Ujang", "as-ref-phone": "0812 0000 7777" };
+  const nikField = { value: NIK };
+  const form = { dataset: { addSide: "tukang" }, addEventListener: (ev, fn) => { submit = fn; },
+    querySelector: (sel) => (sel === '[name="as-nik"]' ? nikField : sel === '[name="as-trade"]:checked' ? { value: "painting" } : { value: vals[/name="([^"]+)"/.exec(sel)[1]] }) };
+  AF.mountAddSide({ querySelector: (s) => (s === "[data-add-side]" ? form : null) }, () => {});
+  await submit({ preventDefault() {} });
+  assert.equal(nikField.value, "", "the field is cleared on submit");
+  const hash = await ID.hashNik(NIK);
+  const a = A.getAccount();
+  const pid = "a-" + hash.slice(0, 8);
+  assert.deepEqual({ ...a.sides.tukang, since: 0 }, { active: true, since: 0, profileId: pid, status: "complete" });
+  assert.equal(ST.getRole(), "tukang", "switched to the new side");
+  assert.equal(JSON.parse(store["mytukang:arrival"]).side, "tukang");
+  assert.equal(location.hash, "#/home");
+  const p = SD.ownProfile(pid);
+  assert.ok(p && p.status === "complete" && p.dailyRate === 150000 && p.rateUpdatedAt === new Date().toISOString().slice(0, 10) && p.skills[0] === "painting");
+  assert.equal(PR.getProfileTukang().id, pid);
+  assert.ok(PR.listedTukang().some((x) => x.id === pid), "a complete own profile is listed");
+  noRawNik(NIK);
+  for (const v of Object.values(store)) assert.ok(!v.includes("0123456789"), "only the last 4 of the account number");
+  // Akun now has both sides: the switch row, no "Tambah".
+  assert.equal(accountRows(page("#/account"))[0], "switch");
+  assert.ok(!page("#/account/work").includes("data-work-draft") && page("#/account/work").includes('data-profile="' + pid + '"'));
+  // A second account with the same NIK is refused ("taken"), shown as .callout.bad, NIK not rendered back.
+  clear();
+  store["mytukang:nikIndex"] = JSON.stringify({ [hash]: "+6281266661111" });
+  login("081266662222");
+  A.chooseSide("homeowner", Date.now(), () => 0.5);
+  assert.deepEqual(await AS.addWorkerSide(goodWorker()), { ok: false, error: "taken" });
+  nikField.value = NIK;
+  AF.mountAddSide({ querySelector: (s) => (s === "[data-add-side]" ? form : null) }, () => {});
+  await submit({ preventDefault() {} });
+  h = page("#/account/add-side?side=tukang");
+  assert.ok(h.includes('<p class="callout bad sec" role="alert" tabindex="-1" data-add-error="taken">') && h.includes(id["addSide.err.taken"]) && !h.includes(NIK));
+  assert.ok(h.includes('value="Asep Sunandar"'), "the other fields are kept");
+  assert.equal(A.getAccount().sides.tukang.active, false);
+  // A blocklisted identity is refused ("blocked").
+  const other = "3273010101900078";
+  ID.blockHash(await ID.hashNik(other));
+  assert.deepEqual(await AS.addWorkerSide(goodWorker({ nik: other })), { ok: false, error: "blocked" });
+  noRawNik(NIK);
+  noRawNik(other);
+  clear();
+});
+
+test("R7.3 (brief §4.1): a first-login draft profile is completed in place through the same form; the Beranda draft card links to it", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  clear();
+  login("081266663333");
+  const a0 = A.chooseSide("tukang", Date.now(), () => 0.25);
+  const draftId = a0.sides.tukang.profileId;
+  assert.equal(a0.sides.tukang.status, "draft");
+  assert.ok(page("#/home").includes(`href="#/account/add-side?side=tukang" data-complete-profile>${id["feed.draftCta"]}</a>`), "Beranda draft card -> the form");
+  assert.ok(page("#/account").includes(`href="#/account/add-side?side=tukang" data-row="work"`), "Profil saya row -> the form while a draft");
+  const h = page("#/account/add-side");
+  assert.ok(h.includes(id["addSide.leadDraft"]) && h.includes(id["addSide.submitDraft"]) && h.includes(`value="${PR.getProfileTukang().name}"`), "the draft is prefilled");
+  const r = await AS.addWorkerSide(goodWorker({ nik: "3273010101900079" }));
+  assert.deepEqual(r, { ok: true, profileId: draftId }, "same id: completed in place");
+  assert.deepEqual(Object.keys(JSON.parse(store["mytukang:ownProfiles"])), [draftId], "no second profile");
+  const a = A.getAccount();
+  assert.equal(a.sides.tukang.status, "complete");
+  assert.equal(a.sides.tukang.since, a0.sides.tukang.since);
+  assert.equal(SD.ownProfile(draftId).status, "complete");
+  assert.ok(!page("#/home").includes("data-feed-draft"));
+  noRawNik("3273010101900079");
+  // The homeowner side: a confirm-only form (no NIK), then the switch.
+  const o = page("#/account/add-side?side=homeowner");
+  assert.ok(o.includes('data-add-side="homeowner"') && !o.includes("as-nik") && o.includes(id["addSide.ownerText"]));
+  assert.ok(AS.addHomeownerSide().ok);
+  assert.ok(SD.isActive(A.getAccount(), "homeowner"));
+  assert.equal(ST.getRole(), "homeowner");
+  clear();
+});
+
+test("R13 (brief §5.3, design §10.7): Aturan Kejujuran shows the ladder step, dates with the 90-day lapse, light strikes, recovery, the SIMULASI appeal and reasons", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const SV = await import(at("components/strikes-view.js"));
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  clear();
+  login("0812 0000 1234");
+  ST.setRole("tukang");
+  const now = Date.now();
+  // Demo sanction events, recorded the way the demo panel records them.
+  const e1 = DP.simulateSanction("service", now - 10 * DAY);
+  const e2 = DP.simulateSanction("service", now - 2 * DAY);
+  SD.addSanction({ id: "light-1", code: "B-28", side: "tukang", at: now - 5 * DAY, identity: "t03", reason: "demo.reason.B-09", rebuttal: "HP mati, sudah kabari pemilik.", appeal: null });
+  assert.equal(e1.identity, "t03");
+  const h = page("#/account/strikes");
+  assert.ok(els.top.innerHTML.includes(`<span class="title">${id["strikes.title"]}</span>`));
+  const s = SV.standingOf(PR.getProfileTukang(), Date.now());
+  assert.equal(s.ladder.step, 2);
+  const day = (ms) => fmtDate(isoDayOf(ms));
+  inOrder(h, ['data-strikes-step="2"', id["strikes.step.2"], "data-strikes-list", `data-strike-at="${e1.at}"`, tf_(id["strikes.lapse"], { date: day(e1.at + 90 * DAY) }),
+    `data-strike-at="${e2.at}"`, tf_(id["strikes.lapse"], { date: day(e2.at + 90 * DAY) }), 'data-lights="1"', tf_(id["strikes.lightCount"], { n: 1, per: 2 }),
+    "data-recovery", tf_(id["strikes.recovery"], { n: 0, need: 5 }), "data-appeal", '<span class="sim">SIMULASI</span>', id["strikes.appealRule"], 'data-work-during-appeal="1"',
+    "data-reasons", id["demo.reason.B-09"], id["strikes.rebuttalNone"]]);
+  assert.ok(h.includes(`<span class="ctag warn">${tf_(id["strikes.state.suspended"], { date: day(s.until) })}</span>`), "suspended until (B-27 3 days)");
+  assert.ok(h.includes(tf_(id["strikes.on"], { date: day(e2.at) })) && h.includes(tf_(id["strikes.rebuttal"], { text: "HP mati, sudah kabari pemilik." })));
+  assert.equal(tf_(id["strikes.recovery"], { n: 0, need: 5 }), "0 dari 5 pekerjaan bersih");
+  assert.ok(/^Pelanggaran ke-2/.test(id["strikes.step.2"]) && /bekerja selama banding/.test(id["strikes.appealRule"]));
+  // Only the C components named in design §10.7.
+  for (const m of h.matchAll(/class="([^"]+)"/g)) assert.ok(/^(surface( sec)?|hrow|grow|callout|ctag (ok|warn|bad|brand)|sim|btn quiet sm|lines|meta|small d-block)$/.test(m[1]), m[1]);
+  // The row summary on Akun, and the SIMULASI appeal: the worker may keep working while it runs (§3.3, B-19).
+  assert.ok(page("#/account").includes(tf_(id["strikes.sum"], { n: 2, light: 1 })));
+  assert.ok(h.includes(`data-appeal="${e2.id}"`) && !s.canTakeNewWork);
+  SD.appealSanction(e2.id);
+  const h2 = page("#/account/strikes");
+  assert.ok(h2.includes("data-appeal-work") && h2.includes(`<span class="ctag brand">${id["strikes.appealOpen"]}</span>`));
+  assert.ok(SV.standingOf(PR.getProfileTukang()).canTakeNewWork, "work during the appeal");
+  // English: no Indonesian copy.
+  I18.setLang("en");
+  const e = page("#/account/strikes");
+  assert.ok(e.includes(en["strikes.step.2"]) && !/pelanggaran|Aturan Kejujuran|banding/i.test(e));
+  I18.setLang("id");
+  clear();
+});
+
+test("Feature map §4.3: the earnings and rank cards are no longer on Beranda; they are the Akun rows Penghasilan and Peringkatmu", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
+  clear();
+  login("0812 0000 1234");
+  ST.setRole("tukang");
+  const home = page("#/home");
+  assert.ok(!/data-earn-entry|data-lb-entry|lb-entry|earn-entry/.test(home) && !home.includes(id["home.earnTitle"]) && !home.includes(id["home.lbTukangTitle"]));
+  const acc = page("#/account");
+  assert.ok(acc.indexOf('data-row="earnings"') < acc.indexOf('data-row="leaderboard"') && acc.includes("data-earn-entry=") && acc.includes('data-lb-entry="tukang"'));
+  clear();
+});
+
+test("B-21: matching, booking and the strikes screen read the same clean jobs (workerStanding default)", async () => {
+  const SK = await import(at("lib/strikes.js"));
+  const day = 864e5, now = Date.UTC(2026, 10, 21);
+  const done = (i) => ({ id: "c" + i, tukangId: "t13", escrow: { state: "PAID" }, completion: { doneAt: now - (10 - i) * day } });
+  const orders = [1, 2, 3, 4, 5].map(done).concat([{ id: "x", tukangId: "t13", escrow: { state: "PAID" }, completion: { doneAt: now - day }, cancel: { strike: true } }, { ...done(6), tukangId: "t01" }]);
+  assert.deepEqual(SK.cleanJobsOf(orders, "t13"), [1, 2, 3, 4, 5].map((i) => now - (10 - i) * day), "five finished, struck and other workers' orders excluded");
+  const events = [{ identity: "t13", side: "tukang", cls: "service", at: now - 20 * day }];
+  assert.deepEqual(SK.workerStanding({ orders, tukangId: "t13", events, now }), SK.workerStanding({ orders, tukangId: "t13", events, cleanJobs: SK.cleanJobsOf(orders, "t13"), now }));
+});
