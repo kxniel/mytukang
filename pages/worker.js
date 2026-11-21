@@ -6,7 +6,7 @@ import { domicileRank } from "../lib/standing.js";
 import { rankBadge } from "../components/rank.js";
 import { icon } from "../components/icons.js";
 import { plateLabel } from "../components/match-card.js";
-import { isVerified, statsFor } from "../lib/profile.js";
+import { isVerified, statsFor, rateStale } from "../lib/profile.js";
 import { mainTrade } from "../lib/search.js";
 import { getPost, canBook, canContinue } from "../lib/posting.js";
 import { stateOf } from "../lib/availability.js";
@@ -69,7 +69,7 @@ ${barredLine(x)}
 
 <section class="card">
 <h2>${t("worker.priceTitle")}</h2>
-<div class="price-line">${priceBadge(x.dailyRate)}<span class="meta">${t("worker.priceNote")}</span></div>
+<div class="price-line">${priceBadge(x.dailyRate)}<span class="meta" data-rate-source>${esc(tf("rate.source", { date: formatDate(x.rateUpdatedAt) }))}</span>${rateStale(x) ? ` <span class="tag warn" data-rate-stale>${t("money.unverifiedShort")}</span>` : ""}</div>
 <dl class="rows">
 ${row(t("tp.hours"), `<span class="nowrap">${esc(formatTime(x.hours.start))}–${esc(formatTime(x.hours.end))}</span>`)}
 ${row(t("tp.overtime"), `<span class="nowrap">${rupiah(x.overtimeRate)}${t("card.perHour")}</span>`)}

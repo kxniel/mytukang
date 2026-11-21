@@ -264,9 +264,13 @@ test("Harian and Borongan are both computed from the AHSP basis, full team price
   assert.notEqual(x.labour.daily.mid, x.labour.borongan.mid);
   assert.equal(totalOf(x, "daily", "standard"), x.totals.daily.standard.mid);
   assert.equal(totalOf(x, "borongan", "premium"), x.totals.borongan.premium.mid);
-  // Kenek: seed helper Rp180.000 is below 65% of the Rp300.000 tukang, so it is raised.
-  assert.equal(w.kenek.mid, 195000);
-  assert.equal(w.kenek.adjust.mid, "floor");
+  // Kenek (D-16): the seed helper is Rp180.000. Since the Rp280.000 rate cap
+  // (spec direction-c-implementation R14) the seed bricklayer mid is at most
+  // Rp276.923 (65% <= Rp180.000), so the seed helper is not raised here...
+  assert.equal(w.kenek.mid, 180000);
+  // ...and the D-16 floor itself is asserted on an explicit fixture: a Rp180.000
+  // helper beside a Rp300.000 tukang is raised to 65% = Rp195.000.
+  assert.deepEqual(kenekWage(180000, 300000), { wage: 195000, adjust: "floor" });
   // Transport is a separate line, not set (null) until a rate is decided.
   assert.equal(x.transport.amount, null);
   const t = priceAhsp({ parts: [{ code: "3.6.1.8", volume: 9 }], ahsp: AHSP, prices: PRICES, wages: w, team: 2, transportRate: 20000, today: TODAY });

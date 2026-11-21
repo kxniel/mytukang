@@ -1,5 +1,8 @@
 // Demo seed data. Fictional people and fake phone numbers. Rates are the
 // tukang's own demo prices in rupiah (dailyRate per day, overtimeRate per hour).
+// Every dailyRate and rateMax is at most Rp280.000, 200% of the Rp140.000 seed
+// cell median (Keputusan D-04, D-05, AD-06). rateUpdatedAt is the SAMPLE date of
+// the rate (spec direction-c-implementation R14).
 // role: one of ROLE_LADDER (high to low)
 // badge: always null (no invented labels: the Final defines "Tukang Baru" (E-25) and "Job Perdana" (E-18))
 // verification.path: "skk" (formal skill certificate) | "experience" (references + past work).
@@ -24,7 +27,7 @@ export const TUKANG = [
   {
     id: "t01", name: "Sugeng Raharjo", role: "foreman", seedStatus: "working",
     skills: ["full_renovation", "structure", "supervision"],
-    dailyRate: 450000, overtimeRate: 70000, hours: H8,
+    dailyRate: 280000, rateUpdatedAt: "2026-11-20", overtimeRate: 70000, hours: H8,
     city: "bekasi", areas: ["bekasi", "east_jakarta"], rating: 4.9, reviewCount: 87,
     team: [], badge: null,
     verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
@@ -35,7 +38,7 @@ export const TUKANG = [
   {
     id: "t02", name: "Hendra Wijaya", role: "head_builder",
     skills: ["building", "bricklaying", "plastering"],
-    dailyRate: 350000, overtimeRate: 55000, hours: H8,
+    dailyRate: 279000, rateUpdatedAt: "2026-11-20", overtimeRate: 55000, hours: H8,
     city: "depok", areas: ["depok", "south_jakarta"], rating: 4.8, reviewCount: 64,
     team: [], badge: null,
     verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
@@ -46,7 +49,7 @@ export const TUKANG = [
   {
     id: "t03", name: "Joko Santoso", role: "builder",
     skills: ["tiling", "flooring", "walls", "waterproofing"],
-    dailyRate: 300000, overtimeRate: 45000, hours: { start: "08:00", end: "17:00" },
+    dailyRate: 274000, rateUpdatedAt: "2026-11-20", overtimeRate: 45000, hours: { start: "08:00", end: "17:00" },
     city: "east_jakarta", areas: ["east_jakarta", "bekasi"], rating: 4.8, reviewCount: 52,
     team: [{ tukangId: "t04" }, { name: "Wawan Saputra", registered: false }], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "active",
@@ -63,7 +66,7 @@ export const TUKANG = [
   {
     id: "t04", name: "Eko Prasetyo", role: "helper",
     skills: ["tiling_helper", "material_hauling", "cement_mixing"],
-    dailyRate: 180000, overtimeRate: 25000, hours: { start: "08:00", end: "17:00" },
+    dailyRate: 180000, rateUpdatedAt: "2026-11-20", overtimeRate: 25000, hours: { start: "08:00", end: "17:00" },
     city: "east_jakarta", areas: ["east_jakarta"], rating: 4.7, reviewCount: 31,
     team: [], teamWith: "t03", badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
@@ -74,7 +77,7 @@ export const TUKANG = [
   {
     id: "t05", name: "Agus Setiawan", role: "builder",
     skills: ["electrical", "installation", "lighting"],
-    dailyRate: 320000, overtimeRate: 50000, hours: H8,
+    dailyRate: 276000, rateUpdatedAt: "2026-11-20", overtimeRate: 50000, hours: H8,
     city: "tangerang", areas: ["tangerang", "south_tangerang"], rating: 4.6, reviewCount: 40,
     team: [], badge: null,
     verification: { path: "skk", status: "verified" }, bpjsBpu: "inactive",
@@ -85,7 +88,7 @@ export const TUKANG = [
   {
     id: "t06", name: "Dedi Kurniawan", role: "builder",
     skills: ["water_pipes", "sanitation", "bathroom"],
-    dailyRate: 300000, overtimeRate: 45000, hours: H8,
+    dailyRate: 274000, rateUpdatedAt: "2026-11-20", overtimeRate: 45000, hours: H8,
     city: "bogor", areas: ["bogor", "depok"], rating: 4.7, reviewCount: 45,
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "active",
@@ -96,7 +99,7 @@ export const TUKANG = [
   {
     id: "t07", name: "Slamet Riyadi", role: "builder",
     skills: ["painting", "wall_putty", "waterproofing"],
-    dailyRate: 270000, overtimeRate: 40000, hours: H8,
+    dailyRate: 270000, rateUpdatedAt: "2026-11-20", overtimeRate: 40000, hours: H8,
     city: "bekasi", areas: ["bekasi"], rating: 4.5, reviewCount: 38,
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
@@ -107,7 +110,7 @@ export const TUKANG = [
   {
     id: "t08", name: "Yanto Hidayat", role: "head_builder",
     skills: ["carpentry", "door_frames", "canopy"],
-    dailyRate: 340000, overtimeRate: 50000, hours: H8,
+    dailyRate: 278000, rateUpdatedAt: "2026-11-20", overtimeRate: 50000, hours: H8,
     city: "depok", areas: ["depok", "bogor"], rating: 4.7, reviewCount: 29,
     team: [], badge: null,
     verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
@@ -118,7 +121,7 @@ export const TUKANG = [
   {
     id: "t09", name: "Bambang Susilo", role: "builder", seedStatus: "off",
     skills: ["roofing", "roof_tiles", "light_steel_truss"],
-    dailyRate: 330000, overtimeRate: 50000, hours: H8,
+    dailyRate: 277000, rateUpdatedAt: "2026-11-20", overtimeRate: 50000, hours: H8,
     city: "south_tangerang", areas: ["south_tangerang", "tangerang"], rating: 4.6, reviewCount: 33,
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "active",
@@ -129,7 +132,7 @@ export const TUKANG = [
   {
     id: "t10", name: "Rudi Hartono", role: "builder",
     skills: ["welding", "iron_fences", "window_grilles"],
-    dailyRate: 310000, overtimeRate: 45000, hours: H8,
+    dailyRate: 275000, rateUpdatedAt: "2026-11-20", overtimeRate: 45000, hours: H8,
     city: "west_jakarta", areas: ["west_jakarta"], rating: 4.4, reviewCount: 22,
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "inactive",
@@ -140,7 +143,7 @@ export const TUKANG = [
   {
     id: "t11", name: "Mulyono", role: "builder",
     skills: ["ceilings", "gypsum", "partitions"],
-    dailyRate: 290000, overtimeRate: 40000, hours: H8,
+    dailyRate: 273000, rateUpdatedAt: "2026-11-20", overtimeRate: 40000, hours: H8,
     city: "south_jakarta", areas: ["south_jakarta", "depok"], rating: 4.5, reviewCount: 26,
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
@@ -153,7 +156,7 @@ export const TUKANG = [
     // one confirmed offline reference, no platform jobs yet.
     id: "t12", name: "Fajar Nugroho", role: "builder",
     skills: ["painting", "basic_tiling", "minor_repairs"],
-    dailyRate: 220000, overtimeRate: 30000, hours: H8,
+    dailyRate: 220000, rateUpdatedAt: "2026-11-20", overtimeRate: 30000, hours: H8,
     city: "bekasi", areas: ["bekasi"], rating: null, reviewCount: 0,
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
@@ -174,7 +177,7 @@ export const TUKANG = [
   {
     id: "t13", name: "Budi Santoso", role: "builder",
     skills: ["painting", "wall_putty", "waterproofing"],
-    dailyRate: 230000, rateMax: 260000, overtimeRate: 35000, hours: H8,
+    dailyRate: 230000, rateUpdatedAt: "2026-11-20", rateMax: 260000, overtimeRate: 35000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "babakan_ciparay", radiusKm: 8,
     rating: 4.9, reviewCount: 68,
     track: { light: { offered: 30, accepted: 27, completed: 27 }, medium: { offered: 45, accepted: 39, completed: 38 }, heavy: { offered: 12, accepted: 9, completed: 9 }, replies: { total: 90, fast: 81 } },
@@ -188,7 +191,7 @@ export const TUKANG = [
   {
     id: "t14", name: "Agus Wijaya", role: "builder",
     skills: ["carpentry", "door_frames"],
-    dailyRate: 260000, rateMax: 300000, overtimeRate: 40000, hours: H8,
+    dailyRate: 260000, rateUpdatedAt: "2026-11-20", rateMax: 280000, overtimeRate: 40000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "bojongloa_kaler", radiusKm: 10,
     rating: 4.7, reviewCount: 19,
     track: { light: { offered: 10, accepted: 8, completed: 8 }, medium: { offered: 12, accepted: 10, completed: 9 }, heavy: { offered: 4, accepted: 3, completed: 3 }, replies: { total: 30, fast: 21 } },
@@ -202,7 +205,7 @@ export const TUKANG = [
   {
     id: "t15", name: "Asep Rudiana", role: "builder",
     skills: ["bricklaying", "plastering", "walls"],
-    dailyRate: 260000, rateMax: 280000, overtimeRate: 35000, hours: H8,
+    dailyRate: 260000, rateUpdatedAt: "2026-11-20", rateMax: 280000, overtimeRate: 35000, hours: H8,
     city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "margahayu", radiusKm: 10,
     rating: 3.5, reviewCount: 4,
     track: { light: { offered: 4, accepted: 3, completed: 3 }, medium: { offered: 2, accepted: 1, completed: 1 }, replies: { total: 6, fast: 3 } },
@@ -216,7 +219,7 @@ export const TUKANG = [
   {
     id: "t16", name: "Dadang Sunarya", role: "builder",
     skills: ["painting", "wall_putty"],
-    dailyRate: 210000, rateMax: 240000, overtimeRate: 30000, hours: H8,
+    dailyRate: 210000, rateUpdatedAt: "2026-11-20", rateMax: 240000, overtimeRate: 30000, hours: H8,
     city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "margahayu", radiusKm: 12,
     rating: 4.6, reviewCount: 41,
     track: { light: { offered: 25, accepted: 20, completed: 20 }, medium: { offered: 30, accepted: 22, completed: 21 }, heavy: { offered: 5, accepted: 3, completed: 2 }, replies: { total: 55, fast: 30 } },
@@ -230,7 +233,7 @@ export const TUKANG = [
   {
     id: "t17", name: "Ujang Permana", role: "builder",
     skills: ["painting", "waterproofing", "minor_repairs"],
-    dailyRate: 250000, rateMax: 290000, overtimeRate: 40000, hours: H8,
+    dailyRate: 250000, rateUpdatedAt: "2026-11-20", rateMax: 280000, overtimeRate: 40000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "bandung_kulon", radiusKm: 10,
     rating: 4.4, reviewCount: 18,
     track: { light: { offered: 12, accepted: 9, completed: 9 }, medium: { offered: 14, accepted: 10, completed: 9 }, heavy: { offered: 3, accepted: 2, completed: 2 }, replies: { total: 28, fast: 20 } },
@@ -246,7 +249,7 @@ export const TUKANG = [
     // New on the platform: no platform history yet (new-tukang priors).
     id: "t18", name: "Cecep Hidayat", role: "builder",
     skills: ["painting", "minor_repairs"],
-    dailyRate: 170000, rateMax: 190000, overtimeRate: 25000, hours: H8,
+    dailyRate: 170000, rateUpdatedAt: "2026-11-20", rateMax: 190000, overtimeRate: 25000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "astanaanyar", radiusKm: 8,
     rating: null, reviewCount: 0,
     competences: [],
@@ -260,7 +263,7 @@ export const TUKANG = [
     // On homecoming (home-town trip) until the return date; bookable after it.
     id: "t19", name: "Iwan Setiadi", role: "builder",
     skills: ["painting", "wall_putty"],
-    dailyRate: 240000, rateMax: 270000, overtimeRate: 35000, hours: H8,
+    dailyRate: 240000, rateUpdatedAt: "2026-11-20", rateMax: 270000, overtimeRate: 35000, hours: H8,
     city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "dayeuhkolot", radiusKm: 12,
     rating: 4.8, reviewCount: 57,
     track: { light: { offered: 20, accepted: 18, completed: 18 }, medium: { offered: 35, accepted: 30, completed: 30 }, heavy: { offered: 10, accepted: 8, completed: 8 }, replies: { total: 60, fast: 50 } },
@@ -275,7 +278,7 @@ export const TUKANG = [
   {
     id: "t20", name: "Ade Kurnia", role: "builder",
     skills: ["bricklaying", "plastering", "walls", "building"],
-    dailyRate: 340000, rateMax: 380000, overtimeRate: 50000, hours: H8,
+    dailyRate: 270000, rateUpdatedAt: "2026-11-20", rateMax: 280000, overtimeRate: 50000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung", "kab_bandung"], base: "babakan_ciparay", radiusKm: 10,
     rating: 4.7, reviewCount: 33,
     track: { light: { offered: 10, accepted: 9, completed: 9 }, medium: { offered: 20, accepted: 17, completed: 17 }, heavy: { offered: 10, accepted: 8, completed: 8 }, replies: { total: 40, fast: 30 } },
@@ -289,7 +292,7 @@ export const TUKANG = [
   {
     id: "t21", name: "Yayan Sopyan", role: "builder",
     skills: ["tiling", "flooring", "bathroom"],
-    dailyRate: 240000, rateMax: 270000, overtimeRate: 35000, hours: H8,
+    dailyRate: 240000, rateUpdatedAt: "2026-11-20", rateMax: 270000, overtimeRate: 35000, hours: H8,
     city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "margahayu", radiusKm: 10,
     rating: 4.5, reviewCount: 27,
     track: { light: { offered: 12, accepted: 10, completed: 10 }, medium: { offered: 15, accepted: 12, completed: 12 }, heavy: { offered: 6, accepted: 5, completed: 5 }, replies: { total: 35, fast: 22 } },
@@ -303,7 +306,7 @@ export const TUKANG = [
   {
     id: "t22", name: "Engkos Kosasih", role: "builder",
     skills: ["ceilings", "gypsum", "partitions"],
-    dailyRate: 260000, rateMax: 290000, overtimeRate: 40000, hours: H8,
+    dailyRate: 260000, rateUpdatedAt: "2026-11-20", rateMax: 280000, overtimeRate: 40000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "bojongloa_kaler", radiusKm: 10,
     rating: 4.6, reviewCount: 22,
     track: { light: { offered: 8, accepted: 7, completed: 7 }, medium: { offered: 14, accepted: 12, completed: 12 }, heavy: { offered: 5, accepted: 4, completed: 4 }, replies: { total: 30, fast: 24 } },
@@ -320,7 +323,7 @@ export const TUKANG = [
     // the official registry. Number, issuer and dates are fictional (DEMO).
     id: "t23", name: "Deden Supriatna", role: "builder",
     skills: ["electrical", "installation", "lighting"],
-    dailyRate: 280000, rateMax: 320000, overtimeRate: 45000, hours: H8,
+    dailyRate: 280000, rateUpdatedAt: "2026-11-20", rateMax: 280000, overtimeRate: 45000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "bojongloa_kaler", radiusKm: 10,
     rating: 4.7, reviewCount: 21,
     track: { light: { offered: 14, accepted: 12, completed: 12 }, medium: { offered: 8, accepted: 7, completed: 7 }, replies: { total: 22, fast: 18 } },
