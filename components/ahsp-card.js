@@ -121,7 +121,7 @@ ${geometry(x)}
 <h3>${t("ahsp.labour")}</h3>
 <ul class="lines meta">${labourLines}</ul>
 <dl class="rows">${roleRows}
-<div><dt>${esc(tf("ahsp.transportRow", { n: tr_.persons, days: tr_.days }))} <span class="ctag">${t("tr.provisional")}</span><span class="meta d-block">${tr_.rate == null ? ruleText() : t("ahsp.transportNote")}</span></dt><dd class="nowrap">${tr_.amount == null ? t("tr.atBooking") : rupiah(tr_.amount)}</dd></div>
+<div><dt>${esc(tf("ahsp.transportRow", { n: tr_.persons, days: tr_.days }))} <span class="ctag">${t("tr.provisional")}</span><span class="meta d-block">${tr_.rate == null ? ruleText() : t("ahsp.transportNote")}</span></dt><dd${tr_.amount == null ? "" : ' class="nowrap"'}>${tr_.amount == null ? t("tr.atBooking") : rupiah(tr_.amount)}</dd></div>
 </dl>
 <p class="meta">${esc(tf("ahsp.teamNote", { tukang: x.team.tukang, kenek: x.team.kenek, days: x.team.days }))}</p>
 <h3>${t(goods.length ? "ahsp.materials" : "gp.sum.noMaterials")}</h3>
