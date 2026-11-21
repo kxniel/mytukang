@@ -1,7 +1,7 @@
 // Pengaturan: theme (3 curated palettes), display mode, language, Halloween.
 // Every choice is saved on the device and applies to every screen at once.
 import { PALETTES, getPalette, setPalette, getTheme, setTheme, isHalloween, setHalloween } from "../lib/theme.js";
-import { MODES } from "../lib/tokens.js";
+import { MODES, PALETTE } from "../lib/tokens.js";
 import { LANGS, getLang, setLang, t } from "../lib/i18n.js";
 import { icon } from "../components/icons.js";
 import { peekCat } from "../components/halloween.js";
@@ -15,6 +15,14 @@ ${extra}<span class="body"><strong>${title}</strong>${desc ? `<span class="meta"
 <span class="radio" aria-hidden="true">${checked ? icon("check", { size: 16 }) : ""}</span>
 </label>`;
 
+// Palette preview from the palette tokens themselves (spec design-audit R5):
+// the swatch shows each palette, whichever palette is active.
+const swatch = (p) => {
+  const { primary, onPrimary } = PALETTE[p].light;
+  const bg = p === "contrast" ? `linear-gradient(90deg,${primary} 50%,${onPrimary} 50%)` : primary;
+  return `<span class="swatch" style="background:${bg}" aria-hidden="true"></span>`;
+};
+
 export const render = () => {
   const palette = getPalette();
   const mode = getTheme();
@@ -25,7 +33,7 @@ export const render = () => {
 <fieldset class="card">
 <legend><h2>${icon("palette", { size: 20 })} ${t("settings.theme")}</h2></legend>
 ${PALETTES.map((p) => option("palette", p, p === palette, t(`palette.${p}`), t(`palette.${p}.desc`),
-  `<span class="swatch swatch-${p}" aria-hidden="true"></span>`)).join("")}
+  swatch(p))).join("")}
 </fieldset>
 <fieldset class="card">
 <legend><h2>${icon(mode === "dark" ? "moon" : "sun", { size: 20 })} ${t("settings.display")}</h2></legend>

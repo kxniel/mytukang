@@ -110,29 +110,35 @@ test("Gate 3: four-tab floating nav per role, icon + label each, Akun from the h
   const { nav, top } = page("#/home");
   const items = nav.split('<a class="tab"').slice(1);
   assert.equal(items.length, 4);
-  items.forEach((it) => assert.ok(/<img class="ico" src="assets\/icons\/dark\/[a-z-]+\.svg"/.test(it) && /<span class="tl">[^<]+<\/span>/.test(it)));
+  // Spec design-audit R5: the active icon is the final file's shape drawn inline with the palette's nav
+  // tokens; the inactive icons stay the grey outline files.
+  items.forEach((it) => assert.ok((/<svg class="ico" data-icon="[a-z-]+"[^>]*>(<(path|polygon) fill="var\(--nav-ic-[12]\)"[^>]*\/>)+<\/svg>/.test(it)
+    || /<img class="ico" src="assets\/icons\/dark\/[a-z-]+-outline\.svg"/.test(it)) && /<span class="tl">[^<]+<\/span>/.test(it)));
   assert.equal((nav.match(/aria-current="page"/g) || []).length, 1);
-  assert.ok(nav.includes("dark/beranda.svg") && nav.includes("dark/cari-tukang-outline.svg"), "filled active, outlined inactive");
+  assert.ok(nav.includes('<svg class="ico" data-icon="beranda"') && nav.includes("dark/cari-tukang-outline.svg"), "filled active, outlined inactive");
   assert.ok(!nav.includes("#/account") && top.includes('href="#/account"'), "Akun is the header avatar");
   for (const f of ["beranda", "cari-tukang", "permintaan", "pesanan", "chat"]) {
     for (const v of [`dark/${f}.svg`, `dark/${f}-outline.svg`, `halloween/${f}.svg`]) assert.ok(statSync(join(ROOT, "assets/icons", v)).size > 0, v);
   }
   // Mockup numbers with the owner correction (bar 64px, padding 6px, indicator 56x32, icons 24px).
   assert.match(CSS, /--nav-h:64px/);
-  assert.match(CSS, /nav#nav\{[^}]*height:var\(--nav-h\)[^}]*padding:6px[^}]*background:rgba\(26,16,51,0\.60\)[^}]*backdrop-filter:blur\(18px\) saturate\(1\.4\)/);
-  assert.match(CSS, /:root\[data-theme="dark"\] nav#nav\{background:rgba\(34,21,68,0\.60\)/);
-  assert.match(CSS, /:root\[data-halloween="on"\] nav#nav\{background:rgba\(26,16,51,0\.65\)\}/);
+  // The pill tint, indicator and active label are palette tokens (spec design-audit R5); Violet keeps the mockup values.
+  assert.match(CSS, /nav#nav\{[^}]*height:var\(--nav-h\)[^}]*padding:6px[^}]*background:rgba\(var\(--nav-rgb\),0\.60\)[^}]*backdrop-filter:blur\(18px\) saturate\(1\.4\)/);
+  assert.match(CSS, /:root\[data-theme="dark"\] nav#nav\{background:rgba\(var\(--nav-rgb-dark\),0\.60\)/);
+  assert.match(CSS, /:root\[data-halloween="on"\] nav#nav\{background:rgba\(var\(--nav-rgb\),0\.65\)\}/);
+  assert.match(CSS, /:root\{[^}]*--nav-rgb:26,16,51;--nav-rgb-dark:34,21,68;--nav-ind:#46335E;--nav-on:#E8DEF8;/);
+  assert.match(CSS, /:root\{[^}]*--hw-ind:#54331A;/);
   assert.match(CSS, /nav#nav \.ti\{[^}]*width:56px;height:32px/);
   assert.match(CSS, /nav#nav \.ico\{width:24px;height:24px;filter:drop-shadow\(0 1px 2px rgba\(0,0,0,0\.35\)\)/);
-  assert.match(CSS, /\.tab\[aria-current="page"\] \.ti\{background:#46335E\}/);
-  assert.match(CSS, /\[data-halloween="on"\] nav#nav \.tab\[aria-current="page"\] \.ti\{background:#54331A\}/);
+  assert.match(CSS, /\.tab\[aria-current="page"\] \.ti\{background:var\(--nav-ind\)\}/);
+  assert.match(CSS, /\[data-halloween="on"\] nav#nav \.tab\[aria-current="page"\] \.ti\{background:var\(--hw-ind\)\}/);
   assert.match(CSS, /nav#nav \.tl\{margin-top:4px;font:500 12px\/16px[^}]*color:#9CA3AF;white-space:nowrap\}/);
-  assert.match(CSS, /\.tab\[aria-current="page"\] \.tl\{font-weight:600;color:#E8DEF8\}/);
+  assert.match(CSS, /\.tab\[aria-current="page"\] \.tl\{font-weight:600;color:var\(--nav-on\)\}/);
   assert.match(CSS, /nav#nav \.dotn\{[^}]*height:16px[^}]*background:#FF3B30;color:#FFFFFF/);
   for (const bad of ["Obrolan", "Peringkat", "Profil<", "Akun<"]) assert.ok(!nav.includes(bad), bad);
   T.setHalloween(true);
   const hw = page("#/home").nav;
-  assert.ok(hw.includes("halloween/beranda.svg") && hw.includes("dark/chat-outline.svg"), "Halloween active icon, dark outline inactive");
+  assert.ok(hw.includes('<svg class="ico" data-icon="beranda"') && hw.includes("var(--hw-ic-2)") && hw.includes("dark/chat-outline.svg"), "Halloween active icon, dark outline inactive");
   ST.setRole("tukang");
   assert.ok(page("#/requests").nav.includes('href="#/requests" aria-label="Permintaan" aria-current="page"'));
   ST.setRole("homeowner");
@@ -166,16 +172,17 @@ test("Gate 6: contrast of button labels and body text in 3 themes x 2 modes (mea
     assert.ok(c >= 7, `${p} ${m} button ${c.toFixed(2)}`);
     assert.ok(contrast(primary, tint) >= 4.5, `${p} ${m} primary on tint`);
   }
-  for (const m of MODES) {
-    const s = SHARED[m];
-    for (const [fg, bg] of [["text", "surface"], ["text", "bg"], ["text2", "surface"], ["text2", "bg"]]) {
+  // Surfaces are palette tokens since spec design-audit R5: text and status on every palette's surfaces.
+  for (const p of PALETTES) for (const m of MODES) {
+    const s = { ...SHARED[m], ...PALETTE[p][m] };
+    for (const [fg, bg] of [["text", "surface"], ["text", "surface2"], ["text", "bg"], ["text2", "surface"], ["text2", "bg"]]) {
       const c = contrast(s[fg], s[bg]);
-      rows.push(`${m} ${fg}/${bg} ${c.toFixed(2)}`);
-      assert.ok(c >= 7, `${m} ${fg} on ${bg} ${c.toFixed(2)}`);
+      rows.push(`${p}/${m} ${fg}/${bg} ${c.toFixed(2)}`);
+      assert.ok(c >= 7, `${p} ${m} ${fg} on ${bg} ${c.toFixed(2)}`);
     }
-    assert.ok(contrast(s.muted, s.surface) >= 4.5 && contrast(s.muted, s.bg) >= 4.5, `${m} muted`);
+    assert.ok(contrast(s.muted, s.surface) >= 4.5 && contrast(s.muted, s.bg) >= 4.5, `${p} ${m} muted`);
     assert.ok(contrast(s.accent, s.onAccent) >= 4.5, "amber + ink");
-    for (const k of ["success", "warning", "danger"]) assert.ok(contrast(s[k], s.surface) >= 4.5, `${m} ${k}`);
+    for (const k of ["success", "warning", "danger"]) assert.ok(contrast(s[k], s.surface) >= 4.5, `${p} ${m} ${k}`);
   }
   console.log(rows.join("\n"));
   // CSS and tokens.js must agree.
@@ -187,7 +194,7 @@ test("Gate 6: contrast of button labels and body text in 3 themes x 2 modes (mea
   const L = block(":root"), D = block(':root[data-theme="dark"]');
   for (const [k, v] of Object.entries(PALETTE.violet.light)) assert.ok(L.includes(v), `light violet ${k}`);
   for (const [k, v] of Object.entries(PALETTE.violet.dark)) assert.ok(D.includes(v), `dark violet ${k}`);
-  for (const k of ["surface", "bg", "text", "muted", "border", "success", "warning", "danger", "accent"]) {
+  for (const k of ["text", "muted", "success", "warning", "danger", "accent"]) {
     assert.ok(L.includes(SHARED.light[k]), `light ${k}`);
     if (k !== "accent") assert.ok(D.includes(SHARED.dark[k]), `dark ${k}`);
   }
@@ -277,8 +284,12 @@ test("Gate 9: Halloween toggle removes every Halloween element and restores them
   assert.equal(root.dataset.halloween, "on");
   const home = page("#/home");
   assert.ok(home.top.includes("hw-pumpkin") && home.main.includes("hw-bat") && home.main.includes("hw-moon"));
+  // Spec design-audit R6.2: at most 2 characters per region, so the empty stage shows the ghost + cobweb
+  // and every one of the six characters still has its home somewhere in the app.
   const empty = page("#/orders").main;
-  for (const d of ["hw-pumpkin", "hw-ghost", "hw-cat", "hw-bat", "hw-web", "hw-moon"]) assert.ok(empty.includes(d), d);
+  for (const d of ["hw-ghost", "hw-web"]) assert.ok(empty.includes(d), d);
+  const all = ["#/home", "#/search", "#/orders"].map((h) => { const p = page(h); return p.main + p.top; }).join("");
+  for (const d of ["hw-pumpkin", "hw-ghost", "hw-cat", "hw-bat", "hw-web", "hw-moon"]) assert.ok(all.includes(d), d);
   assert.ok(page("#/settings").main.includes("hw-peek-cat"));
   T.setHalloween(false);
   assert.equal(root.dataset.halloween, "off");
