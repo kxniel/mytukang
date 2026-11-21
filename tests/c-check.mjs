@@ -448,7 +448,13 @@ const runCombo = async (role, lang, st, width) => {
       list.push(...await page.evaluate(AUDIT), ...takeErrs());
       record(labelOf(role, route), role, lang, state, width, list);
       // CC_SHOTS=<dir>: a full-page screenshot of every view (details opened), for review.
-      if (process.env.CC_SHOTS) await page.screenshot({ path: join(process.env.CC_SHOTS, `${role}-${lang}-${state}-${width}-${route.replace(/[#/?=&<>]+/g, "_")}.png`), fullPage: true });
+      if (process.env.CC_SHOTS) {
+        // A page-tall viewport, so sticky bars sit at the end as on a phone after scrolling.
+        const vh = page.viewportSize().height;
+        await page.setViewportSize({ width, height: Math.max(vh, await page.evaluate(() => document.documentElement.scrollHeight)) });
+        await page.screenshot({ path: join(process.env.CC_SHOTS, `${role}-${lang}-${state}-${width}-${route.replace(/[#/?=&<>]+/g, "_")}.png`), fullPage: true });
+        await page.setViewportSize({ width, height: vh });
+      }
       if (route === "#/post?step=review") await draftForReview(page, false);
     }
   } catch (e) {
