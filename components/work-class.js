@@ -21,7 +21,7 @@ export const reasonText = (r) => {
   switch (r.code) {
     case "wholeHouse": return t("wc.why.wholeHouse");
     case "condition": return tf("wc.why.condition", { cond: t("gp.cond." + r.condition) });
-    case "band": return tf("wc.why.band." + r.class, { h: WORK_CLASS.ringanBelowHours, d: WORK_CLASS.beratAboveDays });
+    case "band": return tf("wc.why.band." + r.class, { h: WORK_CLASS.lightBelowHours, d: WORK_CLASS.heavyAboveDays });
     case "duration": return tf("wc.why.duration", { hours: formatNumber(r.hours), days: formatNumber(r.days), n: r.team, per: WORK_CLASS.hoursPerDay });
     case "ahsp": return tf("wc.why.ahsp", { oh: fixed(r.oh, 2), codes: r.codes.join(", ") });
     case "demo": return tf(r.unit === "points" ? "wc.why.demo.points" : "wc.why.demo.m2", { n: formatNumber(r.perDay) });

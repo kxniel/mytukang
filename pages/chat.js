@@ -1,17 +1,18 @@
 // Chat BETA (spec booking-chat F1-F5). List: one conversation per booking.
 // Thread (#/chat/<order>): the Scope pinned on top, text + photo messages with
-// read status, "Tawar harga" (formal offer, before both approvals), the chat
-// filter (SIMULASI) and a SIMULASI tukang reply. Phone numbers stay hidden
-// (and masked inside messages) until the deposit is recorded.
+// read status, the anti-bypass warning (Keputusan Final §3.7, fixed text), the
+// chat filter (SIMULASI) and a SIMULASI tukang reply. Phone numbers stay hidden
+// (and masked inside messages) until the deposit is recorded. Chat never
+// changes the price: "Tawar harga" happens before booking (pages/book.js).
 import { byId } from "../data/tukang.js";
 import { getBookings } from "../lib/booking.js";
-import { getOrder, isOrder, depositPaid, offerBounds, makeOfferNow, answerOfferNow } from "../lib/order.js";
+import { getOrder, isOrder, depositPaid } from "../lib/order.js";
 import { getThread, send, markRead, simulateReply, unreadCount, MAX_TEXT } from "../lib/chat.js";
 import { scan } from "../lib/chat/filter.js";
 import { readPhoto } from "../lib/photo.js";
 import { avatar } from "../components/tukang-card.js";
 import { scopeCard } from "../components/scope-card.js";
-import { messageItem, offerItem, visibleText, warning } from "../components/chat-message.js";
+import { messageItem, visibleText, warning, bypassWarning } from "../components/chat-message.js";
 import { stateTag } from "./booking.js";
 import { backLink } from "./worker.js";
 import { icon } from "../components/icons.js";
@@ -66,27 +67,10 @@ ${n ? `<span class="tag unread">${esc(tf("chat.unread", { n }))}</span>` : ""}`;
 <p class="note">${t("chat.note")}</p>`;
 };
 
-const offerForm = (o) => {
-  if (o.escrow.state !== "DRAFT" || o.offers.some((x) => x.status === "open")) return "";
-  const b = offerBounds(o);
-  return `<details class="card offer-new">
-<summary><strong>${icon("wallet", { size: 20 })}${t("offer.title")}</strong></summary>
-<form data-offer-form novalidate>
-<p class="meta">${esc(tf("offer.lead", { min: rupiah(b.min), max: rupiah(b.max) }))}</p>
-<label class="label" for="offer-amount">${t("offer.amount")}</label>
-<input class="input" id="offer-amount" name="amount" type="number" inputmode="numeric" min="${b.min}" max="${b.max}" step="1000" value="${o.deal.price}" required>
-<button type="submit" class="btn tonal block">${t("offer.send")}</button>
-</form>
-</details>`;
-};
-
 const threadView = (o) => {
   const x = byId(o.tukangId);
   const revealed = depositPaid(o.escrow);
-  const items = [
-    ...getThread(o.id).map((m) => ({ at: m.at, html: messageItem(m, { revealed }) })),
-    ...o.offers.map((f) => ({ at: f.at, html: offerItem(f, { actions: f.status === "open" && f.by === "owner" && o.escrow.state === "DRAFT" }) })),
-  ].sort((a, b) => a.at - b.at);
+  const items = getThread(o.id).map((m) => ({ at: m.at, html: messageItem(m, { revealed }) })).sort((a, b) => a.at - b.at);
   return `${backLink("#/chat", "chat.back")}
 <section class="card chat-head">
 <div class="phead">${avatar(x.name)}<div class="body"><h3>${esc(x.name)} ${beta()}</h3>
@@ -96,8 +80,8 @@ const threadView = (o) => {
 <p class="tags">${stateTag(o.escrow.state)}</p>
 </section>
 ${scopeCard(o.scope, { pinned: true })}
+${bypassWarning()}
 <p class="sim-note">${t("chat.filterNote")}</p>
-${offerForm(o)}
 ${draftError.id === o.id && draftError.key ? `<p class="error" role="alert">${t(draftError.key)}</p>` : ""}
 <ol class="thread" aria-label="${t("chat.title")}">${items.map((i) => i.html).join("")}</ol>
 <button type="button" class="btn tonal block" data-action="sim-reply">${icon("message-circle", { size: 20 })}${t("chat.simReply")} ${sim()}</button>
@@ -160,15 +144,4 @@ export const mount = (root, rerender, route = {}) => {
     simulateReply(id);
     rerender(true);
   });
-  const offer = root.querySelector("[data-offer-form]");
-  if (offer) offer.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const r = makeOfferNow(id, "owner", Math.round(Number(offer.querySelector("#offer-amount").value)));
-    draftError = r.ok ? { id: null, key: "" } : { id, key: "offer.err." + r.error };
-    rerender(true);
-  });
-  root.querySelectorAll("[data-offer-answer]").forEach((b) => b.addEventListener("click", () => {
-    answerOfferNow(id, b.dataset.id, "tukang", b.dataset.offerAnswer === "accept");
-    rerender(true);
-  }));
 };

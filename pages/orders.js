@@ -44,7 +44,7 @@ ${icon("chevron-right", { size: 20 })}
 <div><dt>${t("escrow.heldNow")} ${sim()}</dt><dd class="nowrap">${rupiah(o.escrow.held)}</dd></div>
 </dl>
 ${retentionLine(o)}
-${["IN_PROGRESS", "SUBMITTED", "DISPUTED"].includes(o.escrow.state) ? `<a class="link" href="#/complete/${esc(o.id)}">${icon("clipboard-list", { size: 16 })}${t("orders.toComplete")}</a>` : ""}
+${["IN_PROGRESS", "SUBMITTED", "NEGOSIASI", "DISPUTED"].includes(o.escrow.state) ? `<a class="link" href="#/complete/${esc(o.id)}">${icon("clipboard-list", { size: 16 })}${t("orders.toComplete")}</a>` : ""}
 ${o.reviews ? `<a class="link" href="#/review/${esc(o.id)}">${icon("star", { size: 16 })}${t(o.reviews.state === "hidden" ? "work.toReview" : "work.toReviews")}</a>` : ""}
 ${scopeCard(o.scope, { nested: true })}
 </section>`;
@@ -62,9 +62,8 @@ ${avatar(x.name)}
 <p class="meta">${esc(tr("skill", b.skill))}</p>
 <p class="meta with-ic">${icon("calendar", { size: 16 })}${esc(formatDay(b.date))}, ${esc(formatTime(b.start))}</p>
 </div>
-<span class="tag ok">${icon("circle-check", { size: 16 })}${t("status." + b.status)}</span>
 </div>
-<div class="card-foot"><span class="meta with-ic">${icon("lock", { size: 16 })}${esc(tf("escrow.held", { amount: rupiah(b.escrow.held) }))} ${sim()}</span></div>
+<div class="card-foot"><span class="meta with-ic">${icon("info", { size: 16 })}${t("booked.legacyShort")}</span></div>
 </a>`;
 };
 
@@ -81,7 +80,7 @@ ${tradeIcon(tradeById(p.trade).file, 40)}
 </div>
 <p class="tags">${statusTag(p)}</p>
 ${workClassLine(p.workClass)}
-<div class="card-foot"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong class="price nowrap">${rupiah(postTotal(p))}</strong></div>
+<div class="card-foot"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong class="price nowrap">${postTotal(p) == null ? t("money.unverified") : rupiah(postTotal(p))}</strong></div>
 </a>`;
 };
 
@@ -97,12 +96,14 @@ const notices = (role) => {
 export const render = () => {
   const list = getBookings();
   const posts = getRole() === "homeowner" ? getPosts() : [];
+  // Empty state per role: the homeowner finds a tukang; a tukang sees jobs near them (tukang home feed).
+  const tk = getRole() === "tukang";
   if (!list.length && !posts.length) return `<h1>${t("orders.title")}</h1>
-<section class="card empty stage-card">
+<section class="card empty stage-card" data-empty="${tk ? "tukang" : "owner"}">
 ${stage()}
-<h2>${t("orders.emptyTitle")}</h2>
-<p class="meta">${t("orders.emptyText")}</p>
-<a class="btn" href="#/search">${t("orders.cta")}</a>
+<h2>${t(tk ? "orders.tk.emptyTitle" : "orders.emptyTitle")}</h2>
+<p class="meta">${t(tk ? "orders.tk.emptyText" : "orders.emptyText")}</p>
+<a class="btn" href="${tk ? "#/home" : "#/search"}">${t(tk ? "orders.tk.cta" : "orders.cta")}</a>
 </section>`;
   return `<h1>${t("orders.title")}</h1>
 ${notices(getRole())}

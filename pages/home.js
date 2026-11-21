@@ -10,7 +10,10 @@ import { stateOf, availableNow, setOff, isOffSwitchOn } from "../lib/availabilit
 import { getRole } from "../lib/store.js";
 import { getProfileTukang, statsFor } from "../lib/profile.js";
 import { rankNearby, mainTrade } from "../lib/search.js";
-import { esc, greetingKey, firstName } from "../lib/format.js";
+import { domicileRank, earningsInput, monthAt } from "../lib/standing.js";
+import { monthView } from "../lib/earnings.js";
+import { boardHref, progressText } from "../components/rank.js";
+import { esc, greetingKey, firstName, rupiah } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const titleKey = "nav.home";
@@ -59,6 +62,47 @@ const availableToday = () => {
   }).join("")}</ul>`;
 };
 
+// Leaderboard entry cards (spec leaderboard-escrow, correction round): one tap
+// to the board. The homeowner opens the board of their own city; the tukang
+// sees their own standing (rank past the E-22 gate, else the progress line).
+const lbCard = (href, title, line, attrs = "") => `<a class="card lb-entry" href="${esc(href)}"${attrs}>
+<span class="ic-box" aria-hidden="true">${icon("trophy", { size: 20 })}</span>
+<span class="body"><strong>${esc(title)}</strong><span class="meta">${esc(line)}</span></span>
+${icon("chevron-right", { size: 20, cls: "chev" })}
+</a>`;
+
+const ownerBoardCard = () => lbCard("#/leaderboard", t("home.lbOwnerTitle"), tf("home.lbOwnerText", { city: tr("city", DEMO_HOMEOWNER.city) }), ' data-lb-entry="owner"');
+
+export const myRankLine = (rank) => {
+  if (!rank) return t("tp.unranked");
+  const where = tf("tp.rankWhere", { skill: tr("skill", rank.skill), city: tr("city", rank.city) });
+  if (rank.ranked) return `${tf("tp.rankValue", rank)} · ${where}`;
+  if (rank.isNew) return `${t("lb.new")} · ${tf("lb.startScore", { score: Math.round(rank.score) })} · ${where}`;
+  return progressText(rank.progress);
+};
+
+// Earnings entry card (correction round, item C): this month's total so far,
+// from the same list as the Penghasilan screen, so both always show one number.
+export const monthTotal = (x, now = Date.now()) => monthView({ ...earningsInput(x, now), ...monthAt(now, 0) }).total;
+
+const earningsCard = (x) => {
+  const now = Date.now();
+  const total = monthTotal(x, now);
+  const { month, year } = monthAt(now, 0);
+  return `<a class="card lb-entry earn-entry" href="#/earnings" data-earn-entry="${total}">
+<span class="ic-box" aria-hidden="true">${icon("wallet", { size: 20 })}</span>
+<span class="body"><strong>${t("home.earnTitle")}</strong><span class="meta">${esc(`${t("cal.m" + month)} ${year}`)}</span></span>
+<strong class="price nowrap">${rupiah(total)}</strong>
+${icon("chevron-right", { size: 20, cls: "chev" })}
+</a>`;
+};
+
+const tukangBoardCard = (x) => {
+  const rank = domicileRank(x);
+  const href = rank ? boardHref(rank.city, rank.skill) : "#/leaderboard";
+  return lbCard(href, t("home.lbTukangTitle"), myRankLine(rank), ` data-lb-entry="tukang" data-ranked="${rank?.ranked ? "1" : "0"}"`);
+};
+
 const customer = (hour) => {
   const nearby = rankNearby(TUKANG, DEMO_HOMEOWNER.city).slice(0, NEARBY);
   return `<section class="hello">
@@ -72,6 +116,7 @@ ${availableToday()}
 <h2>${t("home.tradesTitle")}</h2>
 ${tradeGrid()}
 ${protection()}
+${ownerBoardCard()}
 <div class="section-head"><h2>${t("home.nearby")}</h2><a class="link" href="#/search">${t("home.seeAll")}</a></div>
 <p class="meta">${esc(tf("home.nearbyIn", { city: tr("city", DEMO_HOMEOWNER.city) }))}</p>
 ${nearby.map(tukangCard).join("")}
@@ -114,6 +159,8 @@ ${avatar(x.name)}
 </div>
 </div>
 ${statusCard(x)}
+${earningsCard(x)}
+${tukangBoardCard(x)}
 <p class="meta">${t("home.tukangNote")} <span class="tag sim">${t("sim")}</span></p>
 <a class="btn block" href="#/account">${t("home.tukangCta")}</a>`;
 };

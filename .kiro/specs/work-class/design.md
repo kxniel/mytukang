@@ -22,8 +22,8 @@ baseDays = AHSP: sum of OH over every role of the plan (A4)
 factor   = (1 + perExtraFloor x (floor - 1)) x (1 + accessExtra[access])
 days     = baseDays x factor / team
 hours    = days x 7
-class    = hours < 3 -> ringan; hours <= 14 -> sedang; else berat
-           heavy condition -> at least sedang; whole-house painting -> berat
+class    = hours < 3 -> light; hours <= 14 -> medium; else heavy
+           heavy condition -> at least medium; whole-house painting -> heavy
 ```
 `team` is the team the estimate uses (chosen, else suggested). Every step is
 monotone in the work size for a fixed team and fixed answers, so a larger
@@ -69,10 +69,10 @@ changes: [size, hours?, class?] }`. `pendingMismatch(post)` is true until a
 recalculated (class only).
 
 ## Calibration (recorded, needs a decision)
-- The 3 x 4 m room repaint (42 m2, 3.8.11.1, 4.4814 OH) is sedang with a team
-  of 3 (1.49 days, 10.5 h) and berat with a team of 2 (2.24 days, 15.7 h). The
-  posting suggests 2 for that room, so by default it shows berat. With a
-  faded/peeling wall, 3.8.2 washing adds 6.6 OH and it is berat for any team.
+- The 3 x 4 m room repaint (42 m2, 3.8.11.1, 4.4814 OH) is medium with a team
+  of 3 (1.49 days, 10.5 h) and heavy with a team of 2 (2.24 days, 15.7 h). The
+  posting suggests 2 for that room, so by default it shows heavy. With a
+  faded/peeling wall, 3.8.2 washing adds 6.6 OH and it is heavy for any team.
 - The suggested team comes from the demo scale and can grow with the area, so
   a slightly bigger job can get a bigger suggested team and a lower class.
   Property 2 therefore holds for a fixed team.

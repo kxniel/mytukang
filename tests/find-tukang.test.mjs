@@ -48,10 +48,10 @@ const randomTukang = (i) => {
     radiusKm: r() < 0.2 ? undefined : int(1, 20),
     rating,
     reviewCount: rating == null ? 0 : int(1, 120),
-    track: r() < 0.25 ? undefined : { ringan: counts(), sedang: counts(), berat: counts(), replies: { total: int(0, 60), fast: int(0, 60) } },
+    track: r() < 0.25 ? undefined : { light: counts(), medium: counts(), heavy: counts(), replies: { total: int(0, 60), fast: int(0, 60) } },
     competences: some(MT.RISKS, 0.4).map((id) => ({ id, validUntil: r() < 0.8 ? "2028-12-31" : "2026-11-01" })),
     seedStatus: r() < 0.1 ? "off" : r() < 0.1 ? "working" : undefined,
-    mudikUntil: r() < 0.15 ? MT.addDays(TODAY, int(0, 15)) : undefined,
+    homecomingUntil: r() < 0.15 ? MT.addDays(TODAY, int(0, 15)) : undefined,
     calendar: r() < 0.3 ? [{ date: MT.addDays(TODAY, int(1, 20)), days: int(1, 4) }] : undefined,
     portfolio: [],
   };
@@ -100,14 +100,14 @@ test("Property 1: list never exceeds 5 and position 1 holds the highest score", 
 });
 
 // Feature: find-tukang, Property 2: a Libur or double-booked tukang never appears
-test("Property 2: a Libur, mudik, working or double-booked tukang never appears", () => {
+test("Property 2: a Libur, homecoming, working or double-booked tukang never appears", () => {
   for (let i = 0; i < N; i++) {
     const { list, job, ctx } = randomWorld();
     const days = MT.jobDays(job.date, job.days);
     for (const x of MT.rankFor(list, job, ctx).list) {
       const t = x.tukang;
       assert.ok(t.seedStatus !== "off" && !ctx.offIds.includes(t.id), `${t.id} is Libur`);
-      assert.ok(!(t.mudikUntil && days.some((d) => d <= t.mudikUntil)), `${t.id} is on mudik`);
+      assert.ok(!(t.homecomingUntil && days.some((d) => d <= t.homecomingUntil)), `${t.id} is on homecoming`);
       const overlaps = (e) => days.some((d) => e.date <= d && d <= MT.addDays(e.date, e.days - 1));
       assert.ok(!ctx.bookings.some((b) => b.tukangId === t.id && ["active", "in_progress"].includes(b.status) && overlaps(b)), `${t.id} double-booked`);
       assert.ok(!(t.calendar || []).some(overlaps), `${t.id} calendar lock`);
@@ -181,7 +181,7 @@ test("Unit: Bayesian rating (sum of stars + 3.5 x 5) / (reviews + 5)", () => {
   assert.equal(MT.bayesRating(MT.starSumOf(byId("t13")), 68).toFixed(4), ((4.9 * 68 + 17.5) / 73).toFixed(4));
   // New-tukang priors.
   const cecep = byId("t18");
-  assert.deepEqual([MT.pAccept(cecep.track, "sedang"), MT.pComplete(cecep.track, null), MT.response(cecep.track)], [0.5, 0.5, 0.5]);
+  assert.deepEqual([MT.pAccept(cecep.track, "medium"), MT.pComplete(cecep.track, null), MT.response(cecep.track)], [0.5, 0.5, 0.5]);
 });
 
 test("Unit: holiday +25% and emergency +50% shown only for the holiday day", () => {
@@ -194,14 +194,14 @@ test("Unit: holiday +25% and emergency +50% shown only for the holiday day", () 
   assert.equal(holidayNotice(["2026-12-24"], 200000), "", "no holiday, no rates");
 });
 
-test("Unit: a mudik tukang is bookable only after the return date", () => {
+test("Unit: a homecoming tukang is bookable only after the return date", () => {
   const iwan = byId("t19");
-  assert.equal(iwan.mudikUntil, "2026-11-24");
+  assert.equal(iwan.homecomingUntil, "2026-11-24");
   const ctx = { today: TODAY, offIds: [], bookings: [], notAFit: [] };
   const at = (date, days = 1) => MT.checkTukang(iwan, { ...MT.searchJob("painting", date), days }, ctx);
-  assert.equal(at("2026-11-20").reason, "mudik");
-  assert.equal(at("2026-11-24").reason, "mudik", "the return date itself is still mudik");
-  assert.equal(at("2026-11-23", 3).reason, "mudik", "a job that starts before the return date");
+  assert.equal(at("2026-11-20").reason, "homecoming");
+  assert.equal(at("2026-11-24").reason, "homecoming", "the return date itself is still homecoming");
+  assert.equal(at("2026-11-23", 3).reason, "homecoming", "a job that starts before the return date");
   assert.equal(at("2026-11-25").pass, true, "bookable after the return date");
   assert.ok(MT.rankFor(TUKANG, MT.searchJob("painting", "2026-11-25"), ctx).list.some((x) => x.tukang.id === "t19"));
   assert.ok(!MT.rankFor(TUKANG, MT.searchJob("painting", "2026-11-24"), ctx).list.some((x) => x.tukang.id === "t19"));
@@ -221,4 +221,33 @@ test("Unit: filter order and risky work (competence)", () => {
   assert.deepEqual(MT.risksOf({ id: "wall_crack" }, { condition: "cracks_large" }), ["structure"]);
   assert.deepEqual(MT.risksOf({ id: "paint_exterior" }, {}), ["height"]);
   assert.deepEqual(MT.risksOf({ id: "paint_interior" }, {}), []);
+});
+
+// Keputusan Final v1.1 E-11, E-12, AD-06 (repair R2, Task 13).
+test("Unit: Quality = (Bayesian rating - 1) / 4; FairPrice = min(1, total / median), continuous", () => {
+  assert.equal(MT.qualityOf(MT.bayesRating(0, 0)), 0.625, "new tukang prior 3.5 -> (3.5 - 1) / 4 = 0.625 (E-12)");
+  assert.equal(MT.qualityOf(5), 1);
+  assert.equal(MT.qualityOf(1), 0);
+  assert.equal(MT.qualityOf(4), 0.75);
+  const job = MT.searchJob("painting", "2026-12-01");
+  const x = byId("t18");
+  const inp = MT.inputsFor(x, job, { bookings: [] });
+  assert.equal(inp.quality, Math.round(((inp.stars - 1) / 4) * 1e6) / 1e6);
+  // FairPrice: continuous ratio, capped at 1; no step table.
+  assert.equal(MATCHING.fairPrice, undefined, "the day-rate step table is gone");
+  assert.equal(MT.fairPrice(140_000, 140_000).value, 1);
+  assert.equal(MT.fairPrice(112_000, 140_000).value, 0.8);
+  assert.equal(MT.fairPrice(98_000, 140_000).value, 0.7);
+  assert.equal(MT.fairPrice(200_000, 140_000).value, 1, "above the median: capped at 1");
+  assert.equal(MT.fairPrice(70_000, 140_000).value, 0.5, "below 70% still a ratio (Red is blocked elsewhere)");
+  assert.equal(MT.fairPrice(100_000, null).value, 0.5, "no median: neutral");
+  for (let i = 0; i < N; i++) {
+    const total = int(1, 400) * 1000;
+    const median = int(50, 300) * 1000;
+    const v = MT.fairPrice(total, median).value;
+    assert.ok(v >= 0 && v <= 1);
+    assert.ok(Math.abs(v - Math.min(1, total / median)) < 1e-6);
+    // Monotone: more pay never lowers FairPrice.
+    assert.ok(MT.fairPrice(total + 1000, median).value >= v);
+  }
 });

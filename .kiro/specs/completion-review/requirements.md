@@ -1,5 +1,7 @@
 # Completion, Handover and Double-Blind Review (P8): Requirements (Feature Spec, Requirements-First)
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.1, round 5).** The Final wins. Repair R2 (`.kiro/specs/repo-repair-r2/`) superseded here: disputes open only from a SUBMITTED stage (no IN_PROGRESS -> DISPUTED) and freeze only that stage; the 10% retention is carved out at every stage release (PAID -> RETENSI_DITAHAN) and released per person at the warranty end; the warranty is the longer of the class and the category warranty (C-10); the release is per person (F-03); there is no `balance` row.
+
 Sources: the owner brief for P8, `.kiro/steering/` (product.md "Scope of Work
 (contract)", "Penalties, strikes, warranty, guarantee", "Matching and ranking";
 structure.md entities Review, Dispute, Payout, Notification, the escrow state
@@ -19,7 +21,7 @@ Notes:
   work -> submit -> confirm -> paid -> review both sides -> reveal.
 - Correction round (Keputusan Final v1.1 C-01): the inspection + auto-release
   timer is ONE timer per work class, read from the job's locked class (frozen
-  on the deal at booking): Ringan 24 h, Sedang 48 h, Berat 72 h, starting when
+  on the deal at booking): Light 24 h, Medium 48 h, Heavy 72 h, starting when
   the digital handover is signed (the tukang's signature at submission). The
   first draft's flat 24 h is replaced.
 - Gap found: only the deposit is in escrow today (stage funding is a later
@@ -63,8 +65,8 @@ B3. WHEN the tukang submits THE SYSTEM SHALL require: one after photo for every
     Anything missing refuses the submission with a reason and changes nothing.
 B4. WHEN the submission is accepted THE SYSTEM SHALL move the escrow
     IN_PROGRESS -> SUBMITTED (audit entry by the tukang), record the tukang's
-    handover signature (name + time), start the auto-release timer of the work class (Ringan 24 h, Sedang
-    48 h, Berat 72 h) and
+    handover signature (name + time), start the auto-release timer of the work class (Light 24 h, Medium
+    48 h, Heavy 72 h) and
     notify the homeowner (in-app notification + a system line in the chat).
 
 ## C. Homeowner confirmation and digital handover
@@ -90,8 +92,8 @@ C5. The team wage is the labour part of the deal frozen at booking (AHSP
     an accepted "Tawar harga" offer it scales with the price.
 
 ## D. Auto-release (homeowner silent)
-D1. WHEN the inspection window of the work class (Ringan 24 h, Sedang 48 h,
-    Berat 72 h) passes after the submission without a homeowner confirmation
+D1. WHEN the inspection window of the work class (Light 24 h, Medium 48 h,
+    Heavy 72 h) passes after the submission without a homeowner confirmation
     or a dispute THE SYSTEM SHALL release the escrow automatically (SUBMITTED
     -> RELEASED -> PAID, by the system, at the deadline), with the same
     retention, and the job counts as completed. The handover record shows the

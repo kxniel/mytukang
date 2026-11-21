@@ -41,8 +41,8 @@ const answersFor = (job, size = randomSize()) => ({
   surface: pick(["wood", "metal"]),
 });
 
-// Feature: work-class, Property 1: class is always one of {ringan, sedang, berat}
-test("Property 1: class is always one of ringan, sedang, berat", () => {
+// Feature: work-class, Property 1: class is always one of {light, medium, heavy}
+test("Property 1: class is always one of light, medium, heavy", () => {
   for (let i = 0; i < N; i++) {
     const job = pick(JOBS);
     const a = answersFor(job);
@@ -73,13 +73,13 @@ test("Property 2: a larger area never lowers the class (same job, answers and te
 });
 
 // Feature: work-class, Property 3: whole-house painting is always Berat
-test("Property 3: whole-house painting is always berat", () => {
+test("Property 3: whole-house painting is always heavy", () => {
   for (let i = 0; i < N; i++) {
     const job = jobById(pick(W.WHOLE_HOUSE_JOBS));
     const size = { length: int(1, 4) / 2, width: int(1, 4) / 2, points: 1, unknown: r() < 0.2 }; // small sizes on purpose
     const a = { ...answersFor(job, size), room: W.WHOLE_HOUSE };
     const rec = classOf(job, a, int(1, 3));
-    assert.equal(rec.class, "berat", `${job.id} ${JSON.stringify(a)}`);
+    assert.equal(rec.class, "heavy", `${job.id} ${JSON.stringify(a)}`);
     assert.ok(rec.reasons.some((x) => x.code === "wholeHouse"));
   }
 });
@@ -126,28 +126,28 @@ test("Property 4: the stored class refuses direct edits", () => {
 });
 
 // Unit pins (spec D3). Hours = total AHSP labour OH (all roles) / team x 7.
-test("Unit: ringan — broken tiles, 1 x 1 m, 1 tukang (3.9.8.4: 0.2238 OH = 1.57 h)", () => {
+test("Unit: light — broken tiles, 1 x 1 m, 1 tukang (3.9.8.4: 0.2238 OH = 1.57 h)", () => {
   const rec = classOf(jobById("broken_tiles"), { size: { length: 1, width: 1 }, condition: "few_broken", design: "plain_60", floor: 1, access: "car", room: "bathroom" }, 1);
-  assert.equal(rec.class, "ringan");
+  assert.equal(rec.class, "light");
   assert.equal(rec.source, "ahsp");
   assert.equal(rec.hours, 1.5666);
 });
 
-test("Unit: sedang — the 3 x 4 m room repaint (P4 worked example, 42 m2, 3.8.11.1), team of 3", () => {
+test("Unit: medium — the 3 x 4 m room repaint (P4 worked example, 42 m2, 3.8.11.1), team of 3", () => {
   const a = { size: { length: 3, width: 4 }, condition: "unknown", room: "bedroom", floor: 1, access: "car" };
   const rec = classOf(jobById("paint_interior"), a, 3);
-  assert.equal(rec.class, "sedang");
+  assert.equal(rec.class, "medium");
   assert.equal(rec.source, "ahsp");
   assert.deepEqual(rec.input.codes, ["3.8.11.1"]);
   // 42 m2 x (0.05 + 0.05 + 0.005 + 0.0017) OH = 4.4814 OH; / 3 = 1.4938 days = 10.46 h.
   assert.equal(rec.input.baseDays, 4.4814);
   assert.equal(rec.days, 1.4938);
-  // Calibration (recorded in STATUS.md): with a team of 2 (the system suggestion) the same room is 2.24 days = berat.
-  assert.equal(classOf(jobById("paint_interior"), a, 2).class, "berat");
+  // Calibration (recorded in STATUS.md): with a team of 2 (the system suggestion) the same room is 2.24 days = heavy.
+  assert.equal(classOf(jobById("paint_interior"), a, 2).class, "heavy");
 });
 
-test("Unit: berat — whole-house paint", () => {
+test("Unit: heavy — whole-house paint", () => {
   const rec = classOf(jobById("paint_interior"), { size: { length: 8, width: 10 }, condition: "faded", room: W.WHOLE_HOUSE, floor: 1, access: "car" }, 3);
-  assert.equal(rec.class, "berat");
+  assert.equal(rec.class, "heavy");
   assert.equal(rec.reasons.some((x) => x.code === "wholeHouse"), true);
 });

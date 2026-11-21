@@ -1,5 +1,10 @@
 # Find a Tukang (P6): Design
 
+**Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final
+v1.1, round 5).** Where anything below, a steering file or the code disagrees
+with the Final, the Final wins. Repair session R2 (`.kiro/specs/repo-repair-r2/`)
+amended this spec: FairPrice = min(1, total / median), Quality = (rating - 1) / 4, label "Disarankan".
+
 ## Overview
 A pure matching module `lib/matching/` takes seed tukang, one job and a
 context (date, today, places, bookings, Libur switches, feedback, holidays) and
@@ -31,10 +36,10 @@ pages/search.js        pages/posted.js            pages/requests.js
   facts only:
   - `base` (kecamatan place id), `radiusKm`,
   - `rating` + `reviewCount` (the star sum is rating x reviewCount),
-  - `track`: `{ ringan|sedang|berat: { offered, accepted, completed } , replies: { total, fast } }`,
+  - `track`: `{ light|medium|heavy: { offered, accepted, completed } , replies: { total, fast } }`,
   - `rateMax` (top of the day-rate range; `dailyRate` is the bottom),
   - `competences`: `[{ id: "height" | "structure" | "electrical", validUntil }]`,
-  - `mudikUntil` (return date, ISO) for t19,
+  - `homecomingUntil` (return date, ISO) for t19,
   - `calendar`: booked days `[{ date, days }]` for t17 (calendar lock demo).
 - `data/trades.js`: `photo` and `focus` per trade (painting, carpentry,
   masonry have self-hosted photos copied from `mockup/assets/photos/` into
@@ -49,22 +54,21 @@ Weights and priors are binding (E-11). Every other number is a proposal
 `priorWeight` 5 pseudo-counts, `defaultRadiusKm` 10, ETA = km x 1.4 road
 factor / 20 km/h, Proximity = 1 - ETA / 60 min (clamped), load window +-7 days
 (0 booked days = idle +0.10, 4 or more = busy -0.05), exploration = fewer than
-10 completed jobs, FairPrice green 1 / yellow 0.5 / premium 0.5 / red and over
-0, "Saya bisa" 10 per day, holiday +25%, emergency +50%, risky jobs
+10 completed jobs, "Saya bisa" 10 per day, holiday +25%, emergency +50%, risky jobs
 (paint_exterior, ceiling_new, ceiling_damaged = height; wall_crack with large
 cracks = structure).
 
 ## Module `lib/matching/`
 - `geo.js`: `distanceKm(a, b)` (haversine), `etaMinutes(km)`, `proximity(eta)`.
 - `calendar.js`: `jobDays(date, days)`, `statusOn(tukang, day, ctx)` ->
-  `available | off | mudik | working | booked`; `loadAround(tukang, date, ctx)`.
-  Libur = the switch (`ctx.offIds`) or seed `seedStatus: "off"`; mudik = day
-  <= `mudikUntil`; working = an in-progress booking covering the day, or seed
+  `available | off | homecoming | working | booked`; `loadAround(tukang, date, ctx)`.
+  Libur = the switch (`ctx.offIds`) or seed `seedStatus: "off"`; homecoming = day
+  <= `homecomingUntil`; working = an in-progress booking covering the day, or seed
   `seedStatus: "working"` on today; booked = an active booking or a seed
   calendar entry covering the day.
 - `risk.js`: `risksOf(job, answers)`, `hasCompetence(tukang, risk, date)`.
 - `filter.js`: `checkTukang(tukang, job, ctx)` -> `{ pass, reason }`, reasons
-  in the A1 order: `skill`, `radius`, `off`, `mudik`, `working`, `competence`,
+  in the A1 order: `skill`, `radius`, `off`, `homecoming`, `working`, `competence`,
   `booked`, then `not_a_fit`.
 - `inputs.js`: `bayesRating(starSum, reviews)`, `pAccept(track, cls)`,
   `pComplete(track, cls)`, `response(track)`, `fairPrice(rate, median)`,
@@ -97,7 +101,7 @@ The median is the P4 `wageBands(job, TUKANG).tukang.mid`.
 
 ## Screens
 - Card `components/match-card.js`: mockup `.wk` card. Big card (position 1):
-  216px photo, "Pilihan terbaik" chip on the photo, info plate overlapping the
+  216px photo, "Disarankan" (Recommended) chip on the photo, info plate overlapping the
   photo by 40px. Grid cards (positions 2-5, 2 per row): 150px photo, plate
   overlapping by 28px. Content: name + verified, kecamatan + km, plate label,
   skills, stars + Bayesian value + reviews, completed jobs, sample work
@@ -131,5 +135,5 @@ tukang lists, random dates, random bookings and Libur switches:
 4. every score in 0..1, and with >= 3 passing, position 3 has `explore`.
 Units: Bayesian (45 stars over 10 reviews -> 62.5 / 15 = 4.1667; 0 reviews ->
 3.5), holiday rule (2026-12-25 shows +25% / +50%, 2026-12-24 shows nothing),
-mudik t19 (not bookable on or before 2026-11-24, bookable on 2026-11-25).
+homecoming t19 (not bookable on or before 2026-11-24, bookable on 2026-11-25).
 Smoke: cards in id/en, "Saya bisa" limit, job page list, holiday rows.

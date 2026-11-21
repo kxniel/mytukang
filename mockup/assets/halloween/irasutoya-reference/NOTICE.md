@@ -1,5 +1,7 @@
 # Irasutoya reference — style only, NOT copied
 
+**The reference images are archived outside the repository** (repair session R2): the PNG files listed below are not shipped with the repository. This notice stays as the record of what they were.
+
 Source: Irasutoya (irasutoya.jp), Japan's most famous free illustration site.
 License: free for commercial and non-commercial use, max 20 items per work.
 These files are REFERENCE ONLY for the Irasutoya style (kawaii, warm, cute, soft).

@@ -25,7 +25,7 @@ const int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
 const pick = (list) => list[int(0, list.length - 1)];
 const TODAY = "2026-11-19";
 const item = (code) => RAW.items.find((i) => i.code === code);
-const PAY = ["harian", "borongan"];
+const PAY = ["daily", "borongan"];
 
 // Random answers for a mapped job (every answer that changes the AHSP item).
 const answersFor = (job, size) => ({
@@ -156,7 +156,7 @@ test("unit: 3.6.1.8 coefficients pinned to data/ahsp-se47-2026.json", () => {
   // Through the engine: one 3 x 3 m brick wall = 9 m2.
   const x = est(jobById("brick_wall"), { size: { length: 3, width: 3 }, condition: "new_area" }, 2);
   assert.deepEqual(x.codes, ["3.6.1.8"]);
-  assert.deepEqual(x.lines.map((l) => [l.role, l.coef, l.oh]), [["kenek", 0.2, 1.8], ["tukang", 0.1, 0.9], ["kepala", 0.01, 0.09], ["mandor", 0.0033, 0.0297]]);
+  assert.deepEqual(x.lines.map((l) => [l.role, l.coef, l.oh]), [["kenek", 0.2, 1.8], ["tukang", 0.1, 0.9], ["head", 0.01, 0.09], ["foreman", 0.0033, 0.0297]]);
   const m = Object.fromEntries(x.materials.map((g) => [g.name, g]));
   assert.equal(m["Bata Merah"].qty, 647.19);
   assert.equal(m["Bata Merah"].buy.n, 648);
@@ -178,7 +178,7 @@ test("worked example: paint_interior, one 3 x 4 m room, old wall -> 3.8.11.1 sca
   const x = est(job, { size: { length: 3, width: 4 }, condition: "unknown" }, 2);
   assert.deepEqual(x.codes, ["3.8.11.1"]);
   assert.equal(x.parts[0].volume, 42, "2 x (3 + 4) x 3 m wall height");
-  assert.deepEqual(x.lines.map((l) => [l.role, l.coef]), [["kenek", 0.05], ["tukang", 0.05], ["kepala", 0.005], ["mandor", 0.0017]]);
+  assert.deepEqual(x.lines.map((l) => [l.role, l.coef]), [["kenek", 0.05], ["tukang", 0.05], ["head", 0.005], ["foreman", 0.0017]]);
   assert.deepEqual(x.lines.map((l) => l.oh), [2.1, 2.1, 0.21, 0.0714]);
   assert.deepEqual(x.materials.map((m) => [m.name, m.uses[0].coef, m.qty]), [["Cat Dasar Tembok", 0.12, 5.04], ["Cat Tembok Interior", 0.18, 7.56]]);
   assert.equal(x.materials[1].buy.n, 2, "7.56 kg = 2 pails of 5 kg");
@@ -229,7 +229,7 @@ test("stale prices (> 30 days) are marked, left out of the total and summed as e
   assert.ok(isStale("2026-10-15", "2026-11-19"), "35 days");
   assert.ok(isStale(undefined, "2026-11-19"));
   // Seed data: p03 (red brick, 2026-10-15) is the one deliberate stale row; every other row is November.
-  assert.deepEqual(PRICES.filter((p) => isStale(p.updatedAt, TODAY)).map((p) => p.id), ["p03"]);
+  assert.deepEqual(PRICES.filter((p) => isStale(p.sampledAt, TODAY)).map((p) => p.id), ["p03"]);
   const brick = est(jobById("brick_wall"), { size: { length: 3, width: 3 }, condition: "new_area" }, 2, TODAY);
   const bricks = brick.materials.find((m) => m.name === "Bata Merah");
   assert.equal(bricks.status, "stale");
@@ -257,12 +257,12 @@ test("Harian and Borongan are both computed from the AHSP basis, full team price
   const job = jobById("brick_wall");
   const x = est(job, { size: { length: 3, width: 3 }, condition: "new_area" }, 2);
   const w = x.wages;
-  const borongan = Math.round(1.8 * w.kenek.mid) + Math.round(0.9 * w.tukang.mid) + Math.round(0.09 * w.kepala.mid) + Math.round(0.0297 * w.mandor.mid);
+  const borongan = Math.round(1.8 * w.kenek.mid) + Math.round(0.9 * w.tukang.mid) + Math.round(0.09 * w.head.mid) + Math.round(0.0297 * w.foreman.mid);
   assert.equal(x.labour.borongan.mid, borongan);
   assert.deepEqual(x.team, { size: 2, tukang: 1, kenek: 1, days: 2 });
-  assert.equal(x.labour.harian.mid, 2 * (w.tukang.mid + w.kenek.mid) + Math.round(0.09 * w.kepala.mid) + Math.round(0.0297 * w.mandor.mid));
-  assert.notEqual(x.labour.harian.mid, x.labour.borongan.mid);
-  assert.equal(totalOf(x, "daily", "standard"), x.totals.harian.standard.mid);
+  assert.equal(x.labour.daily.mid, 2 * (w.tukang.mid + w.kenek.mid) + Math.round(0.09 * w.head.mid) + Math.round(0.0297 * w.foreman.mid));
+  assert.notEqual(x.labour.daily.mid, x.labour.borongan.mid);
+  assert.equal(totalOf(x, "daily", "standard"), x.totals.daily.standard.mid);
   assert.equal(totalOf(x, "borongan", "premium"), x.totals.borongan.premium.mid);
   // Kenek: seed helper Rp180.000 is below 65% of the Rp300.000 tukang, so it is raised.
   assert.equal(w.kenek.mid, 195000);
@@ -292,4 +292,32 @@ test("packages: cement 50 kg bags, paint 5 kg pails, bricks by the piece, sand p
   assert.equal(purchase(647.19, p("p03")).n, 648);
   assert.equal(purchase(647.19, p("p03")).cost.standard, Math.round((648 * 1100000) / 1000));
   assert.equal(purchase(0.387, p("p02")).cost.standard, Math.round(0.387 * 260000));
+});
+
+// Keputusan Final v1.1 DB-06, DB-07 (repair R2, Task 17): ranges, never one "current" price.
+test("material prices are ranges per tier with city, sample date and source; screens show the range + the warning", async () => {
+  const { tierRange, tierMid, isThin } = await import(at("data/prices.js"));
+  for (const p of PRICES) {
+    assert.ok(p.city && p.sampledAt && p.source, p.id);
+    for (const t of TIERS) {
+      assert.equal(p[t], undefined, `${p.id}: no single ${t} price`);
+      const r = tierRange(p, t);
+      assert.ok(r[0] > 0 && r[0] <= r[1], `${p.id} ${t}`);
+      assert.equal(tierMid(p, t), Math.round((r[0] + r[1]) / 2));
+    }
+  }
+  assert.equal(isThin({ range: { standard: [100, 150] } }, "standard"), true, "> 40% wide = data tipis");
+  assert.equal(isThin({ range: { standard: [100, 140] } }, "standard"), false);
+  const x = est(jobById("paint_interior"), { size: { length: 3, width: 4 }, condition: "unknown" }, 2, TODAY);
+  const [lo, hi] = x.goodsRange.standard;
+  assert.ok(lo <= x.goodsTotal.standard && x.goodsTotal.standard <= hi);
+  assert.equal(x.priceCity, "kota_bandung");
+  const { ahspBreakdown, ahspSummary } = await import(at("components/ahsp-card.js"));
+  const { default: idd } = await import(at("lib/i18n/id.js"));
+  for (const html of [ahspBreakdown(x, { tier: "standard", pay: "daily" }), ahspSummary(x, { tier: "standard", pay: "daily" })]) {
+    assert.ok(html.includes("data-price-note"), "city + sample date + source");
+    assert.ok(html.includes("harga dapat berubah — konfirmasi ke toko"), "the DB-06 warning");
+    assert.ok(html.includes(`Rp${lo.toLocaleString("de-DE")}`) && html.includes(`Rp${hi.toLocaleString("de-DE")}`), "the range is shown");
+  }
+  assert.ok(idd["pricenote.warn"].startsWith("harga dapat berubah — konfirmasi ke toko"));
 });

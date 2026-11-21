@@ -9,7 +9,7 @@ Source of truth: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.
 - Indonesian style everywhere money or decimals appear in UI and docs: Rp150.000 (dot as thousands separator, no space after "Rp"), decimal comma (0,5%; 3,5). Code stores integer rupiah; formatting happens only at display.
 
 ## AHSP-based pricing
-- Prices come from AHSP (Permen PUPR 8/2023 + SE 47/SE/Dk/2026 only): estimate = sum of volume × unit price, labour coefficients per role (worker / tukang / head tukang / mandor). Coefficients not verified from the official text are labelled "belum terverifikasi" (Indonesian UI string) and never enter final totals (D-11). Never invent a coefficient.
+- Prices come from AHSP (Permen PUPR 8/2023 + SE 47/SE/Dk/2026 only): estimate = sum of volume × unit price, labour coefficients per role (worker / tukang / head tukang / foreman). Coefficients not verified from the official text are labelled "belum terverifikasi" (Indonesian UI string) and never enter final totals (D-11). Never invent a coefficient.
 - Change orders and borongan prices are calculated by the system from AHSP + rates (D-11, G-03, G-13); a borongan price shows a per-person and per-component breakdown; there is no lump-sum price.
 - Material prices are shown as a range (min–max) + city label + sample date + source + "harga dapat berubah — konfirmasi ke toko" (Indonesian UI string); never a single "current" price (DB-06). An estimate is valid 7 days (BH-18).
 
