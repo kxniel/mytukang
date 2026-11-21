@@ -2,7 +2,7 @@
 // open jobs that I pass the hard filter for (skill, radius, availability on the
 // job date, competence, calendar lock). Per job: "Saya bisa" (once per job,
 // at most 10 per day) or "Tidak cocok" with a reason (never lowers P(accept)).
-// While I am Libur (or on mudik) I am hidden from matching: a notice instead.
+// While I am Libur (or on homecoming) I am hidden from matching: a notice instead.
 import { jobById } from "../data/catalog.js";
 import { tradeById } from "../data/trades.js";
 import { MATCHING } from "../lib/config.js";

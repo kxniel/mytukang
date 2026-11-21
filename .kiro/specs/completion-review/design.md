@@ -18,7 +18,7 @@ pages/review.js     #/review/<id>    (design.md screen 18)
 ```
 
 ## Config (`lib/config.js`, `ORDER`)
-- `inspectionHours: { ringan: 24, sedang: 48, berat: 72 }` (Keputusan Final
+- `inspectionHours: { light: 24, medium: 48, heavy: 72 }` (Keputusan Final
   C-01): one timer per work class, `inspectionHoursOf(o)` reads `deal.cls`. `retentionPct: 10`. `reviewHours: 48`.
 - `review: { textMax: 500, ownerTextMax: 140, noteMax: 500 }`.
 - `collusion: { maxJobs: 3, windowDays: 90 }`. `leaderboardDays: 90`.

@@ -45,8 +45,8 @@ A4. Availability (JK-04): THE SYSTEM SHALL pass a tukang only WHEN their
     "Available"):
     a. WHILE the tukang's Libur switch is on (manual, or the seed day off)
        THE SYSTEM SHALL hide them from matching entirely, for every date.
-    b. WHEN a day of the job is on or before the tukang's mudik return date
-       (`mudikUntil`) THE SYSTEM SHALL treat that day as Libur; the tukang is
+    b. WHEN a day of the job is on or before the tukang's homecoming return date
+       (`homecomingUntil`) THE SYSTEM SHALL treat that day as Libur; the tukang is
        bookable only for jobs that start after the return date.
     c. WHEN the tukang has a job in progress on a day of the job (Bekerja)
        THE SYSTEM SHALL treat them as unavailable for that job.
@@ -68,7 +68,7 @@ B1. THE SYSTEM SHALL score each candidate as
     to 0..1 (never above 1.0).
 B2. THE SYSTEM SHALL compute every input from seed data in a pure module
     (`lib/matching/`); no score or input value SHALL be written per tukang.
-    a. P(accept) and P(complete) per work class (Ringan / Sedang / Berat):
+    a. P(accept) and P(complete) per work class (Light / Medium / Heavy):
        counts of offers, acceptances and completions smoothed towards the
        prior 0.5. A new tukang (no counts) gets exactly 0.5.
     b. Quality: Bayesian rating = (sum of stars + 3.5 x 5) / (reviews + 5);
@@ -125,7 +125,7 @@ E3. THE SYSTEM SHALL state that the tukang may decline holiday work without
 F1. THE SYSTEM SHALL keep the 12 existing seed tukang and add at least 6
     tukang across 2 domiciles (Kota Bandung and Kabupaten Bandung, plate D),
     with different ratings and job counts.
-F2. One seed tukang SHALL be on mudik: unavailable until a return date,
+F2. One seed tukang SHALL be on homecoming: unavailable until a return date,
     bookable after it.
 F3. Seed data SHALL hold only raw facts (counts, stars, dates, places,
     radius, competences); no ranking number.
@@ -158,4 +158,4 @@ I1. Property tests (seeded fast-check-style harness, at least 100 iterations
     4. the score never exceeds 1.0 and the exploration slot is position 3
        whenever at least 3 candidates pass.
 I2. Unit tests: Bayesian rating on a known case; the holiday +25% display
-    rule; a mudik tukang is bookable only after the return date.
+    rule; a homecoming tukang is bookable only after the return date.
