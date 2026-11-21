@@ -31,7 +31,7 @@ const LIST = (args.length ? args : DEFAULT).map((a) => { const j = a.indexOf("="
 
 const now = Date.now();
 const session = JSON.stringify({ phone: "+6281200001234", createdAt: now, expiresAt: now + 365 * 864e5 });
-const accounts = JSON.stringify({ "+6281200001234": { phone: "+6281200001234", createdAt: now, reputation: { homeowner: { rating: 4.8, reviewCount: 6 }, tukang: { rating: 4.6, reviewCount: 14 } }, schema: 2,
+const accounts = JSON.stringify({ "+6281200001234": { phone: "+6281200001234", createdAt: now, reputation: { tukang: { rating: 4.6, reviewCount: 14 } }, schema: 2,
   sides: { homeowner: { active: true, since: now }, tukang: { active: true, since: now, profileId: "t03", status: "complete" } } } });
 const errors = [];
 for (const { name, role, hash, click } of LIST) {

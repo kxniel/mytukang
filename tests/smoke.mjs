@@ -149,13 +149,17 @@ check("old #/profile link opens Akun with the role switch and its confirmation s
   els.top.innerHTML.includes(`<span class="title">${id["nav.account"]}</span>`) && els.main.innerHTML.includes('data-open-sheet="role-sheet"')
   && els.main.innerHTML.includes(id["roleSwitch.text.tukang"]) && els.main.innerHTML.includes('data-confirm="switch-role"'));
 const prof = acct();
-// Homeowner reputation comes from the account; tukang reputation from the shown tukang profile (t03, 4.8).
-check("Profile shows phone, logout and both role reputations",
+// Homeowner reputation is the fact record (Final AD-12; owner decision 22 Nov 2026: no homeowner
+// stars); tukang reputation comes from the shown tukang profile (t03, 4.8 from 52 reviews).
+const ownerRec = (h) => h.slice(h.indexOf("data-owner-record"), h.indexOf("</span>\n</span>", h.indexOf("data-owner-record")));
+check("Profile shows phone, logout, the homeowner fact record and the tukang stars",
   prof.includes("+62 812 0000 1234") && prof.includes(id["account.logout"]) && prof.includes("<strong>4,8</strong>")
-  && prof.includes(`52 ${id["rep.reviews"]}`) && prof.includes(`6 ${id["rep.reviews"]}`)
+  && prof.includes(`52 ${id["rep.reviews"]}`) && !prof.includes(`6 ${id["rep.reviews"]}`)
+  && prof.includes("Bayar tepat waktu 6 dari 6") && prof.includes("5 dari 6 pekerjaan terakhir menyediakan makan") && prof.includes("Membatalkan 0× dalam 90 hari")
+  && !/star|<strong>/.test(ownerRec(prof))
   && prof.includes(id["rep.homeowner"]) && prof.includes(id["rep.tukang"]) && prof.includes(`<h2 class="grow">${id["rep.title"]}</h2><span class="sim">${id.sim}</span>`));
 const acc = A.getAccount();
-check("reputation is stored per role", acc.reputation.homeowner.rating !== acc.reputation.tukang.rating && acc.reputation.homeowner !== acc.reputation.tukang);
+check("reputation is stored per role: stars for the tukang side only", acc.reputation.tukang.rating === 4.6 && !("homeowner" in acc.reputation));
 
 // ---- P2 two-roles-profile -------------------------------------------------
 const PR = await import(at("lib/profile.js"));
@@ -242,7 +246,7 @@ PR.setProfileTukangId("t12"); tp = acct();
 check("no invented beginner label: no BEGINNER config, no isBeginner, no Pemula text; a never-paid tukang shows Tukang Baru",
   BEGINNER === undefined && PR.isBeginner === undefined && TUKANG.every((x) => !x.badge) && !/Pemula|Beginner/.test(tp) && tp.includes(id["lb.new"]) && !tp.includes('data-action="sim-job"'));
 check("tukang profile carries sim labels", count(tp, SIM) + count(tp, `<span class="sim">${id.sim}</span>`) >= 3);
-const homeBefore = JSON.stringify(A.getAccount().reputation.homeowner);
+const homeBefore = ownerRec(acct().replace(/[\s\S]*?(data-owner-record)/, "$1"));
 PR.addDemoJob("t12", 2); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5);
 tp = acct();
 check("tukang rating now comes from the jobs", tp.includes("<strong>4,3</strong>"));
@@ -250,11 +254,11 @@ check("tukang rating now comes from the jobs", tp.includes("<strong>4,3</strong>
 const workerPage = (x) => { const was = location.hash; location.hash = "#/worker/" + x.id; R.render(); const h = els.main.innerHTML; location.hash = was; R.render(); return h; };
 check("the public worker profile shows the same rating", workerPage(fajar).includes(`<b>4,3</b> ${id["wcard.ofReviews"].replace("{n}", 4)}`));
 // Req 3: the tukang side changed, the homeowner side did not
-check("tukang jobs never change homeowner reputation", JSON.stringify(A.getAccount().reputation.homeowner) === homeBefore);
+check("tukang jobs never change the homeowner record", homeBefore.includes("Bayar tepat waktu 6 dari 6") && ownerRec(acct()) === homeBefore);
 ST.setRole("homeowner"); location.hash = "#/profile"; R.render();
 { const h = acct();
-check("homeowner view after switching back: homeowner ★ 4,8 (6), tukang side from t12 ★ 4,3 (4)",
-  h.includes(`6 ${id["rep.reviews"]}`) && h.includes("<strong>4,3</strong>") && h.includes(`4 ${id["rep.reviews"]}`)); }
+check("homeowner view after switching back: the homeowner fact record, tukang side from t12 ★ 4,3 (4)",
+  ownerRec(h) === homeBefore && h.includes("<strong>4,3</strong>") && h.includes(`4 ${id["rep.reviews"]}`)); }
 PR.resetDemoJobs("t12");
 check("reset clears the demo jobs", !workerPage(fajar).includes("<b>4,3</b>"));
 
@@ -732,7 +736,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v33)", sw.includes('"v33"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v34)", sw.includes('"v34"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -859,7 +863,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
 click("lang");
 check("guided-posting, AHSP, work-class and matching files are cached offline (v27)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   // Direction C P5 (brief §5.6, §8): v32, and no photo is precached any more.
-  return sw.includes('"v33"') && !/assets\/photos|\.jpg"/.test(sw) && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+  return sw.includes('"v34"') && !/assets\/photos|\.jpg"/.test(sw) && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.

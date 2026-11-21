@@ -8,7 +8,8 @@ import { getRole, ROLES } from "../lib/store.js";
 import { getAccount, getSession, formatPhone, logout } from "../lib/auth.js";
 import { isActive, appealSanction } from "../lib/sides.js";
 import { tukangHead, tukangWorkProfile, tukangPortfolio, tukangCounts, mountTukangProfile } from "../components/tukang-profile.js";
-import { homeownerHead, homeownerJobs, homeownerRatings, homeownerStats } from "../components/homeowner-profile.js";
+import { homeownerHead, homeownerJobs, homeownerRatings, homeownerStats, homeownerRecord } from "../components/homeowner-profile.js";
+import { ownerRecord } from "../lib/review.js";
 import { DEMO_HOMEOWNER } from "../data/account.js";
 import { sheet, mountSheets } from "../components/sheet.js";
 import { guardSheet, mountSwitch, onGuardConfirm, switchSide, addSideHref } from "../components/side-switch.js";
@@ -51,11 +52,12 @@ export const titleKey = (route) => {
 
 const sim = () => `<span class="sim">${t("sim")}</span>`;
 
-// Reputation is separate per role: the homeowner side comes from the local
-// account, the tukang side from the tukang profile shown in the tukang role.
-const reputation = (account) => {
+// Reputation is separate per role. The tukang side is stars, from the tukang
+// profile shown in the tukang role. The homeowner side is the fact record
+// (Final AD-12): no star score or average for homeowners (owner decision A2).
+const reputation = () => {
   const x = getProfileTukang();
-  return { homeowner: account?.reputation?.homeowner, tukang: x ? statsFor(x) : null };
+  return { tukang: x ? statsFor(x) : null };
 };
 
 const repValue = (rep) => (rep?.rating == null ? `<span class="meta">${t("card.noReviews")}</span>`
@@ -63,7 +65,7 @@ const repValue = (rep) => (rep?.rating == null ? `<span class="meta">${t("card.n
 
 const repCard = (rep, role, cls = "surface") => `<section class="${cls}" data-rep>
 <div class="hrow"><h2 class="grow">${t("rep.title")}</h2>${sim()}</div>
-<ul class="lines">${ROLES.map((id) => `<li${id === role ? ' aria-current="true"' : ""}><span>${t("rep." + id)}${id === role ? ` <span class="ctag brand">${t("role.current")}</span>` : ""}</span>${repValue(rep[id])}</li>`).join("")}</ul>
+<ul class="lines">${ROLES.map((id) => `<li${id === "homeowner" ? ' class="rec"' : ""}${id === role ? ' aria-current="true"' : ""}><span>${t("rep." + id)}${id === role ? ` <span class="ctag brand">${t("role.current")}</span>` : ""}</span>${id === "homeowner" ? homeownerRecord() : repValue(rep[id])}</li>`).join("")}</ul>
 <p class="meta">${t("rep.note")}</p>
 </section>`;
 
@@ -95,7 +97,6 @@ const settingsSummary = () => [t("appearance." + getAppearance()), ...(isContras
 export const summaries = (role = getRole(), now = Date.now()) => {
   const account = getAccount();
   const session = getSession();
-  const rep = reputation(account);
   const out = {
     settings: settingsSummary(),
     about: t("acct.about.sum"),
@@ -118,8 +119,9 @@ export const summaries = (role = getRole(), now = Date.now()) => {
     out.leaderboard = myRankLine(out.rank);
   } else {
     out.history = tf("acct.history.sumOwner", { n: homeownerStats().jobs.length });
-    const r = rep.homeowner;
-    out.ratings = r?.rating == null ? t("card.noReviews") : tf("acct.ownerRatings.sum", { rating: decimal(r.rating), n: r.reviewCount });
+    // Penilaian Pemilik counts the assessments behind the fact record (Final AD-12).
+    const n = ownerRecord(DEMO_HOMEOWNER, now).jobs;
+    out.ratings = n ? tf("acct.ownerRatings.sum", { n }) : t("rec.new");
   }
   return out;
 };
@@ -173,9 +175,9 @@ const subPage = (section, role, session, route) => {
   const x = role === "tukang" ? getProfileTukang() : null;
   const body = {
     history: () => (role === "tukang" ? (x ? tukangPortfolio() : "") : homeownerJobs()),
-    ratings: () => `${repCard(reputation(getAccount()), role)}\n${homeownerRatings()}`,
+    ratings: () => `${repCard(reputation(), role)}\n${homeownerRatings()}`,
     protection: () => protectionCard(),
-    work: () => (!x ? "" : x.status === "draft" ? draftNote() : `${tukangWorkProfile()}\n${repCard(reputation(getAccount()), role, "surface sec")}`),
+    work: () => (!x ? "" : x.status === "draft" ? draftNote() : `${tukangWorkProfile()}\n${repCard(reputation(), role, "surface sec")}`),
     strikes: () => (x ? strikesView(x) : ""),
     about: () => aboutCard(),
     security: () => securityCard(session),

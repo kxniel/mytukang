@@ -21,13 +21,19 @@ test("R9.5: 'daftar sebagai' is banned in every UI string, with the Final §4.8 
   }
 });
 
-test("R4: Final §3.29 exists, interprets §1, and its table is pending owner ratification", () => {
+// The table was "pending owner ratification" until the owner ratified it on 22 Nov 2026
+// (owner decision A1); the Final changed, so this test follows the Final.
+test("R4: Final §3.29 exists, interprets §1, and its table is ratified by the owner (22 Nov 2026)", () => {
   const f = read("docs/keputusan-final-mytukang-v1.1-en.md");
   const s = f.slice(f.indexOf("### 3.29"), f.indexOf("## 4. Final Platform Limitations"));
   assert.match(s, /Account sides and cross-side sanctions \(ratified 21 Nov 2026\)/);
   assert.match(s, /On any conflict, §1 governs/);
-  assert.match(s, /proposed by the implementation session, pending owner ratification/);
-  assert.match(f.split("\n").find((l) => l.startsWith("**Status:**")), /Amendment of 21 Nov 2026/);
+  assert.match(s, /\*\*Classification table — ratified by the project owner on 22 Nov 2026\.\*\*/);
+  assert.doesNotMatch(s, /pending owner ratification|Not classified/);
+  const status = f.split("\n").find((l) => l.startsWith("**Status:**"));
+  assert.match(status, /Amendment of 21 Nov 2026/);
+  assert.match(status, /Amendment of 22 Nov 2026: the §3.29 classification table ratified by the project owner on 22 Nov 2026/);
+  assert.doesNotMatch(status, /pending owner ratification/);
 });
 
 // ---- P2: logic and data ----
@@ -189,11 +195,12 @@ test("R11.2-R11.3: sanction states per class and side", () => {
     assert.equal(s.tukang.state, "closed");
     assert.equal(s.tukang.canTakeNewWork, false);
   }
-  // Money-only codes change no state; unclassified codes are ignored and reported.
-  s = SK.sanctionsOf({ events: [ev("B-03", "tukang", 1), ev("S-22", "homeowner", 1)], now });
+  // Money-only codes change no state; codes outside the table (here S-08, a rule, not a
+  // sanction code) are ignored and reported. S-22 was unclassified until 22 Nov 2026.
+  s = SK.sanctionsOf({ events: [ev("B-03", "tukang", 1), ev("S-08", "homeowner", 1)], now });
   assert.equal(s.tukang.state, "active");
   assert.equal(s.homeowner.state, "active");
-  assert.deepEqual(s.unknown, ["S-22"]);
+  assert.deepEqual(s.unknown, ["S-08"]);
   // Every event keeps its written reason and rebuttal slot (§4.8).
   assert.deepEqual(Object.keys(SK.sanctionsOf({ events: [ev("B-09", "tukang", 1)], now }).tukang.reasons[0]), ["id", "code", "class", "at", "reason", "rebuttal", "appeal"]);
 });
@@ -1704,7 +1711,7 @@ test("R21.2-R21.3, R23 (brief §5.6): no .jpg in app code or the sw precache lis
   const files = JSON.parse(sw.slice(sw.indexOf("const FILES = [") + 14, sw.indexOf("];", sw.indexOf("const FILES = [")) + 1).replace(/,\s*\]$/, "]"));
   assert.ok(files.length > 100 && files.every((f) => !/\.jpe?g$/i.test(f) && !f.startsWith("assets/photos/")), "no photo in the precache list");
   assert.ok(files.filter((f) => f !== "./").every((f) => existsSync(join(ROOT, f))), "every precached file exists");
-  assert.match(sw, /const CACHE_VERSION = "v33";/);
+  assert.match(sw, /const CACHE_VERSION = "v34";/); // v34: owner-decision session (22 Nov 2026), every cached file change bumps it
   assert.deepEqual(readdirSync(join(ROOT, "assets/photos")), ["PROVENANCE.md"]);
   const prov = read("assets/photos/PROVENANCE.md");
   assert.match(prov, /\*\*Status: removed\.\*\* On 21 Nov 2026 the Direction C implementation/);
