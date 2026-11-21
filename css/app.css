@@ -280,7 +280,7 @@ fieldset.card legend h2{display:flex;align-items:center;gap:8px;margin:0 0 4px}
 .ro.on .ro-mark{box-shadow:inset 0 0 0 7px var(--brand)}
 .halloween-card{padding-bottom:32px;overflow:hidden}
 .switch-row{display:flex;align-items:center;gap:16px}
-.switch-row .body{display:flex;flex-direction:column;cursor:pointer}
+.switch-row .body{display:flex;flex-direction:column;justify-content:center;min-height:48px;cursor:pointer}
 .switch{flex:none;position:relative;width:60px;height:36px;margin:0;border-radius:var(--pill);background:var(--border);box-shadow:inset 0 0 0 2px var(--text-2);-webkit-appearance:none;appearance:none;cursor:pointer}
 .switch::before{content:"";position:absolute;top:5px;left:5px;width:26px;height:26px;border-radius:50%;background:var(--text-2);transition:transform .15s ease}
 .switch:checked{background:var(--primary);box-shadow:none}
