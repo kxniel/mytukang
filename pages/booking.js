@@ -11,7 +11,7 @@ import {
 } from "../lib/order.js";
 import { readPhoto } from "../lib/photo.js";
 import { getRole } from "../lib/store.js";
-import { retentionLine } from "../components/handover.js";
+import { retentionLine, stampText } from "../components/handover.js";
 import { moneyRows } from "./escrow.js";
 import { hasStages, currentStage, isFunded } from "../lib/escrow/index.js";
 import { capOf, committed } from "../lib/change-order.js";
@@ -149,7 +149,8 @@ const coItem = (o, c) => {
 <p class="meta">${esc(tf("co.feeLine", { fee: rupiah(c.fee), topup: rupiah(c.price + c.fee) }))}</p>
 <p class="meta">${esc(tf("co.meta", { min: c.minutes, by: t("offer.by." + c.by) }))}${c.deMinimis ? ` · ${t("co.deMinimis")}` : ""}</p>
 <p><span class="tag">${t("co.status." + c.status)}</span>${c.kind === "safety" ? ` <span class="tag">${icon("triangle-alert", { size: 16 })}${t("co.kind.safety")}</span>` : ""}</p>
-${c.photos?.length ? `<div class="thumbs">${c.photos.map((p, i) => `<img class="thumb" src="${esc(p.src)}" alt="${esc(tf("co.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>` : ""}
+${c.photos?.length ? `<div class="thumbs">${c.photos.map((p, i) => `<img class="thumb" src="${esc(p.src)}" alt="${esc(tf("co.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>
+<p class="meta" data-co-stamp>${esc(stampText(c.photos[0]))}</p>` : ""}
 ${actions.length ? `<div class="actions">${actions.join("")}</div>` : ""}
 </li>`;
 };

@@ -16,6 +16,7 @@ import { summaryCard } from "../components/summary-card.js";
 import { workClassCard, oldNew, changeList, historyList } from "../components/work-class.js";
 import { PARTIES } from "../lib/work-class/index.js";
 import { readPhoto } from "../lib/photo.js";
+import { stampText } from "../components/handover.js";
 import { candidatesFor, simulateReplies } from "../lib/interest.js";
 import { jobDays } from "../lib/matching/index.js";
 import { holidayNotice, countHead } from "./search.js";
@@ -72,6 +73,7 @@ ${oldNew(e)}
 <h3>${t("wc.mm.changed")}</h3>
 ${changeList(e, (sz) => sizeText(job, sz))}
 <img class="photo-preview" src="${esc(e.photo)}" alt="${t("wc.mm.photoAlt")}" width="320" height="240">
+${e.gps ? `<p class="meta" data-mm-stamp>${esc(stampText({ at: e.at, gps: e.gps }))}</p>` : ""}
 <p class="meta with-ic">${icon("lock", { size: 16 })}${t("wc.mm.blocked")}</p>
 ${PARTIES.map((party) => (m.seen[party]
     ? `<p class="meta with-ic">${icon("check", { size: 16 })}${esc(tf("wc.mm.seen", { party: t("wc.party." + party) }))}</p>`
@@ -86,7 +88,7 @@ ${PARTIES.map((party) => (m.seen[party]
 <summary><h2>${icon("camera", { size: 24 })}${t("wc.mm.title")} ${sim()}</h2></summary>
 <p class="meta">${t("wc.mm.lead")}</p>
 <form data-mismatch novalidate>
-<label class="btn tonal block photo-pick">${icon("camera", { size: 20 })}${t("wc.mm.photo")}<input class="photo-input" type="file" accept="image/*" data-mm-photo></label>
+<label class="btn tonal block photo-pick">${icon("camera", { size: 20 })}${t("wc.mm.photo")}<input class="photo-input" type="file" accept="image/*" capture="environment" data-mm-photo></label>
 <img class="photo-preview" data-mm-preview alt="${t("wc.mm.photoAlt")}" width="320" height="240" hidden>
 <p class="label">${t("wc.mm.size")}</p>
 ${fields}
