@@ -4,6 +4,7 @@ import { TRADES } from "../data/trades.js";
 import { DEMO_HOMEOWNER } from "../data/account.js";
 import { tukangCard, avatar, ratingLine, priceBadge, availTag, initials } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
+import { tradeIcon } from "../components/trade-icon.js";
 import { bat, moon } from "../components/halloween.js";
 import { draftCard } from "../components/post-entry.js";
 import { stateOf, availableNow, setOff, isOffSwitchOn } from "../lib/availability.js";
@@ -33,10 +34,11 @@ ${icon("search", { size: 20 })}
 const searchLink = () => `<a class="search" href="#/search" aria-label="${t("search.label")}">
 ${icon("search", { size: 20 })}
 <span class="search-text">${t("search.placeholder")}</span>
+<span class="search-go" aria-hidden="true">${icon("chevron-right", { size: 20 })}</span>
 </a>`;
 
 export const tradeGrid = (active = "") => `<ul class="trades">${TRADES.map((tr0) => `<li>
-<a href="#/search?trade=${tr0.id}"${tr0.id === active ? ' aria-current="true"' : ""}><span class="trade-ic">${icon(tr0.icon, { filled: false })}</span><span>${t("trade." + tr0.id)}</span></a>
+<a href="#/search?trade=${tr0.id}"${tr0.id === active ? ' aria-current="true"' : ""}><span class="trade-ic">${tradeIcon(tr0.file, 32)}</span><span>${t("trade." + tr0.id)}</span></a>
 </li>`).join("")}</ul>`;
 
 const protection = () => `<div class="card protect">

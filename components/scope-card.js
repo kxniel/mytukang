@@ -127,17 +127,15 @@ const shortTask = (x) => {
   return [t("gp.job." + x.v.job), job && x.v.size ? sizeText(job, x.v.size) : ""].filter(Boolean).join(" · ");
 };
 
-// The 5 plain lines of the Scope (spec role-clarity B3): what work, total
-// price, deposit due, dates, who.
+// The plain summary of the Scope (spec flow-simplification R2.1): what is
+// done, what it costs, when it finishes. Deposit, team and start time are in
+// the 11 parts and on the decision card where they are decided.
 export const scopeLines = (s) => {
   const sch = s.schedule;
-  const dates = sch.end && sch.end !== sch.date ? `${formatDay(sch.date)} – ${formatDay(sch.end)}` : formatDay(sch.date);
   return [
     [t("sum.what"), esc(shortTask(s.tasks[0]))],
     [t("sum.total"), `<strong class="price nowrap">${rupiah(s.price.total)}</strong>`],
-    [t("sum.deposit"), `<span class="nowrap">${rupiah(s.price.deposit)}</span>`],
-    [t("sum.dates"), esc(`${dates} · ${daysText(sch.days)}`)],
-    [t("sum.who"), esc(tf("sum.whoTeam", { lead: s.team.lead, n: s.team.size }))],
+    [t("sum.finish"), esc(`${formatDay(sch.end || sch.date)} · ${daysText(sch.days)}`)],
   ];
 };
 

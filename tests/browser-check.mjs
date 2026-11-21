@@ -84,7 +84,7 @@ const ids = await app(async () => {
 });
 
 const ROUTES = ["#/home", "#/search", "#/search?trade=painting", "#/orders", "#/chat", "#/chat/" + ids.order, "#/account", "#/settings",
-  "#/worker/t13", "#/book/t13?post=" + ids.post, "#/booking/" + ids.order, "#/escrow/" + ids.order, "#/posted/" + ids.post,
+  "#/worker/t13", "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/booking/" + ids.order, "#/escrow/" + ids.order, "#/posted/" + ids.post,
   "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=photo", "#/post?step=room", "#/post?step=floor",
   "#/post?step=size", "#/post?step=condition", "#/post?step=material", "#/post?step=pay", "#/post?step=team", "#/post?step=schedule",
   "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey", "#/power-out", "#/leaderboard"];
@@ -169,7 +169,7 @@ for (const width of [360, 390, 412]) {
 
 // 200% text at 390 px (fresh render per screen).
 await page.setViewportSize({ width: 390, height: 800 });
-for (const h of ["#/home", "#/orders", "#/booking/" + ids.order, "#/book/t13?post=" + ids.post, "#/posted/" + ids.post, "#/post?step=room", "#/chat/" + ids.order, "#/search?trade=painting"]) {
+for (const h of ["#/home", "#/orders", "#/booking/" + ids.order, "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/posted/" + ids.post, "#/post?step=room", "#/chat/" + ids.order, "#/search?trade=painting"]) {
   await go(h);
   const clipped = await bigText();
   check(`200% text ${h}: no clipped text`, clipped.length === 0, clipped.slice(0, 5).join(" | "));
@@ -309,7 +309,9 @@ const p9 = await app(async () => {
   return { fund: mk("t13", 1, "fund"), proof: mk("t22", 2, "proof"), paid: mk("t14", 3, "paid") };
 });
 const P9_OWNER = ["#/home", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=painting", "#/escrow/" + p9.fund, "#/escrow/" + p9.proof, "#/escrow/" + p9.paid,
-  "#/booking/" + p9.fund, "#/complete/" + p9.fund, "#/complete/" + p9.proof, "#/account"];
+  "#/booking/" + p9.fund, "#/complete/" + p9.fund, "#/complete/" + p9.proof, "#/account",
+  // Flow simplification (P11): the booking and chat screens in id + en x light + dark x 360 / 390 / 412.
+  "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/booking/" + ids.order, "#/chat/" + ids.order, "#/chat", "#/escrow/" + ids.order];
 const P9_TUKANG = ["#/home", "#/orders", "#/earnings", "#/earnings?m=-1", "#/leaderboard", "#/account"];
 const style = () => page.evaluate(() => {
   const bad = [];

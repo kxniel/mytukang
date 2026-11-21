@@ -22,6 +22,8 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const CSS = read("css/app.css");
 
 const R = await import(at("lib/router.js"));
+// Pages and dictionaries load on demand (spec flow-simplification R6); load them all once.
+await R.preload();
 const T = await import(at("lib/theme.js"));
 const I = await import(at("lib/i18n.js"));
 const A = await import(at("lib/auth.js"));
@@ -307,8 +309,10 @@ test("Gate 11: amber discipline", () => {
   const pumpkinUses = [...CSS.matchAll(/([^{}]+)\{[^}]*var\(--pumpkin\)[^}]*\}/g)].map((m) => m[1].trim());
   assert.ok(pumpkinUses.length && pumpkinUses.every((s) => s.includes("hw-pumpkin")), pumpkinUses.join(" | "));
   const accentBg = [...CSS.matchAll(/([^{}]+)\{[^}]*background:var\(--accent\)[^}]*\}/g)].map((m) => m[1].trim());
-  assert.deepEqual(accentBg, [".price-badge"]);
-  assert.match(CSS, /\.price-badge\{[^}]*color:var\(--on-accent\)/);
+  // design.md "Brand" + mockup v4 (spec flow-simplification R5): amber only as the DEMO badge (dark text)
+  // and rating stars, never behind a price (was: the price badge, midnight-violet R2.6).
+  assert.deepEqual(accentBg, [".tag.demo"]);
+  assert.match(CSS, /\.tag\.demo\{[^}]*color:var\(--on-accent\)/);
   assert.ok(!/\.btn[^{]*\{[^}]*var\(--accent\)/.test(CSS), "no amber button");
 });
 
@@ -367,7 +371,7 @@ test("Gate 16 (part): every JS file is valid ES syntax", async () => {
 
 // ---- Role clarity (spec .kiro/specs/role-clarity/ C1-C2, D2) ---------------
 
-const { TERMS } = await import(at("components/summary-card.js"));
+const { TERMS, DETAIL_TERMS } = await import(at("components/summary-card.js"));
 // Cuts every <details>...</details> block (nested ones too): what is left is the default view.
 // Fixed text that Keputusan Final v1.1 prescribes word for word (data-fixed,
 // e.g. the §3.7 anti-bypass warning that names escrow) is not counted; it must
@@ -384,9 +388,9 @@ const defaultView = (raw) => {
   return out;
 };
 const visibleText = (s) => s.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/g, " ");
-const termsOf = (s) => Object.keys(TERMS).filter((k) => TERMS[k].test(visibleText(s)));
+const termsOf = (s, list = TERMS) => Object.keys(list).filter((k) => list[k].test(visibleText(s)));
 
-test("Gate RC-1: no technical term in default views; each term explained in its detail layer (id + en, both roles)", () => {
+test("Gate RC-1: no role-clarity term in default views; every glossary term explained on the same screen (id + en, both roles)", () => {
   login();
   const post = (() => {
     PO.clearDraft();
@@ -412,7 +416,9 @@ test("Gate RC-1: no technical term in default views; each term explained in its 
       for (const h of [...routes, ...detailScreens]) {
         const { main, nav } = page(h);
         if (!detailScreens.includes(h)) {
-          const hit = termsOf(defaultView(main) + nav);
+          // The 5 role-clarity terms stay out of default views; the 7 surface terms
+          // (spec flow-simplification R3) may be there, explained on the same screen.
+          const hit = termsOf(defaultView(main) + nav, DETAIL_TERMS);
           if (hit.length) bad.push(`${role} ${lang} ${h}: ${hit.join(", ")} in the default view`);
         }
         for (const k of termsOf(main)) if (!main.includes(`data-plain="${k}"`)) bad.push(`${role} ${lang} ${h}: ${k} not explained`);

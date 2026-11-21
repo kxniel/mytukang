@@ -1,9 +1,124 @@
 # STATUS
 
-Last updated: 2026-11-21 (checklist audit A1 "checklist-audit"; before it repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-21 (P11 "flow-simplification"; before it checklist audit A1 "checklist-audit"; before it repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Flow simplification, P11 (`.kiro/specs/flow-simplification/`, branch `feat/flow-simplification`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. Binding source:
+  the project owner's P11 direction (20 Nov: simpler flow and plain language, not a bug-fix-only pass).
+- One decision per booking / chat screen (R1):
+  - Booking confirmation `#/book/<id>`: "Ya, pesan" is the only decision. "Tawar harga" moved to its own screen
+    `#/book/<id>?...&step=offer` (one field, one button "Pakai harga ini", back to the same booking). Bounds unchanged.
+  - Order screen `#/booking/<id>`: state + Scope summary + ONE decision card from `decisionOf(o)` (exported):
+    ended > homeowner approval > SIMULASI tukang approval > deposit > change order waiting for the homeowner > work.
+    Money, other change orders, the change-order proposal form and cancel sit in one closed layer "Pilihan lain" /
+    "Other options". The 3 comprehension questions are asked one per view ("Pertanyaan 1 dari 3"); the approve
+    button shows after the third answer; a wrong answer brings back that question with its reason. Before both
+    approvals the deposit card stays as the locked next step (disabled button, product.md "Scope of Work").
+    "Minta dijelaskan manusia" stays on the approval card as a text link.
+  - Money screen `#/escrow/<id>`: the decision card first (pay deposit / fund the next stage), then one closed layer
+    "Status, tahap dan riwayat" (status steps, money rows, stages, ledger, audit log); the cash warning (A-04) stays
+    its own closed layer. SIMULASI labels unchanged.
+  - Chat: the repeated "one conversation per order · sample data" line is gone from the list; the SIMULASI reply is a
+    text link, so sending a message is the one decision of the thread. The §3.7 sentence, the no-DP line and the
+    SIMULASI filter line stay where the Final puts them.
+- Scope of Work (R2): the summary is 3 plain lines, "Pekerjaan / Total harga / Selesai" (en "Work / Total price /
+  Done by"), with the full 11 parts one tap away ("Lihat rincian lengkap") on the confirmation, order and chat.
+  Deposit, team and start time are in the parts and on the decision cards.
+- Surface glossary (R3): `components/summary-card.js` keeps it (`DETAIL_TERMS` = the 5 role-clarity terms, still
+  kept out of default views; `SURFACE_TERMS` = the 7 pairs ratified on 21 Nov 2026), text in i18n `plain.<key>`.
+  The id texts are the ratified ones word for word (`plain.payout`, `plain.strike`, `plain.changeOrder`,
+  `plain.firstJob`, `plain.ownerAssessment`, `plain.emergencyFund`, `plain.rateLight`); en texts are translations.
+  `explainLayers()` now also explains a term found in the default view, right after the top-level block where it
+  first appears, once per screen, and skips terms a component already explained. UI words: "Job Perdana: 0%" /
+  "First Job: 0%", "Lampu tarif" / "Rate light", "Perubahan resmi (change order)" / "Change orders".
+- Glossary gap (needs the project owner): the brief says the first seven pairs are already in the project skill. No
+  skill in the repo or in any branch holds a glossary; the repo had FIVE pairs (AHSP, OH, escrow, coefficient,
+  Bayesian). The glossary now has 12 pairs, not 14. Please send the two missing pairs.
+- Mockup alignment walk (R5), every screen of `mockup/index.html` against the app at 390 px. Found and fixed:
+  1. Material-tier pictures (posting material step): drawn dot-square pictures, not in the mockup. Now the mockup's
+     tier disc (40 px round tint with the tier initial, as the Estimasi tier cards) and the step opens with the job
+     photo when there is one. The unused tier drawings were removed from `components/post-art.js`.
+  2. `mockup/README.md` "8 tukang active today": now "up to 8 tukang whose status is Tersedia today" (JK-04 has
+     three states; "active" reads as Bekerja). Same wording in the mockup CSS comment.
+  3. `mockup/assets/icons/SYSTEM.md` "Nav toggle" ("tinted pill + bold label"): now "Nav state" with the design.md
+     wording (56 x 32 tonal indicator #46335E / #54331A, label 600 active / 500 inactive, filled vs outline shape).
+  4. SYSTEM.md black-cat eye midpoint "50% / 34.8%": now the two eyes at 41.9% / 58.1% (design.md, mockup CSS).
+  5. Mockup README and index.html deposit "min Rp150.000": Keputusan Final A-01 has no minimum. Text and the demo
+     formula fixed; every number shown is unchanged (Rp300.000 etc. are above that old floor).
+  6. Beranda trade tiles used Lucide sprites; design.md forbids a sprite for a trade. Now the final category icon
+     files at 32 px with the theme variant (`components/trade-icon.js`, shared with posting).
+  7. Price on the Beranda tukang cards sat on an amber background; design.md: amber never as a background. Now a
+     plain 700 price with a 500 "/hari". Gate 11 now expects amber background only on the DEMO badge.
+  8. DEMO badge was a grey outline; mockup + design.md: amber with dark text (5.31:1).
+  9. Header showed a text wordmark; design.md: the logo SVG files as-is. `assets/mytukang-logo-{light,dark}.svg`
+     copied from `mockup/assets/` and shown per mode.
+  10. Beranda search bar had no trailing round primary button (mockup + design.md "Search bar"): added (decorative,
+      inside the one link).
+  11. Chips were white with a grey outline; mockup + design.md: tint fill, active = solid primary.
+  Found, NOT fixed:
+  - Design tokens differ from design.md and the mockup (the brief forbids token changes): background #F6F7F9 (design
+    #FFFFFF), card surface #FFFFFF (design tinted #F5F0FF), cards with a 1 px #E5E7EB border (design: no border),
+    radius 12 px (cards 16-20), shadow 0 1px 3px grey (design violet soft shadow), dark background #111827 / surface
+    #1F2937 (design #060510 / #1A1033), buttons pill-shaped (design 12 px). Needs the owner's decision.
+  - Beranda hero banner ("Tukang ke rumahmu", "Posting Paket") and the location line under the greeting: not in the
+    app. New content; left out because P11 trims screens. Needs a decision.
+  - "Tersedia Hari Ini" shows initials; the mockup shows photos. The app has one photo per trade, not per person, so
+    two different tukang would share a face.
+  - Cari: mockup filter chips "Terdekat / Rating 4,5+ / Harga wajar" and the 4-tile category row with "3+ Lainnya";
+    the app filters by trade and date and shows the 6-tile grid (design.md allows it). Functional choice, kept.
+  - Search bars keep the 2 px primary outline (mockup: raised, no outline).
+- JavaScript (R6), measured with headless Chromium (fresh context, service worker off; on-disk size of every .js
+  the page requested) and on disk (every deployed .js, tests and mockup excluded):
+  - Before: 768,560 bytes (107 files) on EVERY route, login included; on disk 775,603 bytes.
+  - After: login 173,573 (18 files); Beranda 427,117 (67); Cari 458,382 (80); Posting 507,000 (85); Chat 565,392
+    (91); Pesanan 593,713 (96). English mode loads only the English dictionary (Beranda en 425,549). On disk 788,986
+    bytes (+13 KB: the new screens and strings).
+  - How: `lib/router.js` loads page modules with `import()` (render stays synchronous once loaded; `preload()` for
+    tests); `lib/session.js` holds the order / chat / posting modules the nav badges need, loaded only with a
+    session; `lib/i18n.js` loads one dictionary per language (top-level await for the active one, `setLang` returns
+    the load of the other); `initials` moved to `lib/format.js` so the header does not pull the tukang data.
+  - Not done, with the reason: (a) splitting each dictionary per screen (the largest part left, ~100 KB per
+    language): `t()` is synchronous and shared by components across screens, so a missing chunk would show raw keys
+    in a flow; (b) loading the order modules only when orders exist: `sweepOrders` must run before every logged-in
+    render, and making it async delays every screen while the order screens need the modules anyway. The 300 KB
+    budget is met only by the login screen; logged-in routes stay over it.
+  - Offline: `sw.js` v20 precaches every on-demand module (+ `lib/session.js`, `components/trade-icon.js`, logos).
+    Checked in Chromium: first visit online, then offline: 12 routes (incl. the offer screen and pages never opened
+    online), the English dictionary never loaded online, and a full reload all open from the cache.
+  - Bug found and fixed on the way (also on main before this branch): `lib/app.js` registered the service worker on
+    the window "load" event, which fires before the module graph finishes, so the worker never registered (checked
+    on main: `serviceWorker.ready` timed out). It now registers at once when the page has already loaded.
+- Role isolation (R4): green. `tests/role-clarity.test.mjs` Properties 1-3 (200 iterations each), the smoke role
+  switch both ways, the browser role walk both directions in id + en at 390 px, and a new unit that switches roles 3
+  times and reads Pesanan, the order, chat, money, offer and Beranda screens and the nav in tukang mode: no order id,
+  chat text, order status, approval step or draft of the homeowner is readable; all of it is back in homeowner mode.
+- Tests: `node --check` clean on all 129 JS files; `node --test` 139/139 (new `tests/flow-simplification.test.mjs`,
+  10 tests: decision order, one enabled primary per booking / chat screen in id + en and every pre-work state, offer
+  screen, one question per view, layers on order + money screens, 3-line Scope on book / order / chat, the 7
+  ratified texts exact + 12 pairs, surface placement of explanations, role switch, lazy loading + precache);
+  `node tests/smoke.mjs` exit 0, 296 OK (the full core-flow regression); browser check 1457/1457, zero console
+  messages (`PLAYWRIGHT_BROWSERS_PATH=/inner_container/opt/playwright node tests/browser-check.mjs`).
+  The booking / chat screens (confirmation, offer, order, chat thread, chat list, money) joined the id + en x
+  light + dark x 360 / 390 / 412 matrix (no horizontal scroll, 48 px hit areas, nav clearance, text >= 12 px / 500,
+  at most one filled button); the offer screen joined the 200% text check.
+- Assertions changed because they encoded the old layout (listed per testing.md):
+  - smoke "order screen: gate card, 3 questions, SIMULASI tukang approval ..." -> question 1 of 3 only, tukang step
+    not yet shown (R1.3-R1.4).
+  - Gate RC-1: the "not in default views" scan uses the 5 role-clarity terms; the "explained on the same screen"
+    check covers all 12 (R3).
+  - Gate 11 (amber): amber background expected on `.tag.demo`, not on `.price-badge` (design.md; midnight-violet
+    R2.6 "amber for price badges" is superseded by the rebuilt design.md and the mockup).
+  - Cache version pins v19 -> v20 (smoke, two checks).
+  - Test harness: the suites that import the router call `await R.preload()` once (no assertion changed).
+- Layout: `main.has-cta` bottom padding 144 -> 168 px: at 360 px in English the blocked booking bar (the "not free"
+  line + button) covered the last 11 px of content.
+- Visual checks done: 360 / 390 / 412 px, id + en, light + dark, zero console errors (browser check); screenshots of
+  the changed screens reviewed at 360 / 390 px. Not checked: Halloween mode screenshots of the new screens (the
+  Halloween gate in `node --test` passes), real 2 GB phone and throttled 3G (no device in the sandbox).
+- CSS is now 54,084 bytes (budget 50 KB; 53.4 KB before).
+
 ### Checklist audit A1, Bugfix-style review pass (branch `fix/checklist-audit`)
 - Audited the whole app against an 8-point checklist (SIMULASI screens, one DEMO marker, OTP warning, stamped
   camera proof, no real payment/KTP/SMS, no secrets, money numbers vs Keputusan Final v1.1, no stale values).
@@ -580,6 +695,12 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
+- Project owner: send the two missing surface-glossary pairs (12 of 14 exist; see P11 "Glossary gap").
+- Project owner: decide the design-token gap (P11 "Found, NOT fixed": background, tinted surface, card borders,
+  radius, shadow, dark palette, button radius) and the Beranda hero banner / location line.
+- Reviewer: review PR `feat/flow-simplification` at 360 / 390 / 412 px, id + en, light + dark.
+- P11 open: JavaScript per logged-in route is 427-594 KB (budget 300 KB). Next step would be per-screen
+  dictionaries with a key manifest per page; it needs a design that cannot show raw keys.
 - Reviewer: review PR `feat/leaderboard-escrow` at 390px (light, dark, Halloween). Decide the P9 proposals below.
 - Reviewer: review PR #23 (P9 + R2) at 360/390/412 px, light/dark, id/en. Decide the R2 proposals: stage count
   (2, or 3 from 3 work days), the kenek share released at a dispute (§3.6 reading), the first-job rule (the first
@@ -644,6 +765,11 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Approve or change the decisions marked "needs approval" below.
 
 ## Decisions locked
+- P11 needs approval: decision order on the order screen (homeowner approval before the SIMULASI tukang approval);
+  the Scope summary is 3 lines (what, total, finish date); "Tawar harga" is its own screen; the change-order title
+  in id is "Perubahan resmi (change order)" so the ratified explanation applies; tier discs show the tier initial.
+- P11: terms of the 7 ratified pairs may appear on a surface (explained on the same screen); the 5 role-clarity
+  terms stay in detail layers (role-clarity C1), except Final-fixed text.
 - P9 needs approval: stage plan (stage 1 = deposit; then 1 stage for 1-2 work days, 2 stages from 3 days; max 3).
 - P9 E-22: the pair cap for the gate runs over the pair's whole history and across skills (it is about the
   homeowner-tukang pair, as for ratings in P8); the gate itself counts jobs in the board's skill. A tukang with zero
@@ -762,6 +888,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   label on every simulation, reputation per role, 5-step role ladder, SKK optional.
 
 ## Known bugs
+- P11: logged-in routes download 427-594 KB of JavaScript (budget 300 KB); login 174 KB. CSS 54 KB (budget 50 KB).
 - P9: CSS about 53 KB raw (budget 50 KB). Total JavaScript about 688 KB raw (budget 300 KB).
 - P9: earnings sample penalties are fixed to days 10 / 15; in a month where those days come after today they are not
   shown. The tiles show amounts rounded to whole thousands (exact amounts in the label and the sheet).

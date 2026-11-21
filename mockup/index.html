@@ -209,7 +209,7 @@ body.hw-on .hero .txt h3{padding-left:28px}
 .tile .ico{width:32px;height:32px;display:block}
 .ico{display:block;flex:none}
 
-/* "Tersedia Hari Ini": Stories-style row of tukang active today (discovery only) */
+/* "Tersedia Hari Ini": Stories-style row of up to 8 tukang whose status is Tersedia today (discovery only) */
 .stories{display:flex;gap:var(--s3);overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--s4)*-1);padding:var(--s1) var(--s4) var(--s1)}
 .stories::-webkit-scrollbar{display:none}
 .story{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -1024,7 +1024,7 @@ body.hw-on .nohw{display:none!important}
   <h2>Self-check</h2>
   <ul class="checks">
     <li><b>Photo-led:</b> every phone opens with a local photo (hero, worker card, job photo or bleed portrait).</li>
-    <li><b>Numbers:</b> Budi 95% Rp133.000 · Agus 78% Rp109.200 · Rudi 100% Rp140.000 per day. Budi: labour 3 × Rp133.000 = Rp399.000 + materials Rp351.000 = total Rp750.000; deposit 40% of the total = Rp300.000 (min Rp150.000, max Rp1.500.000), the same on Estimasi, Pesanan, Bayar Deposit and the toast. First job fee Rp0.</li>
+    <li><b>Numbers:</b> Budi 95% Rp133.000 · Agus 78% Rp109.200 · Rudi 100% Rp140.000 per day. Budi: labour 3 × Rp133.000 = Rp399.000 + materials Rp351.000 = total Rp750.000; deposit 40% of the total = Rp300.000 (max Rp1.500.000, no minimum), the same on Estimasi, Pesanan, Bayar Deposit and the toast. First job fee Rp0.</li>
     <li><b>Penghasilan:</b> 10 paid days × Rp133.000 = Rp1.330.000 = the month total = the sum of the 4 paid jobs (Rp399.000 + Rp133.000 + Rp532.000 + Rp266.000).</li>
     <li><b>Header:</b> logo + one DEMO badge left, one avatar right (opens Akun). Language: one ID/EN toggle button.</li>
     <li><b>Offline:</b> all images, icons and fonts are files in this repo; no external requests.</li>
@@ -1198,12 +1198,12 @@ body.hw-on .nohw{display:none!important}
   });
 
   // One price formula for the same job everywhere (Keputusan Final v1.1):
-  // labour = day rate × 3 days; total = labour + materials; deposit = 40% of the TOTAL, min Rp150.000, max Rp1.500.000.
+  // labour = day rate × 3 days; total = labour + materials; deposit = 40% of the TOTAL, max Rp1.500.000, no minimum (Keputusan Final v1.1 A-01).
   // Integer rupiah only (×40/100 on an integer, then rounded), so the sums close exactly.
-  var JOB = {days:3, mat:351000, depPct:40, depMin:150000, depMax:1500000};
+  var JOB = {days:3, mat:351000, depPct:40, depMax:1500000};
   function price(r){
     var lab = r*JOB.days, tot = lab + JOB.mat;
-    var dep = Math.min(JOB.depMax, Math.max(JOB.depMin, Math.round(tot*JOB.depPct/100)));
+    var dep = Math.min(JOB.depMax, Math.round(tot*JOB.depPct/100));
     return {r:r, lab:lab, mat:JOB.mat, tot:tot, dep:dep};
   }
   function fillPrice(root, p){
