@@ -213,7 +213,7 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
       PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, pay: "borongan", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false, ...extra });
       for (const h of ["#/post?step=review", "#/post?step=design"]) {
         const { main } = page(h);
-        if (h.endsWith("review")) assert.ok(main.includes('class="card ahsp"'), `${lang} ${job} AHSP card`);
+        if (h.endsWith("review")) assert.ok(main.includes('class="surface sunk ahsp"'), `${lang} ${job} AHSP card`);
         const word = (v) => new RegExp(`(^|[^\\p{L}])${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "u");
         assert.deepEqual(other.filter((v) => !/[{}]/.test(v) && word(v).test(main)), [], `${lang} ${job} ${h}`);
         assert.ok(!/ahsp\.|gp\.extra|[a-z]+_[a-z]+(?![^<]*>)/.test(main.replace(/<[^>]*>/g, " ")), `${lang} ${job} ${h}: raw key or slug`);
@@ -302,7 +302,8 @@ test("Gate 12: SIMULASI label on every simulation screen", () => {
   // Direction C worker profile: the mockup's .sim pill on "Hasil kerja".
   assert.ok(page("#/worker/t03").main.includes('<span class="sim">SIMULASI</span>'));
   // The protection card moved off Rumah (feature map §4.5): Rumah is not a simulation screen.
-  assert.ok(page("#/post?step=review").main.includes('<span class="tag sim">SIMULASI</span>'), "summary estimate");
+  // Direction C (mockup posting-estimate.html): the .sim pill on "Perkiraan biaya".
+  assert.ok(page("#/post?step=review").main.includes(`<h2 class="grow">${id["gp.review.estTitle"]}</h2><span class="sim">SIMULASI</span>`), "summary estimate");
   assert.ok(ST.get("postDraft")?.job === "damp_wall");
 });
 
@@ -422,11 +423,13 @@ test("Gate RC-2: spacing (margin, padding, gap) on the 4 px grid", () => {
 });
 
 test("Gate RC-3: card photos keep one locked aspect ratio per card type; text boxes have no fixed height", () => {
-  for (const [sel, ratio] of [[".wk-ph", "6/5"], [".wk.big .wk-ph", "5/3"], [".photo-preview", "4/3"], [".thumb", "1/1"]]) {
+  // Direction C worker cards (.wcard) carry no photo (R21.2); the photo-card rules are gone.
+  assert.ok(!/(^|\})\.(wk-ph|wk|tk-photo)[{ .]/m.test(CSS) && !/(^|;|\{)height:\d/.test(CSS.match(/(?:^|\})\.wcard\{([^}]*)\}/m)[1]), ".wcard: no photo box, no fixed height");
+  for (const [sel, ratio] of [[".photo-preview", "4/3"], [".thumb", "1/1"]]) {
     const rule = CSS.match(new RegExp(`(?:^|\\})${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`, "m"));
     assert.ok(rule && rule[1].includes(`aspect-ratio:${ratio}`) && !/(^|;)height:\d/.test(rule[1]), `${sel} aspect-ratio ${ratio}`);
   }
-  for (const sel of [".band", ".wk-flag", "nav#nav .dotn"]) {
+  for (const sel of [".ctag", ".sim", "nav#nav .dotn"]) {
     const rule = CSS.match(new RegExp(`(?:^|\\})${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`, "m"));
     assert.ok(rule && !/(^|;)height:\d/.test(rule[1]), `${sel}: min-height, not a fixed height`);
   }

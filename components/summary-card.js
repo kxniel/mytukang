@@ -143,9 +143,14 @@ export const layer = (label, body, { cls = "", open = false, key = "" } = {}) =>
 <div class="layer-body">${body}</div>
 </details>`;
 
-// lines: [[label, valueHtml], ...] (at most 5); more: detail html (optional).
-export const summaryCard = ({ title = "", tag = "", lines = [], more = "", moreLabel = t("layer.more"), cls = "", attrs = "" } = {}) => `<section class="card sum-card${cls ? " " + cls : ""}"${attrs}>
-${title ? `<h2>${title}${tag ? " " + tag : ""}</h2>` : ""}
-<dl class="rows sum-lines">${lines.slice(0, MAX_LINES).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+// The plain lines as C rows (ul.lines; mockup posting-estimate.html .rows).
+export const summaryLinesList = (lines = []) => `<ul class="lines">${lines.slice(0, MAX_LINES).map(([k, v]) => `<li><span class="meta">${k}</span><span>${v}</span></li>`).join("")}</ul>`;
+
+// Direction C surface (mockup posting-estimate.html): head row (lead mark,
+// title, sub line, tag), lines: [[label, valueHtml], ...] (at most 5), more:
+// detail html one tap deeper (optional).
+export const summaryCard = ({ title = "", sub = "", lead = "", tag = "", lines = [], more = "", moreLabel = t("layer.more"), cls = "", attrs = "" } = {}) => `<section class="surface sec${cls ? " " + cls : ""}"${attrs}>
+${title ? `<div class="hrow">${lead}<div class="grow"><h2>${title}</h2>${sub ? `<p class="meta">${sub}</p>` : ""}</div>${tag}</div>` : ""}
+${summaryLinesList(lines)}
 ${more ? layer(moreLabel, more, { key: "more" }) : ""}
 </section>`;

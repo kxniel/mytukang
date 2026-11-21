@@ -1,18 +1,22 @@
-// A published job: success (pumpkin + ghost) right after publishing (?new=1),
-// its status, the survey card when a survey is mandatory (booking is blocked
-// until it is done), and the tukang who said "Saya bisa" and still pass the
-// filter, ranked (spec .kiro/specs/find-tukang/ G4-G5): at most 5, "Disarankan" first
-// first, exploration slot at position 3.
+// A published job (Direction C, undrawn screen under the coverage rule, design
+// §10.8): the head (mini house, job, state; the "posted" note right after
+// publishing, ?new=1), the posting summary one tap deeper (a published job has
+// no review-step route, so the summary is a closed layer instead of a second
+// copy on the surface), the survey card when a survey is mandatory (booking is
+// blocked until it is done; labelled SIMULASI), and the tukang who said "Saya
+// bisa" and still pass the filter, ranked (spec .kiro/specs/find-tukang/ G4-G5):
+// at most 5, "Disarankan" first, exploration slot at position 3, as C worker
+// cards that open the profile (its booking sheet books for this job, post=).
 import { jobById, FIELD_LIMITS } from "../data/catalog.js";
 import { tradeById } from "../data/trades.js";
-import { matchList } from "../components/match-card.js";
+import { workerCard } from "../components/match-card.js";
+import { miniHouse } from "../components/mini-house.js";
 import { icon } from "../components/icons.js";
-import { pumpkin, peekGhost, stage } from "../components/halloween.js";
 import {
   getPost, canBook, canContinue, paySurvey, finishSurvey, postMoney, isPriced, currentSize, pendingMismatch, reportMismatch, seeMismatch,
 } from "../lib/posting.js";
 import { ahspSummary } from "../components/ahsp-card.js";
-import { summaryCard } from "../components/summary-card.js";
+import { summaryLinesList, layer } from "../components/summary-card.js";
 import { workClassCard, oldNew, changeList, historyList } from "../components/work-class.js";
 import { PARTIES } from "../lib/work-class/index.js";
 import { readPhoto } from "../lib/photo.js";
@@ -20,20 +24,24 @@ import { stampText } from "../components/handover.js";
 import { candidatesFor, simulateReplies } from "../lib/interest.js";
 import { jobDays } from "../lib/matching/index.js";
 import { holidayNotice, countHead } from "./search.js";
-import { tradeIcon, sizeText, daysText, teamText, whenText } from "./post.js";
+import { sizeText, daysText, teamText, whenText } from "./post.js";
 import { backLink } from "./worker.js";
 import { esc, rupiah, formatDay } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 
 export const titleKey = "posted.title";
 
-const sim = () => `<span class="tag sim">${t("sim")}</span>`;
+const sim = () => `<span class="sim">${t("sim")}</span>`;
 
+// The job state as a C tag with text (never colour alone).
+const stateTag = (post) => `<span class="ctag ${post.status === "open" ? "ok" : "warn"}" data-status="${esc(post.status)}">${t("jobStatus." + post.status)}</span>`;
+
+// Pre-C pill, still used by the worker's Permintaan list (pages/requests.js).
 export const statusTag = (post) => `<span class="tag status-${post.status}">${icon(post.status === "open" ? "search" : "clipboard-list", { size: 16 })}${t("jobStatus." + post.status)}</span>`;
 
-const missing = () => `<div class="card empty">${icon("clipboard-list", { size: 32 })}
+const missing = () => `<section class="surface sec" data-posted-missing>
 <h2>${t("posted.missingTitle")}</h2><p class="meta">${t("posted.missingText")}</p>
-<a class="btn" href="#/post">${t("posted.missingCta")}</a></div>`;
+<a class="btn block" href="#/post">${t("posted.missingCta")}</a></section>`;
 
 const surveyBox = (post) => {
   const s = post.survey;
@@ -43,15 +51,15 @@ const surveyBox = (post) => {
     : s.status === "scheduled"
       ? `<button type="button" class="btn tonal block" data-action="finish-survey">${t("posted.survey.finish")}</button>`
       : "";
-  return `<section class="card survey-card">
-<h2>${icon("clipboard-list", { size: 24 })}${t("gp.survey.cardTitle")} ${sim()}</h2>
+  return `<section class="surface sec survey-card" data-survey-card>
+<div class="hrow"><h2 class="grow">${t("gp.survey.cardTitle")}</h2>${sim()}</div>
 <p><strong>${t("posted.survey.state." + s.status)}</strong></p>
 <p>${esc(tf("gp.survey.fee", { fee: rupiah(s.fee) }))}</p>
 <ul class="checks">${s.reasons.map((r) => `<li>${icon("info", { size: 20 })}<span>${t("gp.survey.reason." + r)}</span></li>`).join("")}</ul>
 <p class="meta">${t("gp.survey.rules")}</p>
 <p class="meta">${t("gp.survey.loadBearing")}</p>
 ${action}
-<p class="sim-note">${t("sim.noMoney")}</p>
+<p class="callout">${t("sim.noMoney")}</p>
 </section>`;
 };
 
@@ -67,8 +75,8 @@ const mismatchBox = (post, job) => {
   const m = pendingMismatch(post);
   if (m) {
     const e = m.entry;
-    return `<section class="card wc-mm" data-mismatch-pending role="status">
-<h2>${icon("info", { size: 24 })}${t("wc.mm.pendingTitle")} ${sim()}</h2>
+    return `<section class="surface sec wc-mm" data-mismatch-pending role="status">
+<div class="hrow"><h2 class="grow">${t("wc.mm.pendingTitle")}</h2>${sim()}</div>
 ${oldNew(e)}
 <h3>${t("wc.mm.changed")}</h3>
 ${changeList(e, (sz) => sizeText(job, sz))}
@@ -84,8 +92,8 @@ ${PARTIES.map((party) => (m.seen[party]
   const fields = job.basis === "points"
     ? sizeInput("points", t("gp.size.points." + job.id), sz.points)
     : `${sizeInput("length", t("gp.size.length"), sz.length)}${sizeInput("width", t("gp.size." + (job.basis === "wall" ? "height" : "width")), sz.width)}`;
-  return `<details class="card wc-mm">
-<summary><h2>${icon("camera", { size: 24 })}${t("wc.mm.title")} ${sim()}</h2></summary>
+  return `<details class="surface sunk wc-mm">
+<summary><h2>${t("wc.mm.title")} ${sim()}</h2></summary>
 <p class="meta">${t("wc.mm.lead")}</p>
 <form data-mismatch novalidate>
 <label class="btn tonal block photo-pick">${icon("camera", { size: 20 })}${t("wc.mm.photo")}<input class="photo-input" type="file" accept="image/*" capture="environment" data-mm-photo></label>
@@ -109,15 +117,13 @@ export const render = (route = {}) => {
   const cand = candidatesFor(post);
   const book = canBook(post);
   const pending = book && !canContinue(post);
-  const head = fresh ? `<section class="card success">
-${peekGhost(40)}
-<div class="success-mark">${pumpkin(76, { glow: true })}<span class="success-ic">${icon("circle-check", { size: 40 })}</span></div>
-<h1>${t("posted.title")}</h1>
-<p class="lead">${esc(tf("posted.text", { job: name }))}</p>
-</section>` : `${backLink("#/orders", "posted.backToOrders")}<h1>${esc(name)}</h1>`;
-  // Layered (spec role-clarity B3-B6): the 5-line summary and the decision of
-  // this screen (survey, field mismatch, choose a tukang) by default; the work
-  // class, the price breakdown and the history one tap deeper.
+  // Head: the mini house, the job and its state (one line under it).
+  const head = `<section class="surface sec" data-posted-head="${esc(post.id)}">
+<div class="hrow">${miniHouse(post.trade, true)}<div class="grow"><h1>${esc(name)}</h1><p class="meta">${esc(`${t("gp.pkg." + post.package)} · ${t("trade." + post.trade)}`)}</p></div>${stateTag(post)}</div>
+${fresh ? `<p class="callout sec" role="status" data-posted-new><strong>${t("posted.title")}.</strong> ${esc(tf("posted.text", { job: name }))}</p>` : ""}
+</section>`;
+  // The posting summary (spec role-clarity B3-B6): the 5 plain lines, the work
+  // class, the price breakdown and the history, one tap deeper.
   const days = post.ahsp ? post.ahsp.result.team.days : e.days;
   const m = postMoney(post);
   const lines = [
@@ -127,35 +133,35 @@ ${peekGhost(40)}
     [t("sum.dates"), esc(`${whenText(a)} · ${daysText(days)}`)],
     [t("sum.who"), esc(teamText(e.team))],
   ];
-  const more = `<dl class="rows">
-<div><dt>${t("gp.sum.package")}</dt><dd>${esc(`${t("gp.pkg." + post.package)} · ${t("trade." + post.trade)}`)}</dd></div>
-<div><dt>${t("gp.sum.wage")}</dt><dd>${t("gp.pay." + a.pay)}</dd></div>
-</dl>
+  const summary = `${summaryLinesList(lines)}
+<ul class="lines">
+<li><span class="meta">${t("gp.sum.package")}</span><span>${esc(`${t("gp.pkg." + post.package)} · ${t("trade." + post.trade)}`)}</span></li>
+<li><span class="meta">${t("gp.sum.wage")}</span><span>${t("gp.pay." + a.pay)}</span></li>
+</ul>
 ${post.ahsp ? "" : `<p class="meta">${t("posted.unverifiedNote")}</p>`}
 ${workClassCard(post.workClass, { note: "posted" })}
 ${pendingMismatch(post) ? "" : mismatchBox(post, job)}
 ${post.ahsp ? ahspSummary(post.ahsp.result, { tier: post.ahsp.tier, pay: a.pay }) : ""}
 ${historyList(post)}`;
-  return `${head}
-${summaryCard({ title: `${tradeIcon(tradeById(post.trade).file, 32)}${esc(name)}`, lines, more, attrs: ` data-post-summary="${esc(post.id)}"` })}
-<p class="tags">${statusTag(post)}</p>
+  return `${fresh ? "" : backLink("#/orders", "posted.backToOrders")}
+${head}
+<section class="surface sec" data-post-summary="${esc(post.id)}">${layer(t("posted.summary"), summary, { key: "summary" })}</section>
 ${pendingMismatch(post) ? mismatchBox(post, job) : ""}
 ${surveyBox(post)}
-<h2>${t("posted.matchTitle")}</h2>
-${book ? "" : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t(isPriced(post) ? "posted.bookAfterSurvey" : "posted.notPriced")}</p>`}
-${pending ? `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("wc.mm.blocked")}</p>` : ""}
-${cand.job ? `<p class="meta with-ic">${icon("calendar", { size: 16 })}${esc(tf("posted.matchDate", { date: formatDay(cand.job.date) }))}</p>` : ""}
+<h2 class="sec">${t("posted.matchTitle")}</h2>
+${book ? "" : `<p class="callout sec" role="note">${t(isPriced(post) ? "posted.bookAfterSurvey" : "posted.notPriced")}</p>`}
+${pending ? `<p class="callout warn sec" role="note">${t("wc.mm.blocked")}</p>` : ""}
+${cand.job ? `<p class="meta">${esc(tf("posted.matchDate", { date: formatDay(cand.job.date) }))}</p>` : ""}
 ${cand.job ? holidayNotice(jobDays(cand.job.date, cand.job.days)) : ""}
 ${cand.list.length
   ? `${countHead("match.said", cand.passed)}
-${matchList(cand.list, (x) => (book && !pending ? `#/book/${x.id}?post=${post.id}` : `#/worker/${x.id}?post=${post.id}`))}`
-  : `<section class="card empty stage-card">
-${stage()}
+<div class="sec" data-matches>${cand.list.map((x) => workerCard(x, `#/worker/${x.tukang.id}?post=${post.id}`)).join("\n")}</div>`
+  : `<section class="surface sunk sec" data-matches-none>
 <h2>${t("posted.noneTitle")}</h2>
 <p class="meta">${t("posted.noneText")}</p>
 </section>`}
 ${post.survey.required && post.survey.status !== "done" ? "" : `<a class="btn block" href="#/orders">${t("posted.toOrders")}</a>`}
-<p class="note">${t("home.note")}</p>`;
+<p class="foot">${t("home.note")}</p>`;
 };
 
 // (Inputs are read by id: form.elements.length is the element count, not the field.)

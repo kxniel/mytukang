@@ -7,7 +7,7 @@ import {
   DESIGNS, EXTRAS, FIELD_LIMITS, SIZE_PRESETS, LEGACY_REDIRECTS, jobById, jobsFor, materialKey,
 } from "../data/catalog.js";
 import { DEMO_HOMEOWNER } from "../data/account.js";
-import { POSTING } from "../lib/config.js";
+import { POSTING, FEES } from "../lib/config.js";
 import { estimateJob, quantity } from "../lib/estimate.js";
 import {
   RENO_KEYS, getDraft, openDraft, answer, setStep, clearDraft, publish, stepsFor, stepError, firstIncomplete,
@@ -18,12 +18,15 @@ import {
 import { ahspBreakdown, goodsText, priceNote } from "../components/ahsp-card.js";
 import { summaryCard } from "../components/summary-card.js";
 import { workClassCard, className, reasonText } from "../components/work-class.js";
+import { radioOption, radioButton } from "../components/radio-option.js";
+import { miniHouse } from "../components/mini-house.js";
+import { line } from "../components/scope-card.js";
+import { tradeWord } from "../components/match-card.js";
 import { readPhoto } from "../lib/photo.js";
 import { getTheme, isHalloween } from "../lib/theme.js";
 import { icon } from "../components/icons.js";
 import { tradeIcon } from "../components/trade-icon.js";
 import { art } from "../components/post-art.js";
-import { bat } from "../components/halloween.js";
 import { sheet, mountSheets } from "../components/sheet.js";
 import { backLink } from "./worker.js";
 import * as redirectPage from "./redirect.js";
@@ -32,10 +35,22 @@ import { esc, rupiah, formatDate, formatDay, formatNumber } from "../lib/format.
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const titleKey = "gp.title";
-export const hasCta = true;
+// The sticky .bar (Lanjut / Publikasikan); old v1 links render a referral without it.
+export const hasBar = (route = {}) => !(route.id && LEGACY_REDIRECTS[route.id]);
 
 const href = (step, extra = "") => `#/post?step=${step}${extra}`;
-const sim = () => `<span class="tag sim">${t("sim")}</span>`;
+const sim = () => `<span class="sim">${t("sim")}</span>`;
+
+// The progress bar has 4 named parts (feature map §4.2; mockup posting.html
+// "Bagian 1 dari 4 · Pekerjaan"); the steps themselves stay.
+const PARTS = {
+  work: ["package", "reno", "trade", "job", "type", "photo"],
+  size: ["room", "floor", "size", "condition", "material", "design"],
+  when: ["pay", "team", "schedule", "time", "access", "location", "meals", "survey"],
+  check: ["review"],
+};
+const PART_KEYS = Object.keys(PARTS);
+export const partOf = (step) => PART_KEYS.findIndex((k) => PARTS[k].includes(step));
 
 export { tradeIcon };
 
@@ -62,18 +77,18 @@ export const whenText = (d) => {
 
 // ---- Controls ------------------------------------------------------------------
 
-// A big choice card that answers and moves on (package, trade, job).
+// A big choice card that answers and moves on (trade, job).
 const pickCard = (key, value, title, text, lead = "", on = false) => `<button type="button" class="pick-card${on ? " on" : ""}" data-set="${key}" data-val="${esc(value)}" data-advance="1" data-key="${key}=${esc(value)}"${on ? ' aria-pressed="true"' : ""}>
 ${lead}<span class="body"><strong>${title}</strong>${text ? `<span class="meta">${text}</span>` : ""}</span>
 ${on ? icon("circle-check", { size: 24, cls: "on-ic" }) : icon("chevron-right", { size: 20 })}
 </button>`;
 
-// A radio card. path: "type" | "reno.structure" | "materials.p05"; num: numeric value.
-const opt = (path, value, on, title, hint = "", { num = false, tag = "", lead = "" } = {}) => `<label class="opt${on ? " on" : ""}">
-<input type="radio" name="${path}" value="${esc(value)}" data-answer="${path}"${num ? ' data-num="1"' : ""} data-key="${path}=${esc(value)}"${on ? " checked" : ""}>
-${lead}<span class="body"><strong>${title}${tag}</strong>${hint ? `<span class="meta">${hint}</span>` : ""}</span>
-<span class="radio">${icon("check", { size: 16 })}</span>
-</label>`;
+// A radio answer: the one radio component (design §10.2) with the posting hooks.
+// path: "type" | "reno.structure" | "materials.p05"; num: numeric value.
+const opt = (path, value, on, title, hint = "", { num = false, tag = "", lead = "" } = {}) => radioOption({
+  group: path, value: esc(value), checked: on, title: title + tag, desc: hint, extra: lead,
+  inputAttrs: ` data-answer="${path}"${num ? ' data-num="1"' : ""} data-key="${path}=${esc(value)}"`,
+});
 
 const group = (title, body, cls = "") => `<fieldset class="card group${cls ? " " + cls : ""}"><legend><h2>${title}</h2></legend>${body}</fieldset>`;
 
@@ -87,9 +102,14 @@ const figure = (kind, captionKey) => `<figure class="example">${art(kind)}<figca
 
 // ---- Steps -------------------------------------------------------------------
 
-const packageStep = (d) => `<div class="picks">${PACKAGES.map((p) => pickCard("package", p.id, t("gp.pkg." + p.id), t("gp.pkg." + p.id + ".text"),
-  `<span class="trade-ic">${icon(p.icon)}</span>`, d.package === p.id)).join("")}</div>
-<a class="card link-card" href="#/redirect/new_build">${icon("house")}<span class="body"><strong>${t("gp.pkg.newBuild")}</strong><span class="meta">${t("gp.pkg.newBuildText")}</span></span>${icon("chevron-right", { size: 20 })}</a>`;
+// Mockup posting.html: Perbaikan, Finishing, Renovasi as option cards (a tap
+// answers and moves on, as before), then the build-from-scratch row.
+const PKG_ORDER = ["repair", "finishing", "renovation"];
+const packageStep = (d) => `<div class="sec" role="group" aria-label="${t("gp.sum.package")}">${PKG_ORDER.filter((id) => PACKAGES.some((p) => p.id === id)).map((id) => radioButton({
+  size: "card", pressed: d.package === id, title: t("gp.pkg." + id), desc: t("gp.pkg." + id + ".text"),
+  attrs: ` data-set="package" data-val="${id}" data-advance="1" data-key="package=${id}"`,
+})).join("")}</div>
+<a class="rowlink sec" href="#/redirect/new_build"><span class="grow"><strong>${t("gp.pkg.newBuild")}</strong><span class="meta">${t("gp.pkg.newBuildText")}</span></span>${icon("chevron-right", { size: 20, cls: "chev" })}</a>`;
 
 const renoStep = (d) => {
   const q = (k) => {
@@ -157,9 +177,7 @@ const floorStep = (d) => `<section class="card">${figure("floors", "gp.room.floo
 
 const sizeStep = (d, job) => {
   const s = d.size;
-  const unknownCard = `<button type="button" class="opt${s.unknown ? " on" : ""}" data-action="size-unknown" aria-pressed="${s.unknown}" data-key="size-unknown">
-<span class="body"><strong>${t("gp.size.unknown")}</strong><span class="meta">${t("gp.size.unknownHint")}</span></span>
-<span class="radio">${icon("check", { size: 16 })}</span></button>`;
+  const unknownCard = radioButton({ pressed: s.unknown, title: t("gp.size.unknown"), desc: t("gp.size.unknownHint"), attrs: ' data-action="size-unknown" data-key="size-unknown"' });
   if (s.unknown) return `${unknownCard}
 <section class="card">${icon("ruler", { size: 24 })}<p><strong>${t("gp.size.measured")}</strong></p><p class="meta">${t("gp.size.measuredText")}</p></section>`;
   let body;
@@ -208,7 +226,7 @@ const designStep = (d, job) => DESIGNS[job.design].map((v) => opt("design", v, d
 const payStep = (d) => {
   const ok = boronganAllowed(d);
   return PAY_SYSTEMS.map((p) => {
-    if (p === "borongan" && !ok) return `<div class="opt locked" role="note">
+    if (p === "borongan" && !ok) return `<div class="ro ro-row locked" role="note">
 <span class="body"><strong>${t("gp.pay.borongan")}</strong><span class="meta">${t("gp.pay.borongan.hint")}</span><span class="meta with-ic">${icon("lock", { size: 16 })}${t("gp.pay.lockedReason")}</span></span></div>`;
     return opt("pay", p, d.pay === p, t("gp.pay." + p), t("gp.pay." + p + ".hint"));
   }).join("");
@@ -220,7 +238,7 @@ const teamStep = (d, job) => {
     // Mapped jobs: whole working days from the AHSP labour; others: demo productivity.
     const days = ahspFor(d, { team: n })?.team.days ?? estimateJob(job, { size: d.size, floor: d.floor, materials: d.materials, team: n }).days;
     return opt("team", n, e.team === n, teamText(n), esc(tf("gp.team.takes", { days: daysText(days) })),
-      { num: true, tag: n === e.suggestedTeam ? ` <span class="tag">${t("gp.team.suggested")}</span>` : "" });
+      { num: true, tag: n === e.suggestedTeam ? ` <span class="ctag">${t("gp.team.suggested")}</span>` : "" });
   }).join("");
 };
 
@@ -244,8 +262,8 @@ const accessStep = (d) => ACCESS.map((a) => opt("access", a, d.access === a, t("
 const locationStep = (d) => LOCATIONS.map((l) => opt("location", l, d.location === l, t("gp.location." + l),
   l === "home" ? esc(`${DEMO_HOMEOWNER.village}, ${DEMO_HOMEOWNER.district} · ${tr("city", DEMO_HOMEOWNER.city)}`) : t("gp.location.otherHint"))).join("");
 
-const surveyCard = (d, reasons = surveyReasons(d)) => `<section class="card survey-card">
-<h2>${icon("clipboard-list", { size: 24 })}${t("gp.survey.cardTitle")} ${sim()}</h2>
+const surveyCard = (d, reasons = surveyReasons(d)) => `<section class="surface sec survey-card" data-survey-card>
+<div class="hrow"><h2 class="grow">${t("gp.survey.cardTitle")}</h2>${sim()}</div>
 <p>${esc(tf("gp.survey.fee", { fee: rupiah(POSTING.surveyFeeRupiah) }))}</p>
 <ul class="checks">${reasons.map((r) => `<li>${icon("info", { size: 20 })}<span>${t("gp.survey.reason." + r)}</span></li>`).join("")}</ul>
 <p class="meta">${t("gp.survey.rules")}</p>
@@ -309,21 +327,53 @@ export const summaryLines = (d, job, e = estimateFor(d), x = ahspFor(d)) => {
   ];
 };
 
+// Mockup posting-estimate.html: the job surface (mini house, job, package ·
+// trade · class, the 5 plain lines, the 12-line detail one tap deeper), the
+// estimate surface (wage, fee, materials, each price with its date and source),
+// the materials note (Channel A), the footnote; Publish sits in the bar.
+const estimateBlock = (d, job, e, x, m) => {
+  const range = (lo, hi) => tf("gp.range", { low: rupiah(lo), high: rupiah(hi) });
+  const price = (v) => `<span class="price">${v}</span>`;
+  const tier = ahspTierOf(d);
+  const rows = m ? [
+    line(esc(tf("book.subtotal", { days: daysText(x.team.days) })), price(rupiah(m.teamWage))),
+    line(`${t("tr.line")} <span class="ctag">${t("tr.provisional")}</span>`, x.transport?.amount == null ? esc(t("tr.atBooking")) : price(rupiah(m.transport))),
+    m.escrowMaterials ? line(`${t("gp.sum.materials")}<span class="meta d-block">${t("sc.mat.escrow")}</span>`, price(rupiah(m.escrowMaterials))) : "",
+    line(`${t("book.fee")}<span class="meta d-block">${esc(tf("book.feeLine", { pct: FEES.platformPct, cap: rupiah(FEES.capRupiah) }))}</span>`, price(rupiah(m.fee))),
+    m.channel === "A" && x.materials.length ? line(t("sc.matOutside"), price(goodsText(x, tier))) : "",
+  ] : [
+    line(t("gp.sum.wage"), esc(t("money.unverifiedShort"))),
+    job.materials.length ? line(t("gp.sum.materials"), price(esc(range(e.materialsLow, e.materialsHigh)))) : "",
+  ];
+  const note = m
+    ? (x.materials.length ? priceNote({ city: x.priceCity, from: x.sampledFrom, to: x.sampledTo, source: x.priceSource }) : "")
+    : (job.materials.length ? priceNote({ city: e.items[0]?.city, from: e.pricesSampledAt, to: e.items.map((i) => i.sampledAt).sort().at(-1), source: e.items[0]?.source }) : "");
+  return `<section class="surface sec" data-estimate>
+<div class="hrow"><h2 class="grow">${t("gp.review.estTitle")}</h2>${sim()}</div>
+<ul class="lines">${rows.join("")}</ul>
+${note}
+</section>`;
+};
+
 const reviewStep = (d, job) => {
   const missing = firstIncomplete(d);
-  if (missing) return `<section class="card warn-card" role="alert">${icon("info")}<div class="body"><strong>${t("gp.review.incomplete")}</strong><p class="meta">${t(stepError(d, missing))}</p>
-<a class="link" href="${href(missing)}">${t("gp.review.goFix")}${icon("chevron-right", { size: 16 })}</a></div></section>`;
+  if (missing) return `<div class="callout warn sec" role="alert"><p><strong>${t("gp.review.incomplete")}</strong></p><p>${t(stepError(d, missing))}</p>
+<a class="link" href="${href(missing)}">${t("gp.review.goFix")}${icon("chevron-right", { size: 16 })}</a></div>`;
   const e = estimateFor(d);
   const x = ahspFor(d);
   const wc = workClassFor(d);
+  const m = draftMoney(d, x);
   const more = `<p class="meta">${t("gp.review.detailLead")}</p>
 <div class="sumlist">${summaryRows(d, job, e, x, wc).map((r) => sumRow(...r)).join("\n")}</div>
 ${workClassCard(wc)}
 ${x ? ahspBreakdown(x, { tier: ahspTierOf(d), pay: d.pay }) : ""}
 ${surveyRequired(d) ? surveyCard(d) : ""}
-${x ? "" : `<p class="sim-note">${esc(tf("gp.review.simNote", { date: e.pricesSampledAt ? formatDate(e.pricesSampledAt) : "—", city: tr("city", DEMO_HOMEOWNER.city) }))}</p>`}`;
-  return `${bat(40, { hanging: true, cls: "peek-bat" })}
-${summaryCard({ title: `${tradeIcon(tradeById(d.trade).file, 32)}${t("gp.review.cardTitle")}`, tag: sim(), lines: summaryLines(d, job, e, x), more, cls: "summary", attrs: ' data-summary-card' })}`;
+${x ? "" : `<p class="callout sec">${esc(tf("gp.review.simNote", { date: e.pricesSampledAt ? formatDate(e.pricesSampledAt) : "—", city: tr("city", DEMO_HOMEOWNER.city) }))}</p>`}`;
+  const sub = [t("gp.pkg." + d.package), t("trade." + d.trade), className(wc.class)].join(" · ");
+  return `${summaryCard({ lead: miniHouse(d.trade, true), title: esc(t("gp.job." + job.id)), sub: esc(sub), lines: summaryLines(d, job, e, x), more, moreLabel: t("gp.review.more"), attrs: " data-summary-card" })}
+${estimateBlock(d, job, e, x, m)}
+${m && m.channel === "A" && x.materials.length ? `<p class="callout sec">${t("gp.review.matNote")}</p>` : ""}
+<p class="foot">${esc(tf("gp.review.foot", { who: tf("wcard.trade", { trade: tradeWord(d.trade) }).toLowerCase() }))}</p>`;
 };
 
 const BODY = {
@@ -350,25 +400,28 @@ export const render = (route = {}) => {
   const i = steps.indexOf(step);
   const back = i <= 0 ? "#/search" : href(steps[i - 1]);
   const what = job ? t("gp.job." + job.id) : d.package ? t("gp.pkg." + d.package) : "";
-  const cta = step === "review"
+  const p = partOf(step);
+  const total = step === "review" && !firstIncomplete(d) ? draftTotal(d) : null;
+  const bar = step === "review"
     ? (firstIncomplete(d) ? `<a class="btn" href="${href(firstIncomplete(d))}">${t("gp.review.goFix")}</a>`
-      : `<div class="cta-sum"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong>${draftTotal(d) == null ? t("money.unverifiedShort") : rupiah(draftTotal(d))}</strong></div>
+      : `<span class="sum"><span class="meta">${t("gp.estTotal")} ${sim()}</span><span class="price">${total == null ? t("money.unverifiedShort") : rupiah(total)}</span></span>
 <button type="button" class="btn" data-action="publish">${t("gp.publish")}</button>`)
-    : `<button type="button" class="btn" data-action="next">${t(step === steps[steps.length - 2] ? "gp.next.review" : "gp.next")}</button>`;
-  return `<div data-post data-step="${step}">
-${backLink(back, i <= 0 ? "common.back" : "gp.back")}
-<p class="meta">${esc(tf("gp.stepOf", { n: i + 1, total: steps.length }))}${what ? ` · ${esc(what)}` : ""}</p>
-<div class="progress" aria-hidden="true">${steps.map((_, k) => `<span${k <= i ? ' class="on"' : ""}></span>`).join("")}</div>
+    : `<span class="sum"><span class="meta">${t("gp.nextLabel")}</span><strong>${t("gp." + (steps[i + 1] || "review") + ".title")}</strong></span>
+<button type="button" class="btn" data-action="next">${t(step === steps[steps.length - 2] ? "gp.next.review" : "gp.next")}</button>`;
+  return `${backLink(back, i <= 0 ? "common.back" : "gp.back")}
+<div data-post data-step="${step}">
+<div class="progress" aria-hidden="true">${PART_KEYS.map((_, k) => `<span${k <= p ? ' class="on"' : ""}></span>`).join("")}</div>
+<p class="small">${esc(tf("gp.partOf", { n: p + 1, total: PART_KEYS.length, part: t("gp.part." + PART_KEYS[p]) }))}</p>
 <h1>${t("gp." + step + ".title")}</h1>
-<p class="lead">${t("gp." + step + ".lead")}</p>
+${step === "review" ? "" : `<p class="lead">${t("gp." + step + ".lead")}</p>`}
 ${BODY[step](d, job, route)}
 <p class="error" role="alert" data-step-error></p>
 ${i === 0 ? `<p class="meta with-ic">${icon("circle-check", { size: 16 })}${t("gp.saved")}</p>` : ""}
 ${d.package ? `<button type="button" class="link danger" data-open-sheet="discard-sheet">${icon("x", { size: 16 })}${t("gp.discard")}</button>
 ${sheet({ id: "discard-sheet", title: t("gp.discardTitle"), text: esc(tf("gp.discardText", { job: what })), confirmLabel: t("gp.discardConfirm"), cancelLabel: t("common.cancel"), action: "discard", danger: true })}` : ""}
-<div class="sticky-cta">
-${cta}
 </div>
+<div class="bar" data-post-bar>
+${bar}
 </div>`;
 };
 
@@ -409,7 +462,8 @@ export const mount = (root, rerender, route = {}) => {
     if (el) el.textContent = t(key);
   };
 
-  host.addEventListener("click", (e) => {
+  // The bar sits after the steps (last in main, so the router's plain-term lines land above it).
+  const onClick = (e) => {
     const btn = e.target.closest("button");
     if (!btn || btn.closest(".sheet-wrap")) return;
     const d = getDraft();
@@ -451,7 +505,8 @@ export const mount = (root, rerender, route = {}) => {
       // replace: Back from the success screen must not return to a finished draft.
       if (post) location.replace("#/posted/" + post.id + "?new=1");
     }
-  });
+  };
+  [host, root.querySelector("[data-post-bar]")].forEach((el) => el && el.addEventListener("click", onClick));
 
   host.addEventListener("change", (e) => {
     const el = e.target;

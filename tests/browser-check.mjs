@@ -194,7 +194,7 @@ await app(async () => {
 await go("#/post?step=review");
 const sum = await page.evaluate(() => {
   const card = document.querySelector("[data-summary-card]");
-  const lines = card ? [...card.querySelectorAll(":scope > .sum-lines > div")].map((d) => d.textContent.replace(/\s+/g, " ").trim()) : [];
+  const lines = card ? [...card.querySelectorAll(":scope > ul.lines > li")].map((d) => d.textContent.replace(/\s+/g, " ").trim()) : [];
   const layer = card?.querySelector("details.layer");
   return { lines, closed: layer ? !layer.open : false, publish: Boolean(document.querySelector('[data-action="publish"]')) };
 });
