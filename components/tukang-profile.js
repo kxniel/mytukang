@@ -1,6 +1,6 @@
 // Tukang role profile. Returns HTML strings; all text through t()/tf()/tr().
 import { TUKANG, ROLE_LADDER, byId } from "../data/tukang.js";
-import { esc, rupiah, decimal, formatDate, formatTime } from "../lib/format.js";
+import { esc, rupiah, formatDate, formatTime, firstName } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 import {
   getProfileTukang, setProfileTukangId, statsFor, isVerified, teamOf, maskPhone,
@@ -8,7 +8,12 @@ import {
 import { initials, verifiedTag, ratingLine } from "./tukang-card.js";
 import { icon } from "./icons.js";
 import { domicileRank } from "../lib/standing.js";
-import { rankBadge } from "./rank.js";
+import { rankBadge, rankTag } from "./rank.js";
+import { mainTrade } from "../lib/search.js";
+import { stateOf } from "../lib/availability.js";
+import { matchCtx } from "../lib/interest.js";
+import { inputsFor, searchJob, addDays } from "../lib/matching/index.js";
+import { rangeText, lightTag, placeText, kmText, ratingFact, rateSource, tradeWord, tradeTitle, medianOfTrade, plateText } from "./match-card.js";
 
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
 
@@ -40,19 +45,7 @@ const head = (x) => {
 </div>`;
 };
 
-const work = (x) => `<div class="card">
-<h2>${t("tp.workTitle")}</h2>
-<p class="meta">${esc(tf("tp.skills", { n: x.skills.length }))}</p>
-<ul class="chips">${x.skills.map((k) => `<li>${esc(tr("skill", k))}</li>`).join("")}</ul>
-<dl class="rows">
-<div><dt>${t("tp.area")}</dt><dd>${(x.areas || [x.city]).map((c) => esc(tr("city", c))).join(", ")}</dd></div>
-<div><dt>${t("tp.rate")}</dt><dd>${rupiah(x.dailyRate)}${t("card.perDay")}</dd></div>
-<div><dt>${t("tp.hours")}</dt><dd class="nowrap">${esc(formatTime(x.hours.start))}–${esc(formatTime(x.hours.end))}</dd></div>
-<div><dt>${t("tp.overtime")}</dt><dd>${rupiah(x.overtimeRate)}${t("card.perHour")}</dd></div>
-</dl>
-</div>`;
-
-const ladder = (x) => `<div class="card">
+const ladder = (x) => `<section class="surface sec">
 <h2>${t("tp.ladderTitle")}</h2>
 <ol class="ladder">${ROLE_LADDER.map((r) =>
   r === x.role
@@ -60,7 +53,7 @@ const ladder = (x) => `<div class="card">
     : `<li>${esc(tr("role", r))}</li>`
 ).join("")}</ol>
 <p class="meta">${t("tp.ladderNote")}</p>
-</div>`;
+</section>`;
 
 const team = (x) => {
   const members = teamOf(x);
@@ -83,24 +76,72 @@ ${m.registered ? `<button type="button" class="link" data-open-tukang="${esc(m.t
   } else {
     body = `<p class="meta">${t("tp.teamEmpty")}</p>`;
   }
-  return `<div class="card">
+  return `<section class="surface sec">
 <h2>${t("tp.teamTitle")}</h2>
 ${body}
-</div>`;
+</section>`;
 };
 
-const verification = (x) => `<div class="card">
-<h2>${t("tp.verifyTitle")} ${sim()}</h2>
-<dl class="rows">
-<div><dt>${t("tp.verifyPath")}</dt><dd><strong>${t("verify." + x.verification.path)}</strong></dd></div>
-</dl>
-<p class="meta">${t("verify." + x.verification.path + "Text")}</p>
-<dl class="rows">
-<div><dt>${t("tp.bpjsLabel")}</dt><dd><strong>${t("bpjs." + x.bpjsBpu)}</strong></dd></div>
-</dl>
+// Own profile only: the BPJS status the tukang filled in.
+const bpjs = (x) => `<section class="surface sec">
+<ul class="lines"><li><span>${t("tp.bpjsLabel")}</span><strong>${t("bpjs." + x.bpjsBpu)}</strong></li></ul>
 <p class="meta">${t("tp.bpjsNote")}</p>
-</div>`;
+</section>`;
 
+// ---- The Direction C profile (mockup c-full worker-profile.html) ----
+// ONE component for both views (brief §5b): the homeowner's #/worker/<id> and the
+// tukang's own #/account/work. self: the own view (h2 under the page h1, no
+// distance from a home, no booking bar). standing: the B-27/§3.29 line.
+// date: the day the rate light and the availability are read for.
+export const profileView = (x, { self = false, standing = "", date = "", now = Date.now() } = {}) => {
+  const s = statsFor(x);
+  const trade = mainTrade(x);
+  const ctx = matchCtx(now);
+  const inputs = inputsFor(x, searchJob(trade?.id || "", date || addDays(ctx.today, 1)), ctx);
+  const median = medianOfTrade(trade);
+  const km = self ? "" : kmText(inputs.km);
+  const h = self ? "h2" : "h1";
+  const where = (x.areas || [x.city]).map((c) => tr("city", c)).join(", ");
+  const hours = tf("wcard.hours", { from: formatTime(x.hours.start), to: formatTime(x.hours.end) });
+  const reach = Number.isFinite(x.radiusKm) ? tf("wcard.radius", { km: x.radiusKm }) : tf("wcard.area", { areas: where });
+  const works = x.portfolio || [];
+  const refs = (x.references || []).filter((r) => r.confirmed);
+  const tags = [
+    stateOf(x).state === "available" ? `<span class="ctag ok">${t("wcard.availToday")}</span>` : "",
+    isVerified(x) ? `<span class="ctag">${t("verify." + x.verification.path)}</span>` : "",
+    rankTag(domicileRank(x)),
+  ].join("");
+  const src = `${Number.isFinite(x.overtimeRate) ? esc(tf("wcard.overtime", { amount: rupiah(x.overtimeRate) + t("card.perHour") })) + " " : ""}${rateSource(x)}${median ? `<span class="d-block" data-median>${esc(tf("wcard.median", { n: median.n, trade: tradeWord(trade.id), median: rupiah(median.mid) }))}</span>` : ""}`;
+  return `<div class="hrow" data-profile="${esc(x.id)}">
+<span class="face lg" aria-hidden="true">${esc(initials(x.name))}</span>
+<div class="grow"><${h}>${esc(x.name)}</${h}><p class="meta">${esc([tradeTitle(trade?.id) || tr("role", x.role), plateText(x)].filter(Boolean).join(" · "))}</p></div>
+</div>
+${tags ? `<div class="chips-row">${tags}</div>` : ""}
+${standing}
+<section class="surface sec">
+<div class="facts">
+<span>${ratingFact(s.rating ?? 0, s.reviewCount, inputs.completed, true)}</span>
+<span>${esc(placeText(x))}${km ? ` · <b>${esc(km)}</b> ${t("wcard.fromHome")}` : ""}</span>
+<span>${esc(reach)} · ${esc(hours)}</span>
+</div>
+<div class="rate"><span class="price">${esc(rangeText(inputs.range))}</span><span class="meta">${t("card.perDay")}</span><span class="grow"></span>${lightTag(inputs)}</div>
+<span class="src">${src}</span>
+</section>
+<section class="sec">
+<h2>${t("wcard.skillsTitle")}</h2>
+<div class="chips-row">${x.skills.map((k) => `<span class="ctag">${esc(tr("skill", k))}</span>`).join("")}</div>
+</section>
+<section class="sec">
+<div class="hrow"><h2 class="grow">${t("wcard.worksTitle")}</h2><span class="sim">${t("sim")}</span></div>
+${works.length ? `<ul class="lines">${works.map((p) => `<li><span>${esc(tr("portfolio.title", p.id))}<span class="small d-block">${esc(tr("portfolio.note", p.id))}</span></span><span class="meta">${esc(formatDate(p.date))} · ${esc(tf("tp.photos", { n: p.photos || 0 }))}</span></li>`).join("")}</ul>` : `<p class="meta">${t("tp.portfolioEmpty")}</p>`}
+<p class="meta">${refs.length ? esc(tf("wcard.refs", { names: refs.map((r) => r.name).join(", ") })) : t("tp.refsEmpty")}</p>
+</section>
+<section class="surface sunk sec">
+<h3>${t("wcard.checkedTitle")}</h3>
+<p class="meta">${isVerified(x) ? `<strong>${t("verify." + x.verification.path)}</strong>. ${t("verify." + x.verification.path + "Text")} ` : ""}${t("wcard.noCrime")}</p>
+</section>
+${self ? "" : `<p class="foot">${esc(tf("wcard.foot", { name: firstName(x.name) }))}</p>`}`;
+};
 
 const portfolio = (x) => {
   const items = x.portfolio || [];
@@ -124,18 +165,19 @@ ${r.confirmed ? `<span class="tag ok">${icon("circle-check", { size: 16 })}${t("
 </div>`;
 };
 
+// Own work profile (#/account/work): the same C profile as the homeowner sees,
+// without the booking bar, then the own-only parts (ladder, team, BPJS).
+const workProfile = (x) => [profileView(x, { self: true }), ladder(x), team(x), bpjs(x)].join("\n");
+
 export const tukangProfile = () => {
   const x = getProfileTukang();
-  return [head(x), work(x), ladder(x), team(x), verification(x), portfolio(x)].join("\n");
+  return [head(x), workProfile(x), portfolio(x)].join("\n");
 };
 
 // Parts for Akun (spec design-audit R3): the head card on the index, the rest
 // on sub-pages. Same HTML as in tukangProfile().
 export const tukangHead = () => head(getProfileTukang());
-export const tukangWorkProfile = () => {
-  const x = getProfileTukang();
-  return [work(x), ladder(x), team(x), verification(x)].join("\n");
-};
+export const tukangWorkProfile = () => workProfile(getProfileTukang());
 export const tukangPortfolio = () => portfolio(getProfileTukang());
 export const tukangCounts = (x = getProfileTukang()) => ({
   works: (x.portfolio || []).length, refs: (x.references || []).length, skills: x.skills.length, rate: x.dailyRate,

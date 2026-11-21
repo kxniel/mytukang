@@ -121,11 +121,11 @@ const audit = () => page.evaluate(() => {
 const clearance = () => page.evaluate(() => {
   window.scrollTo(0, document.documentElement.scrollHeight);
   const main = document.querySelector("main");
-  const kids = [...main.querySelectorAll(":scope > *")].filter((el) => !el.matches(".sticky-cta, .sheet-wrap") && el.getBoundingClientRect().height > 0);
+  const kids = [...main.querySelectorAll(":scope > *")].filter((el) => !el.matches(".sticky-cta, .bar, .sheet-wrap") && el.getBoundingClientRect().height > 0);
   const last = kids[kids.length - 1];
   if (!last) return 0;
   const nav = document.querySelector("nav#nav");
-  const bar = main.querySelector(":scope .sticky-cta");
+  const bar = main.querySelector(":scope .sticky-cta, :scope > .bar");
   const limit = Math.min(nav && !nav.hidden ? nav.getBoundingClientRect().top : innerHeight, bar ? bar.getBoundingClientRect().top : innerHeight);
   return Math.round(last.getBoundingClientRect().bottom - limit);
 });
@@ -577,7 +577,7 @@ const hwAudit = () => page.evaluate(() => {
     out.n++;
     // A character drawn wholly inside a fixed bar (the chat composer lip) sits on the bar's own opaque
     // surface; content scrolling behind the bar is not under the character.
-    const bar = el.closest(".sticky-cta");
+    const bar = el.closest(".sticky-cta, .bar");
     const br = bar && bar.getBoundingClientRect();
     const onBar = br && box.l >= br.left && box.r <= br.right && box.t >= br.top && box.b <= br.bottom;
     const g = guarded.find(({ r, el: x }) => hit(box, r) && !(own && own.contains(x)) && !(onBar && !bar.contains(x)));

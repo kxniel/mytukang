@@ -659,3 +659,100 @@ test("R19.3 (brief §5.1): the Worker Mode job feed is on Beranda; Permintaan ho
   assert.ok(els.main.innerHTML.includes("data-feed-draft") && !els.main.innerHTML.includes("data-yes"));
   clear();
 });
+
+// ---- P4.4: Search and the worker profile (mockups c-full search.html, worker-profile.html) ----
+
+const tf_ = (tpl, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`).join(String(x)), tpl);
+
+test("R19 (mockup search.html): Cari in C order: mini-house head, date chips, count + median, .wcard links, Belum cocok?, privacy line", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const MT = await import(at("lib/matching/index.js"));
+  const IN = await import(at("lib/interest.js"));
+  const { formatDay } = await import(at("lib/format.js"));
+  clear();
+  login("081200001234");
+  const day = MT.addDays(IN.matchCtx().today, 3);
+  location.hash = `#/search?trade=painting&date=${day}`; R.render();
+  const h = els.main.innerHTML;
+  const r = MT.rankFor(TUKANG, MT.searchJob("painting", day), IN.matchCtx());
+  assert.ok(els.top.innerHTML.includes('class="back" href="#/home"') && els.top.innerHTML.includes(id["search.back"]) && els.top.innerHTML.includes(`<span class="title">${id["search.title"]}</span>`), "pushed header back to Rumah");
+  const at_ = (s) => { const i = h.indexOf(s); assert.ok(i > -1, s); return i; };
+  const order = [at_('class="mh lg" data-part="painting"'), at_("<h1>Tukang cat</h1>"), at_(`<p class="label">${id["search.start"]}</p>`), at_(`aria-pressed="true">${formatDay(day)}<`),
+    at_(tf_(id["search.count"], { n: r.passed, trade: "cat", day: formatDay(day), max: CFG.MATCHING.maxList })), at_("data-median"), at_('<a class="wcard"'), at_(`<h2>${id["search.notYet"]}</h2>`), at_('<p class="foot">' + id["search.foot"])];
+  assert.deepEqual([...order].sort((a, b) => a - b), order, "blocks in mockup order");
+  assert.equal(h.split('<a class="wcard"').length - 1, r.list.length);
+  assert.ok(r.list.length <= CFG.MATCHING.maxList);
+  for (const x of r.list) assert.ok(h.includes(`href="#/worker/${x.tukang.id}?date=${day}" aria-label="${tf_(id["wcard.aria"], { name: x.tukang.name })}" data-tukang="${x.tukang.id}" data-position="${x.position}"`), x.tukang.id);
+  assert.ok(h.includes('<a class="btn tonal block sm" href="#/post">Posting Paket</a>'), "owner decision 4.5: the existing Posting Paket string");
+  assert.ok(h.includes("Sumber tarif: profil tukang, data contoh · ") && h.includes('<span class="ctag ok">'), "source line and the light as a tag");
+  assert.ok(!/class="(wk|wk-[a-z]+|tk-photo|entry-card|chips-scroll|hol-card)"|<img|<article/.test(h), "no retired Cari markup, no photos");
+  assert.ok(!h.includes("data-search"), "a chosen trade without words: Rumah owns the field");
+  location.hash = "#/search"; R.render();
+  assert.ok(els.main.innerHTML.includes("data-search") && els.main.innerHTML.includes(`<h1>${id["search.title"]}</h1>`) && els.main.innerHTML.includes('class="cchip" href="#/search?trade=painting'), "no trade: field and trade chips stay");
+  clear();
+});
+
+test("R19 / Final §3.5: an empty Cari offers another date and Posting Paket, never 'tidak ada' copy", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  login("081200001234");
+  location.hash = "#/search?q=zzzz"; R.render();
+  const h = els.main.innerHTML;
+  assert.ok(h.includes("data-empty") && h.includes('class="scroller"') && h.includes('<a class="btn block" href="#/post">Posting Paket</a>'));
+  for (const k of ["search.emptyTitle", "match.emptyTitle", "match.emptyText"]) {
+    assert.ok(!/tidak ada/i.test(id[k]) && !/no results/i.test(en[k]), k);
+    assert.ok(en[k].includes("{day}") === id[k].includes("{day}"), k);
+  }
+  clear();
+});
+
+test("R19 (mockup worker-profile.html): the profile blocks in C order, the bar opens the booking sheet with Tawar harga", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const PO = await import(at("lib/posting.js"));
+  clear();
+  login("081200001234");
+  location.hash = "#/worker/t13?date=2026-12-01"; R.render();
+  const h = els.main.innerHTML;
+  assert.equal(els.main.className, "has-bar");
+  const at_ = (s) => { const i = h.indexOf(s); assert.ok(i > -1, s); return i; };
+  const order = [at_('<span class="face lg" aria-hidden="true">BS</span>'), at_("<h1>Budi Santoso</h1>"), at_("Tukang cat · Plat D (Kota Bandung)"), at_('<span class="ctag">SKK Terverifikasi</span>'),
+    at_('<div class="facts">'), at_(id["wcard.fromHome"]), at_("Jangkauan kerja 8 km"), at_('<div class="rate">'), at_("data-rate-source"), at_("data-median"),
+    at_(`<h2>${id["wcard.skillsTitle"]}</h2>`), at_(`<h2 class="grow">${id["wcard.worksTitle"]}</h2><span class="sim">SIMULASI</span>`), at_("Referensi: Neneng Rahayu"),
+    at_('<section class="surface sunk sec">'), at_(id["wcard.noCrime"]), at_('<p class="foot">Alamat Budi'), at_('<div class="bar">'), at_('id="book-sheet"')];
+  assert.deepEqual([...order].sort((a, b) => a - b), order, "blocks in mockup order");
+  assert.ok(h.includes('<button type="button" class="btn" data-open-sheet="book-sheet" aria-haspopup="dialog">Pesan Budi</button>') && h.includes(id["worker.fromPerDay"]));
+  assert.ok(h.includes('href="#/book/t13?date=2026-12-01" data-book-rate>' + id["worker.sheet.book"]) && h.includes('href="#/book/t13?date=2026-12-01&amp;step=offer" data-book-offer>' + id["offer.title"]), "both rows carry the date");
+  assert.ok(!/class="(card|hero|phead|stats|price-line|works|protect|sticky-cta|avatar)[ "]|<img/.test(h.split('id="book-sheet"')[0]), "no retired profile markup, no photos");
+  // A published job: the rows carry post=; a blocked job shows the job link instead of the sheet.
+  const draft = (job, extra) => {
+    PO.clearDraft();
+    PO.answer({ package: "repair" }); PO.answer({ trade: "painting" }); PO.answer({ job });
+    PO.answer(extra);
+    PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
+    return PO.publish();
+  };
+  const post = draft("paint_interior", { type: "repair", condition: "peeling", size: { unknown: false }, pay: "daily", materials: { p05: "economy" }, design: "warm" });
+  assert.ok(post && PO.canContinue(post), "a priced job that can be booked");
+  location.hash = `#/worker/t13?post=${post.id}`; R.render();
+  assert.ok(els.main.innerHTML.includes(`href="#/book/t13?post=${post.id}" data-book-rate`) && els.main.innerHTML.includes(`href="#/book/t13?post=${post.id}&amp;step=offer"`));
+  assert.ok(els.top.innerHTML.includes(`href="#/posted/${post.id}"`), "back to the job's matches");
+  // A job that cannot be booked yet: the bar links to the job, no booking sheet.
+  const blocked = draft("damp_wall", { condition: "peeling", materials: { p05: "standard", p01: "unknown" }, pay: "daily" });
+  assert.ok(blocked && !PO.canContinue(blocked));
+  location.hash = `#/worker/t13?post=${blocked.id}`; R.render();
+  assert.ok(els.main.innerHTML.includes(`<a class="btn" href="#/posted/${blocked.id}">`) && !els.main.innerHTML.includes("book-sheet") && !els.main.innerHTML.includes('href="#/book/t13'));
+  // The own profile in Akun: the same C blocks, without the bar or the sheet.
+  ST.setRole("tukang");
+  PR.setProfileTukangId("t13");
+  location.hash = "#/account/work"; R.render();
+  const own = els.main.innerHTML;
+  assert.ok(own.includes('<span class="face lg" aria-hidden="true">BS</span>') && own.includes("<h2>Budi Santoso</h2>") && own.includes("data-rate-source") && own.includes(`<h2>${id["wcard.skillsTitle"]}</h2>`) && own.includes(id["wcard.checkedTitle"]));
+  assert.ok(!own.includes('class="bar"') && !own.includes("book-sheet") && !own.includes(id["wcard.fromHome"]) && els.main.className === "", "no booking bar or sheet on the own view");
+  location.hash = "#/worker/zzz"; R.render();
+  assert.ok(els.main.innerHTML.includes("data-not-found") && els.main.innerHTML.includes(id["worker.notFoundTitle"]));
+  ST.setRole("homeowner");
+  clear();
+});

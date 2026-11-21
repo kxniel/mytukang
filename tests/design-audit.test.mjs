@@ -52,7 +52,7 @@ test("R2: one index, Pengaturan first, Keluar last, brief order; each row icon +
   ST.setRole("homeowner");
 });
 
-test("R3: the sub-pages carry the unchanged profile parts; nothing of the old page is lost", () => {
+test("R3: the sub-pages carry the profile parts (work = the C profile); nothing of the old page is lost", () => {
   ST.setRole("homeowner");
   assert.equal(HP.homeownerProfile(), [HP.homeownerHead(), HP.homeownerJobs(), HP.homeownerRatings()].join("\n"));
   const index = page("#/account");
@@ -68,13 +68,25 @@ test("R3: the sub-pages carry the unchanged profile parts; nothing of the old pa
   // Every sub-page has a way back to the index: the back button of the pushed-screen header (design §10.3).
   for (const s of ["history", "ratings", "reputation", "about", "security"]) { page("#/account/" + s); assert.ok(els.top.innerHTML.includes('class="back" href="#/account"'), s); }
   ST.setRole("tukang");
+  const strip = (h) => h.replace(/<p class="meta plain"[\s\S]*?<\/p>/g, "");
   for (const tid of ["t03", "t04", "t12"]) {
     PR.setProfileTukangId(tid);
     const whole = TP.tukangProfile();
     const parts = [TP.tukangHead(), TP.tukangWorkProfile(), TP.tukangPortfolio()];
-    // The old page = picker, head, work, ladder, team, verification, portfolio: every part is on a page now.
-    assert.ok(page("#/account").includes(parts[0]) && page("#/account/work").includes(parts[1]) && page("#/account/history").includes(parts[2]), tid);
+    // Every part is on a page (the work page is the Direction C profile, brief §5b; the
+    // plain-word explanation layer is added on the page, so it is taken out to compare).
+    assert.ok(page("#/account").includes(parts[0]) && strip(page("#/account/work")).includes(parts[1]) && page("#/account/history").includes(parts[2]), tid);
     for (const p of parts) for (const chunk of p.split("\n")) assert.ok(whole.includes(chunk), `${tid}: ${chunk.slice(0, 40)}`);
+    // Nothing of the old page is lost: head, work (skills, area, rate, hours, overtime),
+    // ladder, team, verification, BPJS and portfolio content are all on the Akun pages.
+    const x = PR.getProfileTukang();
+    const all = ["", "/work", "/history"].map((s) => page("#/account" + s)).join("\n");
+    const fmt = (n) => "Rp" + n.toLocaleString("id-ID");
+    const want = [x.name, ...x.skills.map((k) => id["skill." + k]), ...(x.areas || [x.city]).map((c) => id["city." + c]), fmt(x.dailyRate), fmt(x.overtimeRate),
+      x.hours.start.replace(":", "."), x.hours.end.replace(":", "."), id["tp.ladderTitle"], id["role." + x.role], id["tp.teamTitle"],
+      `<strong>${id["verify." + x.verification.path]}</strong>`, id["tp.bpjsLabel"], id["bpjs." + x.bpjsBpu], id["tp.portfolioTitle"],
+      ...(x.portfolio || []).map((w) => id["portfolio.title." + w.id]), ...(x.references || []).map((r) => r.name)];
+    for (const w of want) assert.ok(all.includes(w), `${tid}: ${w}`);
   }
   PR.setProfileTukangId("t03");
   ST.setRole("homeowner");
