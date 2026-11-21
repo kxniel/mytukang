@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detail pesanan, uang ditahan · Direction C refined · MyTukang mockup</title>
+<!-- One order, day 1 of 2, money held (escrow state IN_PROGRESS). pages/booking.js + pages/escrow.js become
+     one screen: state on top, the money path as 5 plain steps, then "Pilihan lain" (change order, cancel,
+     report). Nothing to decide right now, so the one button opens the chat. The ledger, audit log and
+     mediator card stay behind "Rincian uang" (owner-facing names only). -->
+<link rel="stylesheet" href="c.css">
+<script src="c.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="orders.html" aria-label="Kembali ke Pesanan"><i data-ic="back"></i></a>
+  <span class="title">Pesanan</span>
+  <span class="sp"></span>
+  <span class="demo">DEMO</span>
+</header>
+
+<main class="wrap">
+  <div class="row" style="margin-top:8px">
+    <span class="mh lg" data-part="cat"></span>
+    <div style="min-width:0"><h1>Cat dinding ruang tamu</h1><p class="meta">Budi Santoso · Sen–Sel, 23–24 Nov</p></div>
+  </div>
+  <p style="margin-top:12px"><span class="tag brand">Sedang dikerjakan · hari 1 dari 2</span></p>
+
+  <section class="sheet sec">
+    <div class="row"><h2 style="flex:1">Uang ditahan</h2><span class="sim">SIMULASI</span></div>
+    <p class="price" style="font-size:28px;margin-top:8px">Rp460.000</p>
+    <p class="meta">Bukan escrow bank sungguhan. Di demo tidak ada uang yang berpindah.</p>
+    <ol class="steps" style="margin-top:16px">
+      <li class="done"><span class="dot"><i data-ic="check" data-size="14"></i></span><span><b>Lingkup disetujui berdua</b><span class="meta" style="display:block">Sab, 21 Nov</span></span></li>
+      <li class="done"><span class="dot"><i data-ic="check" data-size="14"></i></span><span><b>Anda membayar Rp506.000</b><span class="meta" style="display:block">Upah Rp460.000 ditahan · biaya aplikasi Rp46.000</span></span></li>
+      <li class="now"><span class="dot">3</span><span><b>Budi bekerja</b><span class="meta" style="display:block">Foto sebelum sudah dikirim, 08.12</span></span></li>
+      <li><span class="dot">4</span><span><b>Anda periksa dan konfirmasi selesai</b><span class="meta" style="display:block">Pekerjaan ringan: 24 jam untuk memeriksa</span></span></li>
+      <li><span class="dot">5</span><span><b>Upah diteruskan ke Budi</b><span class="meta" style="display:block">Rp414.000 langsung · Rp46.000 setelah garansi 7 hari</span></span></li>
+    </ol>
+    <a class="link" href="#">Rincian uang</a>
+  </section>
+
+  <section class="sec">
+    <h2>Pilihan lain</h2>
+    <ul class="rows sheet" style="margin-top:12px;padding:0 16px">
+      <li><a class="rowlink" href="scope.html"><i data-ic="doc"></i><span style="flex:1">Lihat Lingkup Pekerjaan</span><i data-ic="next"></i></a></li>
+      <li><a class="rowlink" href="#"><i data-ic="plus"></i><span style="flex:1">Ajukan perubahan pekerjaan</span><i data-ic="next"></i></a></li>
+      <li><a class="rowlink" href="#"><i data-ic="flag"></i><span style="flex:1">Laporkan masalah</span><i data-ic="next"></i></a></li>
+      <li><a class="rowlink" href="#"><i data-ic="x"></i><span style="flex:1">Batalkan pesanan</span><i data-ic="next"></i></a></li>
+    </ul>
+  </section>
+  <p class="foot">Nomor HP Budi terlihat di chat selama pekerjaan berjalan dan 7 hari sesudahnya.</p>
+</main>
+
+<div class="bar">
+  <span class="sum"><span class="meta">Tidak ada yang perlu diputuskan sekarang</span></span>
+  <a class="btn" href="chat.html"><i data-ic="chat" data-size="20"></i>Buka chat</a>
+</div>
+</body>
+</html>
