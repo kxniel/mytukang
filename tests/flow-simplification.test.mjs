@@ -99,7 +99,7 @@ test("R1.2: Tawar harga is its own screen with one decision; the confirmation on
   assert.ok(book.includes('href="#/book/t03?date=2026-12-01&amp;step=offer"') && book.includes("data-offer-link"));
   const offer = page("#/book/t03?date=2026-12-01&step=offer");
   assert.ok(offer.includes("data-offer-form") && offer.includes('id="offer-amount"') && primaries(offer) === 1);
-  assert.ok(offer.includes('href="#/book/t03?date=2026-12-01"'), "back to the same booking");
+  assert.ok(els.top.innerHTML.includes('class="back" href="#/book/t03?date=2026-12-01"'), "back to the same booking (header back button)");
   assert.ok(!offer.includes("data-scope="), "only the offer on this screen");
 });
 
