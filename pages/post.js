@@ -59,21 +59,9 @@ export { tradeIcon };
 
 const metres = (n) => tf("gp.metres", { n: formatNumber(n) });
 const second = (job) => (job.basis === "wall" ? "height" : "width");
-export const sizeText = (job, size) => {
-  if (!size || size.unknown) return t("gp.size.unknownShort");
-  if (job.basis === "points") return tf(`gp.points.${size.points === 1 ? "one" : "other"}`, { n: formatNumber(size.points) });
-  return tf("gp.dims", { a: formatNumber(size.length), b: formatNumber(size.width) });
-};
-export const qtyText = (job, units) => (job.basis === "points"
-  ? tf(`gp.points.${units === 1 ? "one" : "other"}`, { n: formatNumber(units) })
-  : tf("gp.qty.m2", { n: formatNumber(units) }));
 const materialName = (m) => (m.price ? tr("price.item", m.price) : t("gp.mat." + m.item));
-export const daysText = (n) => tf(n === 1 ? "gp.days.one" : "gp.days.other", { n });
-export const teamText = (n) => t("gp.team.n" + n);
-export const whenText = (d) => {
-  const day = d.date === "flex" ? t("gp.date.flex") : d.date ? formatDay(d.date) : "—";
-  return d.window ? `${day} · ${t("gp.window." + d.window)}` : day;
-};
+export { sizeText, qtyText, daysText, teamText, whenText } from "../components/post-text.js";
+import { sizeText, qtyText, daysText, teamText, whenText } from "../components/post-text.js";
 
 // ---- Controls ------------------------------------------------------------------
 

@@ -18,7 +18,7 @@ import { isOrder } from "../lib/order.js";
 import { stateTag, houseOf, whenOf, DONE, ENDED } from "./booking.js";
 import { retentionLine } from "../components/handover.js";
 import { unreadFor } from "../lib/notify.js";
-import { sizeText, whenText } from "./post.js";
+import { sizeText, whenText } from "../components/post-text.js";
 import { esc, rupiah, formatDay, formatTime, firstName, clockOf } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
