@@ -1,4 +1,7 @@
 // Homeowner role profile. Returns HTML strings; all text through t()/tf()/tr().
+// The parts are exported so Akun can show the head card on its index and the
+// job history / ratings on their own sub-pages (spec design-audit R3); the
+// HTML of every part is unchanged.
 import { DEMO_HOMEOWNER } from "../data/account.js";
 import { byId } from "../data/tukang.js";
 import { esc, decimal, formatDate } from "../lib/format.js";
@@ -12,11 +15,15 @@ const stars = (k) => Array.from({ length: 5 }, (_, i) => icon("star", { size: 18
 const days = (n) => (n === 1 ? t("hp.day") : tf("hp.days", { n }));
 const nameOf = (id) => byId(id)?.name ?? "—";
 
-export const homeownerProfile = (h = DEMO_HOMEOWNER) => {
+// Job history (newest first) and the ratings given, from one list.
+export const homeownerStats = (h = DEMO_HOMEOWNER) => {
   const jobs = [...h.jobs].sort((a, b) => b.date.localeCompare(a.date));
   const rated = jobs.filter((j) => j.ratingGiven != null);
   const avg = rated.length ? rated.reduce((s, j) => s + j.ratingGiven, 0) / rated.length : null;
-  return `<div class="card">
+  return { jobs, rated, avg };
+};
+
+export const homeownerHead = (h = DEMO_HOMEOWNER) => `<div class="card">
 <div class="phead">
 <div class="avatar lg" role="img" aria-label="${esc(t("profile.photo"))}">${esc(initials(h.name))}</div>
 <div class="body">
@@ -26,8 +33,11 @@ export const homeownerProfile = (h = DEMO_HOMEOWNER) => {
 <p class="meta">${esc(tr("city", h.city))}</p>
 </div>
 </div>
-</div>
-<div class="card">
+</div>`;
+
+export const homeownerJobs = (h = DEMO_HOMEOWNER) => {
+  const { jobs } = homeownerStats(h);
+  return `<div class="card">
 <h2>${t("hp.jobsTitle")} ${sim()}</h2>
 ${jobs.length ? `<ul class="list">${jobs.map((j) => `<li>
 <div class="avatar sm" aria-hidden="true">${esc(initials(nameOf(j.tukangId)))}</div>
@@ -35,8 +45,12 @@ ${jobs.length ? `<ul class="list">${jobs.map((j) => `<li>
 <p class="meta">${esc(nameOf(j.tukangId))} · ${esc(formatDate(j.date))} · ${esc(days(j.days))}</p></div>
 <span class="tag ok">${icon("circle-check", { size: 16 })}${t("hp.done")}</span>
 </li>`).join("")}</ul>` : `<p class="meta">${t("hp.jobsEmpty")}</p>`}
-</div>
-<div class="card">
+</div>`;
+};
+
+export const homeownerRatings = (h = DEMO_HOMEOWNER) => {
+  const { rated, avg } = homeownerStats(h);
+  return `<div class="card">
 <h2>${t("hp.ratingsTitle")} ${sim()}</h2>
 ${rated.length ? `<p class="rating">${icon("star", { size: 18, filled: true, cls: "star" })}<strong>${decimal(avg)}</strong> <span class="meta">${esc(tf("hp.ratingsSummary", { n: rated.length }))}</span></p>
 <ul class="list">${rated.map((j) => `<li>
@@ -47,3 +61,5 @@ ${rated.length ? `<p class="rating">${icon("star", { size: 18, filled: true, cls
 <p class="meta">${t("hp.ratingsNote")}</p>` : `<p class="meta">${t("hp.ratingsEmpty")}</p>`}
 </div>`;
 };
+
+export const homeownerProfile = (h = DEMO_HOMEOWNER) => [homeownerHead(h), homeownerJobs(h), homeownerRatings(h)].join("\n");

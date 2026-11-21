@@ -130,11 +130,21 @@ location.hash = "#/home"; R.render();
 check("reopened app shows Home with seeded tukang (nearest first: Bandung cluster)", els.main.innerHTML.includes(TUKANG.find((x) => x.id === "t13").name) && els.nav.innerHTML.includes('aria-current="page"'));
 
 // One account, two roles
+// Spec design-audit R3: Akun is an index; the profile parts moved unchanged to
+// its sub-pages. acct() reads the index plus every sub-page of the active role
+// (the same content the old single page showed) and ends on the index.
+const acct = () => {
+  const role = JSON.parse(store["mytukang:role"] || '"homeowner"');
+  const out = (role === "tukang" ? ["", "history", "reputation", "work", "about", "security"] : ["", "history", "ratings", "reputation", "about", "security"])
+    .map((sec) => { location.hash = "#/account" + (sec ? "/" + sec : ""); R.render(); return els.main.innerHTML; });
+  location.hash = "#/account"; R.render();
+  return out.join("\n");
+};
 location.hash = "#/profile"; R.render();
 check("old #/profile link opens Akun with the role switch and its confirmation sheet",
   els.main.innerHTML.includes(`<h1>${id["account.hubTitle"]}</h1>`) && els.main.innerHTML.includes('data-open-sheet="role-sheet"')
   && els.main.innerHTML.includes(id["roleSwitch.text.tukang"]) && els.main.innerHTML.includes('data-confirm="switch-role"'));
-const prof = els.main.innerHTML;
+const prof = acct();
 // Homeowner reputation comes from the account; tukang reputation from the shown tukang profile (t03, 4.8).
 check("Profile shows phone, logout and both role reputations",
   prof.includes("+62 812 0000 0000") && prof.includes(id["account.logout"]) && prof.includes("<strong>4,8</strong>")
@@ -171,7 +181,7 @@ check("homeowner profile hides tukang-only parts", !prof.includes(id["tp.teamTit
 
 // Switch role (what the tap does), then the tukang profile
 ST.setRole("tukang"); R.render();
-let tp = els.main.innerHTML;
+let tp = acct();
 const joko = byId("t03");
 check("default tukang profile is the team lead (t03)", PR.getProfileTukangId() === "t03" && tp.includes(`<h2>${joko.name}</h2>`));
 check("tukang profile: photo, name, Terverifikasi badge",
@@ -202,44 +212,46 @@ check(`demo profile picker is labelled sim and lists all ${TUKANG.length}`, tp.i
 check("no raw-array markers on tukang profile", !/\['|\["|\[object|undefined|NaN/.test(tp));
 
 // The kenek of the pair points back to the lead
-PR.setProfileTukangId("t04"); R.render(); tp = els.main.innerHTML;
+PR.setProfileTukangId("t04"); tp = acct();
 check("seed team pair: t03 lists t04, t04.teamWith = t03", joko.team.some((m) => m.tukangId === "t04") && byId("t04").teamWith === "t03");
 check("kenek profile shows the lead's team and its ladder step",
   tp.includes(`Kenek tetap di tim ${joko.name}`) && tp.includes('data-open-tukang="t03"') && tp.includes(`aria-current="step"><strong>${id["role.helper"]}</strong>`));
 
 // SKK path, and SKK is not mandatory
-PR.setProfileTukangId("t01"); R.render();
-check("SKK path shows 'SKK Terverifikasi'", els.main.innerHTML.includes("<strong>SKK Terverifikasi</strong>"));
+PR.setProfileTukangId("t01");
+check("SKK path shows 'SKK Terverifikasi'", acct().includes("<strong>SKK Terverifikasi</strong>"));
 check("SKK is not mandatory: verified tukang without SKK exist", TUKANG.some((x) => PR.isVerified(x) && x.verification.path === "experience"));
 
 // No invented beginner label (Keputusan Final v1.1 defines only "Tukang Baru" E-25 and "Job Perdana" E-18).
 const fajar = byId("t12");
-PR.setProfileTukangId("t12"); R.render(); tp = els.main.innerHTML;
+PR.setProfileTukangId("t12"); tp = acct();
 check("no invented beginner label: no BEGINNER config, no isBeginner, no Pemula text; a never-paid tukang shows Tukang Baru",
   BEGINNER === undefined && PR.isBeginner === undefined && TUKANG.every((x) => !x.badge) && !/Pemula|Beginner/.test(tp) && tp.includes(id["lb.new"]) && !tp.includes('data-action="sim-job"'));
 check("tukang profile carries sim labels", count(tp, SIM) >= 3);
 const homeBefore = JSON.stringify(A.getAccount().reputation.homeowner);
 PR.addDemoJob("t12", 2); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5);
-R.render(); tp = els.main.innerHTML;
+tp = acct();
 check("tukang rating now comes from the jobs", tp.includes("<strong>4,3</strong>"));
 const { tukangCard } = await import(at("components/tukang-card.js"));
 check("the tukang card (Home) shows the same rating", tukangCard(fajar).includes('<strong>4,3</strong> <span class="meta">(4)</span>'));
 // Req 3: the tukang side changed, the homeowner side did not
 check("tukang jobs never change homeowner reputation", JSON.stringify(A.getAccount().reputation.homeowner) === homeBefore);
 ST.setRole("homeowner"); location.hash = "#/profile"; R.render();
+{ const h = acct();
 check("homeowner view after switching back: homeowner ★ 4,8 (6), tukang side from t12 ★ 4,3 (4)",
-  els.main.innerHTML.includes(`6 ${id["rep.reviews"]}`) && els.main.innerHTML.includes("<strong>4,3</strong>") && els.main.innerHTML.includes(`4 ${id["rep.reviews"]}`));
+  h.includes(`6 ${id["rep.reviews"]}`) && h.includes("<strong>4,3</strong>") && h.includes(`4 ${id["rep.reviews"]}`)); }
 PR.resetDemoJobs("t12");
 check("reset clears the demo jobs", !tukangCard(fajar).includes("<strong>4,3</strong>"));
 
 // English
 ST.setRole("tukang"); PR.setProfileTukangId("t03"); location.hash = "#/profile"; R.render();
-click("lang"); tp = els.main.innerHTML;
+click("lang"); tp = acct();
 check("tukang profile in English", tp.includes("Experienced Verified") && tp.includes(en["tp.teamTitle"]) && tp.includes("08:00–17:00")
   && tp.includes(en["lb.badgeOn"]) && tp.includes("<li>Tiling</li>") && !tp.includes(id["tp.teamTitle"]) && !tp.includes(id["tp.pickerNote"]));
 ST.setRole("homeowner"); R.render();
-check("homeowner profile in English", els.main.innerHTML.includes("Margahayu Utara village, Babakan Ciparay district") && els.main.innerHTML.includes(en["hp.jobsTitle"])
-  && !els.main.innerHTML.includes(id["hp.jobsTitle"]));
+{ const h = acct();
+check("homeowner profile in English", h.includes("Margahayu Utara village, Babakan Ciparay district") && h.includes(en["hp.jobsTitle"])
+  && !h.includes(id["hp.jobsTitle"])); }
 click("lang");
 
 // Demo data is fake
@@ -685,7 +697,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v21)", sw.includes('"v21"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v22)", sw.includes('"v22"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -810,8 +822,8 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
   check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Home,Search,Orders,Chat");
 }
 click("lang");
-check("guided-posting, AHSP, work-class and matching files are cached offline (v21)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v21"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v22)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v22"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
