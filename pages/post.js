@@ -146,7 +146,7 @@ const photoStep = (d) => {
 ${d.photo
   ? `<img class="photo-preview" src="${esc(d.photo)}" alt="${t("gp.photo.alt")}" width="320" height="240">`
   : `<div class="photo-empty"><span class="trade-ic">${icon("camera", { size: 28 })}</span><p>${t("gp.photo.empty")}</p></div>`}
-<label class="btn tonal block photo-pick">${icon("camera", { size: 20 })}${d.photo ? t("gp.photo.change") : t("gp.photo.take")}<input class="photo-input" type="file" accept="image/*" data-photo></label>
+<label class="btn tonal block photo-pick">${icon("camera", { size: 20 })}${d.photo ? t("gp.photo.change") : t("gp.photo.take")}<input class="photo-input" type="file" accept="image/*" capture="environment" data-photo></label>
 <p class="error" role="alert" data-photo-error></p>
 ${d.photo ? `<button type="button" class="link" data-action="remove-photo">${icon("x", { size: 16 })}${t("gp.photo.remove")}</button>` : ""}
 </section>`;

@@ -1,9 +1,41 @@
 # STATUS
 
-Last updated: 2026-11-20 (repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
+Last updated: 2026-11-21 (checklist audit A1 "checklist-audit"; before it repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### Checklist audit A1, Bugfix-style review pass (branch `fix/checklist-audit`)
+- Audited the whole app against an 8-point checklist (SIMULASI screens, one DEMO marker, OTP warning, stamped
+  camera proof, no real payment/KTP/SMS, no secrets, money numbers vs Keputusan Final v1.1, no stale values).
+  Only failing points were fixed. Items 3, 5, 6, 7 and 8 passed with no change.
+- Item 2 (one marker per screen, no label per card), fixed:
+  - `pages/orders.js`: SIMULASI removed from every order card ("Ditahan sekarang") and every job card ("Estimasi
+    total"); ONE SIMULASI label on the Pesanan title (list view; the empty state has no money, so no label).
+  - `pages/requests.js`: SIMULASI removed from every request card; ONE label on the Permintaan title (list view).
+  - `components/work-class.js` `workClassLine` (short form on Pesanan / Permintaan cards): SIMULASI removed; the
+    plain source line ("Lama kerja dari angka contoh.") stays. The full work-class card keeps its label.
+- Item 4 (proof photos from the in-app camera with time + GPS stamp, demo GPS labelled "demo"), fixed:
+  - Field mismatch report (`pages/posted.js`, `lib/posting.js` `reportMismatch`): `capture="environment"`; the
+    recalc entry now stores `gps` (the demo job address) next to `at`; the pending view shows the stamp
+    ("... · GPS lat, lng (demo)").
+  - Change orders (`pages/booking.js`): photos were already stamped in data; the stamp is now shown under the
+    photos in the change-order list.
+  - Posting photo (`pages/post.js`): it becomes the first before photo of the order, so it now uses
+    `capture="environment"`; button copy "Ambil atau pilih foto" -> "Ambil foto" (en "Take or choose a photo" ->
+    "Take a photo").
+- Item 8 note: Keputusan Final v1.1 has no §6.3 any more; §6 says the fix list moved to a separate working
+  document (daftar-perbaikan-dokumen.md) that is not in the repo. The stale values were taken from the checklist
+  and the git history of design.md (the Meta-style palette: #0866ff, #f0f2f5, #1c1e21, #65676b, `--accent-bg`,
+  `--accent-soft`, `--line`). None of them is in the repo. Navy (#1E3A5F / #93C5FD) is a current design.md theme,
+  not a stale token.
+- Item 7 note: borongan overrun penalty (G-11) and the 12-hour shopping-list / receipt auto-approve (BH-08, BH-20)
+  are not built, so no screen shows a number that could disagree. Not added (out of scope).
+- Tests: `node --check` 126 files clean; `node --test` 129/129; `node tests/smoke.mjs` exit 0, 296 OK. The new
+  behaviour was checked once with a throw-away copy of the smoke script (one SIMULASI on Pesanan and Permintaan,
+  none per card; mismatch and change-order stamps shown with "(demo)"); no test files were added. Browser check
+  1159/1159 (`PLAYWRIGHT_BROWSERS_PATH=/inner_container/opt/playwright`). `sw.js` cache `v19`; the two smoke
+  checks that pin the cache version moved from v18 to v19 (no other assertion changed).
+
 ### Repair R2, full repair against Keputusan Final v1.1 (`.kiro/specs/repo-repair-r2/`, branch `feat/leaderboard-escrow`, PR #23)
 - Governing source: `docs/keputusan-final-mytukang-v1.1-en.md` (round 5). `main` (R1 steering, PR #24) was merged in
   first; conflicts resolved toward the Final (design.md from main; STATUS keeps both sections).
