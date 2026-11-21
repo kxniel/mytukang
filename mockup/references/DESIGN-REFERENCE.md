@@ -1,5 +1,7 @@
 # Design reference — MyTukang
 
+> **Images archived outside the repository.** The 13 third-party app screenshots this document describes are reference material only; they are archived outside the repository and are not shipped with it (repair session R2). The descriptions below stay as the design record.
+
 This document describes the 13 reference images in `mockup/references/` and what MyTukang should take from each one. Every section is written from the image itself, opened and viewed, not from its filename. The last section, "OUR OWN VERSION", combines the patterns into one direction in MyTukang's Midnight Violet tokens (`.kiro/steering/design.md`, `lib/tokens.js`).
 
 The reference apps' colours (green, teal, yellow, Gojek green, Grab green, Airbnb coral, Thumbtack blue, FOMO periwinkle) are listed for context only. None of them is to be copied.
