@@ -308,7 +308,36 @@ const p9 = await app(async () => {
   };
   return { fund: mk("t13", 1, "fund"), proof: mk("t22", 2, "proof"), paid: mk("t14", 3, "paid") };
 });
-const P9_OWNER = ["#/home", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=painting", "#/escrow/" + p9.fund, "#/escrow/" + p9.proof, "#/escrow/" + p9.paid,
+// P12 residuals: a materials request waiting (K-6), a failed stage payout (F-18),
+// a disputed stage with the mediator card (§3.13), the Tier 2 booking (EL-01).
+const p12 = await app(async () => {
+  const OR = await import("./lib/order.js");
+  const SC = await import("./lib/scope.js");
+  const PO = await import("./pages/power-out.js");
+  const { byId } = await import("./data/tukang.js");
+  const PH = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==";
+  const mk = (t, k) => {
+    const id = OR.bookOrder({ tukang: byId(t), days: 4, now: Date.now() - 200000 + k }).id;
+    OR.approveTukangNow(id);
+    OR.approveOwnerNow(id, Object.fromEntries(SC.quizFor(OR.getOrder(id).scope).map((q) => [q.id, q.correct])));
+    OR.payDepositNow(id);
+    OR.fundStageNow(id, 1);
+    return id;
+  };
+  const mat = mk("t16", 1);
+  OR.submitMaterialsNow(mat, { kind: "list", items: ["Cat tembok 5 kg", "Kuas 3 inci"], amount: 350000 });
+  const pf = mk("t20", 2);
+  OR.startWorkNow(pf, [PH]); OR.submitStageProofNow(pf, 1, [PH]);
+  OR.simulatePayoutFailureNow(pf, true); OR.confirmStageNow(pf, 1);
+  const md = mk("t21", 3);
+  OR.startWorkNow(md, [PH]); OR.submitStageProofNow(md, 1, [PH]);
+  OR.raiseDisputeNow(md, { by: "owner", reason: "quality", photos: [PH] });
+  PO.setAnswer("inside");
+  return { mat, pf, md };
+});
+const P12_OWNER = ["#/booking/" + p12.mat, "#/booking/" + p12.pf, "#/escrow/" + p12.pf, "#/complete/" + p12.md, "#/escrow/" + p12.md, "#/chat/" + p12.mat,
+  "#/power-out", "#/book/t23?job=power_out"];
+const P9_OWNER = [...P12_OWNER, "#/home", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=painting", "#/escrow/" + p9.fund, "#/escrow/" + p9.proof, "#/escrow/" + p9.paid,
   "#/booking/" + p9.fund, "#/complete/" + p9.fund, "#/complete/" + p9.proof, "#/account",
   // Flow simplification (P11): the booking and chat screens in id + en x light + dark x 360 / 390 / 412.
   "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/booking/" + ids.order, "#/chat/" + ids.order, "#/chat", "#/escrow/" + ids.order];

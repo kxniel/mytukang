@@ -11,18 +11,18 @@
 // team wage offered stays within the traffic light against the median (never
 // below 70%); the tukang accepts by approving the Scope; nothing re-plans later.
 import { byId } from "../data/tukang.js";
-import { FEES, ORDER } from "../lib/config.js";
+import { FEES, ORDER, MATCHING } from "../lib/config.js";
 import { icon } from "../components/icons.js";
 import { backLink } from "./worker.js";
 import { createOrder, bookOrder, orderContext, ownerIdNow, offerBounds } from "../lib/order.js";
-import { scopeCard } from "../components/scope-card.js";
+import { scopeCard, transportRow } from "../components/scope-card.js";
 import { bypassWarning } from "../components/chat-message.js";
 import { getPost, canContinue, canBook } from "../lib/posting.js";
 import { jobById } from "../data/catalog.js";
 import { matchCtx } from "../lib/interest.js";
 import { jobFor, jobDays, statusOn } from "../lib/matching/index.js";
 import { holidayNotice } from "./search.js";
-import { esc, rupiah, formatDay, formatTime, firstName } from "../lib/format.js";
+import { esc, rupiah, formatDay, formatTime, firstName, stampOf } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const titleKey = "book.title";
@@ -47,6 +47,9 @@ const target = (x, route = {}, now = Date.now()) => {
   const post = route.query?.post ? getPost(route.query.post) : null;
   const job = post ? jobFor(post, { today: matchCtx(now).today }) : null;
   const skill = post ? (jobById(post.job)?.skills || []).find((k) => x.skills.includes(k)) : undefined;
+  // "Listrik mati" (EL-01, §3.8): a Tier 2 electrical job, booked from #/power-out.
+  const certified = route.query?.job === "power_out" && x.skills.includes("electrical");
+  if (certified) return { post: null, date: route.query?.date, days: 1, skill: "electrical", trade: "electrical", job: "power_out" };
   return { post, date: job ? job.date : route.query?.date, days: job ? job.days : undefined, skill };
 };
 
@@ -59,7 +62,7 @@ const offerOf = (x, route) => (offer.key === keyOf(x, route) ? offer.amount : nu
 export const draft = (x, now = Date.now(), route = {}) => {
   const g = target(x, route, now);
   const ownerId = ownerIdNow(now);
-  return createOrder({ tukang: x, now, post: g.post, date: g.date, days: g.days, skill: g.skill, ownerId, offer: offerOf(x, route), ctx: orderContext(ownerId) });
+  return createOrder({ tukang: x, now, post: g.post, date: g.date, days: g.days, skill: g.skill, ownerId, offer: offerOf(x, route), ctx: orderContext(ownerId, { tukangId: x.id, now }), trade: g.trade || null, job: g.job || null });
 };
 
 // Days of the booking on which the tukang is not free (Libur, homecoming, Bekerja, booked).
@@ -101,7 +104,11 @@ export const render = (route = {}, now = Date.now()) => {
   const day = formatDay(b.date);
   const time = formatTime(b.start);
   const days = b.days === 1 ? t("hp.day") : tf("hp.days", { n: b.days });
-  const back = g.post ? backLink("#/posted/" + esc(g.post.id), "worker.backToMatches") : backLink("#/worker/" + esc(x.id), "book.back");
+  const back = g.post ? backLink("#/posted/" + esc(g.post.id), "worker.backToMatches") : g.job === "power_out" ? backLink("#/power-out", "po.back") : backLink("#/worker/" + esc(x.id), "book.back");
+  // Tier 2 booking (EL-05, D-13): the NIDI/SLO warning and the emergency rate, shown before booking.
+  const tier2 = g.job === "power_out" ? `<section class="card warn-card" role="note" data-tier2>${icon("zap")}<div class="body"><strong>${t("po.book.title")}</strong>
+<p class="meta">${esc(tf("po.book.emergency", { pct: MATCHING.emergencyPct, amount: rupiah(Math.round((b.rate * MATCHING.emergencyPct) / 100)) }))}</p>
+<p class="meta">${t("po.in.nidi")}</p></div></section>` : "";
   // Layered (spec role-clarity B2-B3): one question, the 5-line Scope summary,
   // everything else one tap deeper. The deposit rule, the cancellation and
   // change rules are said once, in the Scope parts; the approval gate on the
@@ -110,6 +117,7 @@ export const render = (route = {}, now = Date.now()) => {
   const priceRows = `<section class="scope-part book-price"><h3>${t("book.priceTitle")}</h3><dl class="rows">
 ${d.source === "rate" ? row(t("tp.rate"), `<span class="nowrap">${rupiah(b.rate)}${t("card.perDay")}</span>`) : row(t("scope.price.source"), esc(t("scope.source." + d.source)))}
 ${row(esc(tf("book.subtotal", { days })), `<span class="nowrap">${rupiah(d.teamWage)}</span>`)}
+${transportRow(d.transport, d.transportRule)}
 ${d.price !== d.teamWage ? row(t("book.dealPrice"), `<span class="nowrap">${rupiah(d.price)}</span>`) : ""}
 ${row(`${t("book.fee")}<span class="meta d-block">${esc(d.firstJob ? t("book.feeFirst") : tf("book.feeLine", { pct: FEES.platformPct, cap: rupiah(FEES.capRupiah) }))}</span>`, `<span class="nowrap" data-book-fee="${d.fee}">${rupiah(d.fee)}</span>`)}
 ${row(`<strong>${t("book.total")}</strong>`, `<strong class="price nowrap" data-book-total="${d.buyerPrice}">${rupiah(d.buyerPrice)}</strong>`)}
@@ -123,11 +131,12 @@ ${row(t("book.location"), esc(t("book.locationText")))}
   // "Tawar harga" is its own screen (one decision there); here only the link
   // and, when an offer is applied, the line that says so.
   const offerLink = bounds ? `<p class="offer-link">${d.offer ? `<span class="meta d-block" data-offer-on="${d.offer}">${esc(tf("offer.applied", { amount: rupiah(d.offer) }))}</span>` : ""}<a class="link" href="${esc(offerHref(route))}" data-offer-link>${icon("wallet", { size: 20 })}${t("offer.title")}</a></p>` : "";
-  const stop = d.blocked ? t("book.blocked." + d.blocked) : null;
+  const stop = d.blocked === "barred" ? tf("book.blocked.barred", { name: firstName(x.name), when: stampOf(d.barredUntil) }) : d.blocked ? t("book.blocked." + d.blocked) : null;
   return `${back}
 <h1>${t("book.title")}</h1>
 <p class="lead">${esc(tf("book.question", { name: firstName(x.name), skill, rate: rupiah(b.rate), day, time }))}</p>
 ${holidayNotice(jobDays(b.date, b.days), b.rate)}
+${tier2}
 ${scopeCard(b.scope, { extra: priceRows })}
 ${offerLink}
 ${bypassWarning()}
@@ -166,7 +175,7 @@ export const mount = (root, _rerender, route = {}) => {
       return;
     }
     const g = target(x, route);
-    const o = bookOrder({ tukang: x, postId: g.post?.id, date: g.date, days: g.days, skill: g.skill, offer: offerOf(x, route) });
+    const o = bookOrder({ tukang: x, postId: g.post?.id, date: g.date, days: g.days, skill: g.skill, offer: offerOf(x, route), trade: g.trade || null, job: g.job || null });
     if (!o) {
       _rerender();
       return;

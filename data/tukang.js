@@ -314,6 +314,24 @@ export const TUKANG = [
     references: [{ name: "Oom Komariah", phone: "0812-0000-3201", portfolioId: "t22-1", confirmed: true }],
     jobs: [],
   },
+  {
+    // Tier 2 "Listrik Bersertifikat" (Keputusan Final EL-01..EL-03, spec
+    // p12-residuals R2): a verified Tier 2 certificate, checked by ops against
+    // the official registry. Number, issuer and dates are fictional (DEMO).
+    id: "t23", name: "Deden Supriatna", role: "builder",
+    skills: ["electrical", "installation", "lighting"],
+    dailyRate: 280000, rateMax: 320000, overtimeRate: 45000, hours: H8,
+    city: "kota_bandung", areas: ["kota_bandung"], base: "bojongloa_kaler", radiusKm: 10,
+    rating: 4.7, reviewCount: 21,
+    track: { light: { offered: 14, accepted: 12, completed: 12 }, medium: { offered: 8, accepted: 7, completed: 7 }, replies: { total: 22, fast: 18 } },
+    competences: [{ id: "electrical", validUntil: "2028-09-30" }],
+    certificates: [{ kind: "electrical_tier2", status: "verified", scheme: "skttk_iptl_2", number: "DEMO-SKTTK-0001", validUntil: "2028-09-30", checkedAt: "2026-11-15" }],
+    team: [], badge: null,
+    verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
+    portfolio: [{ id: "t23-1", date: "2026-09-05", photos: 2 }],
+    references: [{ name: "Tati Rohayati", phone: "0812-0000-3301", portfolioId: "t23-1", confirmed: true }],
+    jobs: [],
+  },
 ];
 
 export const byId = (id) => TUKANG.find((t) => t.id === id) || null;

@@ -8,7 +8,13 @@ import { getBooking } from "../lib/booking.js";
 import {
   isOrder, canPayDeposit, bothApproved, cancelPreview, approveTukangNow, approveOwnerNow, requestHelpNow,
   cancelOrderNow, proposeChangeNow, approveChangeNow, fundChangeNow, rejectChangeNow, scopeNotPossibleNow,
+  submitMaterialsNow, decideMaterialsNow, updatePayoutNow, getOrders,
 } from "../lib/order.js";
+import { stepAt, strikesFor } from "../lib/strikes.js";
+import { waitingOf } from "../lib/materials.js";
+import { payoutFailedStages } from "../lib/escrow/index.js";
+import { payoutCard } from "../components/payout.js";
+import { materialsDecision, materialsCard } from "../components/materials.js";
 import { readPhoto } from "../lib/photo.js";
 import { getRole } from "../lib/store.js";
 import { retentionLine, stampText } from "../components/handover.js";
@@ -119,7 +125,8 @@ ${moneyRows(o)}
 // deposit and in a dispute the chat stays the main action; while working,
 // submitted or paid the completion / review link is.
 const WORK_LINK = { HELD: ["hammer", "work.toStart"], IN_PROGRESS: ["camera", "work.toSubmit"], SUBMITTED: ["clipboard-list", "work.toCheck"], NEGOSIASI: ["message-circle", "work.toCheck"], DISPUTED: ["info", "work.toDispute"] };
-const DONE = ["RELEASED", "PAID", "RETENSI_DITAHAN"];
+// RESOLVED_*: the mediator decided the last stage (spec p12-residuals R7); the job has ended.
+const DONE = ["RELEASED", "PAID", "RETENSI_DITAHAN", "RESOLVED_RELEASE", "RESOLVED_SPLIT", "RESOLVED_REFUND"];
 export const workIsMain = (s) => ["IN_PROGRESS", "SUBMITTED", "NEGOSIASI", ...DONE].includes(s);
 
 // The open stage (spec leaderboard-escrow B2-B5): which one, and whether it is funded.
@@ -221,10 +228,14 @@ const endedCard = (o) => {
   return `<section class="card warn-card" role="status">${icon("info")}<div class="body">
 <strong>${t("order.ended.title")}</strong><p class="meta">${esc(why)}</p>
 ${c && c.forfeit > 0 ? `<p class="meta">${esc(tf("order.ended.split", { refund: rupiah(c.refund), team: rupiah(c.team), platform: rupiah(c.platform) }))}</p>` : c?.refund > 0 ? `<p class="meta">${esc(tf("order.ended.refund", { refund: rupiah(c.refund) }))}</p>` : `<p class="meta">${t("order.ended.free")}</p>`}
-${c?.strike ? `<p class="meta with-ic">${icon("triangle-alert", { size: 16 })}${t("order.ended.strike")}</p>` : ""}
+${c?.strike ? `<p class="meta with-ic">${icon("triangle-alert", { size: 16 })}${t("order.ended.strike")}</p>
+<p class="meta" data-ladder-step="${ladderStep(c.strike)}">${t("order.ended.ladder." + ladderStep(c.strike))}</p>` : ""}
 <p class="meta">${t("order.ended.lockFree")}</p>
 </div></section>`;
 };
+
+// Which step of the B-27 ladder this strike was (1..3), from the stored orders.
+const ladderStep = (strike) => Math.max(1, stepAt(strikesFor(getOrders(), strike.tukangId), strike.at));
 
 const cancelBy = () => (getRole() === "tukang" ? "tukang" : "owner");
 const cancelSheet = (o) => {
@@ -247,7 +258,9 @@ export const decisionOf = (o) => {
   if (ENDED.includes(s)) return "ended";
   if (s === "DRAFT") return o.approvals.owner ? "tukang" : "owner";
   if (s === "MENUNGGU_DEPOSIT") return "deposit";
+  if (payoutFailedStages(o).length) return "payout";
   if (["HELD", "IN_PROGRESS"].includes(s) && (o.changeOrders || []).some(ownerTurn)) return "change";
+  if (["HELD", "IN_PROGRESS"].includes(s) && waitingOf(o).length) return "materials";
   return "work";
 };
 
@@ -265,8 +278,9 @@ ${flash.id === o.id + ":co" && flash.key ? `<p class="error" role="alert">${t(fl
 const moreLayer = (o, decision) => {
   const s = o.escrow.state;
   const paid = ["HELD", "IN_PROGRESS", "SUBMITTED", "NEGOSIASI", "DISPUTED", ...DONE].includes(s);
-  const body = [paid ? heldCard(o) : "", decision === "change" ? "" : changeCard(o), decision === "ended" ? "" : cancelSheet(o)].filter(Boolean).join("\n");
-  return body ? layer(t("order.more"), body, { key: "order-more", open: Boolean(flash.id === o.id + ":co" && flash.key && decision !== "change") }) : "";
+  const matFlash = flash.id === o.id + ":mat" ? flash.key : "";
+  const body = [paid ? heldCard(o) : "", decision === "change" ? "" : changeCard(o), materialsCard(o, decision === "materials" ? "" : matFlash), decision === "ended" ? "" : cancelSheet(o)].filter(Boolean).join("\n");
+  return body ? layer(t("order.more"), body, { key: "order-more", open: Boolean((flash.id === o.id + ":co" && flash.key && decision !== "change") || (matFlash && decision !== "materials")) }) : "";
 };
 
 const orderView = (o, x, fresh) => {
@@ -286,6 +300,8 @@ ${peekGhost(40)}
     tukang: () => tukangCard(o, x) + depositCard(o),
     deposit: () => depositCard(o),
     change: () => changeDecision(o),
+    materials: () => materialsDecision(o, flash.id === o.id + ":mat" ? flash.key : ""),
+    payout: () => payoutCard(o, x, { primary: true, flash: flash.id === o.id + ":pf" ? flash.key : "" }),
     work: () => workCard(o),
   }[decision]();
   // Layered: state, the Scope summary, the ONE card of this state's decision,
@@ -295,7 +311,7 @@ ${peekGhost(40)}
 ${scopeCard(o.scope)}
 ${card}
 ${pre ? bypassWarning() : ""}
-<a class="btn block${pre || decision === "change" || workIsMain(s) || decision === "ended" ? " tonal" : ""}" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>
+<a class="btn block${pre || ["change", "materials", "payout"].includes(decision) || workIsMain(s) || decision === "ended" ? " tonal" : ""}" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>
 ${moreLayer(o, decision)}`;
 };
 
@@ -319,6 +335,7 @@ export const mount = (root, rerender, route = {}) => {
     const a = btn.dataset.action;
     if (a === "scope-stop") say(id + ":co", scopeNotPossibleNow(id, btn.dataset.coId), "co.err.");
     if (a === "approve-tukang") say(id, approveTukangNow(id));
+    if (a === "payout-update") say(id + ":pf", updatePayoutNow(id, Number(btn.dataset.n)), "pf.err.");
     if (a === "help") requestHelpNow(id);
     if (a === "quiz-reset") quiz = { id, answers: {}, tried: false, wrong: null };
     if (a === "to-escrow") {
@@ -381,6 +398,24 @@ export const mount = (root, rerender, route = {}) => {
     const c = btn.dataset.id;
     const r = btn.dataset.co === "approve" ? approveChangeNow(id, c, "owner") : btn.dataset.co === "fund" ? fundChangeNow(id, c) : rejectChangeNow(id, c, "owner");
     say(id + ":co", r, "co.err.");
+    rerender();
+  }));
+  const mat = root.querySelector("[data-mat-form]");
+  if (mat) {
+    mat.querySelectorAll("label.opt input").forEach((inp) => inp.addEventListener("change", () => mat.querySelectorAll('input[name="kind"]').forEach((r) => r.closest("label").classList.toggle("on", r.checked))));
+    mat.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const r = submitMaterialsNow(id, {
+        kind: mat.querySelector('input[name="kind"]:checked')?.value || "list",
+        items: mat.querySelector("#mat-items").value.split("\n"),
+        amount: Number(mat.querySelector("#mat-amount").value),
+      });
+      say(id + ":mat", r, "mat.err.");
+      rerender();
+    });
+  }
+  root.querySelectorAll("[data-mat]").forEach((btn) => btn.addEventListener("click", () => {
+    say(id + ":mat", decideMaterialsNow(id, btn.dataset.id, btn.dataset.mat === "approve"), "mat.err.");
     rerender();
   }));
   mountSheets(root, (action) => {
