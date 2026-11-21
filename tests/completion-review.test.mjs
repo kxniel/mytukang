@@ -14,6 +14,8 @@ const RV = await import(at("lib/review.js"));
 const S = await import(at("lib/scope.js"));
 const MT = await import(at("lib/matching/index.js"));
 const R = await import(at("lib/router.js"));
+// Pages and dictionaries load on demand (spec flow-simplification R6); load them all once.
+await R.preload();
 const A = await import(at("lib/auth.js"));
 const { availabilityOf } = await import(at("lib/availability.js"));
 const { ORDER } = await import(at("lib/config.js"));

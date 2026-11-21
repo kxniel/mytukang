@@ -21,6 +21,7 @@ import { workClassCard, className, reasonText } from "../components/work-class.j
 import { readPhoto } from "../lib/photo.js";
 import { getTheme, isHalloween } from "../lib/theme.js";
 import { icon } from "../components/icons.js";
+import { tradeIcon } from "../components/trade-icon.js";
 import { art } from "../components/post-art.js";
 import { bat } from "../components/halloween.js";
 import { sheet, mountSheets } from "../components/sheet.js";
@@ -36,11 +37,8 @@ export const hasCta = true;
 const href = (step, extra = "") => `#/post?step=${step}${extra}`;
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
 
-// Final trade icon, following the surface theme (design.md "Variant usage rules").
-export const tradeIcon = (file, size = 48) => {
-  const dir = isHalloween() ? "halloween/" : getTheme() === "dark" ? "dark/" : "";
-  return `<img class="cat-ic" src="assets/icons/${dir}${file}.svg" alt="" width="${size}" height="${size}">`;
-};
+export { tradeIcon };
+
 
 // ---- Text helpers ------------------------------------------------------------
 
@@ -191,13 +189,16 @@ ${unknownCard}`;
 const conditionStep = (d, job) => conditionsOf(job).map((c) => opt("condition", c, d.condition === c, t("gp.cond." + c),
   c === "unknown" ? t("gp.cond.unknownHint") : c === "new_area" ? t("gp.cond.newAreaHint") : "")).join("");
 
-const TIER_ART = { economy: "tier1", standard: "tier2", premium: "tier3" };
-const materialStep = (d, job) => job.materials.map((m) => {
-  const k = materialKey(m);
-  return group(materialName(m), MATERIAL_TIERS.map((tier) => opt("materials." + k, tier, d.materials[k] === tier, t("gp.tier." + tier),
-    tier === "unknown" ? t("gp.tier.unknownHint") : esc(tf("gp.tier.brands", { brands: t(`gp.brand.${k}.${tier}`) })),
-    { lead: TIER_ART[tier] ? `<span class="tier-art">${art(TIER_ART[tier])}</span>` : `<span class="tier-art">${icon("users", { size: 24 })}</span>` })).join(""));
-}).join("") + `<p class="meta with-ic">${icon("info", { size: 16 })}${t("gp.tier.note")}</p>`;
+// Mockup v4 tier cards (screen 5): a round tint disc with the tier initial,
+// no drawn picture; the screen opens with the job photo when there is one.
+const tierAv = (tier) => `<span class="tier-art"><span class="tier-av" aria-hidden="true">${tier === "unknown" ? icon("users", { size: 20 }) : esc(t("gp.tier." + tier).charAt(0))}</span></span>`;
+const materialStep = (d, job) => (d.photo ? `<img class="mat-photo" src="${esc(d.photo)}" alt="${t("gp.photo.alt")}" width="320" height="192">` : "")
+  + job.materials.map((m) => {
+    const k = materialKey(m);
+    return group(materialName(m), MATERIAL_TIERS.map((tier) => opt("materials." + k, tier, d.materials[k] === tier, t("gp.tier." + tier),
+      tier === "unknown" ? t("gp.tier.unknownHint") : esc(tf("gp.tier.brands", { brands: t(`gp.brand.${k}.${tier}`) })),
+      { lead: tierAv(tier) })).join(""));
+  }).join("") + `<p class="meta with-ic">${icon("info", { size: 16 })}${t("gp.tier.note")}</p>`;
 
 const designStep = (d, job) => DESIGNS[job.design].map((v) => opt("design", v, d.design === v, t(`gp.design.${job.design}.${v}`),
   v === "unknown" ? t("gp.design.unknownHint") : "")).join("")

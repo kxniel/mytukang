@@ -11,7 +11,7 @@ Open `mockup/index.html` in a browser from inside the repo. It is vanilla HTML/C
 - Bottom nav shows icon + text label on every tab (owner decision, v4.4), using the final icon files from `assets/icons/` (filled active / outlined inactive). Tukang mode gets its own nav: Beranda, Permintaan, Pesanan, Chat.
 - Category tiles use the final filled category icons (Posting at 48 px, including the kapi for Plafon; Beranda at 32 px).
 - Halloween uses the final SVG characters only (`*.svg`, including `ghost-peek.svg` for Chat). The cat eye pulse is now one overlay per eye at 41.9% / 34.8% and 58.1% / 34.8%.
-- Deposit is 40% of the TOTAL job (labour + materials), min Rp150.000, max Rp1.500.000 (Keputusan Final v1.1). One formula feeds Estimasi, Booking, Pesanan, Bayar Deposit and the toast.
+- Deposit is 40% of the TOTAL job (labour + materials), max Rp1.500.000, no minimum (Keputusan Final v1.1 A-01). One formula feeds Estimasi, Booking, Pesanan, Bayar Deposit and the toast.
 - New: "Tersedia Hari Ini" row on Beranda, 11 Penghasilan (earnings calendar, tukang mode), 12 Pengaturan (settings).
 
 ## What v3 changed
@@ -20,7 +20,7 @@ Every screen opens with a large local photo. Layout follows reference 02 (Handym
 
 | Screen | Layout | Reference |
 |---|---|---|
-| 1 Beranda | Greeting, search pill, violet hero banner with a tukang photo in a rounded cut over a lavender blob, a 4-tile category row with a solid "3+ Lainnya" tile, "Tersedia Hari Ini" Stories row (8 tukang active today, violet ring), category tiles with the final icons, "Tukang di dekatmu" worker cards (big photo on a tint panel, white info plate overlapping it: name, verified check + trade, rating, price/hari), active-order card (Gojek "Status Pesanan"), "Layanan populer" rows (photo left, title, "Oleh …" in violet, 5 stars, price/hari) | 02 centre, 04 home, 05/06 |
+| 1 Beranda | Greeting, search pill, violet hero banner with a tukang photo in a rounded cut over a lavender blob, a 4-tile category row with a solid "3+ Lainnya" tile, "Tersedia Hari Ini" Stories row (up to 8 tukang whose status is Tersedia (Available) today, of the three JK-04 states Tersedia / Bekerja / Libur; violet ring), category tiles with the final icons, "Tukang di dekatmu" worker cards (big photo on a tint panel, white info plate overlapping it: name, verified check + trade, rating, price/hari), active-order card (Gojek "Status Pesanan"), "Layanan populer" rows (photo left, title, "Oleh …" in violet, 5 stars, price/hari) | 02 centre, 04 home, 05/06 |
 | 2 Cari Tukang | Search + filter chips, count pill "3 bilang Saya bisa" (08), Budi as a full-width photo card, Agus and Rudi as 2-up photo cards. Trust lines from 08: rating with count, years, jobs done. Rate band and one tonal "Pilih" per card | 04 worker cards, 08 |
 | 3 Login | Top half is a tukang photo, then a rounded white sheet with dots, "Tukang terbaik untuk rumahmu", +62 phone, OTP SIMULASI label, Masuk, and the two doors. The single ID/EN toggle sits on the photo | 04 onboarding, 07 |
 | 4 Posting | Violet header with a curved bottom edge, "Apa yang perlu dikerjakan?", a 2-column grid of icon tiles overlapping the header (selected = 2 px ring + check badge), photo-of-the-problem strip | 02 left phone |
@@ -65,7 +65,7 @@ Midnight Violet tokens, Halloween variant (6 assets, 8 animations, off under `pr
 Only the verified rates: Budi 95% = Rp133.000/day, Agus 78% = Rp109.200/day, Rudi 100% = Rp140.000/day (median Rp140.000). Everything else is derived from them with the existing rules:
 
 - Labour: 3 days × Rp133.000 = Rp399.000. Materials (cat + plamir): Rp351.000. Total: Rp750.000.
-- Deposit 40% of the total = Rp300.000 (min Rp150.000, max Rp1.500.000). The same Rp300.000 shows on Estimasi, Pesanan, the Bayar Deposit bar and the toast.
+- Deposit 40% of the total = Rp300.000 (max Rp1.500.000, no minimum). The same Rp300.000 shows on Estimasi, Pesanan, the Bayar Deposit bar and the toast.
 - Other tiers: Agus Rp327.600 + Rp351.000 = Rp678.600, deposit Rp271.440; Rudi Rp420.000 + Rp351.000 = Rp771.000, deposit Rp308.400.
 - Penghasilan (Budi, November 2026): 10 paid days × Rp133.000 = Rp1.330.000 = Rp399.000 + Rp133.000 + Rp532.000 + Rp266.000.
 - Platform fee: Rp0 on the first job.

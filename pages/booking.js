@@ -20,6 +20,7 @@ import { ORDER } from "../lib/config.js";
 import { avatar } from "../components/tukang-card.js";
 import { backLink } from "./worker.js";
 import { scopeCard } from "../components/scope-card.js";
+import { layer } from "../components/summary-card.js";
 import { bypassWarning } from "../components/chat-message.js";
 import { sheet, mountSheets } from "../components/sheet.js";
 import { icon } from "../components/icons.js";
@@ -51,45 +52,58 @@ const legacy = (b, x) => `${backLink("#/orders", "posted.backToOrders")}
 
 const approvedLine = (party, a) => `<p class="with-ic ok-text">${icon("circle-check", { size: 20 })}<strong>${esc(tf("gate.approved." + party, { when: stampOf(a.at) }))}</strong></p>`;
 
-const quizForm = (o) => {
+// One question per view (spec flow-simplification R1.4): the first question
+// without an answer; after the third answer, the approve button.
+export const quizStep = (o, mine = quiz.id === o.id ? quiz : { answers: {}, tried: false }) => {
   const qs = quizFor(o.scope);
+  const i = qs.findIndex((q) => !mine.answers[q.id]);
+  return { qs, i, done: i < 0 };
+};
+
+const quizForm = (o) => {
   const mine = quiz.id === o.id ? quiz : { answers: {}, tried: false };
+  const { qs, i, done } = quizStep(o, mine);
   const label = (q, v) => (q.id === "price" ? rupiah(Number(v)) : t(`gate.q.${q.id}.${v}`));
-  return `<form data-quiz novalidate>
-<p class="meta">${t("gate.quizLead")}</p>
-${qs.map((q, i) => {
-    const wrong = mine.tried && mine.answers[q.id] !== q.correct;
-    return `<fieldset class="group quiz-q" data-q="${q.id}">
-<legend><h3>${esc(tf("gate.qn", { n: i + 1, q: q.id === "included" ? tf("gate.q.included", { item: t("scope.no." + q.item) }) : t("gate.q." + q.id) }))}</h3></legend>
-${q.options.map((v) => `<label class="opt${mine.answers[q.id] === v ? " on" : ""}"><input type="radio" name="${q.id}" value="${esc(v)}"${mine.answers[q.id] === v ? " checked" : ""}><span class="body"><strong>${esc(label(q, v))}</strong></span></label>`).join("")}
-${wrong ? `<p class="error" role="alert">${t("gate.why." + q.id)}</p>` : ""}
-</fieldset>`;
-  }).join("")}
-<button type="submit" class="btn tonal block">${icon("circle-check", { size: 20 })}${t("gate.ownerApprove")}</button>
+  if (done) return `<form data-quiz data-quiz-done novalidate>
+<p class="meta">${esc(tf("gate.quizDone", { n: qs.length }))}</p>
+<button type="submit" class="btn block">${icon("circle-check", { size: 20 })}${t("gate.ownerApprove")}</button>
+<button type="button" class="link" data-action="quiz-reset">${t("gate.quizReset")}</button>
+</form>`;
+  const q = qs[i];
+  const why = mine.tried && mine.wrong === q.id;
+  return `<form data-quiz data-quiz-at="${i + 1}" novalidate>
+<p class="meta">${esc(tf("gate.quizOf", { n: i + 1, of: qs.length }))}</p>
+<fieldset class="group quiz-q" data-q="${q.id}">
+<legend><h3>${esc(q.id === "included" ? tf("gate.q.included", { item: t("scope.no." + q.item) }) : t("gate.q." + q.id))}</h3></legend>
+${q.options.map((v) => `<label class="opt"><input type="radio" name="${q.id}" value="${esc(v)}"><span class="body"><strong>${esc(label(q, v))}</strong></span></label>`).join("")}
+${why ? `<p class="error" role="alert">${t("gate.why." + q.id)}</p>` : ""}
+</fieldset>
 </form>`;
 };
 
-const gateCard = (o, x) => {
-  const a = o.approvals;
-  const draft = o.escrow.state === "DRAFT";
-  return `<section class="card gate" data-gate>
-<h2>${icon("shield-check", { size: 24 })}${t("gate.title")}</h2>
-<h3>${esc(tf("gate.tukang", { name: firstName(x.name) }))}</h3>
-${a.tukang ? approvedLine("tukang", a.tukang) : `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("gate.due", { when: stampOf(o.due.tukang), h: ORDER.approveHours.tukang }))}</p>
-${draft ? `<button type="button" class="btn tonal block" data-action="approve-tukang">${icon("hammer", { size: 20 })}${t("gate.simTukang")} ${sim()}</button>` : ""}`}
-<h3>${t("gate.owner")}</h3>
-${a.owner ? approvedLine("owner", a.owner) : `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("gate.due", { when: stampOf(o.due.owner), h: ORDER.approveHours.owner }))}</p>
-${draft ? quizForm(o) : ""}`}
-${o.help ? `<p class="sim-note" role="status">${t("gate.helpSent")}</p>` : `<button type="button" class="btn outline block" data-action="help">${icon("users", { size: 20 })}${t("gate.help")}</button>`}
+// The homeowner's approval (the decision of a DRAFT order before the owner approves).
+const ownerCard = (o) => `<section class="card gate" data-gate data-step="owner">
+<h2>${icon("shield-check", { size: 24 })}${t("gate.ownerTitle")}</h2>
+<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("gate.due", { when: stampOf(o.due.owner), h: ORDER.approveHours.owner }))}</p>
+${quizForm(o)}
+${o.help ? `<p class="sim-note" role="status">${t("gate.helpSent")}</p>` : `<button type="button" class="link" data-action="help">${icon("users", { size: 20 })}${t("gate.help")}</button>`}
 ${flash.id === o.id && flash.key ? `<p class="error" role="alert">${t(flash.key)}</p>` : ""}
 </section>`;
-};
+
+// The tukang's approval, SIMULASI in the demo (the decision once the owner approved).
+const tukangCard = (o, x) => `<section class="card gate" data-gate data-step="tukang">
+<h2>${icon("shield-check", { size: 24 })}${esc(tf("gate.tukangTitle", { name: firstName(x.name) }))}</h2>
+${o.approvals.owner ? approvedLine("owner", o.approvals.owner) : ""}
+<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("gate.due", { when: stampOf(o.due.tukang), h: ORDER.approveHours.tukang }))}</p>
+<button type="button" class="btn block" data-action="approve-tukang">${icon("hammer", { size: 20 })}${t("gate.simTukang")} ${sim()}</button>
+${flash.id === o.id && flash.key ? `<p class="error" role="alert">${t(flash.key)}</p>` : ""}
+</section>`;
 
 const depositCard = (o) => {
   const ok = canPayDeposit(o);
-  return `<section class="card escrow">
+  return `<section class="card escrow${ok ? "" : " next-step"}">
 <h2>${t("order.depositTitle")} ${sim()}</h2>
-<p class="escrow-state">${icon("lock", { size: 20 })}<strong>${esc(tf("order.depositAmount", { amount: rupiah(o.escrow.deposit) }))}</strong></p>
+${ok ? `<p class="escrow-state">${icon("lock", { size: 20 })}<strong>${esc(tf("order.depositAmount", { amount: rupiah(o.escrow.deposit) }))}</strong></p>` : ""}
 ${ok ? `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("order.payBefore", { when: stampOf(o.due.deposit), h: ORDER.depositHours }))}</p>` : `<p class="meta with-ic" role="note">${icon("lock", { size: 16 })}${t("order.depositLocked")}</p>`}
 <button type="button" class="btn block" data-action="to-escrow"${ok ? "" : " disabled"} aria-disabled="${!ok}">${icon(ok ? "wallet" : "lock", { size: 20 })}${esc(tf("order.payDeposit", { amount: rupiah(o.escrow.deposit) }))}</button>
 </section>`;
@@ -225,9 +239,40 @@ const cancelSheet = (o) => {
 ${sheet({ id: "cancel-sheet", title: t("order.cancel.title"), text, confirmLabel: t("order.cancel.confirm"), cancelLabel: t("common.back"), action: "cancel-order", danger: true })}`;
 };
 
+// The one decision of the order screen (spec flow-simplification R1.3).
+const ENDED = ["CANCELLED", "REFUNDED", "EXPIRED", "LINGKUP_TIDAK_DAPAT_DILAKSANAKAN"];
+export const ownerTurn = (c) => c.status === "noted" || c.status === "approved" || (c.status === "proposed" && c.by === "tukang");
+export const decisionOf = (o) => {
+  const s = o.escrow.state;
+  if (ENDED.includes(s)) return "ended";
+  if (s === "DRAFT") return o.approvals.owner ? "tukang" : "owner";
+  if (s === "MENUNGGU_DEPOSIT") return "deposit";
+  if (["HELD", "IN_PROGRESS"].includes(s) && (o.changeOrders || []).some(ownerTurn)) return "change";
+  return "work";
+};
+
+// A change order that waits for the homeowner, as the decision card.
+const changeDecision = (o) => {
+  const c = o.changeOrders.find(ownerTurn);
+  return `<section class="card change-orders" data-decision-co="${c.id}">
+<h2>${icon("pencil", { size: 24 })}${t("co.waitTitle")}</h2>
+<ul class="co-list">${coItem(o, c)}</ul>
+${flash.id === o.id + ":co" && flash.key ? `<p class="error" role="alert">${t(flash.key)}</p>` : ""}
+</section>`;
+};
+
+// Everything that is not this screen's decision, one tap deeper.
+const moreLayer = (o, decision) => {
+  const s = o.escrow.state;
+  const paid = ["HELD", "IN_PROGRESS", "SUBMITTED", "NEGOSIASI", "DISPUTED", ...DONE].includes(s);
+  const body = [paid ? heldCard(o) : "", decision === "change" ? "" : changeCard(o), decision === "ended" ? "" : cancelSheet(o)].filter(Boolean).join("\n");
+  return body ? layer(t("order.more"), body, { key: "order-more", open: Boolean(flash.id === o.id + ":co" && flash.key && decision !== "change") }) : "";
+};
+
 const orderView = (o, x, fresh) => {
   const s = o.escrow.state;
   const pre = s === "DRAFT" || s === "MENUNGGU_DEPOSIT";
+  const decision = decisionOf(o);
   const head = fresh ? `<section class="card success">
 ${peekGhost(40)}
 <div class="success-mark">${pumpkin(76, { glow: true })}<span class="success-ic">${icon("circle-check", { size: 40 })}</span></div>
@@ -235,20 +280,23 @@ ${peekGhost(40)}
 <p class="lead">${esc(tf("order.newText", { name: firstName(x.name) }))}</p>
 </section>` : `${backLink("#/orders", "posted.backToOrders")}
 <h1>${t("order.title")}</h1>`;
-  // Layered (spec role-clarity B3): the 5-line Scope summary first, then the
-  // one card for the decision of this state (approve, pay, work).
+  const card = {
+    ended: () => endedCard(o),
+    owner: () => ownerCard(o) + depositCard(o),
+    tukang: () => tukangCard(o, x) + depositCard(o),
+    deposit: () => depositCard(o),
+    change: () => changeDecision(o),
+    work: () => workCard(o),
+  }[decision]();
+  // Layered: state, the Scope summary, the ONE card of this state's decision,
+  // then the chat link and "Pilihan lain" (money, change orders, cancel).
   return `${head}
 <p class="tags">${stateTag(s)}${o.lock ? `<span class="tag">${icon("calendar", { size: 16 })}${t("order.locked")}</span>` : ""}</p>
 ${scopeCard(o.scope)}
-${endedCard(o)}
-${pre ? gateCard(o, x) : ""}
-${pre ? depositCard(o) : ""}
-${["HELD", "IN_PROGRESS", "SUBMITTED", "NEGOSIASI", "DISPUTED", ...DONE].includes(s) ? heldCard(o) : ""}
-${["HELD", "IN_PROGRESS", "SUBMITTED", "NEGOSIASI", "DISPUTED", ...DONE].includes(s) ? workCard(o) : ""}
-${changeCard(o)}
+${card}
 ${pre ? bypassWarning() : ""}
-<a class="btn block${pre || workIsMain(s) ? " tonal" : ""}" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>
-${cancelSheet(o)}`;
+<a class="btn block${pre || decision === "change" || workIsMain(s) || decision === "ended" ? " tonal" : ""}" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>
+${moreLayer(o, decision)}`;
 };
 
 export const render = (route = {}) => {
@@ -272,6 +320,7 @@ export const mount = (root, rerender, route = {}) => {
     if (a === "scope-stop") say(id + ":co", scopeNotPossibleNow(id, btn.dataset.coId), "co.err.");
     if (a === "approve-tukang") say(id, approveTukangNow(id));
     if (a === "help") requestHelpNow(id);
+    if (a === "quiz-reset") quiz = { id, answers: {}, tried: false, wrong: null };
     if (a === "to-escrow") {
       location.hash = "#/escrow/" + id;
       return;
@@ -280,15 +329,22 @@ export const mount = (root, rerender, route = {}) => {
   }));
   const form = root.querySelector("[data-quiz]");
   if (form) {
+    // A tap on an option answers this question and shows the next one.
     form.addEventListener("change", (e) => {
-      if (e.target.name) quiz = { id, answers: { ...(quiz.id === id ? quiz.answers : {}), [e.target.name]: e.target.value }, tried: false };
+      if (!e.target.name) return;
+      quiz = { id, answers: { ...(quiz.id === id ? quiz.answers : {}), [e.target.name]: e.target.value }, tried: false, wrong: null };
+      rerender(true);
     });
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const answers = Object.fromEntries(["price", "included", "extra"].map((k) => [k, form.querySelector(`input[name="${k}"]:checked`)?.value]));
+      const o = getBooking(id);
+      const answers = quiz.id === id ? quiz.answers : {};
       const r = approveOwnerNow(id, answers);
-      quiz = { id, answers, tried: !r.ok };
-      say(id, r);
+      // A wrong answer: that question comes back with its one-line reason.
+      const wrong = r.ok ? null : (quizFor(o.scope).find((q) => answers[q.id] !== q.correct) || {}).id || null;
+      const keep = wrong ? Object.fromEntries(Object.entries(answers).filter(([k]) => k !== wrong)) : answers;
+      quiz = { id, answers: keep, tried: !r.ok, wrong };
+      flash = r.ok || r.error === "quiz" ? { id: null, key: "" } : { id, key: "gate.err." + r.error };
       rerender();
     });
   }

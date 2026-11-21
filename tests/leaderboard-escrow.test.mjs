@@ -16,6 +16,8 @@ const LB = await import(at("lib/leaderboard.js"));
 const EA = await import(at("lib/earnings.js"));
 const ST = await import(at("lib/store.js"));
 const R = await import(at("lib/router.js"));
+// Pages and dictionaries load on demand (spec flow-simplification R6); load them all once.
+await R.preload();
 const A = await import(at("lib/auth.js"));
 const I = await import(at("lib/i18n.js"));
 const { ORDER, LEADERBOARD, PENALTY } = await import(at("lib/config.js"));
