@@ -296,7 +296,7 @@ test("Gate 12: SIMULASI label on every simulation screen", () => {
   // Booking moves no money: the plain SIMULASI line (role-clarity C3); the escrow label is on the money screen.
   assert.ok(book.includes('<span class="tag sim">SIMULASI</span>') && book.includes(id["sim.noMoney"]));
   assert.ok(page("#/worker/t03").main.includes('<span class="tag sim">SIMULASI</span>'));
-  assert.ok(page("#/home").main.includes('<span class="tag sim">SIMULASI</span>'));
+  // The protection card moved off Rumah (feature map §4.5): Rumah is not a simulation screen.
   assert.ok(page("#/post?step=review").main.includes('<span class="tag sim">SIMULASI</span>'), "summary estimate");
   assert.ok(ST.get("postDraft")?.job === "damp_wall");
 });
@@ -324,8 +324,10 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   assert.equal(counts["#/search"], 0, "Cari shows the post-a-job card and the search bar, no filled button");
   // Permintaan lists sample jobs (role-clarity A7): one tonal "Saya bisa" per job, no filled button.
   assert.equal(counts["#/requests"], 0, "Permintaan rows use tonal buttons");
-  // Home and search results: the search bar is the primary action.
-  for (const h of ["#/home", "#/search"]) assert.ok(page(h).main.includes('class="search"'), h);
+  // Rumah (Direction C): "Posting Paket" is the one filled button; search is a field, not a tab.
+  assert.equal(counts["#/home"], 1, "Rumah: Posting Paket");
+  assert.ok(page("#/home").main.includes('class="rumah-field" href="#/search" role="search"'));
+  assert.ok(page("#/search").main.includes('class="search"'));
   A.logout();
   R.render();
   assert.equal(filled(html()), 1, "login");

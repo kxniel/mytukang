@@ -9,7 +9,7 @@ import { icon } from "../components/icons.js";
 import { cat } from "../components/halloween.js";
 import { matchList } from "../components/match-card.js";
 import { searchForm, mountSearch } from "./home.js";
-import { entryCard, draftCard } from "../components/post-entry.js";
+import { entryCard } from "../components/post-entry.js";
 import { searchTukang, tradesOf } from "../lib/search.js";
 import { matchCtx } from "../lib/interest.js";
 import { rankFor, searchJob, addDays, HOLIDAY_SET, holidayRates, jobDays } from "../lib/matching/index.js";
@@ -71,7 +71,6 @@ export const render = (route = { query: {} }, now = Date.now()) => {
   const what = q ? `“${q}”` : trade ? t("trade." + trade) : "";
   // No words and no trade: start with the everyday problems (guided posting).
   const guide = q || trade ? "" : `<p class="lead">${t("gp.entry.ask")}</p>
-${draftCard()}
 ${entryCard()}
 <h2>${t("gp.entry.orSearch")}</h2>`;
   const dates = Array.from({ length: DATE_CHIPS }, (_, i) => addDays(first, i));

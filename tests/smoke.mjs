@@ -127,7 +127,7 @@ check("OTP challenge cleared after login", !("mytukang:otp" in store));
 const A2 = await import(at("lib/auth.js") + "?reopen");
 check("reopened app is still logged in without OTP", A2.isLoggedIn() && A2.getAccount().phone === "+6281200000000");
 location.hash = "#/home"; R.render();
-check("reopened app shows Home with seeded tukang (nearest first: Bandung cluster)", els.main.innerHTML.includes(TUKANG.find((x) => x.id === "t13").name) && els.nav.innerHTML.includes('aria-current="page"'));
+check("reopened app shows Rumah with the house menu and the plain list", els.main.innerHTML.includes("data-house") && els.main.innerHTML.includes('class="tr-list"') && els.nav.innerHTML.includes('aria-current="page"'));
 
 // One account, two roles
 // Spec design-audit R3: Akun is an index; the profile parts moved unchanged to
@@ -281,19 +281,22 @@ T.setAppearance("terang"); R.render();
 check("Terang -> light", root.dataset.theme === "light" && root.dataset.appearance === "terang");
 // Tukang card skills: clean joined text, no raw-array markers, in both languages.
 const skillsText = (dict, t) => t.skills.slice(0, 3).map((k) => dict[`skill.${k}`]).join(" · ");
+// The tukang cards live on Cari since Direction C (Rumah has the house; feature map §4.5).
 const cardSkillsCheck = (lang, dict) => {
-  const html = els.main.innerHTML;
+  // Rumah no longer lists tukang cards (feature map §4.5): the card component itself is checked.
+  const html = rankNearby(TUKANG, DEMO_HOMEOWNER.city).slice(0, 5).map(TCARD.tukangCard).join("");
   const shown = rankNearby(TUKANG, DEMO_HOMEOWNER.city).slice(0, 5);
   const expected = shown.map((t) => skillsText(dict, t));
   check(`card skills (${lang}) are joined with " · "`, expected.every((e) => e.includes(" · ") && html.includes(`<p class="skills">${e}</p>`)));
   check(`card skills (${lang}) have no raw-array markers`, !/\['|\["|\[object|undefined/.test(html));
 };
 const { rankNearby } = await import(at("lib/search.js"));
-check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.orders"]) && els.main.innerHTML.includes(id["role.builder"]));
+const TCARD = await import(at("components/tukang-card.js"));
+check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.orders"]) && els.main.innerHTML.includes(id["home.houseTitle"]));
 cardSkillsCheck("id", id);
 click("lang");
 check("toggle -> en, saved", root.lang === "en" && store["mytukang:lang"] === '"en"' && els.nav.innerHTML.includes("Home")
-  && els.main.innerHTML.includes(en["home.ask"]) && els.main.innerHTML.includes(en["role.builder"]) && els.main.innerHTML.includes(en["skill.painting"]));
+  && els.main.innerHTML.includes(en["home.houseTitle"]) && els.main.innerHTML.includes(en["house.hint.painting"]));
 check("home en shows English city", els.main.innerHTML.includes(en["city.kota_bandung"]) && !els.main.innerHTML.includes(id["city.kota_bandung"]));
 cardSkillsCheck("en", en);
 for (const h of ["#/orders", "#/account", "#/settings", "#/search", "#/chat", "#/worker/t03", "#/book/t03"]) {
@@ -562,8 +565,7 @@ check("survey done -> open, booking allowed", PO.getPost(reno.id).status === "op
 const jk = TUKANG.find((x) => x.id === "t03");
 check("seed states: one Working, one Off, the rest Available", AV.stateOf(TUKANG.find((x) => x.id === "t01")).state === "working" && AV.stateOf(TUKANG.find((x) => x.id === "t09")).state === "off" && AV.stateOf(jk).state === "available");
 h = go("#/home");
-check("'Tersedia Hari Ini' shows only Available tukang (max 8)", h.includes(id["avail.todayTitle"]) && count(h, 'class="story-ring"') <= 8 && !h.includes('href="#/worker/t09"><span class="story-ring"') && !h.includes('href="#/worker/t01"><span class="story-ring"') && !h.includes('href="#/worker/t19"><span class="story-ring"')
-  && h.includes(`href="#/worker/${AV.availableNow(rankNearby(TUKANG, DEMO_HOMEOWNER.city))[0].id}"><span class="story-ring"`));
+check("Rumah availability row counts only Available tukang and opens Cari (feature map §4.2)", h.includes("data-avail-row") && h.includes(tf_(id["home.availRow"], { n: AV.availableNow(rankNearby(TUKANG, DEMO_HOMEOWNER.city)).length })) && h.includes('href="#/search" data-avail-row'));
 ST.setRole("tukang");
 h = go("#/home");
 check("tukang Home: status Tersedia and the manual Libur switch", h.includes(id["avail.myTitle"]) && h.includes(id["avail.available"]) && h.includes('data-off="t03"'));
@@ -701,7 +703,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v24)", sw.includes('"v24"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v25)", sw.includes('"v25"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -826,8 +828,8 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
   check(`${hh} in English`, !out.includes(id["wc.title"]) && !out.includes(id["wc.source.ahsp"]) && !out.includes(id["wc.source.demo"]) && !out.includes(id["wc.hist.title"]) && !out.includes(id["jobStatus.open"]) && !out.includes(id["gp.package.lead"]) && !out.includes(id["redirect.why.leaking_roof"]) && !out.includes(id["avail.todayTitle"]) && (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === (["#/orders", "#/home"].includes(hh) ? "Home,Orders,Chat" : ""));
 }
 click("lang");
-check("guided-posting, AHSP, work-class and matching files are cached offline (v24)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v24"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+check("guided-posting, AHSP, work-class and matching files are cached offline (v25)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  return sw.includes('"v25"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
@@ -907,7 +909,7 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
     PRF.setProfileTukangId("t03"); STR.setRole("homeowner");
   }
   hs = go("#/home");
-  check("owner Beranda: 'Peringkat tukang di kotamu' card opens the leaderboard", hs.includes('data-lb-entry="owner"') && hs.includes('href="#/leaderboard"') && hs.includes(id["home.lbOwnerTitle"]));
+  check("owner leaderboard entry lives in Akun, not on Rumah (feature map §4.5)", !hs.includes('data-lb-entry="owner"') && go("#/account").includes('href="#/leaderboard"'));
   STR.setRole("tukang");
   hs = go("#/home");
   const earnHome = Number((hs.match(/data-earn-entry="(\d+)"/) || [])[1]);
