@@ -86,7 +86,7 @@ Only the verified rates: Budi 95% = Rp133.000/day, Agus 78% = Rp109.200/day, Rud
 
 ## Verification (5 screenshot passes at 390 px)
 
-Each pass took a screenshot of every phone at 390 px and compared Beranda and Cari Tukang side by side with `references/02-handyman-green.png` and `04-best-handyman-yellow.png`.
+Each pass took a screenshot of every phone at 390 px and compared Beranda and Cari Tukang side by side with `references/02-handyman-green.png` and `04-best-handyman-yellow.png`. (The reference images are now archived outside the repository; `references/DESIGN-REFERENCE.md` describes them.)
 
 | Pass | Difference found | Fix |
 |---|---|---|

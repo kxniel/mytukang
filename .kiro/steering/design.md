@@ -87,5 +87,5 @@
 - Font scale: layout stays intact at 200% system font scale.
 - Images: loaded at display size, with locked aspect ratios.
 ## Verification loop (every design change)
-- Screenshot every changed screen at 360, 390 and 412 px wide (light, dark, Halloween on; Indonesian and English). Compare against the reference screenshots in `mockup/references/` on spacing, card depth, radius, shadow, type scale, colour use and bottom nav. List what still differs and fix it before showing the screen. Never present a screen that was not screenshot-checked.
+- Screenshot every changed screen at 360, 390 and 412 px wide (light, dark, Halloween on; Indonesian and English). Compare against the reference screenshots (archived outside the repository; each one is described in `mockup/references/DESIGN-REFERENCE.md`) on spacing, card depth, radius, shadow, type scale, colour use and bottom nav. List what still differs and fix it before showing the screen. Never present a screen that was not screenshot-checked.
 - Measurable checks: no horizontal overflow at 360 / 390 / 412 px; zero console errors; no card with a border; no visible text under 12px or under weight 500; one primary button per screen; one DEMO badge per screen; no Halloween icon over a button, price or warning.
