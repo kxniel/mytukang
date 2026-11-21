@@ -137,7 +137,7 @@ test("R7.3: a draft profile is never listed; a complete one is", () => {
   clear();
   SD.saveOwnProfile({ ...byId("t13"), id: "a-draft001", status: "draft" });
   SD.saveOwnProfile({ ...byId("t13"), id: "a-done0001", status: "complete" });
-  const ids = SD.listedTukang().map((x) => x.id);
+  const ids = PR.listedTukang().map((x) => x.id);
   assert.ok(!ids.includes("a-draft001"));
   assert.ok(ids.includes("a-done0001"));
   assert.equal(ids.length, TUKANG.length + 1);
