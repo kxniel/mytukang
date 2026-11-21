@@ -17,6 +17,8 @@ const IN = await import(at("lib/interest.js"));
 const AV = await import(at("lib/availability.js"));
 const NT = await import(at("lib/notify.js"));
 const R = await import(at("lib/router.js"));
+// Pages and dictionaries load on demand (spec flow-simplification R6); load them all once.
+await R.preload();
 const A = await import(at("lib/auth.js"));
 const I = await import(at("lib/i18n.js"));
 const TH = await import(at("lib/theme.js"));

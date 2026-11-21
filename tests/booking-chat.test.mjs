@@ -15,6 +15,8 @@ const F = await import(at("lib/chat/filter.js"));
 const CH = await import(at("lib/chat.js"));
 const BK = await import(at("lib/booking.js"));
 const R = await import(at("lib/router.js"));
+// Pages and dictionaries load on demand (spec flow-simplification R6); load them all once.
+await R.preload();
 const A = await import(at("lib/auth.js"));
 const I = await import(at("lib/i18n.js"));
 const { lockedOn } = await import(at("lib/matching/calendar.js"));

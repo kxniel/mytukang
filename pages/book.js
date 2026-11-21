@@ -26,7 +26,19 @@ import { esc, rupiah, formatDay, formatTime, firstName } from "../lib/format.js"
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const titleKey = "book.title";
-export const hasCta = true;
+// The offer screen (spec flow-simplification R1.2) has no sticky bar: its one button is in the form.
+export const hasCta = (route = {}) => route.query?.step !== "offer";
+
+// The same booking target (job / date) with or without the offer step.
+const queryOf = (route = {}, extra = {}) => {
+  const q = { ...route.query, ...extra };
+  delete q.step;
+  if (extra.step) q.step = extra.step;
+  const s = Object.entries(q).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
+  return s ? "?" + s : "";
+};
+export const offerHref = (route) => `#/book/${encodeURIComponent(route.id || "")}${queryOf(route, { step: "offer" })}`;
+export const bookHref = (route) => `#/book/${encodeURIComponent(route.id || "")}${queryOf(route)}`;
 
 const row = (label, value, cls = "") => `<div${cls ? ` class="${cls}"` : ""}><dt>${label}</dt><dd>${value}</dd></div>`;
 
@@ -56,8 +68,28 @@ export const busyDays = (b, x, now = Date.now()) => {
   return jobDays(b.date, b.days).filter((d) => statusOn(x, d, ctx) !== "available");
 };
 
+// The price-offer screen (spec flow-simplification R1.2): one decision, the
+// team wage offered, within the rate light (G-04, D-01..D-06).
+const offerView = (x, route, now) => {
+  const d = draft(x, now, route).deal;
+  const bounds = offerBounds(d);
+  if (!bounds) return `${backLink(esc(bookHref(route)), "common.back")}<h1>${t("offer.title")}</h1><p class="meta">${t("offer.err.bounds")}</p>`;
+  const mine = offer.key === keyOf(x, route) ? offer : { amount: null, error: "" };
+  return `${backLink(esc(bookHref(route)), "common.back")}
+<h1>${t("offer.title")}</h1>
+<p class="lead">${esc(tf("offer.leadShort", { name: firstName(x.name), min: rupiah(bounds.min), max: rupiah(bounds.max) }))}</p>
+<form class="card" data-offer-form novalidate>
+<label class="label" for="offer-amount">${t("offer.amountWage")}</label>
+<input class="input" id="offer-amount" name="amount" type="number" inputmode="numeric" min="${bounds.min}" max="${bounds.max}" step="1000" value="${mine.amount || d.teamWage}" required>
+<p class="meta">${esc(tf("offer.median", { median: rupiah(bounds.median), pct: ORDER.offer.minPct }))}</p>
+${mine.error ? `<p class="error" role="alert">${t(mine.error)}</p>` : ""}
+<button type="submit" class="btn block">${t("offer.apply")}</button>
+</form>`;
+};
+
 export const render = (route = {}, now = Date.now()) => {
   const x = byId(route.id);
+  if (x && route.query?.step === "offer") return offerView(x, route, now);
   if (!x) return `${backLink("#/home")}<div class="card empty">${icon("search", { size: 32 })}
 <h2>${t("worker.notFoundTitle")}</h2><p class="meta">${t("worker.notFoundText")}</p>
 <a class="btn" href="#/search">${t("orders.cta")}</a></div>`;
@@ -88,24 +120,16 @@ ${row(t("book.location"), esc(t("book.locationText")))}
 </dl>
 <p class="meta">${t(g.post ? "book.dateFromJob" : g.date ? "book.dateChosen" : "book.dateNote")}</p></section>`;
   const bounds = offerBounds(d);
-  const offerBox = bounds ? `<details class="card offer-new"${offer.key === keyOf(x, route) && (offer.error || offer.amount) ? " open" : ""}>
-<summary><strong>${icon("wallet", { size: 20 })}${t("offer.title")}</strong></summary>
-<form data-offer-form novalidate>
-<p class="meta">${esc(tf("offer.leadBook", { median: rupiah(bounds.median), min: rupiah(bounds.min), max: rupiah(bounds.max), pct: ORDER.offer.minPct }))}</p>
-<label class="label" for="offer-amount">${t("offer.amountWage")}</label>
-<input class="input" id="offer-amount" name="amount" type="number" inputmode="numeric" min="${bounds.min}" max="${bounds.max}" step="1000" value="${d.teamWage}" required>
-${offer.key === keyOf(x, route) && offer.error ? `<p class="error" role="alert">${t(offer.error)}</p>` : ""}
-<button type="submit" class="btn tonal block">${t("offer.apply")}</button>
-${d.offer ? `<p class="meta" data-offer-on="${d.offer}">${esc(tf("offer.applied", { amount: rupiah(d.offer) }))}</p>` : ""}
-</form>
-</details>` : "";
+  // "Tawar harga" is its own screen (one decision there); here only the link
+  // and, when an offer is applied, the line that says so.
+  const offerLink = bounds ? `<p class="offer-link">${d.offer ? `<span class="meta d-block" data-offer-on="${d.offer}">${esc(tf("offer.applied", { amount: rupiah(d.offer) }))}</span>` : ""}<a class="link" href="${esc(offerHref(route))}" data-offer-link>${icon("wallet", { size: 20 })}${t("offer.title")}</a></p>` : "";
   const stop = d.blocked ? t("book.blocked." + d.blocked) : null;
   return `${back}
 <h1>${t("book.title")}</h1>
 <p class="lead">${esc(tf("book.question", { name: firstName(x.name), skill, rate: rupiah(b.rate), day, time }))}</p>
 ${holidayNotice(jobDays(b.date, b.days), b.rate)}
 ${scopeCard(b.scope, { extra: priceRows })}
-${offerBox}
+${offerLink}
 ${bypassWarning()}
 <p class="meta" data-no-dp>${t("bypass.noDp")}</p>
 <p class="sim-note"><span class="tag sim">${t("sim")}</span> ${t("sim.noMoney")}</p>
@@ -129,7 +153,8 @@ export const mount = (root, _rerender, route = {}) => {
     const bounds = offerBounds(draft(x, Date.now(), { ...route, query: { ...route.query } }).deal);
     const ok = bounds && Number.isInteger(amount) && amount >= bounds.min && amount <= bounds.max;
     offer = { key: keyOf(x, route), amount: ok ? amount : offerOf(x, route), error: ok ? "" : "offer.err.bounds" };
-    _rerender();
+    if (ok) location.hash = bookHref(route);
+    else _rerender();
   });
   if (!btn || !x) return;
   btn.addEventListener("click", () => {

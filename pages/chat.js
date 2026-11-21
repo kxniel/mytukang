@@ -1,5 +1,6 @@
 // Chat BETA (spec booking-chat F1-F5). List: one conversation per booking.
-// Thread (#/chat/<order>): the Scope pinned on top, text + photo messages with
+// Thread (#/chat/<order>): one decision, the message (spec flow-simplification
+// R1.6); the Scope summary pinned on top, text + photo messages with
 // read status, the anti-bypass warning (Keputusan Final §3.7, fixed text), the
 // chat filter (SIMULASI) and a SIMULASI tukang reply. Phone numbers stay hidden
 // (and masked inside messages) until the deposit is recorded. Chat never
@@ -63,8 +64,7 @@ ${order ? `<p class="meta ell">${esc(lastLine(b))}</p>` : `<p class="meta with-i
 </div>
 ${n ? `<span class="tag unread">${esc(tf("chat.unread", { n }))}</span>` : ""}`;
     return order ? `<li><a class="chat-row" href="#/chat/${esc(b.id)}">${body}</a></li>` : `<li>${body}</li>`;
-  }).join("")}</ul>
-<p class="note">${t("chat.note")}</p>`;
+  }).join("")}</ul>`;
 };
 
 const threadView = (o) => {
@@ -84,7 +84,7 @@ ${bypassWarning()}
 <p class="sim-note">${t("chat.filterNote")}</p>
 ${draftError.id === o.id && draftError.key ? `<p class="error" role="alert">${t(draftError.key)}</p>` : ""}
 <ol class="thread" aria-label="${t("chat.title")}">${items.map((i) => i.html).join("")}</ol>
-<button type="button" class="btn tonal block" data-action="sim-reply">${icon("message-circle", { size: 20 })}${t("chat.simReply")} ${sim()}</button>
+<button type="button" class="link" data-action="sim-reply">${icon("message-circle", { size: 20 })}${t("chat.simReply")} ${sim()}</button>
 <form class="sticky-cta composer" data-composer novalidate>
 ${peekGhost(32)}
 <label class="icon-btn photo-pick" aria-label="${t("chat.addPhoto")}">${icon("camera", { size: 24 })}<input class="photo-input" type="file" accept="image/*" data-chat-photo></label>
