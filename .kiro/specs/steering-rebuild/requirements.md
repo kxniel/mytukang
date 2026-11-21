@@ -8,7 +8,7 @@ Source of truth: `docs/keputusan-final-mytukang-v1.1-en.md` (Keputusan Final v1.
 3. Forfeiture 90% team / 10% platform (platform ≤Rp50.000 per incident) at every homeowner-cancellation tier; exactly 24 hours is in the <24 hours tier.
 4. Money-penalty cap = funds still in escrow at the offence (B-07).
 5. "Jaminan MyTukang" = exactly 3 guarantees; guarantee 2 = free rework within warranty or the retention (C-06) returns to the homeowner.
-6. Position 1 label "Disarankan"; "Pilihan terbaik" / "best" never user-facing.
+6. Position 1 label "Disarankan"; the retired label and the word "best" are never user-facing.
 7. Quality = (Bayesian rating − 1) ÷ 4 (E-11/E-14).
 8. Money rules cite Keputusan Final v1.1 round 5.
 9. "Done" includes the C-12 asynchronous / unsigned handover path.
