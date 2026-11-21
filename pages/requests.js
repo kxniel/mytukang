@@ -18,6 +18,8 @@ import { workClassLine } from "../components/work-class.js";
 import { tradeIcon, sizeText } from "./post.js";
 import { esc, rupiah, formatDay } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
+import { getBookings } from "../lib/booking.js";
+import { isOrder } from "../lib/order.js";
 
 export const titleKey = "nav.requests";
 
@@ -56,35 +58,32 @@ ${said
 </section>`;
 };
 
-export const render = (_route, now = Date.now()) => {
+// The job feed "Pekerjaan di dekatmu" (Keputusan §3.5: the Worker Mode Beranda
+// is the job feed; spec direction-c-implementation R19.3). Rendered on Beranda.
+export const feedSection = (now = Date.now()) => {
   const me = getProfileTukang();
+  if (!me) return "";
   const s = stateOf(me);
-  // One SIMULASI label for the whole list (the estimate totals), never one per card.
-  const heading = (sim = false) => `<h1>${t("req.title")}${sim ? ` <span class="tag sim">${t("sim")}</span>` : ""}</h1><p class="tags">${availTag(s.state)}</p>`;
-  const head = heading();
-  if (s.state === "off") return `${head}
-<section class="card empty">${icon("moon", { size: 32 })}
-<h2>${t("req.offTitle")}</h2><p class="meta">${t("req.offText")}</p>
-<a class="btn" href="#/home">${t("req.offCta")}</a></section>`;
+  if (me.status === "draft") return `<section class="card" data-feed-draft><h2>${t("feed.title")}</h2><p class="meta">${t("feed.draftText")}</p><a class="btn tonal block" href="#/account">${t("feed.draftCta")}</a></section>`;
+  if (s.state === "off") return `<section class="card empty" data-feed><h2>${t("req.offTitle")}</h2><p class="meta">${t("req.offText")}</p></section>`;
   const list = feedFor(me, now);
   const entries = getInterest();
   const used = usedOn(entries, me.id, matchCtx(now).today);
   const msg = notice ? `<p class="error" role="alert" data-req-msg>${esc(tf("req.refused." + notice, { max: MATCHING.interestPerDay }))}</p>` : "";
   notice = null;
-  if (!list.length) return `${head}
-<section class="card empty">${icon("clipboard-list", { size: 32 })}
-<h2>${t("req.emptyTitle")}</h2><p class="meta">${t("req.emptyText")}</p>
-<a class="btn" href="#/home">${t("req.offCta")}</a></section>`;
-  return `${heading(true)}
+  if (!list.length) return `<section class="card empty" data-feed>${icon("clipboard-list", { size: 32 })}
+<h2>${t("req.emptyTitle")}</h2><p class="meta">${t("req.emptyText")}</p></section>`;
+  return `<section data-feed><h2>${t("feed.title")} <span class="tag sim">${t("sim")}</span></h2>
 <p class="meta" role="status">${esc(tf("req.count", { n: list.length }))}</p>
 <p class="meta with-ic" data-req-used>${icon("hammer", { size: 16 })}${esc(tf("req.used", { n: used, max: MATCHING.interestPerDay }))}</p>
 ${msg}
 ${list.map((x) => row(x, me, hasSaid(entries, me.id, x.p.id))).join("")}
-<p class="note">${t("req.note")}</p>`;
+<p class="note">${t("req.note")}</p></section>`;
 };
 
-export const mount = (root, rerender) => {
+export const mountFeed = (root, rerender) => {
   const me = getProfileTukang();
+  if (!me) return;
   root.querySelectorAll("[data-yes]").forEach((b) => b.addEventListener("click", () => {
     const r = sayYes(b.dataset.yes, me.id);
     if (!r.ok) notice = r.reason;
@@ -95,3 +94,20 @@ export const mount = (root, rerender) => {
     rerender();
   }));
 };
+
+// Permintaan: requests and offers only (Keputusan §3.5: incoming direct
+// bookings). The open job feed lives on Beranda.
+export const render = () => {
+  const me = getProfileTukang();
+  const list = getBookings().filter((b) => isOrder(b) && me && b.tukangId === me.id && !["CANCELLED", "REFUNDED", "EXPIRED"].includes(b.escrow?.state));
+  const head = `<h1>${t("req.title")}</h1><p class="lead">${t("req.directLead")}</p>`;
+  if (!list.length) return `${head}
+<section class="card empty" data-requests-empty>${icon("clipboard-list", { size: 32 })}
+<h2>${t("req.directEmptyTitle")}</h2><p class="meta">${t("req.directEmptyText")}</p>
+<a class="btn tonal" href="#/home">${t("req.toFeed")}</a></section>`;
+  return `${head}
+<ul class="card list" data-requests>${list.map((o) => `<li><a class="row" href="#/booking/${esc(o.id)}" data-request="${esc(o.id)}"><span class="body"><strong>${esc(o.deal?.job ? t("gp.job." + o.deal.job) : t("req.directItem"))}</strong>
+<span class="meta">${o.approvals?.tukang ? t("req.directApproved") : t("req.directWaiting")}</span></span>${icon("chevron-right", { size: 20, cls: "chev" })}</a></li>`).join("")}</ul>`;
+};
+
+export const mount = () => {};
