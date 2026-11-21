@@ -57,8 +57,14 @@ export const hasBar = (route = {}) => Boolean(orderOf(route));
 
 const sim = () => `<span class="sim">${t("sim")}</span>`;
 
-// The legacy state chip (Pesanan, chat and the completion screen still use it).
-export const stateTag = (state) => `<span class="tag es-${esc(state.toLowerCase())}">${icon("shield-check", { size: 16 })}${t("es." + state)}</span>`;
+// The state chip of an order (mockup .tag; Pesanan, chat and the completion screen):
+// brand while the job runs, ok once paid, bad in a dispute, plain when it ended.
+const TAG_OF = { DISPUTED: "bad", NEGOSIASI: "warn", RELEASED: "ok", PAID: "ok", RETENSI_DITAHAN: "ok", RESOLVED_RELEASE: "ok", RESOLVED_SPLIT: "ok", RESOLVED_REFUND: "ok",
+  CANCELLED: "", REFUNDED: "", EXPIRED: "", LINGKUP_TIDAK_DAPAT_DILAKSANAKAN: "" };
+export const stateTag = (state) => {
+  const v = TAG_OF[state] ?? "brand";
+  return `<span class="ctag${v ? " " + v : ""}" data-es="${esc(state)}">${t("es." + state)}</span>`;
+};
 
 // Feedback of the last action on this screen (an i18n key), cleared on leave.
 let flash = { id: null, key: "" };
@@ -131,7 +137,12 @@ ${flashLine(o.id)}
 };
 
 // Mini house of the job: the deal's trade, else the tukang's main trade.
-const houseOf = (o, x) => miniHouse(o.deal?.trade || mainTrade(x)?.id, true);
+export const houseOf = (o, x, lg = true) => miniHouse(o.deal?.trade || mainTrade(x)?.id, lg);
+// "Sen, 23 Nov–Sel, 24 Nov" (one day: just that day).
+export const whenOf = (o) => {
+  const sch = o.scope.schedule;
+  return sch.days > 1 && sch.end ? `${formatDay(sch.date)}–${formatDay(sch.end)}` : formatDay(sch.date);
+};
 const created = (x) => `<p class="callout sec" role="status"><strong>${t("order.newTitle")}</strong> ${esc(tf("order.newText", { name: firstName(x.name) }))}</p>`;
 
 const scopeView = (o, x, fresh) => {
@@ -160,7 +171,7 @@ ${cancelSheet(o)}
 // submitted or paid the completion / review link is.
 const WORK_LINK = { HELD: ["hammer", "work.toStart"], IN_PROGRESS: ["camera", "work.toSubmit"], SUBMITTED: ["clipboard-list", "work.toCheck"], NEGOSIASI: ["message-circle", "work.toCheck"], DISPUTED: ["info", "work.toDispute"] };
 // RESOLVED_*: the mediator decided the last stage (spec p12-residuals R7); the job has ended.
-const DONE = ["RELEASED", "PAID", "RETENSI_DITAHAN", "RESOLVED_RELEASE", "RESOLVED_SPLIT", "RESOLVED_REFUND"];
+export const DONE = ["RELEASED", "PAID", "RETENSI_DITAHAN", "RESOLVED_RELEASE", "RESOLVED_SPLIT", "RESOLVED_REFUND"];
 export const workIsMain = (s) => ["IN_PROGRESS", "SUBMITTED", "NEGOSIASI", ...DONE].includes(s);
 
 // The 5-step money path (mockup order-detail.html .steps): which step each escrow state is on.
@@ -264,7 +275,7 @@ ${flashLine(o.id + ":co")}
 </section>`;
 };
 
-const ENDED = ["CANCELLED", "REFUNDED", "EXPIRED", "LINGKUP_TIDAK_DAPAT_DILAKSANAKAN"];
+export const ENDED = ["CANCELLED", "REFUNDED", "EXPIRED", "LINGKUP_TIDAK_DAPAT_DILAKSANAKAN"];
 const endedCard = (o) => {
   const c = o.cancel;
   const s = o.escrow.state;
@@ -351,8 +362,7 @@ export const detailView = (o, x, { fresh = false, back = backLink("#/orders", "p
   }[decision]();
   const none = !decide && (decision === "ended" || (decision === "work" && !workIsMain(s)));
   const chatMain = !decide && decision === "work" && !workIsMain(s);
-  const sch = o.scope.schedule;
-  const when = sch.days > 1 && sch.end ? `${formatDay(sch.date)}–${formatDay(sch.end)}` : formatDay(sch.date);
+  const when = whenOf(o);
   return `${back}
 <div class="hrow">${houseOf(o, x)}<div class="grow"><h1>${esc(shortTask(o.scope.tasks[0]))}</h1><p class="meta">${esc(`${x.name} · ${when}`)}</p></div></div>
 <p class="chips-row"><span class="ctag brand" data-es="${esc(s)}">${t("es." + s)}</span>${o.lock ? `<span class="ctag">${t("order.locked")}</span>` : ""}</p>

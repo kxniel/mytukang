@@ -283,7 +283,8 @@ test("Property 5: phone numbers never render in the chat before the deposit", ()
       assert.ok(!html.includes(out), `raw number rendered: ${out}`);
       assert.ok(!toDigits(body).includes(nat), `digits rendered: ${text} -> ${body}`);
       assert.equal(F.scan(body).phones.length, 0, body);
-      assert.ok(li.includes('class="chat-warn"'), "flagged message carries the warning");
+      // Direction C (mockup chat.html): the warning is a .callout.warn on the message.
+      assert.ok(li.includes('<p class="callout warn" role="note" data-chat-warn>'), "flagged message carries the warning");
       assert.ok(!page("#/chat").includes(out), "list preview masked too");
     }
     I.setLang("id");

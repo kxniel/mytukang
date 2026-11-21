@@ -236,7 +236,6 @@ ul.card.list{padding:16px}
 .empty > .ic{color:var(--primary);margin-bottom:8px}
 .empty h2{margin:8px 0 4px}
 .stage-card{padding-top:0;overflow:hidden}
-.order .tag.ok{align-self:flex-start}
 
 /* ---- Account, settings, sheets ---- */
 .role-card h2{display:flex;align-items:center;gap:8px;margin:4px 0 4px}
@@ -424,7 +423,6 @@ h2 .ic{margin-right:8px;color:var(--primary)}
 .tag.avail-working,.tag.status-survey_scheduled{background:var(--primary-tint);color:var(--on-tint)}
 .tag.avail-off,.tag.status-survey_needed{background:transparent;border:1.5px solid var(--text-2);color:var(--text);padding:0 8px}
 .status-card .switch-row{margin-top:12px}
-.post-order .tags{margin-top:12px}
 /* "Tersedia Hari Ini": Stories-style row (design.md) */
 
 /* ---- Halloween details (thin black outline, moody) ---- */
@@ -549,50 +547,30 @@ h2 .ic{margin-right:8px;color:var(--primary)}
 .wk:not(.big) .wk-work .meta{display:none}
 /* Booking, Scope gate, escrow simulation, chat BETA (spec booking-chat) */
 .mono{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
-.scope summary{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}
-.scope summary::-webkit-details-marker{display:none}
-.scope summary .body{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
-.scope summary strong{display:flex;align-items:center;gap:8px}
-.scope[open] .chev{transform:rotate(90deg)}
-.scope:not(.card){margin-top:12px;border-top:1px solid var(--border);padding-top:4px}
-.scope.pinned{box-shadow:var(--shadow-2)}
 .scope-part{margin-top:16px}
 .scope-part h3{margin-bottom:4px}
 .scope-part p{margin:4px 0}
 .opt:has(input:checked){border-color:var(--primary);box-shadow:0 0 0 2px var(--primary);background:var(--primary-tint)}
 .quiz-q legend h3{margin:8px 0 0}
-.tag[class*="es-"]{background:var(--primary-tint);color:var(--on-tint)}
-.tag.es-held,.tag.es-released,.tag.es-paid,.tag.es-in_progress{background:transparent;border:1.5px solid var(--success);color:var(--success);padding:0 8px}
-.tag.es-cancelled,.tag.es-refunded,.tag.es-expired,.tag.es-disputed{background:transparent;border:1.5px solid var(--text-2);color:var(--text);padding:0 8px}
 .es-log,.es-ledger,.co-list,.thread{margin:8px 0 0;padding:0;list-style:none}
 .es-log li,.es-ledger li,.co-list li{padding:12px 0;border-top:1px solid var(--border)}
 .es-ledger .ln,.co .ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .co .actions{display:flex;flex-wrap:wrap;gap:8px}
-.co .actions .btn,.bubble .actions .btn{margin:0;min-height:48px;padding:0 16px}
-.order a.phead{color:inherit;text-decoration:none}
-.order a.phead .body > *{display:block}
+.co .actions .btn{margin:0;min-height:48px;padding:0 16px}
 .chat-row{display:flex;gap:12px;align-items:center;width:100%;color:inherit;text-decoration:none}
 .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-row .body{flex:1;min-width:0}
 .thread{display:flex;flex-direction:column;gap:12px;margin:16px 0}
-.bubble{align-self:flex-start;max-width:85%;padding:12px 16px;border-radius:16px 16px 16px 4px;background:var(--surface);box-shadow:var(--shadow);overflow-wrap:anywhere}
-.bubble.mine{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--primary-tint);color:var(--text)}
+.bubble{align-self:flex-start;max-width:78%;padding:12px 16px;border-radius:var(--r-surface);background:var(--sheet);overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;background:var(--brand-soft)}
 .bubble p{margin:0}
+.bubble .small,.bubble .callout{margin-top:8px}
 .bubble .photo-preview{margin-bottom:8px}
-.chat-meta{display:flex;justify-content:flex-end;gap:8px;margin-top:4px!important}
-.chat-meta .meta{font-size:12px}
 .chat-sys{align-self:center;text-align:center;max-width:90%}
-.chat-warn{display:flex;gap:8px;align-items:flex-start;margin-top:8px!important;padding:8px;border-radius:8px;background:#FEF3C7;color:#78350F;font-size:15px;font-weight:700}
-.composer{flex-wrap:nowrap;padding:8px}
 .composer .input{flex:1;min-width:0;min-height:48px}
 .composer .btn{flex:none;min-width:52px;padding:0 16px}
 .composer-warn{position:absolute;left:12px;right:12px;bottom:calc(100% + 8px)}
 .composer-warn:empty{display:none}
-.composer .hw-peek-ghost{position:absolute;top:4px;right:72px}
-/* The ghost peeks from a 16 px lip on top of the composer, inside the bar, so it never sits over the
-   thread behind it (spec design-audit R6.2); the screen keeps the bar's extra height clear. */
-:root[data-halloween="on"] .composer{padding-top:24px}
-:root[data-halloween="on"] main.has-cta:has(.composer){padding-bottom:184px}
 /* Completion + review (spec completion-review) */
 .pairs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:16px}
 .pair-n{margin:0 0 8px;font-weight:700}
@@ -614,8 +592,7 @@ h2 .ic{margin-right:8px;color:var(--primary)}
 fieldset.group{border:0;padding:0;min-width:0}
 
 /* ---- Layered views (spec role-clarity B3-B6, C2, D1, D5) ---- */
-.sum-card h2,.scope-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px;font-size:20px}
-.scope-title{font-size:17px}
+.sum-card h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px;font-size:20px}
 .sum-lines div{align-items:flex-start}
 .sum-lines dt{flex:none;max-width:45%;color:var(--text-2)}
 .sum-lines dd{margin:0;text-align:right;overflow-wrap:anywhere}
@@ -814,3 +791,5 @@ main.has-bar{padding-bottom:16px}
 .ctag.bad{background:var(--bad-bg);color:var(--bad)}
 .ctag.brand{background:var(--brand-soft);color:var(--brand-text)}
 .sim{display:inline-flex;align-items:center;padding:4px 12px;border-radius:var(--r-pill);background:var(--warn-bg);color:var(--warn);font:700 12px/1.3 var(--font-body);letter-spacing:.03em;white-space:nowrap}
+a.surface,.surface>a.hrow,a.nrow{color:var(--text);text-decoration:none}
+.surface>a.hrow,.nrow{min-height:48px}

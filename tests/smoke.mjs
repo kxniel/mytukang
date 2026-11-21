@@ -667,7 +667,8 @@ ST.setRole("homeowner");
   check("order screen: gate card, question 1 of 3 only, ask a human, deposit button DISABLED, tukang step not yet shown",
     hs.includes("data-gate") && count(hs, 'class="group quiz-q"') === 1 && hs.includes('data-quiz-at="1"') && !hs.includes('data-action="approve-tukang"') && hs.includes(id["gate.help"])
     && /class="btn block" data-action="to-escrow" disabled/.test(hs) && count(hs, 'class="btn block"') + count(hs, 'class="btn"') === 1);
-  check("Pesanan lists the order with its escrow state and the Scope", go("#/orders").includes(`data-order="${o.id}"`) && els.main.innerHTML.includes(id["es.DRAFT"]) && els.main.innerHTML.includes(`data-scope="${o.id}"`));
+  // Direction C (mockup orders.html): the card names the job and links to the order, where the Scope is.
+  check("Pesanan lists the order with its escrow state and the Scope", go("#/orders").includes(`data-order="${o.id}"`) && els.main.innerHTML.includes(id["es.DRAFT"]) && els.main.innerHTML.includes(`<a class="hrow" href="#/booking/${o.id}">`) && go(`#/booking/${o.id}`).includes(`data-scope="${o.id}"`));
   check("before the tukang approves: no calendar lock", !MT.lockedOn(pick, o.date, IN.matchCtx()));
   check("tukang approves (SIMULASI) -> calendar lock: no longer matched for that date", OR.approveTukangNow(o.id).ok && MT.lockedOn(pick, o.date, IN.matchCtx())
     && !MT.rankFor(TUKANG, MT.searchJob("painting", o.date), IN.matchCtx()).list.some((x) => x.tukang.id === pick.id));
@@ -683,7 +684,7 @@ ST.setRole("homeowner");
   CH.send(o.id, { text: "WA saya 0812 3456 7890 ya, transfer saja" });
   hs = go(`#/chat/${o.id}`);
   check("chat (no BETA tag) before the deposit: number masked, warning shown, contact hidden, Scope pinned",
-    !hs.includes("BETA") && !("chat.beta" in id) && !hs.includes("3456") && hs.includes(id["chat.masked"]) && hs.includes(id["bypass.warning"]) && hs.includes(id["chat.hidden"]) && hs.includes('class="card scope pinned"'));
+    !hs.includes("BETA") && !("chat.beta" in id) && !hs.includes("3456") && hs.includes(id["chat.masked"]) && hs.includes(id["bypass.warning"]) && hs.includes(id["chat.hidden"]) && hs.includes(`<section class="surface" data-scope="${o.id}" data-chat-head>`) && hs.includes('<details class="layer" data-layer="scope">'));
   CH.simulateReply(o.id);
   go("#/orders");
   check("Chat badge counts the tukang's unread reply; opening the thread reads it",
@@ -702,14 +703,15 @@ ST.setRole("homeowner");
   const idOnly = Object.entries(id).filter(([k, v]) => /^(scope|gate|order|es|chat|co|offer|escrow|work\.es)\./.test(k) && v !== en[k] && v.length > 6 && !/[{}]/.test(v)).map(([, v]) => v);
   for (const hh of [`#/book/${pick.id}?post=${post.id}`, `#/booking/${o.id}`, `#/escrow/${o.id}`, `#/chat/${o.id}`, "#/chat", "#/orders"]) {
     const out = go(hh);
-    check(`${hh.split("?")[0]} in English: no Indonesian booking-chat copy`, idOnly.every((v) => !out.includes(v)) && (/escrow|#\/chat$/.test(hh) || out.includes(en["scope.title"])));
+    // Pesanan (Direction C mockup orders.html) shows the state, not the Scope.
+    check(`${hh.split("?")[0]} in English: no Indonesian booking-chat copy`, idOnly.every((v) => !out.includes(v)) && (/escrow|#\/chat$/.test(hh) || (hh === "#/orders" ? out.includes(en["es." + OR.getOrder(o.id).escrow.state]) : out.includes(en["scope.title"]))));
   }
   click("lang");
   OR.cancelOrderNow(o.id);
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v27)", sw.includes('"v27"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v28)", sw.includes('"v28"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -733,7 +735,7 @@ ST.setRole("homeowner");
   check("after the deposit the order links to the completion screen", hs.includes(`href="#/complete/${o.id}"`) && hs.includes(id["work.toStart"]));
   hs = go(`#/complete/${o.id}`);
   check("completion screen (HELD): before photos with the job photo first, start button, SIMULASI on the tukang side",
-    hs.includes('data-action="start"') && hs.includes(id["cp.start.fromJob"]) === Boolean(post.photo) && hs.includes('<span class="tag sim">SIMULASI</span>') && count(hs, 'class="btn block"') === 1);
+    hs.includes('data-action="start"') && hs.includes(id["cp.start.fromJob"]) === Boolean(post.photo) && hs.includes('<span class="sim">SIMULASI</span>') && count(hs, 'class="btn block"') === 1);
   check("start without a before photo is refused when the job has none", post.photo || OR.startWorkNow(o.id, []).error === "before");
   check("start with a before photo -> IN_PROGRESS, tukang Working", OR.startWorkNow(o.id, [PHOTO]).ok && OR.getOrder(o.id).escrow.state === "IN_PROGRESS" && OR.getOrder(o.id).work.before.length >= 1
     && AV.availabilityOf(pick, { bookings: BK.getBookings(), today: BK.isoDay(Date.now()) }).state === "working");
@@ -835,7 +837,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
 }
 click("lang");
 check("guided-posting, AHSP, work-class and matching files are cached offline (v27)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v27"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+  return sw.includes('"v28"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
