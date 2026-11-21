@@ -7,8 +7,9 @@
 // changes the price: "Tawar harga" happens before booking (pages/book.js).
 import { byId } from "../data/tukang.js";
 import { getBookings } from "../lib/booking.js";
-import { getOrder, isOrder, depositPaid } from "../lib/order.js";
-import { getThread, send, markRead, simulateReply, unreadCount, MAX_TEXT } from "../lib/chat.js";
+import { getOrder, isOrder, depositPaid, bookOrder } from "../lib/order.js";
+import { getProfileTukang } from "../lib/profile.js";
+import { getThread, send, markRead, simulateReply, unreadCount, MAX_TEXT, readerOf } from "../lib/chat.js";
 import { scan } from "../lib/chat/filter.js";
 import { readPhoto } from "../lib/photo.js";
 import { avatar } from "../components/tukang-card.js";
@@ -21,7 +22,7 @@ import { icon } from "../components/icons.js";
 import { peekGhost } from "../components/halloween.js";
 import { esc, rupiah, formatDay } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
-import { getRole } from "../lib/store.js";
+import { getRole, get, set } from "../lib/store.js";
 
 export const titleKey = "nav.chat";
 export const hasCta = (route = {}) => Boolean(route.id && getOrder(route.id));
@@ -35,12 +36,25 @@ export const demoPhone = (tukangId) => `0812-0000-${String(tukangId).replace(/\D
 let draftError = { id: null, key: "" };
 
 // The active role's side of a thread (spec role-clarity A3).
-const reader = () => (getRole() === "tukang" ? "tukang" : "owner");
+const reader = () => readerOf(getRole());
+// Every message the user writes is sent as the CURRENT side (R12.1).
+export const sendMessage = (id, { text = "", photo = null, now = Date.now() } = {}) => send(id, { from: reader(), text, photo, now });
 
 const lastLine = (o) => {
   const list = getThread(o.id);
   const m = list[list.length - 1];
   return m ? visibleText(m, depositPaid(o.escrow)) : t("chat.noMessages");
+};
+
+// One worker-side thread in the demo, so Worker Mode chat is visible (spec
+// direction-c-implementation R12.3): created once, from the tukang's own
+// profile, by the demo panel action (never as a side effect of a screen).
+export const seedWorkerThread = (now = Date.now()) => {
+  if (getRole() !== "tukang" || get("demoWorkerThread") || getBookings().length) return null;
+  const me = getProfileTukang();
+  if (!me) return null;
+  set("demoWorkerThread", true);
+  return bookOrder({ tukang: me, days: 2, skill: me.skills[0], now });
 };
 
 const listView = () => {
@@ -71,7 +85,7 @@ ${n ? `<span class="tag unread">${esc(tf("chat.unread", { n }))}</span>` : ""}`;
 const threadView = (o) => {
   const x = byId(o.tukangId);
   const revealed = depositPaid(o.escrow);
-  const items = getThread(o.id).map((m) => ({ at: m.at, html: messageItem(m, { revealed }) })).sort((a, b) => a.at - b.at);
+  const items = getThread(o.id).map((m) => ({ at: m.at, html: messageItem(m, { revealed, me: reader() }) })).sort((a, b) => a.at - b.at);
   return `${backLink("#/chat", "chat.back")}
 <section class="card chat-head">
 <div class="phead">${avatar(x.name)}<div class="body"><h3>${esc(x.name)} ${beta()}</h3>
@@ -125,7 +139,7 @@ export const mount = (root, rerender, route = {}) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     readPhoto(file).then((photo) => {
-      send(id, { from: "owner", photo, text: input.value });
+      sendMessage(id, { photo, text: input.value });
       rerender(true);
     }).catch(() => {
       draftError = { id, key: "gp.photo.error" };
@@ -134,7 +148,7 @@ export const mount = (root, rerender, route = {}) => {
   });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (send(id, { from: "owner", text: input.value })) {
+    if (sendMessage(id, { text: input.value })) {
       draftError = { id: null, key: "" };
       rerender(true);
       const next = document.getElementById("chat-text");
@@ -143,7 +157,7 @@ export const mount = (root, rerender, route = {}) => {
   });
   const reply = root.querySelector('[data-action="sim-reply"]');
   if (reply) reply.addEventListener("click", () => {
-    simulateReply(id);
+    simulateReply(id, Date.now(), reader());
     rerender(true);
   });
 };

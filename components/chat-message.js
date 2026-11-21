@@ -32,7 +32,9 @@ export const warning = (f) => (f.phone || f.keywords.length
 // is explained right under it in plain words (data-fixed marks fixed text).
 export const bypassWarning = () => `<div class="bypass" data-fixed="final-3.7"><p class="warn-line" role="note" data-bypass>${icon("triangle-alert", { size: 20 })}<strong>${t("bypass.warning")}</strong></p>${plainLine("escrow")}</div>`;
 
-export const messageItem = (m, { revealed = false, me = "owner" } = {}) => {
+// `me` is the reader's side in the thread ("owner" | "tukang"); every caller
+// passes it (spec direction-c-implementation R12.1).
+export const messageItem = (m, { revealed = false, me } = {}) => {
   if (m.from === "system") return `<li class="chat-sys" data-msg="${esc(m.id)}"><span class="meta">${esc(visibleText(m, revealed))}</span></li>`;
   const mine = m.from === me;
   const text = visibleText(m, revealed);
