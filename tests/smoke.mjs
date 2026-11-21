@@ -39,7 +39,8 @@ const { formatDate, formatDay, rupiah: rupiahFmt } = await import(at("lib/format
 
 let ok = true;
 const tfill = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`).join(String(x)), s);
-const check = (name, cond) => { console.log(cond ? "OK  " : "FAIL", name); ok = ok && cond; };
+let nOk = 0, nFail = 0;
+const check = (name, cond) => { console.log(cond ? "OK  " : "FAIL", name); ok = ok && cond; if (cond) nOk++; else nFail++; };
 const click = (action) => els.top.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 
 // Dictionaries
@@ -980,4 +981,6 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   click("lang");
 }
 
+// The exact count (design §16.3).
+console.log(`smoke: ${nOk} OK, ${nFail} FAIL`);
 process.exit(ok ? 0 : 1);
