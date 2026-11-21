@@ -1,16 +1,14 @@
 // Tukang role profile. Returns HTML strings; all text through t()/tf()/tr().
 import { TUKANG, ROLE_LADDER, byId } from "../data/tukang.js";
-import { BEGINNER } from "../lib/config.js";
 import { esc, rupiah, decimal, formatDate, formatTime } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 import {
-  getProfileTukang, setProfileTukangId, statsFor, isBeginner, isVerified,
-  goodJobCount, teamOf, maskPhone, addDemoJob, resetDemoJobs,
+  getProfileTukang, setProfileTukangId, statsFor, isVerified, teamOf, maskPhone,
 } from "../lib/profile.js";
 import { initials, verifiedTag, ratingLine } from "./tukang-card.js";
 import { icon } from "./icons.js";
 import { domicileRank } from "../lib/standing.js";
-import { rankCell } from "./rank.js";
+import { rankBadge } from "./rank.js";
 
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
 
@@ -30,14 +28,12 @@ const head = (x) => {
 <div class="avatar lg" role="img" aria-label="${esc(t("profile.photo"))}">${esc(initials(x.name))}</div>
 <div class="body">
 <h2>${esc(x.name)}</h2>
-<p class="tags">${isVerified(x) ? verifiedTag() : ""}${
-  isBeginner(x) ? `<span class="tag">${esc(tr("badge", x.badge))}</span>` : ""}</p>
+<p class="tags">${isVerified(x) ? verifiedTag() : ""}${rankBadge(rank)}</p>
 <p class="meta">${esc(tr("role", x.role))} · ${esc(tr("city", x.city))}</p>
 </div>
 </div>
 <dl class="stats">
 <div><dt>${t("tp.rating")}</dt><dd>${ratingLine(s)}</dd></div>
-<div><dt>${t("tp.rank")} ${sim()}</dt><dd>${rankCell(rank)}</dd></div>
 <div><dt>${t("tp.rate")}</dt><dd><span class="nowrap">${rupiah(x.dailyRate)}</span>${t("card.perDay")}</dd></div>
 </dl>
 </div>`;
@@ -127,27 +123,9 @@ ${r.confirmed ? `<span class="tag ok">${icon("circle-check", { size: 16 })}${t("
 </div>`;
 };
 
-// Only for tukang who joined as beginners: progress to losing the label.
-const beginner = (x) => {
-  if (x.badge !== "beginner_verified") return "";
-  const done = Math.min(goodJobCount(x), BEGINNER.graduateJobs);
-  const still = isBeginner(x);
-  return `<div class="card">
-<h2>${t("tp.beginnerTitle")} ${sim()}</h2>
-<p class="meta">${esc(tf("tp.beginnerText", { n: BEGINNER.graduateJobs, r: BEGINNER.goodRating, badge: tr("badge", x.badge) }))}</p>
-<p class="progress-label"><strong>${esc(tf("tp.beginnerProgress", { done, n: BEGINNER.graduateJobs }))}</strong></p>
-<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${BEGINNER.graduateJobs}" aria-valuenow="${done}">${
-  Array.from({ length: BEGINNER.graduateJobs }, (_, i) => `<span${i < done ? ' class="on"' : ""}></span>`).join("")}</div>
-${still
-  ? `<button type="button" class="btn outline block" data-action="sim-job">${t("tp.simJob")}</button>`
-  : `<p class="ok-text"><strong>${esc(tf("tp.beginnerDone", { badge: tr("badge", x.badge) }))}</strong></p>`}
-${done || !still ? `<button type="button" class="link" data-action="sim-reset">${t("tp.simReset")}</button>` : ""}
-</div>`;
-};
-
 export const tukangProfile = () => {
   const x = getProfileTukang();
-  return [picker(x), head(x), beginner(x), work(x), ladder(x), team(x), verification(x), portfolio(x)].join("\n");
+  return [picker(x), head(x), work(x), ladder(x), team(x), verification(x), portfolio(x)].join("\n");
 };
 
 export const mountTukangProfile = (root, rerender) => {
@@ -164,14 +142,4 @@ export const mountTukangProfile = (root, rerender) => {
       window.scrollTo(0, 0);
     })
   );
-  const job = root.querySelector('[data-action="sim-job"]');
-  if (job) job.addEventListener("click", () => {
-    addDemoJob(x.id, 5);
-    rerender();
-  });
-  const reset = root.querySelector('[data-action="sim-reset"]');
-  if (reset) reset.addEventListener("click", () => {
-    resetDemoJobs(x.id);
-    rerender();
-  });
 };

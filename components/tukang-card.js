@@ -1,6 +1,6 @@
 import { esc, rupiah, decimal } from "../lib/format.js";
 import { t, tr } from "../lib/i18n.js";
-import { isBeginner, isVerified, statsFor } from "../lib/profile.js";
+import { isVerified, statsFor } from "../lib/profile.js";
 import { icon } from "./icons.js";
 
 export const initials = (name) =>
@@ -32,7 +32,7 @@ ${avatar(x.name)}
 <h3>${esc(x.name)}</h3>
 <p class="meta">${esc(tr("role", x.role))} · ${esc(tr("city", x.city))}</p>
 <p class="skills">${x.skills.slice(0, 3).map((k) => esc(tr("skill", k))).join(" · ")}</p>
-<p class="tags">${state ? availTag(state) : ""}${isVerified(x) ? verifiedTag() : ""}${isBeginner(x) ? `<span class="tag">${esc(tr("badge", x.badge))}</span>` : ""}</p>
+<p class="tags">${state ? availTag(state) : ""}${isVerified(x) ? verifiedTag() : ""}</p>
 <div class="card-foot">${ratingLine(s)}${priceBadge(x.dailyRate)}</div>
 </div>
 </a>`;

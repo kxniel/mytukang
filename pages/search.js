@@ -75,7 +75,7 @@ ${draftCard()}
 ${entryCard()}
 <h2>${t("gp.entry.orSearch")}</h2>`;
   const dates = Array.from({ length: DATE_CHIPS }, (_, i) => addDays(first, i));
-  return `<div class="title-cat"><h1>${t("search.title")}</h1>${cat(52, { cls: "hw-cat-title" })}</div>
+  return `<div class="title-cat"><h1>${t("search.title")} <span class="tag sim">${t("sim")}</span></h1>${cat(52, { cls: "hw-cat-title" })}</div>
 ${guide}
 ${searchForm(q)}
 <nav class="chips-row" aria-label="${t("search.tradesLabel")}">

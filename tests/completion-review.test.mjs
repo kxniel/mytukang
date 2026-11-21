@@ -541,3 +541,23 @@ test("Unit: the auto-release timer follows the locked work class (Ringan 24 h, S
   assert.equal(fromJob.cls, "berat");
   assert.equal(fromJob.inspectionHours, 72);
 });
+
+// Keputusan Final v1.1 C-10, C-05 (repair R2, Task 9): per-category warranty; the longer one wins.
+test("Unit: warranty per category (Paint 30, Ceramics 90, Stone 90, Wood 60, Ceiling 60, Odd Jobs 7, Leaks 30); the longer one applies", () => {
+  assert.deepEqual(ORDER.warrantyByTrade, { painting: 30, tiling: 90, masonry: 90, carpentry: 60, ceiling: 60, handyman: 7, leaks: 30, electrical: 30 });
+  const w = (cls, trade) => C.warrantyFor({ cls, trade }).warrantyDays;
+  assert.equal(w("ringan", "painting"), 30, "light class 7 vs Paint 30");
+  assert.equal(w("sedang", "tiling"), 90, "medium 30 vs Ceramics 90");
+  assert.equal(w("berat", "masonry"), 90);
+  assert.equal(w("ringan", "carpentry"), 60);
+  assert.equal(w("sedang", "ceiling"), 60);
+  assert.equal(w("berat", "handyman"), 30, "heavy 30 vs Odd Jobs 7: the class wins");
+  assert.equal(w("ringan", "handyman"), 7);
+  assert.equal(w("ringan", "unknown_trade"), 7, "no category rule: the class warranty");
+  // On the order: frozen at booking, shown in the Scope, used for the retention release date.
+  const tile = O.createOrder({ tukang: byId("t03"), now: T0, skill: "tiling", days: 2 });
+  assert.equal(tile.deal.trade, "tiling");
+  assert.equal(tile.deal.warrantyDays, 90);
+  assert.equal(tile.scope.warranty.days, 90);
+  assert.equal(tile.scope.warranty.tradeDays, 90);
+});

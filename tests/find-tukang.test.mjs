@@ -222,3 +222,32 @@ test("Unit: filter order and risky work (competence)", () => {
   assert.deepEqual(MT.risksOf({ id: "paint_exterior" }, {}), ["height"]);
   assert.deepEqual(MT.risksOf({ id: "paint_interior" }, {}), []);
 });
+
+// Keputusan Final v1.1 E-11, E-12, AD-06 (repair R2, Task 13).
+test("Unit: Quality = (Bayesian rating - 1) / 4; FairPrice = min(1, total / median), continuous", () => {
+  assert.equal(MT.qualityOf(MT.bayesRating(0, 0)), 0.625, "new tukang prior 3.5 -> (3.5 - 1) / 4 = 0.625 (E-12)");
+  assert.equal(MT.qualityOf(5), 1);
+  assert.equal(MT.qualityOf(1), 0);
+  assert.equal(MT.qualityOf(4), 0.75);
+  const job = MT.searchJob("painting", "2026-12-01");
+  const x = byId("t18");
+  const inp = MT.inputsFor(x, job, { bookings: [] });
+  assert.equal(inp.quality, Math.round(((inp.stars - 1) / 4) * 1e6) / 1e6);
+  // FairPrice: continuous ratio, capped at 1; no step table.
+  assert.equal(MATCHING.fairPrice, undefined, "the day-rate step table is gone");
+  assert.equal(MT.fairPrice(140_000, 140_000).value, 1);
+  assert.equal(MT.fairPrice(112_000, 140_000).value, 0.8);
+  assert.equal(MT.fairPrice(98_000, 140_000).value, 0.7);
+  assert.equal(MT.fairPrice(200_000, 140_000).value, 1, "above the median: capped at 1");
+  assert.equal(MT.fairPrice(70_000, 140_000).value, 0.5, "below 70% still a ratio (Red is blocked elsewhere)");
+  assert.equal(MT.fairPrice(100_000, null).value, 0.5, "no median: neutral");
+  for (let i = 0; i < N; i++) {
+    const total = int(1, 400) * 1000;
+    const median = int(50, 300) * 1000;
+    const v = MT.fairPrice(total, median).value;
+    assert.ok(v >= 0 && v <= 1);
+    assert.ok(Math.abs(v - Math.min(1, total / median)) < 1e-6);
+    // Monotone: more pay never lowers FairPrice.
+    assert.ok(MT.fairPrice(total + 1000, median).value >= v);
+  }
+});

@@ -437,11 +437,17 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
     const D = lang === "id" ? id : en;
     const lb = page("#/leaderboard?city=kota_bandung&skill=painting");
     assert.ok(lb.includes('class="card lb-row"') && !lb.includes('data-new="1"') && lb.includes("data-gate") && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
-    // Below the gate: off the board; the worker profile shows the progress, or "Tukang Baru" + 50.
+    // Below the gate: off the board. E-25: the profile is SEPARATE from the board: it
+    // shows only the leaderboard badge + the review rating (no rank cell, no progress);
+    // the progress line lives on the tukang's own standing view (Beranda card).
     assert.ok(!page("#/leaderboard?city=kab_bandung&skill=painting").includes('data-tukang="t19"') && !lb.includes('data-tukang="t18"'));
-    assert.ok(page("#/worker/t19").includes(D["lb.progress"].replace("{jobs}", "3").replace("{needJobs}", "5").replace("{owners}", "2").replace("{needOwners}", "3")));
+    const w19 = page("#/worker/t19");
+    assert.ok(!w19.includes(D["lb.progress"].split("{jobs}")[0]) && !w19.includes("data-progress") && !w19.includes("data-lb-badge") && w19.includes(D["tp.rating"]));
     const w18 = page("#/worker/t18");
-    assert.ok(w18.includes(D["lb.new"]) && w18.includes(D["lb.startScore"].replace("{score}", "50")));
+    assert.ok(w18.includes(D["lb.new"]) && !w18.includes(D["lb.startScore"].replace("{score}", "50")));
+    const top = LB.board({ city: "kota_bandung", skill: "painting", tukang: TUKANG, facts: sampleHistory(Date.now()), now: Date.now() })[0].tukang;
+    const wt = page("#/worker/" + top.id);
+    assert.ok(wt.includes("data-lb-badge") && wt.includes(D["lb.badgeOn"]) && !/#\d+ (dari|of) \d+/.test(wt), "badge only, no rank number on the profile");
     assert.ok(!/national|nasional/i.test(lb));
     const es = page(`#/escrow/${o.id}`);
     assert.ok(es.includes(D["escrow.notReal"]) && es.includes('data-m="held"') && es.includes('data-m="released"') && es.includes('data-m="remaining"') && es.includes('data-m="retention"'));

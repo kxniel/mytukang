@@ -63,7 +63,8 @@ ${icon("chevron-right", { size: 20, cls: "chev" })}
 export const render = (route = {}) => {
   const b = pickBoard(route.query || {});
   const rows = leaderboardFor(b.city, b.skill);
-  return `<h1>${icon("trophy", { size: 24 })} ${t("lb.title")}</h1>
+  // Sample history (DEMO data): the screen carries ONE SIMULASI label (Keputusan Final §3.28).
+  return `<h1>${icon("trophy", { size: 24 })} ${t("lb.title")} <span class="tag sim">${t("sim")}</span></h1>
 <p class="lead">${esc(tf("lb.lead", { days: LEADERBOARD.windowDays }))}</p>
 <section class="card lb-pick">
 <h2>${t("lb.city")}</h2>

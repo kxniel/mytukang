@@ -97,7 +97,7 @@ Each pass took a screenshot of every phone at 390 px and compared Beranda and Ca
 | 3 | Hero pager dots overlapped the button | Re-spaced the hero (160 px) |
 | 3 | Estimasi tier avatars showed tools, not faces | Face-centred crops |
 | 4 | Pesanan: the hidden Riwayat empty state showed under the order | `[hidden]` forced to `display:none` |
-| 4 | Cari Tukang (Halloween): cobweb over the "Pilihan terbaik" chip | Chip moved to the top-right |
+| 4 | Cari Tukang (Halloween): cobweb over the "Disarankan" chip | Chip moved to the top-right |
 | 5 | The "✓" glyph rendered as "≡" in the button font | Removed the glyph from button labels |
 
 Automated checks on the final render:

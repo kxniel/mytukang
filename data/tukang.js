@@ -1,7 +1,7 @@
 // Demo seed data. Fictional people and fake phone numbers. Rates are the
 // tukang's own demo prices in rupiah (dailyRate per day, overtimeRate per hour).
 // role: one of ROLE_LADDER (high to low)
-// badge: null | "beginner_verified" (derived display: see lib/profile.js isBeginner)
+// badge: always null (no invented labels: the Final defines "Tukang Baru" (E-25) and "Job Perdana" (E-18))
 // verification.path: "skk" (formal skill certificate) | "experience" (references + past work).
 //   SKK is optional: both paths verify a tukang.
 // bpjsBpu: BPJS Ketenagakerjaan BPU (JKK+JKM) "active" | "inactive" | "unset" (self-declared)
@@ -12,7 +12,7 @@
 // portfolio: offline past work { id, date, photos } (photos = count saved on device);
 //   text: portfolio.title.<id> / portfolio.note.<id>.
 // references: confirmed offline references { name, phone, portfolioId, confirmed }.
-// jobs: completed platform jobs { date, rating } (used for the beginner rule).
+// jobs: completed platform jobs { date, rating }.
 // seedStatus (optional): demo availability of OTHER tukang (lib/availability.js):
 //   "working" = a demo job is in progress; "off" = this tukang chose a day off.
 
@@ -155,7 +155,7 @@ export const TUKANG = [
     skills: ["painting", "basic_tiling", "minor_repairs"],
     dailyRate: 220000, overtimeRate: 30000, hours: H8,
     city: "bekasi", areas: ["bekasi"], rating: null, reviewCount: 0,
-    team: [], badge: "beginner_verified",
+    team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
     portfolio: [{ id: "t12-1", date: "2026-09-20", photos: 2 }],
     references: [{ name: "Yuli Handayani", phone: "0812-0000-2201", portfolioId: "t12-1", confirmed: true }],
