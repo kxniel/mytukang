@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selesai + penilaian · Direction C refined · MyTukang mockup</title>
+<!-- After the owner confirmed the handover (pages/complete.js PAID state + pages/review.js entry).
+     Payout: Rp460.000 - 10% warranty retention Rp46.000 = Rp414.000 now; Rp46.000 after 7 days (C-05, C-06).
+     The handover record keeps before/after pairs from the same angle and the painting checklist
+     (data/checklists.js: paint_even, paint_edges, paint_drips). The one decision: rate Budi.
+     Double-blind: neither side sees the other's rating until both have rated or 48 hours pass. -->
+<link rel="stylesheet" href="c.css">
+<script src="c.js" defer></script>
+<style>
+.stars{display:flex;gap:4px;margin-top:12px}
+.stars a{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;color:var(--line)}
+.stars a.on{color:var(--brand)}
+textarea{width:100%;min-height:96px;margin-top:12px;padding:12px 16px;border:0;border-radius:12px;background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--edge);font:500 16px/1.5 var(--body);color:var(--text);resize:none}
+textarea::placeholder{color:var(--meta)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="orders.html" aria-label="Kembali ke Pesanan"><i data-ic="back"></i></a>
+  <span class="title">Serah terima</span>
+  <span class="sp"></span>
+  <span class="demo">DEMO</span>
+</header>
+
+<main class="wrap">
+  <div class="row" style="margin-top:8px">
+    <span class="mh lg" data-part="cat"></span>
+    <div style="min-width:0"><h1>Pekerjaan selesai</h1><p class="meta">Cat dinding ruang tamu · Sel, 24 Nov</p></div>
+  </div>
+
+  <section class="sheet sec">
+    <div class="row"><h2 style="flex:1">Upah diteruskan</h2><span class="sim">SIMULASI</span></div>
+    <ul class="rows" style="margin-top:8px">
+      <li class="money"><span>Ke Budi sekarang</span><span class="price">Rp414.000</span></li>
+      <li class="money"><span>Uang jaminan garansi, ditahan sampai Sel, 1 Des</span><span class="price">Rp46.000</span></li>
+    </ul>
+    <p class="meta" style="margin-top:8px">Ada yang tidak sesuai sebelum 1 Des? Budi memperbaikinya gratis.</p>
+  </section>
+
+  <section class="sec">
+    <h2>Catatan serah terima</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+      <span class="photo">Sebelum<br>dinding utara</span><span class="photo">Sesudah<br>sudut yang sama</span>
+    </div>
+    <ul class="rows" style="margin-top:8px">
+      <li class="money"><span>Warna rata, tanpa belang atau bercak</span><span class="tag ok"><i data-ic="check" data-size="14"></i>Ya</span></li>
+      <li class="money"><span>Tepi rapi di plafon, kusen, dan saklar</span><span class="tag ok"><i data-ic="check" data-size="14"></i>Ya</span></li>
+      <li class="money"><span>Tidak ada tetesan cat di lantai</span><span class="tag ok"><i data-ic="check" data-size="14"></i>Ya</span></li>
+    </ul>
+  </section>
+
+  <section class="sheet sec">
+    <h2>Nilai kerja Budi</h2>
+    <p class="meta" style="margin-top:4px">Budi tidak melihat nilai Anda sebelum ia juga menilai Anda, atau 48 jam berlalu.</p>
+    <div class="stars" role="radiogroup" aria-label="Bintang, 4 dari 5 dipilih">
+      <a class="on" href="#" aria-label="1 bintang"><i data-ic="star" data-size="34"></i></a><a class="on" href="#" aria-label="2 bintang"><i data-ic="star" data-size="34"></i></a><a class="on" href="#" aria-label="3 bintang"><i data-ic="star" data-size="34"></i></a><a class="on" href="#" aria-label="4 bintang"><i data-ic="star" data-size="34"></i></a><a href="#" aria-label="5 bintang"><i data-ic="star" data-size="34"></i></a>
+    </div>
+    <textarea aria-label="Cerita singkat (tidak wajib)" placeholder="Ceritakan hasil kerjanya (tidak wajib)"></textarea>
+    <p class="small" style="margin-top:8px">Nilailah hasil kerja, bukan orangnya. Penilaian soal jenis kelamin, agama, atau suku tidak dihitung.</p>
+  </section>
+  <div style="height:16px"></div>
+</main>
+
+<div class="bar">
+  <span class="sum"><span class="meta">Penilaian ditutup Kam, 26 Nov</span></span>
+  <a class="btn" href="orders.html">Kirim penilaian</a>
+</div>
+</body>
+</html>
