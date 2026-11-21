@@ -29,7 +29,9 @@ const browser = await chromium.launch();
 
 // A logged-in session, written the way lib/auth.js writes it.
 const now = Date.now();
-const session = JSON.stringify({ phone: "+6281200000000", createdAt: now, expiresAt: now + 365 * 864e5 });
+const session = JSON.stringify({ phone: "+6281200001234", createdAt: now, expiresAt: now + 365 * 864e5 });
+const accounts = JSON.stringify({ "+6281200001234": { phone: "+6281200001234", createdAt: now, reputation: { homeowner: { rating: 4.8, reviewCount: 6 }, tukang: { rating: 4.6, reviewCount: 14 } }, schema: 2,
+  sides: { homeowner: { active: true, since: now }, tukang: { active: true, since: now, profileId: "t03", status: "complete" } } } });
 const ROUTES = [
   ["login", null, "#/home"],
   ["home", "homeowner", "#/home"],
@@ -46,7 +48,8 @@ const ROUTES = [
 const rows = [];
 for (const [name, role, hash] of ROUTES) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
-  if (role) await ctx.addInitScript(([s, r]) => { localStorage.setItem("mytukang:session", s); localStorage.setItem("mytukang:role", JSON.stringify(r)); }, [session, role]);
+  // The demo account has both sides active, so no side choice is shown (spec R10).
+  if (role) await ctx.addInitScript(([s, r, a]) => { localStorage.setItem("mytukang:session", s); localStorage.setItem("mytukang:role", JSON.stringify(r)); localStorage.setItem("mytukang:accounts", a); }, [session, role, accounts]);
   const page = await ctx.newPage();
   const js = new Set();
   page.on("request", (r) => { const u = new URL(r.url()); if (u.pathname.endsWith(".js")) js.add(u.pathname); });

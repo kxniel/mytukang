@@ -74,7 +74,7 @@ const fullDraft = () => {
 };
 const html = () => els.main.innerHTML;
 const page = (hash) => { location.hash = hash; R.render(); return { main: els.main.innerHTML, top: els.top.innerHTML, nav: els.nav.innerHTML }; };
-const login = () => { A.requestOtp("0812 0000 0000"); A.verifyOtp("123456"); fullDraft(); };
+const login = () => { A.requestOtp("0812 0000 1234"); A.verifyOtp("123456"); fullDraft(); };
 R.start();
 
 // Retired palette, split so this file does not contain the literal values itself.
@@ -285,7 +285,7 @@ test("Gate 11: the DEMO marker uses the C warn tokens; the retired amber is gone
 
 test("Gate 12: SIMULASI label on every simulation screen", () => {
   A.logout();
-  A.requestOtp("0812 0000 0000");
+  A.requestOtp("0812 0000 1234");
   R.render();
   assert.ok(html().includes("SIMULASI — kode OTP demo: <span"));
   A.cancelOtp();

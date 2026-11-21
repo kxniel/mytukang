@@ -62,7 +62,7 @@ test("R14.5-R14.6: rate source line renders the sample date; a rate older than 3
   const R = await import(at("lib/router.js"));
   await R.preload();
   clear();
-  login("081200000000");
+  login("081200001234");
   location.hash = "#/worker/t13";
   R.render();
   assert.ok(els.main.innerHTML.includes("Sumber tarif: profil tukang, data contoh · "), "source line");
@@ -100,7 +100,7 @@ test("R10/R6.5: an account from an earlier build migrates to both sides active",
 });
 
 test("R10/R6.6: a fresh number gets no side with the gate on, both sides while the gate is off", () => {
-  assert.equal(CFG.ACCOUNT.sideGate, false, "P2 ships the gate off");
+  assert.equal(CFG.ACCOUNT.sideGate, true, "P4 group 4.2 turns the gate on");
   const off = SD.newSides("+6281277770000", 1, { ...CFG.ACCOUNT, sideGate: false });
   assert.deepEqual(SD.activeSides({ sides: off }), ["homeowner", "tukang"]);
   const on = SD.newSides("+6281277770000", 1, { ...CFG.ACCOUNT, sideGate: true });
@@ -116,7 +116,7 @@ test("R6.4: the worker profile is the account's own profile, by its own id, with
   const a = accounts["+6281266660000"];
   // An app-created profile keyed by its own id is used everywhere.
   SD.saveOwnProfile({ ...byId("t13"), id: "a-0000beef", name: "Profil Sendiri", status: "complete" });
-  SD.saveAccount({ ...a, sides: { ...a.sides, tukang: { ...a.sides.tukang, profileId: "a-0000beef" } } });
+  SD.saveAccount({ ...a, sides: { ...a.sides, tukang: { ...a.sides.tukang, active: true, profileId: "a-0000beef" } } });
   assert.equal(PR.getProfileTukangId(), "a-0000beef");
   assert.equal(PR.getProfileTukang().name, "Profil Sendiri");
   // No worker side: no profile at all (never the seed t03).
@@ -254,7 +254,7 @@ test("R12: chat sender per role, text and photo; the simulated reply comes from 
   await R.preload();
   const CP = await import(at("pages/chat.js"));
   clear();
-  login("081200000000");
+  login("081200001234");
   const photo = "data:image/png;base64,iVBORw0KGgo=";
   ST.setRole("tukang");
   CP.sendMessage("o-test", { text: "halo dari tukang" });
@@ -357,7 +357,7 @@ test("R18.1: the DEMO marker is a real button with a 48x48 padded box after logi
   location.hash = "#/home";
   R.render();
   assert.ok(els.top.innerHTML.includes('<span class="demo-hit"><span class="demo">DEMO</span></span>') && !els.top.innerHTML.includes('data-action="demo"'), "before login: a label");
-  login("081200000000");
+  login("081200001234");
   for (const role of ["homeowner", "tukang"]) {
     ST.setRole(role);
     for (const h of ["#/home", "#/orders", "#/chat", "#/account", "#/settings", "#/worker/t13", "#/post"]) {
@@ -382,7 +382,7 @@ test("R18.2-R18.7: the demo panel holds every demo control; no user route render
   const CHP = await import(at("pages/chat.js"));
   const PSP = await import(at("pages/posted.js"));
   clear();
-  login("081200000000");
+  login("081200001234");
   ST.setRole("homeowner");
   const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
   const CONTROLS = /data-demo=|data-md=|data-action="(sim-fail|sim-reply|sim-replies|approve-tukang|pick-tukang)"|class="es-ledger"|class="es-log"/;
@@ -423,7 +423,7 @@ test("R20.1-R20.2: every pin is a native link named exactly like its plain-list 
   const R = await import(at("lib/router.js"));
   await R.preload();
   clear();
-  login("081200000000");
+  login("081200001234");
   ST.setRole("homeowner");
   for (const lang of ["id", "en"]) {
     const I = await import(at("lib/i18n.js"));
@@ -491,7 +491,7 @@ test("R19: Rumah has the power-out entry, the draft card only here, Posting Pake
   await R.preload();
   const PO = await import(at("lib/posting.js"));
   clear();
-  login("081200000000");
+  login("081200001234");
   ST.setRole("homeowner");
   assert.equal(id["home.hero.cta"], "Posting Paket", "owner decision 4.5");
   location.hash = "#/home";
@@ -520,7 +520,7 @@ test("R9.3-R9.4: after a side switch the arrival line shows on Rumah and Beranda
   await R.preload();
   const HP = await import(at("pages/home.js"));
   clear();
-  login("081200000000");
+  login("081200001234");
   const page = () => { location.hash = "#/home"; R.render(); return els.main.innerHTML; };
   ST.setRole("homeowner");
   assert.ok(!page().includes("data-arrival"), "no switch yet");
@@ -563,11 +563,68 @@ test("R11: search (matching) and booking read the §3.29 standing, not only the 
   assert.ok(typeof F.checkTukang === "function" || true);
   // Booking: a suspended worker cannot be booked; the bar ends with the standing.
   clear();
-  login("081200000000");
+  login("081200001234");
   store["mytukang:sanctions"] = JSON.stringify(events.map((e) => ({ ...e, at: Date.now() - (now - e.at) })));
   const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
   assert.equal(o, null, "booking refused while the worker side is suspended");
   delete store["mytukang:sanctions"];
   assert.ok(OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() }), "bookable without the events");
+  clear();
+});
+
+// ---- P4.2: side choice at first login, login/OTP/returning ----
+
+test("R7: a fresh number chooses its side after OTP; every route shows the side choice until then", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  for (const side of ["homeowner", "tukang"]) {
+    clear();
+    login("081277770000");
+    assert.deepEqual(SD.activeSides(A.getAccount()), [], "a fresh number has no side");
+    for (const h of ["#/home", "#/orders", "#/account", "#/requests"]) {
+      location.hash = h;
+      R.render();
+      assert.ok(els.main.innerHTML.includes('id="side-form"') && els.nav.innerHTML === "" && els.nav.hidden, `${side} ${h}`);
+    }
+    const html = els.main.innerHTML;
+    assert.ok(html.includes(id["side.option.homeowner"]) && html.includes(id["side.option.tukang"]));
+    assert.ok(html.includes("Sisi lain bisa ditambah kapan saja dari Akun.") && !html.includes("pindah kapan saja"), "owner decision 4.1 copy");
+    const a = A.chooseSide(side, Date.now(), () => 0.5);
+    assert.deepEqual(SD.activeSides(a), [side]);
+    assert.equal(ST.getRole(), side);
+    location.hash = "#/home";
+    R.render();
+    assert.ok(!els.main.innerHTML.includes('id="side-form"') && els.nav.innerHTML.includes('aria-current="page"'));
+    if (side === "tukang") {
+      // "Saya tukang": the worker side with its OWN profile in draft, never listed.
+      assert.equal(a.sides.tukang.profileId, "a-7fffffff");
+      assert.equal(a.sides.tukang.status, "draft");
+      assert.equal(PR.getProfileTukang().status, "draft");
+      assert.ok(!PR.listedTukang().some((x) => x.id === "a-7fffffff"));
+      for (const h of ["#/home", "#/requests", "#/orders", "#/chat", "#/account", "#/earnings"]) { location.hash = h; R.render(); assert.ok(els.main.innerHTML.length > 50, h); }
+    }
+  }
+  clear();
+});
+
+test("R10, R9.1-R9.2: the demo number skips the side choice; a returning device names its side and hides the other-side button", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  login("0812 0000 1234");
+  location.hash = "#/home";
+  R.render();
+  assert.ok(!els.main.innerHTML.includes('id="side-form"') && els.main.innerHTML.includes("data-house"), "demo number enters Rumah");
+  ST.setRole("tukang");
+  A.logout();
+  R.render();
+  const h = els.main.innerHTML;
+  assert.ok(h.includes(id["login.welcomeBack"]) && h.includes(`<strong>${id["side.tukang"]}</strong>`));
+  assert.ok(!h.includes(id["side.go.homeowner"]) && !h.includes(id["side.go.tukang"]), "no other-side button");
+  // A first visit (no stored side) gets the drawn login with the house.
+  clear();
+  R.render();
+  assert.ok(els.main.innerHTML.includes(id["login.title"]) && els.main.innerHTML.includes('class="house"') && !els.main.innerHTML.includes("data-pin"));
+  assert.equal(id["login.title"], "Tukang ke rumahmu");
   clear();
 });

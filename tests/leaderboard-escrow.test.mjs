@@ -428,7 +428,7 @@ test("Unit: boards are per kabupaten/kota and per skill only; seed board in Kota
 });
 
 test("Unit: screens render (leaderboard, earnings, escrow money view) in id and en", () => {
-  A.requestOtp("0812 0000 0000");
+  A.requestOtp("0812 0000 1234");
   A.verifyOtp("123456");
   R.start();
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
@@ -553,7 +553,7 @@ test("Unit E-22: the top tukang of every seeded board passes the gate", () => {
 
 // ---- Correction round: Orders empty state per role (item A), leaderboard entry cards (item B) ----
 test("Unit: Orders empty state is role-aware; tukang mode never shows the Find a tukang CTA (id + en)", () => {
-  A.requestOtp("0812 0000 0000");
+  A.requestOtp("0812 0000 1234");
   A.verifyOtp("123456");
   R.start();
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };

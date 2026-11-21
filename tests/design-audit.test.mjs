@@ -28,7 +28,7 @@ const { default: en } = await import(at("lib/i18n/en.js"));
 
 const page = (hash) => { location.hash = hash; R.render(); return els.main.innerHTML; };
 const rows = (h) => [...h.matchAll(/data-row="([a-z]+)"/g)].map((m) => m[1]);
-A.requestOtp("0812 0000 0000");
+A.requestOtp("0812 0000 1234");
 A.verifyOtp("123456");
 R.start();
 
@@ -63,8 +63,8 @@ test("R3: the sub-pages carry the unchanged profile parts; nothing of the old pa
   assert.ok(rep.includes(`${id["rep.title"]} <span class="tag sim">${id.sim}</span>`) && rep.includes(id["rep.homeowner"]) && rep.includes(id["rep.tukang"]) && rep.includes(id["rep.note"]));
   assert.ok(page("#/account/about").includes(id["profile.aboutText"]));
   const sec = page("#/account/security");
-  assert.ok(sec.includes("+62 812 0000 0000") && sec.includes(id["account.until"]));
-  assert.ok(index.includes('data-open-sheet="logout-sheet"') && index.includes(id["logout.text"].replace("{phone}", "+62 812 0000 0000")));
+  assert.ok(sec.includes("+62 812 0000 1234") && sec.includes(id["account.until"]));
+  assert.ok(index.includes('data-open-sheet="logout-sheet"') && index.includes(id["logout.text"].replace("{phone}", "+62 812 0000 1234")));
   // Every sub-page has a way back to the index.
   for (const s of ["history", "ratings", "reputation", "about", "security"]) assert.ok(page("#/account/" + s).includes('href="#/account"'), s);
   ST.setRole("tukang");

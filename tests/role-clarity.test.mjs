@@ -233,7 +233,7 @@ test("Migration: legacy items go to the role that created them, nothing is lost"
 
 test("Shared by design: account identity, language and appearance (incl. Kontras tinggi) stay one value for both roles", () => {
   reset();
-  A.requestOtp("0812 0000 0000", T0);
+  A.requestOtp("0812 0000 1234", T0);
   A.verifyOtp("123456", T0);
   I.setLang("en");
   TH.setAppearance("gelap");
@@ -278,7 +278,7 @@ test("Tukang feed: sample jobs only, never the account's own homeowner posts; an
 
 test("Router: the nav shows the active role's badge, and the other role's count never leaks", () => {
   reset();
-  A.requestOtp("0812 0000 0000");
+  A.requestOtp("0812 0000 1234");
   A.verifyOtp("123456");
   BK.saveBooking(BK.makeBooking(byId("t13"), { now: T0 }));
   CH.send("bX", { from: "tukang", text: "halo", now: T0 });

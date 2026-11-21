@@ -499,7 +499,7 @@ test("Unit: completing frees the tukang (Tersedia, JK-04) and the calendar lock;
 });
 
 test("Unit: the screens render the flow (completion and review routes)", () => {
-  A.requestOtp("0812 0000 0000");
+  A.requestOtp("0812 0000 1234");
   A.verifyOtp("123456");
   R.start();
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
