@@ -10,7 +10,9 @@ import { isVerified, statsFor } from "../lib/profile.js";
 import { mainTrade } from "../lib/search.js";
 import { getPost, canBook, canContinue } from "../lib/posting.js";
 import { stateOf } from "../lib/availability.js";
-import { esc, rupiah, formatDate, formatTime } from "../lib/format.js";
+import { esc, rupiah, formatDate, formatTime, stampOf } from "../lib/format.js";
+import { getBookings } from "../lib/booking.js";
+import { ladderOf, isBarred, strikesFor } from "../lib/strikes.js";
 import { t, tf, tr } from "../lib/i18n.js";
 
 export const titleKey = "worker.title";
@@ -30,6 +32,12 @@ ${icon("search", { size: 32 })}
 </div>`;
 
 const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+
+// B-27: a neutral line while the strike ladder bars new jobs (no strike detail shown).
+const barredLine = (x, now = Date.now()) => {
+  const l = ladderOf(strikesFor(getBookings(), x.id), now);
+  return isBarred(l, now) ? `<p class="meta with-ic" data-barred>${icon("info", { size: 16 })}${esc(tf("worker.barred", { when: stampOf(l.barUntil) }))}</p>` : "";
+};
 
 export const render = (route = {}) => {
   const x = byId(route.id);
@@ -52,6 +60,7 @@ ${avatar(x.name, "lg")}
 </div>
 </div>
 <p class="tags">${availTag(stateOf(x).state)}${isVerified(x) ? verifiedTag() : ""}${rankBadge(rank)}</p>
+${barredLine(x)}
 <dl class="stats">
 <div><dt>${t("tp.rating")}</dt><dd>${ratingLine(s)}</dd></div>
 <div><dt>${t("worker.reviews")}</dt><dd>${esc(s.reviewCount)}</dd></div>

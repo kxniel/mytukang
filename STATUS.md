@@ -4,6 +4,87 @@ Last updated: 2026-11-21 (P11 "flow-simplification"; before it checklist audit A
 session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
 
 ## Done
+### P12 residuals (`.kiro/specs/p12-residuals/`, branch `feat/p12-residuals`)
+- Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. Governing
+  source: Keputusan Final v1.1. No other Final number changed.
+- Brief vs Final, reported (the Final was applied, product.md "Source of truth"):
+  - D1 G-11: the Final has a 1-day grace before the 0,5%/day; the brief did not mention it. Grace applied.
+  - D2 B-27: the Final's ranking demotion lasts 30 days; the brief said 90 days. 30 days applied. Needs the
+    project owner's confirmation if 90 was intended (that would be a Final change).
+  - D3 D-07: "free <=2 km" read as "the first 2 km of each person's day are free" (the brief's wording).
+  - D4 F-18: §2.9 has RELEASED -> HELD but no way back for the "1x automatic retry". Added HELD -> RELEASED,
+    guarded (reason `payout_retry` only, only a stage whose payout failed, once, after the account update).
+  - D5 §3.8: with fewer than 5 verified Tier 2 tukang the "ketersediaan terbatas" label must stay. It stays.
+- Item 1, transport (D-07): BUILT. `PRICING.transport` (Rp2.000/km/person/day, first 2 km free, max Rp100.000,
+  provisional), `lib/pricing/transport.js`. Booking: each person (kenek travels with the team) gets per-day x days
+  from the straight-line distance between the tukang's domicile kecamatan and the job kecamatan (demo distance,
+  labelled). Goes into the deal price, the stage plan and each person's payout row; stays out of the deposit
+  base and the fee base. Own line "Transport (sementara / provisional)" on the booking confirmation, the Scope
+  price part and the money screen. The estimate (no tukang yet) shows the rule and "counted when you choose".
+  Note: most seeded Bandung tukang live within 2-4 km of the demo homeowner, so the amounts are small or Rp0;
+  Jabodetabek seeds hit the Rp100.000 cap.
+- Item 2, Tier 2 electrical: BUILT. Seed `t23` Deden Supriatna, Kota Bandung (Bojongloa Kaler), verified
+  `electrical_tier2` certificate (fictional number, DEMO). `#/power-out` "inside / not sure" lists certified
+  tukang with "Pesan"; `#/book/<id>?job=power_out` is the normal booking (Scope gate, deposit, work, handover,
+  release) with trade electrical (EL-04 warranty 30 days), the NIDI/SLO warning (EL-05) and the emergency rate
+  shown, not added (D-13, as before). Not built: same-day scheduling (booking dates are always after today) and
+  the EL-07 2-hour response hand-over to the next Tier 2 tukang.
+- Item 3, borongan overrun (G-11, G-16): BUILT. `lib/borongan.js`; recorded at the handover
+  (`completion.overrun`), deducted at the final release from the LEAD's row only (never the kenek), capped by that
+  payout (B-07/B-08), returned to the homeowner as a new `refund` row `<id>:overrun`. Deadline extended by safety
+  pause days and funded change-order extra days (homeowner-caused). Money screen row with rule, preview and the
+  applied amount. Base = buyer price (the §2.10 worked example: 3 days late = Rp21.090 on Rp2.109.000, tested).
+  Not built: G-12 (kenek paid per extra day out of the lead's payout) and a force-majeure exemption input.
+- Item 4, materials auto-approve (K-6, BH-20): BUILT. `lib/materials.js`: a shopping list or a reimbursement
+  receipt waits 12 h; homeowner approve/reject before; the sweep approves it AT the deadline. Countdown on the
+  homeowner's decision card, the tukang's view (SIMULASI form + line in "Pilihan lain") and the chat; chat line +
+  notification to both sides on auto-approval. Approval moves no money. Not built: the Channel C payout itself
+  (receipt checks, registry, caps), so a receipt approval is a record only.
+- Item 5, payout retry (F-18): BUILT. Failure returns every still-out row of the stage (`payout_return`), stage
+  RELEASED -> HELD "payout_failed", notification "perbarui rekening"; "Perbarui rekening (tukang)" (SIMULASI)
+  triggers the ONE automatic retry with new keys (`...:retry`); a second failure stays HELD with no further retry.
+  The last stage moves the order too (RELEASED -> HELD -> RELEASED -> PAID -> RETENSI_DITAHAN); start / cancel
+  are refused on such an order. 3-working-day line then "funds held, tukang phoned" (SIMULASI). Demo trigger:
+  "Gagalkan transfer berikutnya" (SIMULASI) on the money screen.
+- Item 6, strike ladder (B-27, B-18): BUILT. `lib/strikes.js` (90-day window): 1st warning; 2nd ranking -0,10
+  for 30 days (D2) + no new jobs 3 days; 3rd no new jobs 14 days + review. Applied in matching (`barred` filter
+  reason, demotion subtracted in `scoreOf`), on booking (`blocked: "barred"` with the date), on the ended order
+  (which step) and as a neutral line on the worker profile. Not built: B-21 recovery (5 clean jobs erase 1),
+  the review/appeal workflow, homeowner strikes; the tukang-mode own profile shows nothing (the demo tukang is not
+  a seed tukang, so it never has strikes).
+- Item 7, mediation (§2.4, §2.9, §3.13): BUILT. `resolveStage` / `resolveDispute`; actor `mediator` (only the
+  mediator may decide, and only a dispute). Release / split 50:50 / refund move only the frozen stage money: the
+  tukang's share minus 10% retention, materials to the store, fee only on wages paid, the rest refunded to the
+  homeowner; kenek never paid twice, kenek retention kept. Last stage: the order goes to RESOLVED_* and its
+  retention is released after the warranty by the normal sweep. SIMULASI mediator card on the money screen with
+  the F-12 deadline (3 / 5 working days). Not built: S-13 homeowner strike for a baseless dispute, appeals,
+  SLA-expiry partial release. Reviews stay closed on mediated orders (lib/review.js only allows PAID orders).
+- Item 8, sub-jobs (G-19): NOT BUILT. The stage machinery does not extend naturally: a post is one job of one
+  trade with one team; stages split time, not trades. Sub-jobs need multi-trade packages, a team and lead per
+  sub-job and backups (§3.10). Not faked; stays in Known bugs.
+- Item 9, tokens + hero: BUILT. App tokens now follow the mockup: light bg #FFFFFF, card surface #F5F0FF,
+  raised #FFFFFF; dark bg #060510, surface #1A1033, raised #221544, chip tint #2A1B4E; cards no border, 16 px
+  radius, violet soft shadow; buttons 12 px radius, 48 px; search bar raised without outline; header on the
+  background, no border. Mirrored in `lib/tokens.js` (theme-color = background). Contrast measured with
+  `lib/contrast.js`: light text 15,87 / text-2 9,22 / muted 6,76 on #F5F0FF; dark text 17,24 / muted 7,09 on
+  #1A1033. Light warning #B45309 measured 4,49 on #F5F0FF (fails 4,5): changed to #A04A07 (5,40; only used as a
+  border colour). Hero on homeowner Beranda as in the mockup (gradient, blob, painter photo, "Tukang ke rumahmu",
+  white "Posting Paket" to `#/post`; Halloween cobweb top-left, never on the link). Left out: the mockup's
+  carousel dots (one slide only) and the location line under the greeting (not asked).
+- Tests: `node --check` clean; `node --test` 154/154 (new `tests/p12-residuals.test.mjs`, 15 tests incl. money
+  properties: transport, overrun, random payout failures/retries, any mediation outcome; all close
+  funded = released + returned + held, never negative); `node tests/smoke.mjs` exit 0, 296 OK; browser check
+  1841/1841, zero console messages, P12 screens (materials decision, failed payout order + money screen,
+  disputed stage completion + mediator money screen, chat with countdown, power-out inside, Tier 2 booking) in
+  id + en x light + dark x 360 / 390 / 412 (no horizontal scroll, 48 px, nav clearance, text >= 12 / 500, at most
+  one filled button). Role-switch walk green. Screenshots reviewed at 390 px (Beranda light/dark, money screens).
+- Assertions changed (they encoded old behaviour): completion-review per-person rows now include each person's
+  transport; booking-chat Property 2 adds HELD>RELEASED and the two guards; the JK-04 unit uses t13 instead of a
+  random tukang (the new seed shifted the random pick onto a tukang off by seed); gate 8 allows the `hero-photo`
+  self-hosted image; smoke cache pins v20 -> v21.
+- Not checked: Halloween screenshots of the new screens (gate 9 passes), real phone, throttled 3G.
+- CSS now 55,699 bytes (budget 50 KB, 54 KB before).
+
 ### Flow simplification, P11 (`.kiro/specs/flow-simplification/`, branch `feat/flow-simplification`)
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built. Binding source:
   the project owner's P11 direction (20 Nov: simpler flow and plain language, not a bug-fix-only pass).
@@ -709,8 +790,10 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
-- Project owner: decide the design-token gap (P11 "Found, NOT fixed": background, tinted surface, card borders,
-  radius, shadow, dark palette, button radius) and the Beranda hero banner / location line.
+- Project owner: confirm D2 (B-27 demotion 30 days per the Final vs 90 days in the P12 brief) and D4 (the guarded
+  HELD -> RELEASED retry edge); review PR `feat/p12-residuals` at 360 / 390 / 412 px.
+- P12 open: G-19 sub-jobs, G-12 extra-day kenek pay, Channel C payout, B-21 strike recovery, S-13, same-day
+  Tier 2 scheduling, the Beranda location line.
 - Reviewer: review PR `feat/flow-simplification` at 360 / 390 / 412 px, id + en, light + dark.
 - P11 open: JavaScript per logged-in route is 427-594 KB (budget 300 KB). Next step would be per-screen
   dictionaries with a key manifest per page; it needs a design that cannot show raw keys.
@@ -910,12 +993,10 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   Still open: themes — the app ships 3 palettes + a Halloween toggle; design.md counts 4 themes x 2 modes = 8.
 - R2 known gap (G-19, sub-jobs): not built. A post is one job of one trade, so no order has several trades to split
   into sub-jobs with their own price and release; the stage machinery would carry it once multi-trade packages exist.
-- R2 known gap (F-18 retry): §2.9 has RELEASED -> HELD for a failed payout but no edge back from HELD to RELEASED for
-  the automatic retry; the retry is not built. Reported for the project owner.
-- R2 known gaps: no Channel A/B chooser on the posting screen (BH-02 default only); transport stays 0 until the D-07
-  per-km rule is wired; strikes are recorded on the order (no Strike entity, no B-18/B-27 ladder); the Tier 2
-  electrical category has no verified certified tukang in the seed (the screen says "ketersediaan terbatas") and no
-  posting/booking flow yet; mediation (RESOLVED_*) is not built; suguhan is not part of FairPrice's total yet.
+- R2 known gap (F-18 retry): fixed in P12 (guarded HELD -> RELEASED edge, one retry).
+- R2 known gaps: no Channel A/B chooser on the posting screen (BH-02 default only); strikes are still records on the
+  order (no Strike entity; the B-27 ladder is applied since P12); suguhan is not part of FairPrice's total yet.
+  Transport, Tier 2 booking and mediation were built in P12.
 - R2: posts stored by earlier builds keep the old work-class keys (ringan/sedang/berat) and are not migrated.
 - R2 note for the project owner: the task list named "K3" (SIMULASI labels) and "K9" (enum rename); in the Final,
   K-3 is "Demo categories" and K-9 is "Plat B". The work followed the task text (§3.28 for SIMULASI). Reported.

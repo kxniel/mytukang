@@ -5,7 +5,7 @@ import { DEMO_HOMEOWNER } from "../data/account.js";
 import { tukangCard, avatar, ratingLine, priceBadge, availTag, initials } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { tradeIcon } from "../components/trade-icon.js";
-import { bat, moon } from "../components/halloween.js";
+import { bat, moon, cobweb } from "../components/halloween.js";
 import { draftCard } from "../components/post-entry.js";
 import { stateOf, availableNow, setOff, isOffSwitchOn } from "../lib/availability.js";
 import { getRole } from "../lib/store.js";
@@ -105,6 +105,18 @@ const tukangBoardCard = (x) => {
   return lbCard(href, t("home.lbTukangTitle"), myRankLine(rank), ` data-lb-entry="tukang" data-ranked="${rank?.ranked ? "1" : "0"}"`);
 };
 
+// Hero banner (the approved mockup, Beranda "ref 02"; spec p12-residuals R9.4):
+// gradient card, painter photo, one line, a white "Posting Paket" link that
+// starts posting. The mockup's carousel dots are left out: there is one slide.
+// Halloween: the cobweb sits on the top-left corner, never on the link.
+const hero = () => `<section class="home-hero" data-hero>
+<span class="blob" aria-hidden="true"></span>
+<span class="shot"><img class="hero-photo" src="assets/photos/tukang-3.jpg" alt="${esc(t("home.hero.alt"))}" width="178" height="160" loading="lazy"></span>
+${cobweb(44)}
+<div class="txt"><h2>${t("home.hero.title")}</h2>
+<a class="hero-cta" href="#/post">${icon("plus", { size: 20 })}${t("home.hero.cta")}</a></div>
+</section>`;
+
 const customer = (hour) => {
   const nearby = rankNearby(TUKANG, DEMO_HOMEOWNER.city).slice(0, NEARBY);
   return `<section class="hello">
@@ -113,6 +125,7 @@ ${moon(30)}
 <p class="lead">${t("home.ask")}</p>
 </section>
 ${searchLink()}
+${hero()}
 ${draftCard()}
 ${availableToday()}
 <h2>${t("home.tradesTitle")}</h2>

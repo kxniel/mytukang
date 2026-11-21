@@ -14,7 +14,11 @@ import { CERTIFIED_JOBS } from "../data/catalog.js";
 import { ORDER } from "../lib/config.js";
 import { icon } from "../components/icons.js";
 import { backLink } from "./worker.js";
-import { esc, rupiah } from "../lib/format.js";
+import { esc, rupiah, fixed, formatDate } from "../lib/format.js";
+import { avatar } from "../components/tukang-card.js";
+import { distanceKm, placeOf } from "../lib/matching/geo.js";
+import { PLACES } from "../data/places.js";
+import { DEMO_HOMEOWNER } from "../data/account.js";
 import { t, tf } from "../lib/i18n.js";
 
 export const titleKey = "po.title";
@@ -23,6 +27,19 @@ const JOB = CERTIFIED_JOBS.find((j) => j.id === "power_out");
 
 // Tukang with a verified Tier 2 electrical certificate (EL-02, EL-03).
 export const certifiedTukang = (list = TUKANG) => list.filter((x) => (x.certificates || []).some((c) => c.kind === "electrical_tier2" && c.status === "verified"));
+
+// §3.8: fewer than 5 verified Tier 2 tukang in the city = "ketersediaan terbatas".
+export const LIMITED_BELOW = 5;
+
+// One certified tukang with the booking action (spec p12-residuals R2).
+const tukangRow = (x) => {
+  const km = distanceKm(placeOf(x), PLACES[DEMO_HOMEOWNER.place]);
+  const cert = (x.certificates || []).find((c) => c.kind === "electrical_tier2");
+  return `<li class="po-row" data-po-tk="${esc(x.id)}">${avatar(x.name)}<div class="body"><strong>${esc(x.name)}</strong>
+<p class="meta">${esc([x.rating ? `★ ${fixed(x.rating, 1)}` : t("lb.new"), Number.isFinite(km) ? tf("match.km", { km: fixed(km, 1) }) : ""].filter(Boolean).join(" · "))}</p>
+<p class="meta">${esc(tf("po.list.cert", { until: formatDate(cert.validUntil) }))}</p></div>
+<a class="btn tonal" href="#/book/${esc(x.id)}?job=power_out" data-po-book="${esc(x.id)}">${t("po.list.book")}</a></li>`;
+};
 
 // The triage answer (cause outside / inside / unsure), per visit.
 let answer = null;
@@ -56,8 +73,12 @@ const insideCard = () => {
 <dl class="rows">${pointRows()}</dl>
 <p class="meta">${t("po.in.pricesNote")}</p>
 <p class="meta">${t("pricenote.warn")}</p>
-${list.length ? "" : `<p class="meta with-ic" role="status" data-po-limited>${icon("info", { size: 16 })}${t("po.in.limited")}</p>`}
+${list.length < LIMITED_BELOW ? `<p class="meta with-ic" role="status" data-po-limited>${icon("info", { size: 16 })}${esc(list.length ? tf("po.in.limitedN", { n: list.length }) : t("po.in.limited"))}</p>` : ""}
 </section>
+${list.length ? `<section class="card" data-po-tukang="${list.length}">
+<h2>${icon("badge-check", { size: 24 })}${t("po.list.title")}</h2>
+<ul class="po-list">${list.map(tukangRow).join("")}</ul>
+</section>` : ""}
 <section class="card warn-card" role="note">${icon("triangle-alert")}<div class="body"><strong>${t("po.in.nidiTitle")}</strong><p class="meta">${t("po.in.nidi")}</p></div></section>`;
 };
 
