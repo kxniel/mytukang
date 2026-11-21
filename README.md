@@ -13,12 +13,13 @@ MyTukang is a technology company connecting homeowners and tukang. It is
 not a contractor, employer, materials store or bank. Demo only: no real
 payment, OTP or ID verification. Login is simulated: enter any Indonesian
 mobile number, then the demo code shown on screen (no SMS is sent).
-One account has two roles: switch between homeowner and tukang mode at the
-top of Account. Theme (Violet, Navy, High contrast), light/dark, language
-and the Halloween theme are in Account → Settings. All names and numbers
+One account holds one or two sides: at the first login you choose homeowner or
+tukang, and the other side can be added any time from Account. Appearance
+(Terang, Gelap, Kostum Halloween), the Kontras tinggi switch and the language
+are in Account → Settings. All names and numbers
 are fictional.
 
-Guided posting: tap the search bar on Home or the Cari tab, then "Post a job".
+Guided posting: on Home (Rumah), tap "Post a job" ("Posting Paket").
 Choose a package (Renovation, Finishing, Repair), a trade, an everyday job, then
 answer one question per screen with big cards (photo, room, size, condition,
 materials, design, daily or lump-sum pay, team, schedule, access). The summary
@@ -29,7 +30,7 @@ three states: Available and Working are automatic, Off is their own switch.
 Estimates are demo simulations from example prices, not AHSP
 (spec: `.kiro/specs/guided-posting/`).
 
-Design system: Midnight Violet (`.kiro/steering/design.md`). Fonts (Plus
+Design system: Direction C "Rumah" (`.kiro/steering/design.md`). Fonts (Plus
 Jakarta Sans, Inter; SIL OFL, `fonts/`) and icons (Lucide, ISC,
 `components/icons.LICENSE.txt`) are self-hosted.
 

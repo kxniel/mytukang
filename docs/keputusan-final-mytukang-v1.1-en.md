@@ -2,7 +2,7 @@
 
 **Document:** Keputusan Final MyTukang v1.1
 **Date:** 19 November 2026
-**Status:** Single source of truth document for all MyTukang numbers and rules. Amendment of 20 Nov 2026: definition of total order value (A-01), latent-defect cap (C-11), unsigned handover (C-12). Amendment of 20 Nov 2026 (round 2): BPJS with no automatic deduction; the 'Disarankan' label; a 3-working-day failover unit; a 90/10 levy on all cancellation tiers; the SG-06 formula aligned to A-01. Amendment of 20 Nov 2026 (round 3): the Batch 0d external-audit decision package (60 items) applied in full; §6 moved to a separate working document; §3.21–§3.25 replaced with pointers to §1. Amendment of 20 Nov 2026 (round 4): the leaderboard weights adopted as E-25; two-way wage transparency as F-27; the legacy-document blanket rule added to the Rules of use (a rule that appears only in a legacy document and is not adopted into this document has no force). Amendment of 20 Nov 2026 (round 5): the Batch 0 external-audit convergence package (17 items) applied in full — repairs to this document itself, ratified by the project owner on 20 Nov 2026.
+**Status:** Single source of truth document for all MyTukang numbers and rules. Amendment of 20 Nov 2026: definition of total order value (A-01), latent-defect cap (C-11), unsigned handover (C-12). Amendment of 20 Nov 2026 (round 2): BPJS with no automatic deduction; the 'Disarankan' label; a 3-working-day failover unit; a 90/10 levy on all cancellation tiers; the SG-06 formula aligned to A-01. Amendment of 20 Nov 2026 (round 3): the Batch 0d external-audit decision package (60 items) applied in full; §6 moved to a separate working document; §3.21–§3.25 replaced with pointers to §1. Amendment of 20 Nov 2026 (round 4): the leaderboard weights adopted as E-25; two-way wage transparency as F-27; the legacy-document blanket rule added to the Rules of use (a rule that appears only in a legacy document and is not adopted into this document has no force). Amendment of 20 Nov 2026 (round 5): the Batch 0 external-audit convergence package (17 items) applied in full — repairs to this document itself, ratified by the project owner on 20 Nov 2026. Amendment of 21 Nov 2026: §3.29 Account sides and cross-side sanctions added (owner decisions of 21 Nov 2026); its sanction classification table is proposed by the implementation session, pending owner ratification.
 **Rules of use:** If this document conflicts with any other document (Specification, Platform Limitations, supplements, research reports, skill), this document prevails. If there is a conflict WITHIN this document, the order that prevails is: §1 tables > §2 flows > §3 rules > §4 limitations; local tie-breaks already written take precedence over this order (C-10: the longer one wins; S-01: the rule that better protects the harmed party wins). Every number in this document is binding. Numbers marked "(provisional — field verification)" are working numbers that apply until field verification is complete. A rule that appears only in a legacy document (Specification, Platform Limitations, supplements, brief) and is not adopted into this document has NO force.
 **Edition note:** This is the English edition of the document named above, including the amendments recorded in the Status line. This English edition is the single working version; the Indonesian original is retained as the historical record. In case of ANY discrepancy — in numbers or in wording — the discrepancy must be reported, not resolved silently.
 
@@ -857,6 +857,37 @@ Termin (= stage): Stage 1 (Days 1–2, skim coat + primer) Rp1.156.000 (team wag
 - Demo OTP: 123456 (fixed, valid only in Demo Mode).
 - Simulated in the demo: the example partner directory labelled SIMULASI (§3.8), the chat-filter behaviour (§3.7), the Phase-1 telephony features (§3.7), and other example data labelled SIMULASI. Verification in the demo is KTP + account + references — there is NO criminal background check, and the demo states this honestly (§4.2 point 8).
 - The numbers and flows displayed in the demo still follow this document; only the movement of money and its third-party services are simulated.
+
+### 3.29 Account sides and cross-side sanctions (ratified 21 Nov 2026)
+
+**Relation to §1.2 and §1.15.** This section interprets §1.2 and §1.15 for an account that holds two sides. It adds no penalty. On any conflict, §1 governs (Rules of use).
+
+**Account sides.**
+- One account per phone number. An account holds one or two sides: the homeowner side and the worker side.
+- The worker side is anchored to one NIK (B-23, §3.16): one NIK can activate the worker side on only one account. The NIK is never stored whole; a keyed hash (HMAC) is stored, and the blocklist check runs against hashes (§3.16, EL-03). In Demo Mode the key is a demo key and the raw NIK exists only in the form field.
+- At the first login, after OTP, the user chooses a side: "Saya mencari tukang" or "Saya tukang" (Indonesian UI strings). Choosing "Saya tukang" creates the account with the worker side active and its worker profile in draft. A draft profile is not listed in search or on the leaderboard until its KTP/NIK hash, payout account and references are completed (all SIMULASI in Demo Mode, §3.28), through the same form used to add a side later.
+- The other side is added later from Account, through that same form. Switching to a side that is not active asks first: "Mode Tukang belum aktif, aktifkan?" (Indonesian UI string).
+- Later logins enter the last-used side, remembered per device. After any switch, an arrival line shows on both Home screens for the first 3 sessions (a session is one app load until the tab or browser is closed). The phrase "daftar sebagai" (Indonesian; "register as") is banned.
+- Demo accounts: the demo number +62 812-0000-1234 has both sides active and enters the homeowner side on its first open. A fresh number has no side and goes through the side choice. Accounts from earlier builds are migrated with both sides active.
+
+**Sanction state per side.** One function computes, per side: active | restricted (jobs in progress finish, no new jobs, S-02) | suspended with an end date where §1 sets one (B-27: 3 days and 14 days) | closed (permanent). It also returns, per side, whether work may continue during an appeal (B-19, §3.3) and the reasons.
+
+**Three classes.** Every class carries a written reason, a right of rebuttal and an appeal (§4.8; SIMULASI in Demo Mode).
+- **Fraud:** affects both sides. The class decides which sides are affected; §1 decides the penalty. A fraud strike is counted on both sides' strike counts, so a restriction or suspension reached under §1 applies to both sides. A code whose §1 penalty is closure closes both sides. No penalty beyond §1 is added.
+- **Service:** affects only the side that earned it, still attached to the identity: the NIK for the worker side, the phone and bank account for the homeowner side (B-23, S-07).
+- **Safety / permanent closure:** closes the affected side, or both sides where the code says so.
+- A KTP already verified for the worker side satisfies the S-07 KTP requirement for the homeowner side.
+
+**Classification table — proposed by the implementation session, pending owner ratification.** This table is not ratified until the project owner ratifies it.
+
+| Class | Codes | Sides |
+|---|---|---|
+| Service | B-03, B-04 (money only); B-05, B-09, B-10, B-25 (strike); B-27 (ladder); B-28 (light strike) | worker side |
+| Service | B-12, B-13, B-15, S-17 (money only); B-17, S-02, S-09 (restriction); S-11, S-12, S-14, S-16, S-24, S-28, S-34 (strike); S-37 (behaviour deposit) | homeowner side |
+| Fraud | S-13, S-15, S-27, S-29, S-32 (strike); S-26 (strike, both sides by its own text); S-31 (both accounts closed) | both sides |
+| Safety / permanent closure | S-20 (permanent closure and identity blocked: both sides); the §1.15 ladder's final tier, permanent closure for proven serious violations (the affected side) | as stated |
+| Not classified (left to the owner; not implemented) | S-19, S-21, S-22, S-23, S-25, S-30, S-33 | — |
+| Not sanction codes (rules, procedures, protections) | B-01, B-02, B-06, B-07, B-08, B-11, B-14, B-16, B-18, B-19, B-20, B-21, B-22, B-23, B-24, B-26; S-01, S-03, S-04, S-05, S-06, S-07, S-08, S-10, S-18, S-35, S-36 | — |
 
 ---
 

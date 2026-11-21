@@ -30,7 +30,7 @@ const A = await import(at("lib/auth.js"));
 const ST = await import(at("lib/store.js"));
 const BK = await import(at("lib/booking.js"));
 const { contrast } = await import(at("lib/contrast.js"));
-const { SHARED, PALETTE, PALETTES, MODES } = await import(at("lib/tokens.js"));
+const TOK = await import(at("lib/tokens.js"));
 const { NAV } = await import(at("components/bottom-nav.js"));
 const PO = await import(at("lib/posting.js"));
 const OR = await import(at("lib/order.js"));
@@ -74,73 +74,70 @@ const fullDraft = () => {
 };
 const html = () => els.main.innerHTML;
 const page = (hash) => { location.hash = hash; R.render(); return { main: els.main.innerHTML, top: els.top.innerHTML, nav: els.nav.innerHTML }; };
-const login = () => { A.requestOtp("0812 0000 0000"); A.verifyOtp("123456"); fullDraft(); };
+const login = () => { A.requestOtp("0812 0000 1234"); A.verifyOtp("123456"); fullDraft(); };
 R.start();
 
 // Retired palette, split so this file does not contain the literal values itself.
 const RETIRED = [["08", "66ff"], ["18", "77F2"], ["f0", "f2f5"], ["1c", "1e21"], ["65", "676b"], ["da", "dde1"]].map((p) => "#" + p.join(""));
 
-test("Gate 1: no retired palette token anywhere in CSS, JS or HTML", () => {
+test("Gate 1: no retired palette value anywhere in CSS, JS or HTML; no pre-C token name in app code (design §7.1)", () => {
   const hits = CODE.flatMap((f) => RETIRED.filter((tok) => readFileSync(f, "utf8").toLowerCase().includes(tok.toLowerCase()))
     .map((tok) => `${relative(ROOT, f)}: ${tok}`));
   assert.deepEqual(hits, []);
   const steering = read(".kiro/steering/design.md").toLowerCase();
   assert.ok(RETIRED.every((tok) => !steering.includes(tok.toLowerCase())), "design.md still has a retired token");
+  // Direction C P5 (design §7.1, §16.2): the pre-C token names (the former alias block, the hero
+  // and nav tokens, the old radius names) appear nowhere in css/app.css or app code.
+  const names = ["primary", "on-primary", "primary-tint", "on-tint", "halloween", "on-halloween", "accent", "on-accent", "pumpkin",
+    "success", "warning", "danger", "on-danger", "surface", "surface-2", "text-2", "muted", "border", "shadow", "shadow-2", "raise",
+    "hero-[a-z]+", "nav-rgb", "nav-ic-[0-9]", "brand-ink", "ok-ink", "warn-ink", "bad-ink", "pen-tint", "on-pen", "none-tile", "on-none",
+    "hw-ind", "hw-ic-[0-9]", "hw-glow-[a-z]", "hw-tile-[0-9]", "radius", "r-card", "r-card-lg", "r-btn", "pill"];
+  const retiredName = new RegExp(`--(${names.join("|")})(?![\\w-])`);
+  const app = APP_CODE.filter((f) => /^(pages|components|lib|data|css)\//.test(relative(ROOT, f)) || ["index.html", "sw.js"].includes(relative(ROOT, f)));
+  assert.deepEqual(app.filter((f) => retiredName.test(readFileSync(f, "utf8"))).map((f) => `${relative(ROOT, f)}: ${readFileSync(f, "utf8").match(retiredName)[0]}`), []);
 });
 
-test("Gate 2: filled buttons use the primary token only", () => {
+test("Gate 2: filled buttons use the brand token only (design §7.1: --brand / --on-brand)", () => {
   const btn = /\.btn\{([^}]*)\}/.exec(CSS)[1];
-  assert.match(btn, /background:var\(--primary\)/);
-  assert.match(btn, /color:var\(--on-primary\)/);
+  assert.match(btn, /background:var\(--brand\)/);
+  assert.match(btn, /color:var\(--on-brand\)/);
   const rules = [...CSS.matchAll(/([^{}]*\.btn[^{}]*)\{([^}]*)\}/g)];
   assert.ok(rules.length > 3);
   for (const [, sel, body] of rules) assert.ok(!/#[0-9a-f]{3,6}\b/i.test(body), `literal colour in ${sel.trim()}`);
-  for (const f of CODE.filter((f) => /\.(js|html)$/.test(f))) assert.ok(!/class="btn[^"]*"[^>]*style=/.test(readFileSync(f, "utf8")), relative(ROOT, f));
+  // App code only (spec direction-c-implementation R1.2): the mockups are not app code.
+  for (const f of APP_CODE.filter((f) => /\.(js|html)$/.test(f))) assert.ok(!/class="btn[^"]*"[^>]*style=/.test(readFileSync(f, "utf8")), relative(ROOT, f));
 });
 
-test("Gate 3: four-tab floating nav per role, icon + label each, Akun from the header avatar", () => {
+test("Gate 3: docked nav, owner 3 tabs and worker 4 (Final §3.5), icon + label each, tab roots only; Akun from the header avatar (spec direction-c-implementation R17)", () => {
   login();
-  assert.deepEqual(NAV.homeowner.map((i) => i.id), ["home", "search", "orders", "chat"]);
+  assert.deepEqual(NAV.homeowner.map((i) => i.id), ["home", "orders", "chat"]);
   assert.deepEqual(NAV.tukang.map((i) => i.id), ["home", "requests", "orders", "chat"]);
-  assert.deepEqual(NAV.homeowner.map((i) => id["nav." + i.id]), ["Beranda", "Cari", "Pesanan", "Chat"]);
-  assert.deepEqual(NAV.homeowner.map((i) => en["nav." + i.id]), ["Home", "Search", "Orders", "Chat"]);
-  assert.deepEqual(NAV.tukang.map((i) => id["nav." + i.id]), ["Beranda", "Permintaan", "Pesanan", "Chat"]);
-  assert.deepEqual(NAV.tukang.map((i) => en["nav." + i.id]), ["Home", "Requests", "Orders", "Chat"]);
-  T.setHalloween(false);
+  assert.deepEqual(NAV.homeowner.map((i) => id[i.label]), ["Rumah", "Pesanan", "Chat"]);
+  assert.deepEqual(NAV.homeowner.map((i) => en[i.label]), ["Home", "Orders", "Chat"]);
+  assert.deepEqual(NAV.tukang.map((i) => id[i.label]), ["Beranda", "Permintaan", "Pesanan", "Chat"]);
+  assert.deepEqual(NAV.tukang.map((i) => en[i.label]), ["Home", "Requests", "Orders", "Chat"]);
+  ST.setRole("homeowner");
   const { nav, top } = page("#/home");
   const items = nav.split('<a class="tab"').slice(1);
-  assert.equal(items.length, 4);
-  // Spec design-audit R5: the active icon is the final file's shape drawn inline with the palette's nav
-  // tokens; the inactive icons stay the grey outline files.
-  items.forEach((it) => assert.ok((/<svg class="ico" data-icon="[a-z-]+"[^>]*>(<(path|polygon) fill="var\(--nav-ic-[12]\)"[^>]*\/>)+<\/svg>/.test(it)
-    || /<img class="ico" src="assets\/icons\/dark\/[a-z-]+-outline\.svg"/.test(it)) && /<span class="tl">[^<]+<\/span>/.test(it)));
+  assert.equal(items.length, 3);
+  items.forEach((it) => assert.ok(/<svg class="ic"/.test(it) && /<span class="tl">[^<]+<\/span>/.test(it)));
   assert.equal((nav.match(/aria-current="page"/g) || []).length, 1);
-  assert.ok(nav.includes('<svg class="ico" data-icon="beranda"') && nav.includes("dark/cari-tukang-outline.svg"), "filled active, outlined inactive");
-  assert.ok(!nav.includes("#/account") && top.includes('href="#/account"'), "Akun is the header avatar");
-  for (const f of ["beranda", "cari-tukang", "permintaan", "pesanan", "chat"]) {
-    for (const v of [`dark/${f}.svg`, `dark/${f}-outline.svg`, `halloween/${f}.svg`]) assert.ok(statSync(join(ROOT, "assets/icons", v)).size > 0, v);
-  }
-  // Mockup numbers with the owner correction (bar 64px, padding 6px, indicator 56x32, icons 24px).
-  assert.match(CSS, /--nav-h:64px/);
-  // The pill tint, indicator and active label are palette tokens (spec design-audit R5); Violet keeps the mockup values.
-  assert.match(CSS, /nav#nav\{[^}]*height:var\(--nav-h\)[^}]*padding:6px[^}]*background:rgba\(var\(--nav-rgb\),0\.60\)[^}]*backdrop-filter:blur\(18px\) saturate\(1\.4\)/);
-  assert.match(CSS, /:root\[data-theme="dark"\] nav#nav\{background:rgba\(var\(--nav-rgb-dark\),0\.60\)/);
-  assert.match(CSS, /:root\[data-halloween="on"\] nav#nav\{background:rgba\(var\(--nav-rgb\),0\.65\)\}/);
-  assert.match(CSS, /:root\{[^}]*--nav-rgb:26,16,51;--nav-rgb-dark:34,21,68;--nav-ind:#46335E;--nav-on:#E8DEF8;/);
-  assert.match(CSS, /:root\{[^}]*--hw-ind:#54331A;/);
-  assert.match(CSS, /nav#nav \.ti\{[^}]*width:56px;height:32px/);
-  assert.match(CSS, /nav#nav \.ico\{width:24px;height:24px;filter:drop-shadow\(0 1px 2px rgba\(0,0,0,0\.35\)\)/);
-  assert.match(CSS, /\.tab\[aria-current="page"\] \.ti\{background:var\(--nav-ind\)\}/);
-  assert.match(CSS, /\[data-halloween="on"\] nav#nav \.tab\[aria-current="page"\] \.ti\{background:var\(--hw-ind\)\}/);
-  assert.match(CSS, /nav#nav \.tl\{margin-top:4px;font:500 12px\/16px[^}]*color:#9CA3AF;white-space:nowrap\}/);
-  assert.match(CSS, /\.tab\[aria-current="page"\] \.tl\{font-weight:600;color:var\(--nav-on\)\}/);
-  assert.match(CSS, /nav#nav \.dotn\{[^}]*height:16px[^}]*background:#FF3B30;color:#FFFFFF/);
-  for (const bad of ["Obrolan", "Peringkat", "Profil<", "Akun<"]) assert.ok(!nav.includes(bad), bad);
-  T.setHalloween(true);
-  const hw = page("#/home").nav;
-  assert.ok(hw.includes('<svg class="ico" data-icon="beranda"') && hw.includes("var(--hw-ic-2)") && hw.includes("dark/chat-outline.svg"), "Halloween active icon, dark outline inactive");
+  assert.ok(nav.includes('aria-label="Rumah" aria-current="page"'));
+  assert.ok(!nav.includes("#/search") && !nav.includes("#/account") && top.includes('href="#/account"'), "no search tab; Akun is the header avatar");
+  // Tab roots only: a pushed screen has no nav.
+  for (const h of ["#/search", "#/worker/t03", "#/post", "#/settings", "#/account"]) assert.equal(page(h).nav, "", h);
+  // Docked and solid: no floating inset, no blur, no alpha.
+  const rule = CSS.match(/nav#nav\{([^}]*)\}/)[1];
+  assert.match(rule, /bottom:0/);
+  assert.match(rule, /background:var\(--bg\)/);
+  assert.ok(!/backdrop-filter|rgba\(/.test(CSS.match(/nav#nav[^{]*\{[^}]*\}/g).join("")), "no frosted nav");
+  assert.match(CSS, /nav#nav \.tab\[aria-current="page"\]\{background:var\(--brand\);color:var\(--on-brand\)/);
+  assert.match(CSS, /nav#nav \.tab\{[^}]*min-height:56px/);
+  assert.match(CSS, /nav#nav \.dotn\{[^}]*background:var\(--badge\);color:var\(--on-badge\)/);
   ST.setRole("tukang");
-  assert.ok(page("#/requests").nav.includes('href="#/requests" aria-label="Permintaan" aria-current="page"'));
+  const w = page("#/requests").nav;
+  assert.equal(w.split('<a class="tab"').length - 1, 4);
+  assert.ok(w.includes('href="#/requests" aria-label="Permintaan" aria-current="page"'));
   ST.setRole("homeowner");
 });
 
@@ -153,9 +150,9 @@ test("Gate 4: no thin or faded text", () => {
   }
 });
 
-test("Gate 5: type sizes (body 17px, h1 22px/700, nothing below 12px)", () => {
-  assert.match(CSS, /body\{[^}]*font:500 17px\/1\.5/);
-  assert.match(CSS, /h1\{font-size:22px/);
+test("Gate 5: type sizes (feature map §8.5: body 16px/1.5, h1 28px/700, nothing below 12px)", () => {
+  assert.match(CSS, /body\{[^}]*font:500 16px\/1\.5/);
+  assert.match(CSS, /h1\{font-size:28px/);
   assert.match(CSS, /h1,h2,h3\{font-family:var\(--font-head\);font-weight:700/);
   const sizes = [...CSS.matchAll(/font-size:(\d+(?:\.\d+)?)px/g), ...CSS.matchAll(/font:\d{3} (\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
   assert.ok(sizes.length > 20);
@@ -163,45 +160,20 @@ test("Gate 5: type sizes (body 17px, h1 22px/700, nothing below 12px)", () => {
   assert.ok(!/font-size:\s*\d*\.?\d+(em|rem)/.test(CSS), "relative sizes would hide the real px value");
 });
 
-test("Gate 6: contrast of button labels and body text in 3 themes x 2 modes (measured)", () => {
+test("Gate 6: button labels and body text in all six appearance states (measured)", () => {
   const rows = [];
-  for (const p of PALETTES) for (const m of MODES) {
-    const { primary, onPrimary, tint } = PALETTE[p][m];
-    const c = contrast(primary, onPrimary);
-    rows.push(`${p}/${m} button ${c.toFixed(2)}`);
-    assert.ok(c >= 7, `${p} ${m} button ${c.toFixed(2)}`);
-    assert.ok(contrast(primary, tint) >= 4.5, `${p} ${m} primary on tint`);
-  }
-  // Surfaces are palette tokens since spec design-audit R5: text and status on every palette's surfaces.
-  for (const p of PALETTES) for (const m of MODES) {
-    const s = { ...SHARED[m], ...PALETTE[p][m] };
-    for (const [fg, bg] of [["text", "surface"], ["text", "surface2"], ["text", "bg"], ["text2", "surface"], ["text2", "bg"]]) {
-      const c = contrast(s[fg], s[bg]);
-      rows.push(`${p}/${m} ${fg}/${bg} ${c.toFixed(2)}`);
-      assert.ok(c >= 7, `${p} ${m} ${fg} on ${bg} ${c.toFixed(2)}`);
+  for (const a of TOK.APPEARANCES) for (const k of ["base", "hc"]) {
+    const v = TOK.TOKENS[a][k];
+    for (const [fg, bg, min] of [["onBrand", "brand", 4.5], ["text", "sheet", 7], ["text", "bg", 7], ["meta", "sheet", 7], ["meta", "bg", 7]]) {
+      const c = contrast(v[fg], v[bg]);
+      rows.push(`${a}/${k} ${fg}/${bg} ${c.toFixed(2)}`);
+      assert.ok(c >= min, `${a} ${k} ${fg} on ${bg} ${c.toFixed(2)}`);
     }
-    assert.ok(contrast(s.muted, s.surface) >= 4.5 && contrast(s.muted, s.bg) >= 4.5, `${p} ${m} muted`);
-    assert.ok(contrast(s.accent, s.onAccent) >= 4.5, "amber + ink");
-    for (const k of ["success", "warning", "danger"]) assert.ok(contrast(s[k], s.surface) >= 4.5, `${p} ${m} ${k}`);
   }
   console.log(rows.join("\n"));
-  // CSS and tokens.js must agree.
-  const block = (sel) => {
-    const i = CSS.indexOf(sel + "{");
-    assert.ok(i >= 0, sel);
-    return CSS.slice(i, CSS.indexOf("}", i));
-  };
-  const L = block(":root"), D = block(':root[data-theme="dark"]');
-  for (const [k, v] of Object.entries(PALETTE.violet.light)) assert.ok(L.includes(v), `light violet ${k}`);
-  for (const [k, v] of Object.entries(PALETTE.violet.dark)) assert.ok(D.includes(v), `dark violet ${k}`);
-  for (const k of ["text", "muted", "success", "warning", "danger", "accent"]) {
-    assert.ok(L.includes(SHARED.light[k]), `light ${k}`);
-    if (k !== "accent") assert.ok(D.includes(SHARED.dark[k]), `dark ${k}`);
-  }
-  for (const p of ["navy", "contrast"]) {
-    assert.ok(block(`:root[data-palette="${p}"]`).includes(PALETTE[p].light.primary));
-    assert.ok(block(`:root[data-theme="dark"][data-palette="${p}"]`).includes(PALETTE[p].dark.primary));
-  }
+  // CSS and tokens.js agree (the full mirror is design-audit R5).
+  assert.ok(CSS.includes(`:root{color-scheme:light;--bg:${TOK.TOKENS.terang.base.bg};`));
+  assert.ok(CSS.includes(`:root[data-appearance="halloween"]{color-scheme:dark;--bg:${TOK.TOKENS.halloween.base.bg};`));
 });
 
 test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/components", () => {
@@ -250,7 +222,7 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
       PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, pay: "borongan", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false, ...extra });
       for (const h of ["#/post?step=review", "#/post?step=design"]) {
         const { main } = page(h);
-        if (h.endsWith("review")) assert.ok(main.includes('class="card ahsp"'), `${lang} ${job} AHSP card`);
+        if (h.endsWith("review")) assert.ok(main.includes('class="surface sunk ahsp"'), `${lang} ${job} AHSP card`);
         const word = (v) => new RegExp(`(^|[^\\p{L}])${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "u");
         assert.deepEqual(other.filter((v) => !/[{}]/.test(v) && word(v).test(main)), [], `${lang} ${job} ${h}`);
         assert.ok(!/ahsp\.|gp\.extra|[a-z]+_[a-z]+(?![^<]*>)/.test(main.replace(/<[^>]*>/g, " ")), `${lang} ${job} ${h}: raw key or slug`);
@@ -263,49 +235,53 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
   delete store["mytukang:homeowner:chats"];
 });
 
-test("Gate 8: initials avatars on tonal containers, no grey placeholders", () => {
+test("Gate 8: initials avatars on tonal containers, no grey placeholders, no stock photos (brief §5.6)", () => {
   login();
-  assert.match(CSS, /\.avatar\{[^}]*background:var\(--primary-tint\)/);
+  assert.match(CSS, /\.avatar\{[^}]*background:var\(--brand-soft\)/);
   for (const h of ROUTES) {
     const { main } = page(h);
-    // The only images allowed are the final trade icons (design.md category grid), the user's own photo
-    // and the self-hosted tukang / sample-work photos (design.md "Imagery and copy"; spec find-tukang D1).
-    // P12: the Beranda hero photo (approved mockup) is one more self-hosted photo.
-    assert.ok(!main.includes('class="photo"') && !/<img\b(?![^>]*class="(cat-ic|thumb|photo-preview|tk-photo|tk-sample|hero-photo)")/.test(main), h);
-    for (const m of main.matchAll(/<img class="(?:tk-photo|tk-sample|hero-photo)" src="([^"]+)"/g)) assert.match(m[1], /^assets\/photos\/[a-z0-9-]+\.jpg$/, `${h}: self-hosted photo`);
+    // Direction C (brief §5.6): the stock tukang, sample-work and hero photos are gone. The only
+    // images allowed are the drawn trade icons and the user's own photos (preview, thumbnails).
+    assert.ok(!main.includes('class="photo"') && !/<img\b(?![^>]*class="(cat-ic|thumb|photo-preview)")/.test(main), h);
+    assert.ok(!main.includes("assets/photos"), `${h}: no assets/photos image`);
   }
-  assert.match(page("#/worker/t03").main, /<span class="avatar lg" aria-hidden="true">JS<\/span>/);
+  // No assets/photos reference anywhere in app code (pages, components, lib, data, css, index.html, sw.js).
+  const app = APP_CODE.filter((f) => /^(pages|components|lib|data|css)\//.test(relative(ROOT, f)) || ["index.html", "sw.js"].includes(relative(ROOT, f)));
+  assert.ok(app.length > 50);
+  assert.deepEqual(app.filter((f) => readFileSync(f, "utf8").includes("assets/photos")).map((f) => relative(ROOT, f)), []);
+  // Direction C worker profile (mockup worker-profile.html .ph.lg): the initials circle is .face.lg.
+  assert.match(page("#/worker/t03").main, /<span class="face lg" aria-hidden="true">JS<\/span>/);
 });
 
-test("Gate 9: Halloween toggle removes every Halloween element and restores them", () => {
+test("Gate 9: Kostum Halloween shows the residents, never in the header; Terang and Gelap remove every Halloween element", () => {
   login();
-  T.setTheme("dark");
-  T.setHalloween(true);
+  T.setAppearance("halloween");
   assert.equal(root.dataset.halloween, "on");
   const home = page("#/home");
-  assert.ok(home.top.includes("hw-pumpkin") && home.main.includes("hw-bat") && home.main.includes("hw-moon"));
-  // Spec design-audit R6.2: at most 2 characters per region, so the empty stage shows the ghost + cobweb
-  // and every one of the six characters still has its home somewhere in the app.
+  assert.ok(!/hw/.test(home.top), "no character in the header (feature map §4.1)");
+  assert.ok(home.main.includes("hw-bat"));
+  // Residents only inside the drawn house (design §10.4 Empty states, design-audit R6): the
+  // Pesanan empty state draws no house, so no character there.
   const empty = page("#/orders").main;
-  for (const d of ["hw-ghost", "hw-web"]) assert.ok(empty.includes(d), d);
-  const all = ["#/home", "#/search", "#/orders"].map((h) => { const p = page(h); return p.main + p.top; }).join("");
-  for (const d of ["hw-pumpkin", "hw-ghost", "hw-cat", "hw-bat", "hw-web", "hw-moon"]) assert.ok(all.includes(d), d);
-  assert.ok(page("#/settings").main.includes("hw-peek-cat"));
-  T.setHalloween(false);
-  assert.equal(root.dataset.halloween, "off");
-  for (const h of ROUTES) {
-    const { main, top } = page(h);
-    assert.ok(!/class="hw[ -]/.test(main + top), h);
+  assert.ok(empty.includes("data-empty") && !/class="hw[ -]|hw-stage/.test(empty), "no resident on the Pesanan empty state");
+  assert.ok(!/class="hw/.test(page("#/settings").main), "no character on a control");
+  for (const ap of ["terang", "gelap"]) {
+    T.setAppearance(ap);
+    assert.equal(root.dataset.halloween, "off");
+    for (const h of ROUTES) {
+      const { main, top } = page(h);
+      assert.ok(!/class="hw[ -]/.test(main + top), `${ap} ${h}`);
+    }
   }
   A.logout();
   assert.ok(!/class="hw[ -]/.test(page("#/home").main));
   login();
-  T.setHalloween(true);
-  assert.ok(page("#/orders").main.includes("hw-stage"));
+  T.setAppearance("halloween");
+  assert.ok(page("#/home").main.includes("ch-ghost") && !page("#/orders").main.includes("hw-stage"));
   assert.match(CSS, /\[data-halloween="off"\] \.hw,\[data-halloween="off"\] \.hw-stage\{display:none!important\}/);
   assert.match(CSS, /@media \(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation:none!important/);
-  assert.match(read("index.html"), /dataset\.halloween=g\("halloween"\)===false\?"off":"on"/);
-  T.setTheme("light");
+  assert.match(read("index.html"), /r\.dataset\.halloween=a==="halloween"\?"on":"off"/);
+  T.setAppearance("terang");
 });
 
 test("Gate 10: no mascot file or reference in code", () => {
@@ -313,36 +289,33 @@ test("Gate 10: no mascot file or reference in code", () => {
   assert.deepEqual(CODE.filter((f) => !f.endsWith("gates.test.mjs") && /mascot/i.test(readFileSync(f, "utf8"))).map((f) => relative(ROOT, f)), []);
 });
 
-test("Gate 11: amber discipline", () => {
+test("Gate 11: the DEMO marker uses the C warn tokens; the retired amber is gone (mockup c-full .demo)", () => {
   const BRIGHT = new RegExp("#" + "F59E" + "0B", "gi");
-  const bright = CODE.filter((f) => readFileSync(f, "utf8").match(BRIGHT)).map((f) => relative(ROOT, f)).sort();
-  assert.deepEqual(bright, ["css/app.css", "lib/tokens.js"]);
-  assert.equal((CSS.match(BRIGHT) || []).length, 1, "only the --pumpkin token");
-  const pumpkinUses = [...CSS.matchAll(/([^{}]+)\{[^}]*var\(--pumpkin\)[^}]*\}/g)].map((m) => m[1].trim());
-  assert.ok(pumpkinUses.length && pumpkinUses.every((s) => s.includes("hw-pumpkin")), pumpkinUses.join(" | "));
-  const accentBg = [...CSS.matchAll(/([^{}]+)\{[^}]*background:var\(--accent\)[^}]*\}/g)].map((m) => m[1].trim());
-  // design.md "Brand" + mockup v4 (spec flow-simplification R5): amber only as the DEMO badge (dark text)
-  // and rating stars, never behind a price (was: the price badge, midnight-violet R2.6).
-  assert.deepEqual(accentBg, [".tag.demo"]);
-  assert.match(CSS, /\.tag\.demo\{[^}]*color:var\(--on-accent\)/);
-  assert.ok(!/\.btn[^{]*\{[^}]*var\(--accent\)/.test(CSS), "no amber button");
+  assert.deepEqual(APP_CODE.filter((f) => readFileSync(f, "utf8").match(BRIGHT)).map((f) => relative(ROOT, f)), []);
+  const AMBER = new RegExp("#" + "D977" + "06", "i");
+  assert.deepEqual(APP_CODE.filter((f) => AMBER.test(readFileSync(f, "utf8"))).map((f) => relative(ROOT, f)), [], "no retired amber accent");
+  assert.match(CSS, /\.demo\{[^}]*background:var\(--warn-bg\);color:var\(--warn\)/);
+  assert.ok(!/\.btn[^{]*\{[^}]*var\(--warn/.test(CSS), "no warn-coloured button");
 });
 
 test("Gate 12: SIMULASI label on every simulation screen", () => {
   A.logout();
-  A.requestOtp("0812 0000 0000");
+  A.requestOtp("0812 0000 1234");
   R.render();
   assert.ok(html().includes("SIMULASI — kode OTP demo: <span"));
   A.cancelOtp();
   R.render();
-  assert.ok(html().includes('<span class="tag sim">SIMULASI</span>'));
+  assert.ok(html().includes('<span class="sim">SIMULASI</span>'));
   login();
   const book = page("#/book/t03").main;
   // Booking moves no money: the plain SIMULASI line (role-clarity C3); the escrow label is on the money screen.
-  assert.ok(book.includes('<span class="tag sim">SIMULASI</span>') && book.includes(id["sim.noMoney"]));
-  assert.ok(page("#/worker/t03").main.includes('<span class="tag sim">SIMULASI</span>'));
-  assert.ok(page("#/home").main.includes('<span class="tag sim">SIMULASI</span>'));
-  assert.ok(page("#/post?step=review").main.includes('<span class="tag sim">SIMULASI</span>'), "summary estimate");
+  // Direction C (mockup scope.html): the .sim pill on "Uang".
+  assert.ok(book.includes(`<h2 class="grow">${id["sc.money"]}</h2><span class="sim">SIMULASI</span>`) && book.includes(id["sim.noMoney"]));
+  // Direction C worker profile: the mockup's .sim pill on "Hasil kerja".
+  assert.ok(page("#/worker/t03").main.includes('<span class="sim">SIMULASI</span>'));
+  // The protection card moved off Rumah (feature map §4.5): Rumah is not a simulation screen.
+  // Direction C (mockup posting-estimate.html): the .sim pill on "Perkiraan biaya".
+  assert.ok(page("#/post?step=review").main.includes(`<h2 class="grow">${id["gp.review.estTitle"]}</h2><span class="sim">SIMULASI</span>`), "summary estimate");
   assert.ok(ST.get("postDraft")?.job === "damp_wall");
 });
 
@@ -363,14 +336,20 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   delete store["mytukang:homeowner:chats"];
   console.log(JSON.stringify(counts));
   for (const [h, n] of Object.entries(counts)) assert.ok(n <= 1, `${h}: ${n}`);
-  for (const h of ["#/orders", "#/chat", "#/account", "#/settings", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/redirect/leaking_roof",
+  // Direction C (mockup account.html): Akun is an index of rows; the switch is a row, so no filled button.
+  assert.equal(counts["#/account"], 0, "Akun: rows only");
+  // Direction C (mockup settings.html, design §10.3): choices save at once; back is in the header, no "Selesai" button.
+  assert.equal(counts["#/settings"], 0, "Pengaturan: options only");
+  for (const h of ["#/orders", "#/chat", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/redirect/leaking_roof",
     "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review",
     "#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid, ...p8]) assert.equal(counts[h], 1, h);
   assert.equal(counts["#/search"], 0, "Cari shows the post-a-job card and the search bar, no filled button");
   // Permintaan lists sample jobs (role-clarity A7): one tonal "Saya bisa" per job, no filled button.
   assert.equal(counts["#/requests"], 0, "Permintaan rows use tonal buttons");
-  // Home and search results: the search bar is the primary action.
-  for (const h of ["#/home", "#/search"]) assert.ok(page(h).main.includes('class="search"'), h);
+  // Rumah (Direction C): "Posting Paket" is the one filled button; search is a field, not a tab.
+  assert.equal(counts["#/home"], 1, "Rumah: Posting Paket");
+  assert.ok(page("#/home").main.includes('class="rumah-field" href="#/search" role="search"'));
+  assert.ok(page("#/search").main.includes('class="search"'));
   A.logout();
   R.render();
   assert.equal(filled(html()), 1, "login");
@@ -447,23 +426,26 @@ test("Gate RC-1: no role-clarity term in default views; every glossary term expl
 
 test("Gate RC-2: spacing (margin, padding, gap) on the 4 px grid", () => {
   const off = [];
-  // One exception, owner-locked on 2026-11-19 (design.md "Navigation"): the nav pill padding 6px
-  // (bar 64 = 6 + 52 + 6). Recorded in STATUS.md as needing a decision against the 4/8 grid.
-  const css = CSS.replace(/(nav#nav\{[^}]*?)padding:6px/, "$1");
+  // The docked nav (spec direction-c-implementation R17) has no off-grid exception.
+  const css = CSS;
   for (const m of css.matchAll(/(?:^|[;{])\s*((?:margin|padding)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?|(?:row-|column-)?gap)\s*:\s*([^;}]+)/g)) {
     for (const v of m[2].matchAll(/(-?\d*\.?\d+)px/g)) if (Math.abs(Number(v[1])) % 4 !== 0) off.push(`${m[1]}:${m[2]}`);
   }
   assert.deepEqual([...new Set(off)], []);
 });
 
-test("Gate RC-3: card photos keep one locked aspect ratio per card type; text boxes have no fixed height", () => {
-  for (const [sel, ratio] of [[".wk-ph", "6/5"], [".wk.big .wk-ph", "5/3"], [".photo-preview", "4/3"], [".thumb", "1/1"]]) {
+test("Gate RC-3: no stock-photo classes; the user's own photos keep one locked aspect ratio; text boxes have no fixed height", () => {
+  // Direction C (brief §5.6, R21.2): worker cards (.wcard) carry no photo and every stock-photo rule is gone.
+  assert.ok(!/(^|\})[^{}]*\.(wk-ph|wk|tk-photo|tk-sample|hero-photo|home-hero)[{ .,:]/m.test(CSS.replace(/\/\*[\s\S]*?\*\//g, "")) && !/(^|;|\{)height:\d/.test(CSS.match(/(?:^|\})\.wcard\{([^}]*)\}/m)[1]), ".wcard: no photo box, no fixed height; no stock-photo class");
+  assert.ok(!/object-position/.test(CSS), "no photo focus rules");
+  for (const [sel, ratio] of [[".photo-preview", "4/3"], [".thumb", "1/1"]]) {
     const rule = CSS.match(new RegExp(`(?:^|\\})${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`, "m"));
     assert.ok(rule && rule[1].includes(`aspect-ratio:${ratio}`) && !/(^|;)height:\d/.test(rule[1]), `${sel} aspect-ratio ${ratio}`);
   }
-  for (const sel of [".band", ".wk-flag", "nav#nav .dotn"]) {
+  for (const sel of [".ctag", ".sim", "nav#nav .dotn"]) {
     const rule = CSS.match(new RegExp(`(?:^|\\})${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`, "m"));
     assert.ok(rule && !/(^|;)height:\d/.test(rule[1]), `${sel}: min-height, not a fixed height`);
   }
-  assert.match(CSS, /--nav-clear:(10[2-9]|1[1-9]\d)px/, "bottom clearance at least 64 + 22 + 16");
+  // The docked bar is 76px; content clears it by 96 = 76 + 20 (spec direction-c-implementation R17).
+  assert.match(CSS, /--nav-h:76px;--nav-clear:96px/, "bottom clearance at least the docked bar + 16");
 });

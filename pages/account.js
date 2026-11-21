@@ -1,17 +1,24 @@
-// Akun (spec design-audit R1-R4): an INDEX. At the top the role switch (with
-// its confirmation sheet) and the identity card of the active role; below it
-// ONE menu of labelled rows (icon, title, one-line summary, chevron), with
-// Pengaturan first and Keluar last. The long tail lives one tap away on
-// sub-pages (#/account/<section>); their content is the unchanged profile
-// parts. Primary action: "Beralih".
-import { getRole, setRole, ROLES } from "../lib/store.js";
+// Akun, Direction C (mockup c-full account.html; design §10.6): the identity
+// head, then ONE surface of rows (icon, title, one-line summary, chevron) in
+// the §10.6 order. Row 1 is the side switch, or "Tambah Mode Tukang/Pemilik"
+// when the other side is not active (owner decision 4.1): that row goes
+// through the guard sheet to the add-side form. The long tail lives one tap
+// away on sub-pages (#/account/<section>).
+import { getRole, ROLES } from "../lib/store.js";
 import { getAccount, getSession, formatPhone, logout } from "../lib/auth.js";
+import { isActive, appealSanction } from "../lib/sides.js";
 import { tukangHead, tukangWorkProfile, tukangPortfolio, tukangCounts, mountTukangProfile } from "../components/tukang-profile.js";
 import { homeownerHead, homeownerJobs, homeownerRatings, homeownerStats } from "../components/homeowner-profile.js";
+import { DEMO_HOMEOWNER } from "../data/account.js";
 import { sheet, mountSheets } from "../components/sheet.js";
+import { guardSheet, mountSwitch, onGuardConfirm, switchSide, addSideHref } from "../components/side-switch.js";
+import { addSideForm, mountAddSide, formSide } from "../components/add-side-form.js";
+import { strikesView, standingOf, strikesSummary } from "../components/strikes-view.js";
 import { icon } from "../components/icons.js";
+import { boardHref, myRankLine } from "../components/rank.js";
 import { getProfileTukang, statsFor } from "../lib/profile.js";
-import { getPalette, getTheme } from "../lib/theme.js";
+import { domicileRank, monthTotal, monthAt } from "../lib/standing.js";
+import { getAppearance, isContrast } from "../lib/theme.js";
 import { isoDay } from "../lib/booking.js";
 import { esc, decimal, formatDate, rupiah } from "../lib/format.js";
 import { t, tf, getLang } from "../lib/i18n.js";
@@ -19,128 +26,162 @@ import { backLink } from "./worker.js";
 
 const other = (role) => (role === "tukang" ? "homeowner" : "tukang");
 
-// Sub-pages per role; any other section id shows the index.
+// Sub-pages per role; aliases keep old links; any other id shows the index.
 const SECTIONS = {
-  homeowner: ["history", "ratings", "reputation", "about", "security"],
-  tukang: ["history", "reputation", "work", "about", "security"],
+  homeowner: ["history", "ratings", "protection", "about", "security", "add-side"],
+  tukang: ["history", "work", "strikes", "about", "security", "add-side"],
 };
+// "reputation" is merged into Penilaian Pemilik (owner) and Profil saya (worker).
+const ALIASES = { homeowner: { reputation: "ratings" }, tukang: { reputation: "work" } };
 const TITLES = {
-  history: "acct.history", ratings: "acct.ratings", reputation: "acct.reputation", work: "acct.work",
-  about: "profile.aboutTitle", security: "acct.security",
+  history: "acct.history", ratings: "acct.ownerRatings", work: "acct.work", protection: "acct.protect",
+  strikes: "strikes.title", about: "acct.about", security: "acct.security",
 };
-const sectionOf = (route) => (SECTIONS[getRole()].includes(route?.id) ? route.id : "");
+const sectionOf = (route) => {
+  const role = getRole();
+  const id = ALIASES[role][route?.id] || route?.id;
+  return SECTIONS[role].includes(id) ? id : "";
+};
 
-export const titleKey = (route) => TITLES[sectionOf(route)] || "nav.account";
+export const titleKey = (route) => {
+  const s = sectionOf(route);
+  if (s === "add-side") return "acct.add." + formSide(route, getRole());
+  return TITLES[s] || "nav.account";
+};
 
-const repRow = (id, rep, active) => `<div class="rep${active ? " active" : ""}">
-<p class="meta">${t("rep." + id)}</p>
-<p>${rep?.rating == null ? `<span class="meta">${t("card.noReviews")}</span>`
-  : `${icon("star", { size: 16, filled: true, cls: "star" })} <strong>${decimal(rep.rating)}</strong> <span class="meta">${esc(rep.reviewCount)} ${t("rep.reviews")}</span>`}</p>
-</div>`;
+const sim = () => `<span class="sim">${t("sim")}</span>`;
 
 // Reputation is separate per role: the homeowner side comes from the local
 // account, the tukang side from the tukang profile shown in the tukang role.
-const reputation = (account) => ({
-  homeowner: account?.reputation?.homeowner,
-  tukang: statsFor(getProfileTukang()),
-});
+const reputation = (account) => {
+  const x = getProfileTukang();
+  return { homeowner: account?.reputation?.homeowner, tukang: x ? statsFor(x) : null };
+};
 
-const roleCard = (role) => `<section class="card role-card">
-<p class="meta">${t("role.current")}</p>
-<h2>${icon(role === "tukang" ? "hammer" : "house", { size: 20 })} ${t("roleMode." + role)}</h2>
-<p class="meta">${t("roleSwitch.text." + other(role))}</p>
-<button type="button" class="btn" data-open-sheet="role-sheet">${icon("arrow-left-right", { size: 20 })}${t("roleSwitch.cta")}</button>
-</section>`;
+const repValue = (rep) => (rep?.rating == null ? `<span class="meta">${t("card.noReviews")}</span>`
+  : `<span>${icon("star", { size: 16, filled: true, cls: "star" })} <strong>${decimal(rep.rating)}</strong> <span class="meta">${esc(rep.reviewCount)} ${t("rep.reviews")}</span></span>`);
 
-// ---- Sub-page content (moved from the old single page, unchanged) ----
-const repCard = (rep, role) => `<section class="card">
-<h2>${t("rep.title")} <span class="tag sim">${t("sim")}</span></h2>
-<div class="reps">${ROLES.map((id) => repRow(id, rep[id], id === role)).join("")}</div>
+const repCard = (rep, role, cls = "surface") => `<section class="${cls}" data-rep>
+<div class="hrow"><h2 class="grow">${t("rep.title")}</h2>${sim()}</div>
+<ul class="lines">${ROLES.map((id) => `<li${id === role ? ' aria-current="true"' : ""}><span>${t("rep." + id)}${id === role ? ` <span class="ctag brand">${t("role.current")}</span>` : ""}</span>${repValue(rep[id])}</li>`).join("")}</ul>
 <p class="meta">${t("rep.note")}</p>
 </section>`;
 
-const aboutCard = () => `<section class="card about">
-<p class="meta">${t("profile.aboutText")}</p>
+const protectionCard = () => `<section class="surface" data-protect>
+<div class="hrow"><h2 class="grow">${t("home.protectTitle")}</h2>${sim()}</div>
+<p class="meta">${t("home.protectText")}</p>
 </section>`;
 
-const securityCard = (session) => `<section class="card">
-<h2>${t("account.title")}</h2>
-<dl class="rows">
-<div><dt>${t("account.phone")}</dt><dd><strong class="nowrap">${esc(formatPhone(session?.phone))}</strong></dd></div>
-<div><dt>${t("account.until")}</dt><dd>${session ? esc(formatDate(isoDay(session.expiresAt))) : "—"}</dd></div>
-</dl>
+const aboutCard = () => `<section class="surface"><p class="meta">${t("profile.aboutText")}</p></section>`;
+
+const securityCard = (session) => `<section class="surface">
+<ul class="lines">
+<li><span>${t("account.phone")}</span><strong class="nowrap">${esc(formatPhone(session?.phone))}</strong></li>
+<li><span>${t("account.until")}</span><span>${session ? esc(formatDate(isoDay(session.expiresAt))) : "—"}</span></li>
+</ul>
 </section>`;
 
-// ---- Index rows: icon + title + one-line summary + chevron ----
-const row = (href, ic, title, sum, attrs = "") => `<li><a href="${href}"${attrs}>${icon(ic)}<span class="body"><strong>${esc(title)}</strong><span class="meta">${esc(sum)}</span></span>${icon("chevron-right", { size: 20, cls: "chev" })}</a></li>`;
+const draftNote = () => `<p class="callout warn" data-work-draft>${t("feed.draftText")}</p>
+<a class="btn block sec" href="${addSideHref("tukang")}" data-complete-profile>${t("feed.draftCta")}</a>`;
 
-const settingsSummary = () => {
-  return [t("palette.short." + getPalette()), t("display." + getTheme()), t("acct.lang." + getLang())].join(" · ");
-};
+// ---- Index rows: icon + title + one-line summary + chevron (>= 64px) ----
+const rowBody = (ic, title, sum) => `<span class="ico" aria-hidden="true">${icon(ic, { size: 22 })}</span><span class="grow"><strong>${esc(title)}</strong><span class="meta">${esc(sum)}</span></span>${icon("chevron-right", { size: 20, cls: "chev" })}`;
+const row = (id, href, ic, title, sum, attrs = "") => `<li><a class="rowlink" href="${esc(href)}" data-row="${id}"${attrs}>${rowBody(ic, title, sum)}</a></li>`;
+const buttonRow = (id, cls, attrs, ic, title, sum) => `<li class="${cls}"><button type="button" class="rowlink" data-row="${id}"${attrs}>${rowBody(ic, title, sum)}</button></li>`;
 
-const repSummary = (r) => (r?.rating == null ? t("card.noReviews") : tf("acct.rep.sum", { rating: decimal(r.rating), n: r.reviewCount }));
+const settingsSummary = () => [t("appearance." + getAppearance()), ...(isContrast() ? [t("settings.contrastOn")] : []), t("acct.lang." + getLang())].join(" · ");
 
-// Summaries come from the same data as the sub-pages (R3.2).
-export const summaries = (role = getRole()) => {
+// Summaries come from the same data as the sub-pages (design-audit R3.2).
+export const summaries = (role = getRole(), now = Date.now()) => {
   const account = getAccount();
   const session = getSession();
   const rep = reputation(account);
   const out = {
     settings: settingsSummary(),
-    reputation: repSummary(rep[role]),
     about: t("acct.about.sum"),
     security: tf("acct.security.sum", { phone: formatPhone(session?.phone) }),
     logout: t("acct.logout.sum"),
   };
+  const to = other(role);
+  out.switch = t((isActive(account, to) ? "acct.switch.sum." : "acct.add.sum.") + to);
   if (role === "tukang") {
-    const c = tukangCounts();
+    const x = getProfileTukang();
+    if (!x) return out;
+    const c = tukangCounts(x);
+    const { month, year } = monthAt(now, 0);
+    out.earnTotal = monthTotal(x, now);
+    out.earnings = `${t("cal.m" + month)} ${year} · ${rupiah(out.earnTotal)}`;
+    out.work = x.status === "draft" ? t("acct.work.draft") : tf("acct.work.sum", { n: c.skills, rate: rupiah(c.rate) + t("card.perDay") });
+    out.strikes = strikesSummary(standingOf(x, now));
     out.history = tf("acct.history.sumTukang", { n: c.works, r: c.refs });
-    out.work = tf("acct.work.sum", { n: c.skills, rate: rupiah(c.rate) + t("card.perDay") });
+    out.rank = domicileRank(x);
+    out.leaderboard = myRankLine(out.rank);
   } else {
-    const s = homeownerStats();
-    out.history = tf("acct.history.sumOwner", { n: s.jobs.length });
-    out.ratings = s.avg == null ? t("hp.ratingsEmpty") : tf("acct.ratings.sum", { avg: decimal(s.avg), n: s.rated.length });
+    out.history = tf("acct.history.sumOwner", { n: homeownerStats().jobs.length });
+    const r = rep.homeowner;
+    out.ratings = r?.rating == null ? t("card.noReviews") : tf("acct.ownerRatings.sum", { rating: decimal(r.rating), n: r.reviewCount });
   }
   return out;
 };
 
-const menu = (role) => {
-  const s = summaries(role);
-  const rows = [row("#/settings", "settings", t("settings.title"), s.settings, " data-row=\"settings\"")];
-  if (role === "tukang") rows.push(row("#/earnings", "wallet", t("earn.title"), t("earn.summary"), ' data-row="earnings"'));
-  rows.push(row("#/leaderboard", "trophy", t("lb.title"), t("lb.summary"), ' data-row="leaderboard"'));
-  rows.push(row("#/account/history", "clipboard-list", t("acct.history"), s.history, ' data-row="history"'));
-  if (role !== "tukang") rows.push(row("#/account/ratings", "star", t("acct.ratings"), s.ratings, ' data-row="ratings"'));
-  rows.push(row("#/account/reputation", "badge-check", t("acct.reputation"), s.reputation, ' data-row="reputation"'));
-  if (role === "tukang") rows.push(row("#/account/work", "hammer", t("acct.work"), s.work, ' data-row="work"'));
-  rows.push(row("#/account/about", "info", t("profile.aboutTitle"), s.about, ' data-row="about"'));
-  rows.push(row("#/account/security", "shield-check", t("acct.security"), s.security, ' data-row="security"'));
-  rows.push(`<li><button type="button" class="menu-exit" data-row="logout" data-open-sheet="logout-sheet">${icon("log-out")}<span class="body"><strong>${t("account.logout")}</strong><span class="meta">${esc(s.logout)}</span></span>${icon("chevron-right", { size: 20, cls: "chev" })}</button></li>`);
-  return `<ul class="card menu index" data-index>${rows.join("\n")}</ul>`;
+const switchRow = (role, s) => {
+  const to = other(role);
+  return isActive(getAccount(), to)
+    ? buttonRow("switch", "on", ' data-open-sheet="role-sheet"', "arrow-left-right", t("acct.switch." + to), s.switch)
+    : buttonRow("add", "on", ` data-switch-side="${to}"`, "plus", t("acct.add." + to), s.switch);
 };
 
-const sheets = (role, session) => `${sheet({
-  id: "role-sheet", action: "switch-role",
-  title: t("roleSwitch.title." + other(role)), text: t("roleSwitch.text." + other(role)),
-  confirmLabel: t("roleSwitch.confirm"), cancelLabel: t("common.cancel"),
-})}
-${sheet({
-  id: "logout-sheet", action: "logout", danger: true,
-  title: t("logout.title"), text: esc(tf("logout.text", { phone: formatPhone(session?.phone) })),
-  confirmLabel: t("logout.confirm"), cancelLabel: t("common.cancel"),
-})}`;
+// Design §10.6: owner rows 1-9, worker rows 1-10, in this order.
+const menu = (role) => {
+  const s = summaries(role);
+  const x = role === "tukang" ? getProfileTukang() : null;
+  const rows = [switchRow(role, s), row("settings", "#/settings", "settings", t("settings.title"), s.settings)];
+  if (role === "tukang" && x) {
+    rows.push(row("earnings", "#/earnings", "wallet", t("earn.title"), s.earnings, ` data-earn-entry="${s.earnTotal}"`));
+    rows.push(row("work", x.status === "draft" ? addSideHref("tukang") : "#/account/work", "hammer", t("acct.work"), s.work));
+    rows.push(row("strikes", "#/account/strikes", "shield-check", t("strikes.title"), s.strikes));
+    rows.push(row("history", "#/account/history", "clipboard-list", t("acct.history"), s.history));
+    rows.push(row("leaderboard", s.rank ? boardHref(s.rank.city, s.rank.skill) : "#/leaderboard", "trophy", t("home.lbTukangTitle"), s.leaderboard,
+      ` data-lb-entry="tukang" data-ranked="${s.rank?.ranked ? "1" : "0"}"`));
+  } else if (role !== "tukang") {
+    rows.push(row("history", "#/account/history", "clipboard-list", t("acct.history"), s.history));
+    rows.push(row("ratings", "#/account/ratings", "star", t("acct.ownerRatings"), s.ratings));
+    rows.push(row("leaderboard", "#/leaderboard", "trophy", t("lb.title"), t("lb.summary")));
+    rows.push(row("protection", "#/account/protection", "shield-check", t("acct.protect"), t("acct.protect.sum")));
+  }
+  rows.push(row("security", "#/account/security", "lock", t("acct.security"), s.security));
+  rows.push(row("about", "#/account/about", "info", t("acct.about"), s.about));
+  rows.push(buttonRow("logout", "exit", ' data-open-sheet="logout-sheet"', "log-out", t("account.logout"), s.logout));
+  return `<ul class="surface idx sec" data-index>${rows.join("\n")}</ul>`;
+};
 
-const subPage = (section, role, session) => {
+const sheets = (role, session) => {
+  const to = other(role);
+  return `${isActive(getAccount(), to) ? sheet({
+    id: "role-sheet", action: "switch-role",
+    title: t("roleSwitch.title." + to), text: t("roleSwitch.text." + to),
+    confirmLabel: t("roleSwitch.confirm"), cancelLabel: t("common.cancel"),
+  }) : guardSheet(to)}
+${sheet({
+    id: "logout-sheet", action: "logout", danger: true,
+    title: t("logout.title"), text: esc(tf("logout.text", { phone: formatPhone(session?.phone) })),
+    confirmLabel: t("logout.confirm"), cancelLabel: t("common.cancel"),
+  })}`;
+};
+
+const subPage = (section, role, session, route) => {
+  const x = role === "tukang" ? getProfileTukang() : null;
   const body = {
-    history: () => (role === "tukang" ? tukangPortfolio() : homeownerJobs()),
-    ratings: () => homeownerRatings(),
-    reputation: () => repCard(reputation(getAccount()), role),
-    work: () => tukangWorkProfile(),
+    history: () => (role === "tukang" ? (x ? tukangPortfolio() : "") : homeownerJobs()),
+    ratings: () => `${repCard(reputation(getAccount()), role)}\n${homeownerRatings()}`,
+    protection: () => protectionCard(),
+    work: () => (!x ? "" : x.status === "draft" ? draftNote() : `${tukangWorkProfile()}\n${repCard(reputation(getAccount()), role, "surface sec")}`),
+    strikes: () => (x ? strikesView(x) : ""),
     about: () => aboutCard(),
     security: () => securityCard(session),
+    "add-side": () => addSideForm(formSide(route, role)),
   }[section]();
   return `${backLink("#/account", "settings.back")}
-<h1>${t(TITLES[section])}</h1>
 ${body}`;
 };
 
@@ -148,19 +189,25 @@ export const render = (route) => {
   const session = getSession();
   const role = getRole();
   const section = sectionOf(route);
-  if (section) return subPage(section, role, session);
-  return `<h1>${t("account.hubTitle")}</h1>
-${roleCard(role)}
-${role === "tukang" ? tukangHead() : homeownerHead()}
+  if (section) return subPage(section, role, session, route);
+  const phone = formatPhone(session?.phone);
+  return `${backLink("#/home", "common.back")}
+${role === "tukang" && getProfileTukang() ? tukangHead(phone) : homeownerHead(DEMO_HOMEOWNER, phone)}
 ${menu(role)}
+<p class="foot">${t("acct.foot")}</p>
 ${sheets(role, session)}`;
 };
 
 export const mount = (root, rerender) => {
   if (getRole() === "tukang") mountTukangProfile(root, rerender);
+  mountSwitch(root, rerender);
+  mountAddSide(root, rerender);
+  root.querySelectorAll("[data-appeal]").forEach((b) => b.addEventListener("click", () => { appealSanction(b.dataset.appeal); rerender(); }));
   mountSheets(root, (action) => {
+    if (onGuardConfirm(action)) return;
     if (action === "switch-role") {
-      setRole(other(getRole()));
+      const to = other(getRole());
+      if (!switchSide(to)) { location.hash = addSideHref(to); return; }
       rerender();
       window.scrollTo(0, 0);
     } else if (action === "logout") {

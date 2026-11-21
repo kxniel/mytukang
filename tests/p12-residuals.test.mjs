@@ -25,7 +25,7 @@ const A = await import(at("lib/auth.js"));
 const I = await import(at("lib/i18n.js"));
 const { TUKANG, byId } = await import(at("data/tukang.js"));
 const PO = await import(at("pages/power-out.js"));
-A.requestOtp("0812 0000 0000");
+A.requestOtp("0812 0000 1234");
 A.verifyOtp("123456");
 const page = (hash) => { location.hash = hash; R.render(); return els.main.innerHTML; };
 
