@@ -41,7 +41,7 @@ ${icon("chevron-right", { size: 20 })}
 <p class="tags">${stateTag(o.escrow.state)}</p>
 <dl class="rows">
 <div><dt>${t("order.approvalsRow")}</dt><dd>${esc(tf("order.approvals", { n }))}</dd></div>
-<div><dt>${t("escrow.heldNow")} ${sim()}</dt><dd class="nowrap">${rupiah(o.escrow.held)}</dd></div>
+<div><dt>${t("escrow.heldNow")}</dt><dd class="nowrap">${rupiah(o.escrow.held)}</dd></div>
 </dl>
 ${retentionLine(o)}
 ${["IN_PROGRESS", "SUBMITTED", "NEGOSIASI", "DISPUTED"].includes(o.escrow.state) ? `<a class="link" href="#/complete/${esc(o.id)}">${icon("clipboard-list", { size: 16 })}${t("orders.toComplete")}</a>` : ""}
@@ -80,7 +80,7 @@ ${tradeIcon(tradeById(p.trade).file, 40)}
 </div>
 <p class="tags">${statusTag(p)}</p>
 ${workClassLine(p.workClass)}
-<div class="card-foot"><span class="meta">${t("gp.estTotal")} ${sim()}</span><strong class="price nowrap">${postTotal(p) == null ? t("money.unverified") : rupiah(postTotal(p))}</strong></div>
+<div class="card-foot"><span class="meta">${t("gp.estTotal")}</span><strong class="price nowrap">${postTotal(p) == null ? t("money.unverified") : rupiah(postTotal(p))}</strong></div>
 </a>`;
 };
 
@@ -105,7 +105,7 @@ ${stage()}
 <p class="meta">${t(tk ? "orders.tk.emptyText" : "orders.emptyText")}</p>
 <a class="btn" href="${tk ? "#/home" : "#/search"}">${t(tk ? "orders.tk.cta" : "orders.cta")}</a>
 </section>`;
-  return `<h1>${t("orders.title")}</h1>
+  return `<h1>${t("orders.title")} ${sim()}</h1>
 ${notices(getRole())}
 ${posts.length ? `<h2>${t("orders.postsTitle")}</h2>
 <p class="meta" role="status">${esc(tf("orders.postsCount", { n: posts.length }))}</p>
