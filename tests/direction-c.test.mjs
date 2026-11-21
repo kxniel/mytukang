@@ -1310,3 +1310,151 @@ test("R19 (mockup empty.html): the chat list, Permintaan and Penghasilan empty s
   ST.setRole("homeowner");
   clear();
 });
+
+// ---- P4/P5: Posting first / last (mockups posting.html, posting-estimate.html), posted, redirect ----
+
+// The work-class card and history (components/work-class.js, shared with Pesanan) stay pre-C inside the detail layer.
+const noWorkClass = (h) => h.replace(/class="card wc-(card|history)"/g, "");
+const RETIRED_POST = /class="(card|tag sim|sticky-cta|cta-sum|sim-note|pick-card|link-card|trade-ic|summary|sum-card|success|success-mark|stage-card|wk|wk-[a-z]+|tk-photo|band)[ "]/;
+const postDraft = async (PO) => {
+  PO.clearDraft();
+  PO.answer({ package: "finishing" }); PO.answer({ trade: "painting" }); PO.answer({ job: "paint_interior" });
+  PO.answer({ type: "repair", condition: "peeling", size: { unknown: false }, pay: "daily", materials: { p05: "standard" }, design: "warm",
+    photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
+};
+
+test("R19 (mockup posting.html): the package step in C order: 4-part progress, question, 3 option cards (Renovasi a package card), the new-build row, the bar", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const PO = await import(at("lib/posting.js"));
+  clear();
+  login("081200001234");
+  PO.clearDraft();
+  location.hash = "#/post?step=package"; R.render();
+  const h = els.main.innerHTML;
+  assert.equal(els.main.className, "has-bar");
+  assert.ok(els.top.innerHTML.includes(`<span class="title">${id["gp.title"]}</span>`), "back + title in the header");
+  inOrder(h, ['<div class="progress" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>',
+    `<p class="small">${tf_(id["gp.partOf"], { n: 1, total: 4, part: id["gp.part.work"] })}</p>`, `<h1>${id["gp.package.title"]}</h1>`, `<p class="lead">${id["gp.package.lead"]}</p>`,
+    `<strong>${id["gp.pkg.repair"]}</strong>`, `<strong>${id["gp.pkg.finishing"]}</strong>`, `<strong>${id["gp.pkg.renovation"]}</strong>`,
+    '<a class="rowlink sec" href="#/redirect/new_build">', `<strong>${id["gp.pkg.newBuild"]}</strong>`, '<div class="bar" data-post-bar>',
+    `<span class="meta">${id["gp.nextLabel"]}</span>`, `<button type="button" class="btn" data-action="next">${id["gp.next"]}</button>`]);
+  assert.equal(h.split('<button type="button" class="ro ro-card" data-set="package"').length - 1, 3, "3 option cards of the one radio component");
+  assert.ok(!/<(section|details|p|ul|ol|form)\b/.test(h.slice(h.indexOf('<div class="bar"'))), "the bar is last");
+  assert.ok(!RETIRED_POST.test(h) && !/class="opt[ "]/.test(h), "no retired posting markup");
+  // Renovasi is reached from Posting Paket only (the package card), never from a part of the house.
+  location.hash = "#/home"; R.render();
+  assert.ok(h.includes('data-val="renovation"') && !/href="#\/post\?step=reno/.test(els.main.innerHTML));
+  assert.equal(id["home.hero.cta"], "Posting Paket", "owner decision 4.5");
+  clear();
+});
+
+test("R19 (mockup posting-estimate.html): the review step in C order: job surface, 5 lines, the detail one tap deeper, estimate with SIMULASI, date + source, the materials note, Publish in the bar", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const PO = await import(at("lib/posting.js"));
+  clear();
+  login("081200001234");
+  await postDraft(PO);
+  location.hash = "#/post?step=review"; R.render();
+  const h = els.main.innerHTML;
+  const d = PO.getDraft();
+  const m = PO.draftMoney(d);
+  assert.equal(els.main.className, "has-bar");
+  inOrder(h, ['<div class="progress" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>',
+    tf_(id["gp.partOf"], { n: 4, total: 4, part: id["gp.part.check"] }), `<h1>${id["gp.review.title"]}</h1>`,
+    '<section class="surface sec" data-summary-card>', '<span class="mh lg" data-part="painting"', `<h2>${id["gp.job.paint_interior"]}</h2>`,
+    `${id["gp.pkg.finishing"]} · ${id["trade.painting"]} · `, `<li><span class="meta">${id["sum.what"]}</span>`, `<li><span class="meta">${id["sum.who"]}</span>`,
+    '<details class="layer" data-layer="more">', id["gp.review.more"], '<section class="surface sunk ahsp">',
+    '<section class="surface sec" data-estimate>', `<p class="callout sec">${id["gp.review.matNote"]}</p>`, '<p class="foot">',
+    '<div class="bar" data-post-bar>', `<span class="price">${(await import(at("lib/format.js"))).rupiah(m.buyerPrice)}</span>`, `data-action="publish">${id["gp.publish"]}</button>`]);
+  // The estimate surface: wage, fee, materials (bought by the owner), every material price with its date and source.
+  const est = h.slice(h.indexOf("data-estimate"), h.indexOf("</section>", h.indexOf("data-estimate")));
+  inOrder(est, [`<h2 class="grow">${id["gp.review.estTitle"]}</h2><span class="sim">SIMULASI</span>`, tf_(id["book.subtotal"], { days: tf_(id["gp.days.other"], { n: PO.ahspFor(d).team.days }) }),
+    id["book.fee"], id["sc.matOutside"], "data-price-note", id["pricenote.warn"]]);
+  assert.ok(est.includes(id["price.source.demo"]) && est.includes("2026"), "the material prices carry their source and sample date");
+  assert.ok(!h.includes("<details open") && !RETIRED_POST.test(noWorkClass(h)) && !/class="opt[ "]/.test(h), "detail closed; no retired markup");
+  assert.ok(!/AHSP/.test(h.slice(0, h.indexOf("<details")).replace(/<[^>]*>/g, " ")), "the official-table term stays one tap deeper");
+  clear();
+});
+
+test("R19 / design §10.2: no inline .opt radio copies left in post.js; steps 2-18 use the one radio component", async () => {
+  const src = read("pages/post.js");
+  assert.ok(!/class="opt[ "$]/.test(src) && !src.includes('<span class="radio">') && src.includes('from "../components/radio-option.js"'));
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const PO = await import(at("lib/posting.js"));
+  clear();
+  login("081200001234");
+  await postDraft(PO);
+  for (const [step, name] of [["room", "room"], ["pay", "pay"], ["team", "team"], ["access", "access"]]) {
+    location.hash = "#/post?step=" + step; R.render();
+    const h = els.main.innerHTML;
+    assert.ok(h.includes(`<label class="ro ro-row`) && new RegExp(`<input type="radio" name="${name}" value="[^"]+" data-answer="${name}"`).test(h), step);
+    assert.ok(!/class="opt[ "]/.test(h) && !h.includes('class="tag sim"') && h.includes('<div class="bar" data-post-bar>'), step);
+  }
+  clear();
+});
+
+test("R19 / design §10.8: the survey step and the survey card carry the SIMULASI pill", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const PO = await import(at("lib/posting.js"));
+  clear();
+  login("081200001234");
+  await postDraft(PO);
+  PO.answer({ size: { unknown: true } });
+  assert.ok(PO.surveyMandatory(PO.getDraft()));
+  location.hash = "#/post?step=survey"; R.render();
+  const h = els.main.innerHTML;
+  assert.ok(h.includes(`<section class="surface sec survey-card" data-survey-card>\n<div class="hrow"><h2 class="grow">${id["gp.survey.cardTitle"]}</h2><span class="sim">SIMULASI</span></div>`));
+  // The published job's survey card keeps the pill.
+  PO.answer({ pay: "daily" });
+  const post = PO.publish();
+  location.hash = "#/posted/" + post.id; R.render();
+  assert.ok(els.main.innerHTML.includes(`<h2 class="grow">${id["gp.survey.cardTitle"]}</h2><span class="sim">SIMULASI</span>`) && els.main.innerHTML.includes(`<p class="callout">${id["sim.noMoney"]}</p>`));
+  clear();
+});
+
+test("R19 / design §10.8 (posted): mini house + job + state, the summary one tap deeper (no second surface copy), C worker cards to the profile with post=", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const PO = await import(at("lib/posting.js"));
+  const IN = await import(at("lib/interest.js"));
+  const PSP = await import(at("pages/posted.js"));
+  clear();
+  login("081200001234");
+  await postDraft(PO);
+  const post = PO.publish();
+  IN.simulateReplies(post);
+  const cand = IN.candidatesFor(PO.getPost(post.id));
+  location.hash = `#/posted/${post.id}?new=1`; R.render();
+  const h = els.main.innerHTML;
+  inOrder(h, [`data-posted-head="${post.id}"`, '<span class="mh lg" data-part="painting"', `<h1>${id["gp.job.paint_interior"]}</h1>`, `<span class="ctag ok" data-status="open">${id["jobStatus.open"]}</span>`,
+    "data-posted-new", `data-post-summary="${post.id}"`, '<details class="layer" data-layer="summary">', id["posted.summary"], `<li><span class="meta">${id["sum.what"]}</span>`,
+    '<section class="surface sunk ahsp">', `<h2 class="sec">${id["posted.matchTitle"]}</h2>`, "data-count", '<a class="wcard"']);
+  assert.ok(!h.includes("<details open") && h.indexOf(id["sum.deposit"]) > h.indexOf('data-layer="summary"'), "the summary lines live inside the closed layer only");
+  assert.equal(h.split('<a class="wcard"').length - 1, cand.list.length);
+  assert.ok(cand.list.every((x) => h.includes(`href="#/worker/${x.tukang.id}?post=${post.id}"`)) && !h.includes('href="#/book/'), "two-step path: card -> profile -> booking sheet");
+  location.hash = `#/worker/${cand.list[0].tukang.id}?post=${post.id}`; R.render();
+  assert.ok(els.main.innerHTML.includes(`href="#/book/${cand.list[0].tukang.id}?post=${post.id}" data-book-rate`));
+  location.hash = `#/posted/${post.id}`; R.render();
+  assert.ok(!RETIRED_POST.test(noWorkClass(els.main.innerHTML)) && !/class="hw|<img(?! class="photo-preview")/.test(els.main.innerHTML), "no retired markup, no resident, no photo");
+  assert.ok(PSP.demo({ id: post.id }).html.includes('data-action="sim-replies"') && !els.main.innerHTML.includes('data-action="sim-replies"'), "simulated replies stay in the demo panel");
+  clear();
+});
+
+test("R19 / design §10.8 (redirect): surfaces, the SIMULASI pill on the partner directory, one filled button", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  login("081200001234");
+  location.hash = "#/redirect/new_build"; R.render();
+  const h = els.main.innerHTML;
+  inOrder(h, ['<section class="surface sec" data-redirect="new_build">', `<h1 class="grow">${id["gp.redirect.new_build"]}</h1>`, '<section class="surface sec" data-redirect-target="sbu_partners">',
+    `<h2 class="grow">${id["redirect.where"]}</h2><span class="sim">SIMULASI</span>`, id["gp.redirect.target.sbu_partners"], '<p class="callout sec">', '<a class="btn block" href="#/post?step=package">', '<a class="btn quiet block" href="#/home">']);
+  assert.ok(!RETIRED_POST.test(h) && !h.includes('class="btn block outline"'));
+  location.hash = "#/redirect/leaking_roof"; R.render();
+  assert.ok(!els.main.innerHTML.includes('class="sim"') && els.main.innerHTML.includes('<a class="btn block" href="#/post?step=job">'), "only the partner directory is a simulation");
+  clear();
+});

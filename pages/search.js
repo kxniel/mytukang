@@ -62,8 +62,8 @@ export const holidayNotice = (days, rate = null) => {
 </section>`;
 };
 
-// Job page (pages/posted.js, converted later): the count pill over its match list.
-export const countHead = (key, n) => `<div class="wk-head-row" role="status"><span class="tag">${icon("users", { size: 16 })}${esc(tf(key, { n }))}</span><span class="meta">${esc(tf("match.max", { n: MATCHING.maxList }))}</span></div>`;
+// Job page (pages/posted.js): the count line over its match list (the C count line of Cari).
+export const countHead = (key, n) => `<p class="meta sec" role="status" data-count>${esc(tf(key, { n }))} · ${esc(tf("match.max", { n: MATCHING.maxList }))}</p>`;
 
 export const render = (route = { query: {} }, now = Date.now()) => {
   const q = route.query?.q || "";

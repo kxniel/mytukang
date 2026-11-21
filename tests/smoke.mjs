@@ -480,11 +480,11 @@ d = PO.getDraft();
 h = go("#/post?step=review");
 const labels = ["package", "trade", "job", "type", "size", "class", "duration", "materials", "team", "wage", "total", "schedule"].map((k) => id["gp.sum." + k]);
 check("summary: 12 expandable lines in order, SIMULASI and the AHSP breakdown (paint_interior is mapped)", PO.firstIncomplete(d) === null && count(h, '<details class="sum">') === 12
-  && labels.every((l) => h.includes(`<span class="k">${l}</span>`)) && h.includes(SIM) && h.includes('class="card ahsp"') && h.includes("3.8.11.1")
+  && labels.every((l) => h.includes(`<span class="k">${l}</span>`)) && h.includes(CSIM) && h.includes('class="surface sunk ahsp"') && h.includes("3.8.11.1")
   && !h.includes(id["gp.review.simNote"].split(" dari")[0]));
 // Keputusan Final v1.1 A-05, BH-02: what the homeowner pays = team wage (+ transport) + 10% fee;
 // daily = Channel A, so the materials are bought by the homeowner outside escrow.
-check("summary: sticky total is the buyer price of the chosen pay system (AHSP wage + platform fee, Channel A materials outside)", h.includes(`<strong>${rupiahFmt(PO.draftTotal(d))}</strong>`)
+check("summary: sticky total is the buyer price of the chosen pay system (AHSP wage + platform fee, Channel A materials outside)", h.includes(`<span class="price">${rupiahFmt(PO.draftTotal(d))}</span></span>\n<button type="button" class="btn" data-action="publish">`)
   && PO.draftTotal(d) === PO.ahspFor(d).labour.daily.mid + Math.min(500000, Math.round(PO.ahspFor(d).labour.daily.mid * 0.1)));
 check("estimate invariants: low <= mid <= high, whole rupiah", (() => { const e = PO.estimateFor(d); return e.totalLow <= e.totalMid && e.totalMid <= e.totalHigh && Number.isInteger(e.totalMid); })());
 const wcMapped = PO.workClassFor(d);
@@ -502,14 +502,16 @@ check("success screen: nobody said Saya bisa yet; the SIMULASI replies control l
 const replied = IN.simulateReplies(post);
 const cand = IN.candidatesFor(PO.getPost(post.id));
 h = go("#/posted/" + post.id);
-check("job page: interested tukang ranked, max 5, Disarankan first, Pilih books for the job",
-  replied >= 1 && cand.list.length >= 1 && cand.list.length <= 5 && cand.list.every((x) => h.includes(`href="#/book/${x.tukang.id}?post=${post.id}"`))
-  && h.includes(id["match.best"]) && count(h, 'class="wk') - count(h, 'class="wk-') === cand.list.length && h.includes(tf_(id["match.said"], { n: cand.passed })));
-check("job page cards: photo or initials, plate label, Bayesian rating, jobs done, sample work, range + light, no home address",
-  h.includes(tf_(id["match.plate"], { plate: "D", city: id["city.kota_bandung"] })) && h.includes('class="tk-photo"') && h.includes('class="wk-work"') && h.includes('class="band ')
-  && !h.includes(DEMO_HOMEOWNER.village) && !/Jl\.|Jalan /.test(h));
+// Direction C (the C worker card, like Cari): the card opens the profile for this job; its booking sheet books with post=.
+check("job page: interested tukang ranked, max 5, Disarankan first, the card opens the profile that books for the job",
+  replied >= 1 && cand.list.length >= 1 && cand.list.length <= 5 && cand.list.every((x) => h.includes(`href="#/worker/${x.tukang.id}?post=${post.id}"`))
+  && go(`#/worker/${cand.list[0].tukang.id}?post=${post.id}`).includes(`href="#/book/${cand.list[0].tukang.id}?post=${post.id}" data-book-rate`) && (h = go("#/posted/" + post.id), true)
+  && h.includes(id["match.best"]) && count(h, '<a class="wcard"') === cand.list.length && h.includes(tf_(id["match.said"], { n: cand.passed })));
+check("job page cards: initials, kecamatan + city, Bayesian rating, jobs done, range + light, rate source, no photo, no home address",
+  h.includes(`${id["city.kota_bandung"]}`) && h.includes('<span class="face" aria-hidden="true">') && h.includes(id["wcard.done"]) && h.includes('<span class="rate">') && h.includes("data-rate-source") && /<span class="ctag (ok|warn|bad)">/.test(h)
+  && !/<img(?! class="photo-preview")|class="(wk|wk-[a-z]+|tk-photo|tk-sample|band)[ "]/.test(h) && !h.includes(DEMO_HOMEOWNER.village) && !/Jl\.|Jalan /.test(h));
 check("Saya bisa is once per job (simulating again adds nobody)", IN.simulateReplies(post) === 0);
-check("job page shows the AHSP summary (codes, total) from the stored snapshot", post.ahsp && h.includes('class="card ahsp"') && h.includes("3.8.11.1")
+check("job page shows the AHSP summary (codes, total) from the stored snapshot", post.ahsp && h.includes('class="surface sunk ahsp"') && h.includes("3.8.11.1")
   && h.includes(rupiahFmt(PO.postTotal(post))) && !h.includes(id["gp.review.demoNote"]));
 check("Pesanan card shows the total; the AHSP items are one tap deeper on the job page (role-clarity B6)", go("#/orders").includes(rupiahFmt(PO.postTotal(post))) && !els.main.innerHTML.includes("3.8.11.1")
   && go("#/posted/" + post.id).includes("3.8.11.1") && els.main.innerHTML.indexOf("3.8.11.1") > els.main.innerHTML.indexOf("<details"));
@@ -517,7 +519,7 @@ check("Pesanan card shows the total; the AHSP items are one tap deeper on the jo
 PO.answer({ package: "repair" }); PO.answer({ trade: "painting" }); PO.answer({ job: "damp_wall" });
 PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, condition: "peeling", materials: { p05: "standard", p01: "unknown" }, pay: "daily", date: "flex", window: "w08", access: "car", location: "home", meals: "owner", surveyOptIn: false });
 h = go("#/post?step=review");
-check("unmapped job (damp wall): demo estimate note, no AHSP card", PO.ahspFor(PO.getDraft()) === null && h.includes(id["gp.review.simNote"].split(" dari")[0]) && !h.includes('class="card ahsp"'));
+check("unmapped job (damp wall): demo estimate note, no AHSP card", PO.ahspFor(PO.getDraft()) === null && h.includes(id["gp.review.simNote"].split(" dari")[0]) && !h.includes('class="surface sunk ahsp"'));
 check("work class: unmapped job still gets a class at review, from the demo figures (SIMULASI), never AHSP", PO.workClassFor(PO.getDraft()).source === "demo"
   && h.includes('data-wc-source="demo"') && h.includes(`${id["wc.source.demo"]} ${SIM}`) && !h.includes(id["wc.source.ahsp"]));
 const demoPost = PO.publish();
@@ -535,7 +537,7 @@ check("work class: a direct code edit of the stored class is refused (throws), t
 h = go("#/posted/" + post.id);
 check("work class: job page shows the locked class, reasons and history; no control edits the class", h.includes('class="card wc-card"') && h.includes(id["wc.lockedPosted"]) && h.includes(id["wc.hist.title"])
   && h.includes(tf_(id["wc.hist.publish"], { cls: id["wc.class." + post.workClass.class] })) && !/data-(set|answer)="?class/.test(h) && !/name="class"/.test(h));
-check("work class: field mismatch report is labelled SIMULASI and needs a photo + corrected size", h.includes(`${id["wc.mm.title"]} ${SIM}`) && h.includes("data-mm-photo") && h.includes('id="mm-length"')
+check("work class: field mismatch report is labelled SIMULASI and needs a photo + corrected size", h.includes(`${id["wc.mm.title"]} ${CSIM}`) && h.includes("data-mm-photo") && h.includes('id="mm-length"')
   && PO.reportMismatch(post.id, { size: { length: 6, width: 8 } }) === null && PO.reportMismatch(post.id, { photo: "data:image/jpeg;base64,AAAA", size: PO.currentSize(stored) }) === null);
 const mm = PO.reportMismatch(post.id, { photo: "data:image/jpeg;base64,AAAA", size: { length: 6, width: 8 } });
 const last = mm && mm.classHistory[mm.classHistory.length - 1];
@@ -879,13 +881,14 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   }
   const hs = go("#/post?step=review");
   const card = hs.slice(hs.indexOf("data-summary-card"), hs.indexOf("<details", hs.indexOf("data-summary-card")));
-  const lines = [...card.matchAll(/<div><dt>([^<]+)<\/dt><dd>([\s\S]*?)<\/dd><\/div>/g)].map((m) => [m[1], m[2].replace(/<[^>]*>/g, "")]);
+  // Direction C (mockup posting-estimate.html): the lines are ul.lines rows.
+  const lines = [...card.matchAll(/<li><span class="meta">([^<]+)<\/span><span>([\s\S]*?)<\/span><\/li>/g)].map((m) => [m[1], m[2].replace(/<[^>]*>/g, "")]);
   const d = PO.getDraft();
   const total = PO.draftTotal(d);
   check("summary-only walk: every screen answered with one decision, the summary card has 5 plain lines",
     steps > 8 && lines.length === 5 && lines.map((l) => l[0]).join() === ["sum.what", "sum.total", "sum.deposit", "sum.dates", "sum.who"].map((k) => id[k]).join()
     && lines[1][1] === rupiahFmt(total) && lines[2][1] === rupiahFmt(PO.draftMoney(d).deposit) && !/AHSP|\bOH\b|escrow/i.test(card.replace(/<[^>]*>/g, " ")));
-  check("summary-only walk: the full detail is one tap deeper, closed by default", hs.includes('<details class="layer" data-layer="more">') && hs.includes(id["layer.more"]) && hs.indexOf(id["gp.sum.class"]) > hs.indexOf('data-layer="more"'));
+  check("summary-only walk: the full detail is one tap deeper, closed by default", hs.includes('<details class="layer" data-layer="more">') && hs.includes(id["gp.review.more"]) && hs.indexOf(id["gp.sum.class"]) > hs.indexOf('data-layer="more"'));
   const pub = PO.publish();
   check("summary-only walk: publish works without opening the detail", Boolean(pub) && PO.getPost(pub.id) && go("#/orders").includes(pub.id));
   const before = { posts: PO.getPosts().length, bookings: BK.getBookings().length, nav: (go("#/orders"), els.nav.innerHTML) };
