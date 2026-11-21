@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C — Rumah (Beranda) · MyTukang design challenge</title>
+<!--
+  Design challenge mockup, Direction C "Rumah" (the house is the menu).
+  Static HTML, no app code. Home screen at 390 px. Add #halloween to the URL for the "Rumah Hantu" layer.
+  Skeleton: Gojek order of tasks (search, choose a service, act, see who is near), but the service grid
+  is replaced by a cutaway of the homeowner's house: each part of the house is one of the 6 trades.
+  Owner navigation is 3 tabs (Rumah / Pesanan / Chat): the house and the search are the "Cari" tab.
+  Worker Mode keeps its locked 4 tabs (Keputusan Final §3.5).
+-->
+<style>
+@font-face{font-family:"Jakarta";src:url(../../fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Inter";src:url(../../fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"Inter";src:url(../../fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:700}
+
+:root{
+  --bg:#FBF6EE; --sheet:#FFFFFF; --line:#E6DCCD;
+  --text:#1C1917; --meta:#57534E;
+  --brand:#A3461F; --on-brand:#FFFFFF; --brand-soft:#F6E3D6;
+  /* illustration */
+  --sky:#F3E7D6; --ground:#DCC9A9; --roof:#B4532A; --roof-2:#8E3E1D; --ceil:#FFFFFF; --ceil-line:#E7DCCB;
+  --wall:#F7F0E5; --paint:#C9E2DC; --wood:#8B5A2B; --glass:#CFE6F1; --brick:#C2683F; --mortar:#EAD9C4; --tile:#EFE6D8; --tile-line:#CBBBA4;
+  --cat:#E08A3C; --cat-eye:#1C1917;
+  --chip:#FFFFFF; --chip-text:#1C1917; --chip-ic:#A3461F; --chip-ic-2:#E9A47E;
+  --head:"Jakarta",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+html.hw{
+  --bg:#120D0B; --sheet:#1D1613; --line:#33281F;
+  --text:#F8F1E7; --meta:#CFC3B4;
+  --brand:#F97316; --on-brand:#1A0D03; --brand-soft:#3A2414;
+  --sky:#1B1530; --ground:#1F1A14; --roof:#3B2A3F; --roof-2:#2A1D2E; --ceil:#2E2638; --ceil-line:#3E3449;
+  --wall:#2A2230; --paint:#2F2740; --wood:#4A3220; --glass:#FDBA74; --brick:#5A3328; --mortar:#2A2230; --tile:#2A2230; --tile-line:#3E3449;
+  --cat:#17102A; --cat-eye:#FF5A5A;
+  --chip:#1D1613; --chip-text:#F8F1E7; --chip-ic:#F97316; --chip-ic-2:#FED7AA;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{width:390px;min-height:844px;margin:0 auto;font:500 15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,strong,.btn,.price{font-family:var(--head);font-weight:700}
+.wrap{padding:0 16px}
+
+.top{display:flex;align-items:center;gap:8px;padding:12px 16px 0}
+.mark{display:flex;align-items:center;gap:8px;min-height:48px;font:700 17px/1 var(--head)}
+.sp{flex:1}
+.demo{font:700 12px/1 var(--body);letter-spacing:.04em;padding:6px 10px;border-radius:999px;background:#FEF3C7;color:#78350F}
+html.hw .demo{background:#3A2A06;color:#FCD34D}
+.ava{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font:700 15px/1 var(--head)}
+
+h1{margin:12px 0 0;font-size:28px;line-height:1.2;letter-spacing:-.01em}
+.where{margin:4px 0 16px;color:var(--meta)}
+.search{display:flex;align-items:center;gap:12px;height:52px;padding:0 18px;border-radius:26px;background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--meta)}
+.search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* The house: hero and trade menu in one. */
+.house{position:relative;margin:20px 0 0;border-radius:28px;overflow:hidden;background:var(--sky)}
+.house h2{position:absolute;z-index:3;left:20px;top:16px;margin:0;font-size:20px;line-height:1.25}
+.house .hint{position:absolute;z-index:3;left:20px;top:44px;margin:0;font-size:13px;color:var(--meta);line-height:1.35}
+.house svg.scene{display:block;width:358px;height:332px}
+.pin{position:absolute;z-index:4;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 6px;border-radius:22px;background:var(--chip);color:var(--chip-text);font:700 14px/1 var(--head);box-shadow:0 2px 8px rgba(60,30,10,.22),0 0 0 1px rgba(60,30,10,.06)}
+html.hw .pin{box-shadow:0 0 0 1.5px #5A3A22,0 4px 14px rgba(249,115,22,.25)}
+.pin::before{content:"";position:absolute;inset:-2px} /* 48 px hit area */
+.pin i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft)}
+.pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);background:var(--chip);border-radius:0 0 3px 0}
+.hw-only{display:none}
+html.hw .hw-only{display:block}
+.ch{position:absolute;z-index:2;pointer-events:none}
+html.hw .catbody{stroke:#C4B5FD;stroke-width:2;stroke-linejoin:round}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;margin:16px 0 0;border-radius:28px;background:var(--brand);color:var(--on-brand);font-size:17px}
+
+/* Available today: one quiet sheet, faces first. */
+.sheet{margin:24px 0 0;padding:16px;border-radius:24px;background:var(--sheet)}
+.sh{display:flex;align-items:center;gap:12px}
+.stack{display:flex}
+.stack span{width:40px;height:40px;margin-left:-10px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--sheet);display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font:700 13px/1 var(--head)}
+.stack span:first-child{margin-left:0}
+.stack img{width:100%;height:100%;object-fit:cover}
+.sh .t{flex:1;min-width:0}
+.sh strong{display:block;font-size:17px;line-height:1.25}
+.sh .t span{font-size:13px;color:var(--meta)}
+.sh a.more{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;color:var(--brand);font:700 15px/1 var(--head)}
+.rows{list-style:none;margin:8px 0 0;padding:0}
+.rows a{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-top:1px solid var(--line)}
+.rows .ph{width:44px;height:44px;flex:none;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font:700 14px/1 var(--head)}
+.rows img{width:100%;height:100%;object-fit:cover}
+.rows .who{flex:1;min-width:0}
+.rows .who strong{display:block;font-size:16px;line-height:1.3}
+.rows .who span{font-size:13px;color:var(--meta)}
+.rows .price{font-size:16px;white-space:nowrap}
+.rows .price small{font:500 12px/1 var(--body);color:var(--meta)}
+.note{margin:16px 4px 24px;font-size:13px;color:var(--meta)}
+
+/* 3 tabs. Active = brand pill holding icon and label. */
+.nav{position:sticky;bottom:0;width:390px;display:flex;justify-content:space-around;align-items:center;height:76px;padding:0 12px 4px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}
+.nav a{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:96px;height:52px;padding:0 16px;border-radius:26px;color:var(--meta);font:700 14px/1 var(--head)}
+.nav a:not([aria-current]){flex-direction:column;gap:4px;font:500 13px/1 var(--body)}
+.nav a[aria-current]{background:var(--brand);color:var(--on-brand)}
+.badge{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#DC2626;color:#fff;font:700 12px/18px var(--body);text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#" aria-label="MyTukang"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--brand)" d="M2 11L12 3l10 8v2h-2v9H4v-9H2z"/><path fill="var(--bg)" d="M9 22v-6h6v6z"/></svg>MyTukang</a>
+  <span class="sp"></span>
+  <span class="demo">DEMO</span>
+  <a class="ava" href="#" aria-label="Akun Rina Kusuma">RK</a>
+</header>
+
+<main class="wrap">
+  <h1>Selamat pagi, Rina</h1>
+  <p class="where">Rumah di Babakan Ciparay, Kota Bandung</p>
+  <a class="search" href="#" role="search" aria-label="Cari tukang">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span>Cari tukang las, cat, bangunan…</span>
+  </a>
+
+  <section class="house" aria-label="Pilih jenis pekerjaan: ketuk bagian rumah">
+    <h2>Tukang ke rumahmu</h2>
+    <p class="hint">Ketuk bagian rumah yang perlu dikerjakan</p>
+    <svg class="scene" viewBox="0 0 358 332" aria-hidden="true">
+      <rect width="358" height="332" fill="var(--sky)"/>
+      <rect x="0" y="304" width="358" height="28" fill="var(--ground)"/>
+      <!-- chimney + roof -->
+      <rect x="262" y="70" width="24" height="50" fill="var(--roof-2)"/>
+      <polygon points="14,150 196,72 344,150" fill="var(--roof)"/>
+      <g stroke="var(--roof-2)" stroke-width="2" opacity=".55"><path d="M60 131 L322 131"/><path d="M106 111 L276 111"/><path d="M152 92 L230 92"/></g>
+      <!-- the house cat, on the roof -->
+      <g transform="translate(108 70) scale(.62)">
+        <path fill="var(--cat)" d="M21.6,26.5C21.4,22.6 22.2,19.4 23.8,16.8L22.6,5.8C22.5,5 23.3,4.5 24,4.9L32,11.4C33.3,11.1 34.6,11 36,11S38.7,11.1 40,11.4L48,4.9C48.7,4.5 49.5,5 49.4,5.8L48.2,16.8C49.8,19.4 50.6,22.6 50.4,26.5C50.2,30 48.8,33 46.6,35.2C52.4,40.4 55.4,48.4 55,56.8C59.4,57 62.2,53.6 61.4,48.4C61,45.8 62.6,44.2 64.4,45C66.4,46 67,49 66.6,52C65.6,59.6 59.6,64.2 51.6,63.6C49.4,64.4 45.6,64.8 36,64.8C21.4,64.8 17.4,63.6 17,58.8C16.4,49.8 19.2,40.8 25.4,35.2C23.2,33 21.8,30 21.6,26.5Z" class="catbody"/>
+        <g fill="var(--cat-eye)"><ellipse cx="30.2" cy="25.06" rx="2.4" ry="3.4"/><ellipse cx="41.8" cy="25.06" rx="2.4" ry="3.4"/></g>
+      </g>
+      <!-- ceiling (Plafon) -->
+      <rect x="28" y="150" width="302" height="18" fill="var(--ceil)"/>
+      <g stroke="var(--ceil-line)" stroke-width="1.5"><path d="M88 150v18M148 150v18M208 150v18M268 150v18"/></g>
+      <!-- walls -->
+      <rect x="36" y="168" width="286" height="122" fill="var(--wall)"/>
+      <rect x="36" y="168" width="104" height="122" fill="var(--paint)"/>
+      <rect x="176" y="168" width="6" height="122" fill="var(--ceil-line)"/>
+      <!-- window (Kayu) -->
+      <rect x="52" y="180" width="54" height="50" rx="2" fill="var(--wood)"/>
+      <rect x="58" y="186" width="19" height="38" fill="var(--glass)"/><rect x="81" y="186" width="19" height="38" fill="var(--glass)"/>
+      <!-- door (Kayu) -->
+      <rect x="126" y="206" width="44" height="84" fill="var(--wood)"/><rect x="131" y="211" width="34" height="79" fill="#A06B3A" opacity=".55"/><circle cx="160" cy="250" r="3" fill="#F3D27A"/>
+      <!-- exposed brick (Batu) -->
+      <g>
+        <rect x="192" y="222" width="122" height="68" fill="var(--mortar)"/>
+        <g fill="var(--brick)">
+          <rect x="194" y="224" width="28" height="11"/><rect x="224" y="224" width="28" height="11"/><rect x="254" y="224" width="28" height="11"/><rect x="284" y="224" width="28" height="11"/>
+          <rect x="194" y="237" width="13" height="11"/><rect x="209" y="237" width="28" height="11"/><rect x="239" y="237" width="28" height="11"/><rect x="269" y="237" width="28" height="11"/><rect x="299" y="237" width="13" height="11"/>
+          <rect x="194" y="250" width="28" height="11"/><rect x="224" y="250" width="28" height="11"/><rect x="254" y="250" width="28" height="11"/><rect x="284" y="250" width="28" height="11"/>
+          <rect x="194" y="263" width="13" height="11"/><rect x="209" y="263" width="28" height="11"/><rect x="239" y="263" width="28" height="11"/><rect x="269" y="263" width="28" height="11"/><rect x="299" y="263" width="13" height="11"/>
+          <rect x="194" y="276" width="28" height="12"/><rect x="224" y="276" width="28" height="12"/><rect x="254" y="276" width="28" height="12"/><rect x="284" y="276" width="28" height="12"/>
+        </g>
+      </g>
+      <!-- toolbox shelf (Serabutan) -->
+      <rect x="252" y="200" width="56" height="4" fill="var(--wood)"/>
+      <rect x="262" y="184" width="36" height="16" rx="2" fill="#2F5D50"/><path d="M272 184v-5h16v5" fill="none" stroke="#2F5D50" stroke-width="3"/>
+      <!-- floor (Keramik) -->
+      <rect x="28" y="290" width="302" height="14" fill="var(--tile)"/>
+      <g stroke="var(--tile-line)" stroke-width="1.5"><path d="M28 290h302"/><path d="M58 290v14M98 290v14M138 290v14M178 290v14M218 290v14M258 290v14M298 290v14"/></g>
+    </svg>
+
+    <!-- Halloween residents: decorative, never on a pin, button or price -->
+    <img class="ch hw-only" src="../assets/halloween/moon-crescent-gold.svg" alt="" style="right:18px;top:14px;width:44px">
+    <img class="ch hw-only" src="../assets/halloween/bat-filled.svg" alt="" style="right:58px;top:40px;width:70px">
+    <img class="ch hw-only" src="../assets/halloween/cobweb-colored.svg" alt="" style="left:36px;top:168px;width:40px">
+    <img class="ch hw-only" src="../assets/halloween/ghost-peek.svg" alt="" style="left:206px;top:104px;width:44px">
+    <img class="ch hw-only" src="../assets/halloween/pumpkin-colored.svg" alt="" style="left:-2px;top:262px;width:48px">
+
+    <a class="pin" href="#" style="left:140px;top:128px"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(13.8 10.2) scale(0.93) rotate(45) translate(-12 -12)"><path fill="var(--chip-ic-2)" d="M3,21L21,21L21,15.5L14,11.5L10,11.5L3,15.5Z"/><path fill="var(--chip-ic)" d="M9.5,4.5A2.5,2.5 0 0 1 14.5,4.5V12H9.5Z"/></g></svg></i>Plafon</a>
+    <a class="pin" href="#" style="left:40px;top:184px"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><polygon fill="var(--chip-ic-2)" points="7,7 22,7 22,11 20.5,13.4 19,12.2 17.5,14.6 16,13.4 14.5,15.8 13,14.6 11.5,17.0 10,15.8 8.5,18.2 7,17.0"/><path fill="var(--chip-ic)" fill-rule="evenodd" d="M2,11L4,5L9,7V19H2Z M4,11H7V16H4Z"/></svg></i>Kayu</a>
+    <a class="pin" href="#" style="left:208px;top:176px"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12) rotate(45) scale(.9) translate(-12 -12)"><path fill="var(--chip-ic-2)" d="M10,8H14V22H10Z"/><path fill="var(--chip-ic)" d="M6,5L9,2H10V6H14V2H15L18,5V10.5H6Z"/></g></svg></i>Serabutan</a>
+    <a class="pin" href="#" style="left:44px;top:236px"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--chip-ic-2)" fill-rule="evenodd" d="M2,3H20V11H2Z M5,5.5H17V7H5Z"/><path fill="var(--chip-ic)" d="M19,3H22V13.5H13.5V16H14.5V22H9.5V16H10.5V10.5H19Z"/></svg></i>Cat</a>
+    <a class="pin" href="#" style="left:222px;top:232px"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--chip-ic-2)" d="M2,7H11V11H2Z M13,7H22V11H13Z M2,13H6V17H2Z M8,13H16V17H8Z M18,13H22V17H18Z M2,19H11V22H2Z M13,19H22V22H13Z"/><polygon fill="var(--chip-ic)" points="12,2 15,3.8 22,4.5 22,6 2,6 2,4.5 9,3.8"/></svg></i>Batu</a>
+    <a class="pin" href="#" style="left:128px;top:276px"><i><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--chip-ic-2)" fill-rule="evenodd" d="M2,5H20V22H2Z M10,7H12V12H18V14H12V20H10V14H4V12H10Z"/><polygon fill="var(--chip-ic)" points="12.5,2 22,2 22,11.5 12.5,11.5"/></svg></i>Keramik</a>
+  </section>
+
+  <a class="btn" href="#"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Posting Paket</a>
+
+  <section class="sheet" aria-label="Tersedia Hari Ini">
+    <div class="sh">
+      <span class="stack" aria-hidden="true"><span><img src="../../assets/photos/tukang-3.jpg" alt="" style="object-position:29% 30%"></span><span><img src="../../assets/photos/tukang-4.jpg" alt="" style="object-position:39% 22%"></span><span>DS</span></span>
+      <span class="t"><strong>Tersedia Hari Ini</strong><span>8 tukang di sekitarmu</span></span>
+      <a class="more" href="#">Lihat</a>
+    </div>
+    <ul class="rows">
+      <li><a href="#"><span class="ph"><img src="../../assets/photos/tukang-3.jpg" alt="" style="object-position:29% 30%"></span><span class="who"><strong>Budi Santoso</strong><span>Cat · 4,9 (68)</span></span><span class="price">Rp230.000 <small>/hari</small></span></a></li>
+      <li><a href="#"><span class="ph"><img src="../../assets/photos/tukang-4.jpg" alt="" style="object-position:39% 22%"></span><span class="who"><strong>Ade Kurnia</strong><span>Batu · 4,7 (33)</span></span><span class="price">Rp340.000 <small>/hari</small></span></a></li>
+      <li><a href="#"><span class="ph">DS</span><span class="who"><strong>Deden Supriatna</strong><span>Listrik · 4,7 (21)</span></span><span class="price">Rp280.000 <small>/hari</small></span></a></li>
+    </ul>
+  </section>
+  <p class="note">Data contoh untuk demo. MyTukang mempertemukan Anda dengan mitra tukang mandiri dan bukan kontraktor.</p>
+</main>
+
+<nav class="nav" aria-label="Menu utama">
+  <a href="#" aria-current="page" aria-label="Rumah"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 11L12 3l10 8v2h-2v9h-6v-6h-4v6H4v-9H2z"/></svg>Rumah</a>
+  <a href="#" aria-label="Pesanan"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5,5H19V21H5Z M9,5V3H15V5 M8.5,13.5L11,16L15.5,11"/></svg>Pesanan</a>
+  <a href="#" aria-label="Chat, 2 belum dibaca"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4,5H20V17H11L7,20.5V17H4Z M8,11H16"/></svg>Chat<span class="badge">2</span></a>
+</nav>
+<script>
+  // Mockup only: #halloween switches the "Rumah Hantu" layer (owner-toggleable in the app).
+  const hw = () => document.documentElement.classList.toggle("hw", location.hash.includes("halloween"));
+  hw(); addEventListener("hashchange", hw);
+</script>
+</body>
+</html>
