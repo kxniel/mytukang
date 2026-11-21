@@ -12,7 +12,7 @@ export const MAX_LINES = 5;
 // The surface glossary (spec flow-simplification R3). Term -> pattern on the
 // visible text, id and en wording. "OH" is matched case-sensitively.
 // DETAIL_TERMS (role-clarity C1) stay out of default views; SURFACE_TERMS
-// (ratified by the project owner, 21 Nov 2026) may appear on a surface and
+// (canonical skill pairs + the pairs ratified on 21 Nov 2026) may appear on a surface and
 // then carry their explanation on the same screen. Text: i18n "plain.<key>".
 export const DETAIL_TERMS = {
   ahsp: /\bAHSP\b/i,
@@ -21,7 +21,15 @@ export const DETAIL_TERMS = {
   coefficient: /\b(coefficients?|koefisien)\b/i,
   bayesian: /\bbayes(ian)?\b/i,
 };
+// The 14 canonical pairs of the project skill = AHSP, OH, escrow (above) + the
+// 11 below; coefficient and Bayesian are kept as extra entries.
 export const SURFACE_TERMS = {
+  // Canonical pairs from the project skill (follow-up to spec flow-simplification R3).
+  deposit: /\b([Dd]eposit|DEPOSIT|DP)\b/,
+  scope: /\b(lingkup (pekerjaan|kerja)|scope)\b/i,
+  borongan: /\b(borongan|lump sum)\b/i,
+  retention: /\b(retensi|retention)\b/i,
+  // Ratified by the project owner on 21 Nov 2026.
   payout: /\bpayouts?\b/i,
   strike: /\bstrikes?\b/i,
   changeOrder: /\bchange orders?\b/i,

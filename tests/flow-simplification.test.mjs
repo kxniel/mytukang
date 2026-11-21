@@ -153,7 +153,7 @@ test("R2: the Scope summary is 3 plain lines (what, cost, finish) with the full 
   reset();
 });
 
-test("R3.1: the seven ratified glossary texts are exact; the glossary has 12 pairs in id and en", () => {
+test("R3.1: the 7 ratified and 4 canonical glossary texts are exact; the glossary holds the 14 canonical pairs in id and en", () => {
   const ratified = {
     payout: "upah yang dibayarkan ke tukang setelah pekerjaan selesai",
     strike: "peringatan tercatat karena melanggar aturan",
@@ -169,7 +169,23 @@ test("R3.1: the seven ratified glossary texts are exact; the glossary has 12 pai
     assert.ok(en["plain." + k] && !/[ÀÉ]|upah|peringatan|pekerjaan/.test(en["plain." + k]), `en plain.${k}`);
     assert.ok(SUM.SURFACE_TERMS[k].test(id["plain." + k]) && SUM.SURFACE_TERMS[k].test(en["plain." + k]), `pattern ${k} matches its own term`);
   }
-  assert.equal(Object.keys(SUM.TERMS).length, 12);
+  // The four canonical pairs of the project skill (follow-up to R3), exact in id.
+  const canonical = {
+    deposit: "deposit/DP = uang muka",
+    scope: "Lingkup Pekerjaan = daftar kerja yang disepakati",
+    borongan: "borongan = harga tetap untuk seluruh pekerjaan, bukan harian",
+    retention: "retensi = uang yang ditahan sebentar setelah kerja selesai, sebagai jaminan",
+  };
+  for (const [k, text] of Object.entries(canonical)) {
+    assert.equal(id["plain." + k], text);
+    assert.ok(en["plain." + k] && !/uang|daftar|harga|ditahan/.test(en["plain." + k]), `en plain.${k}`);
+    assert.ok(SUM.SURFACE_TERMS[k].test(id["plain." + k]) && SUM.SURFACE_TERMS[k].test(en["plain." + k]), `pattern ${k} matches its own term`);
+  }
+  // 14 canonical pairs (AHSP, OH, escrow + 4 canonical + 7 ratified) + coefficient and Bayesian kept as extras.
+  const fourteen = ["ahsp", "oh", "escrow", ...Object.keys(canonical), ...Object.keys(ratified)];
+  assert.equal(new Set(fourteen).size, 14);
+  for (const k of fourteen) assert.ok(k in SUM.TERMS, k);
+  assert.deepEqual(Object.keys(SUM.TERMS).filter((k) => !fourteen.includes(k)).sort(), ["bayesian", "coefficient"]);
   for (const k of Object.keys(SUM.TERMS)) assert.ok(id["plain." + k] && en["plain." + k], k);
   // R3.4: the UI uses the ratified words.
   assert.equal(id["ahsp.band.title"], "Lampu tarif");

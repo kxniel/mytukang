@@ -33,9 +33,23 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   `explainLayers()` now also explains a term found in the default view, right after the top-level block where it
   first appears, once per screen, and skips terms a component already explained. UI words: "Job Perdana: 0%" /
   "First Job: 0%", "Lampu tarif" / "Rate light", "Perubahan resmi (change order)" / "Change orders".
-- Glossary gap (needs the project owner): the brief says the first seven pairs are already in the project skill. No
-  skill in the repo or in any branch holds a glossary; the repo had FIVE pairs (AHSP, OH, escrow, coefficient,
-  Bayesian). The glossary now has 12 pairs, not 14. Please send the two missing pairs.
+- Glossary complete (follow-up, same PR #27): the project owner supplied the four canonical pairs of the project
+  skill that were never in the repo. Applied exactly as `plain.deposit` ("deposit/DP = uang muka"), `plain.scope`
+  ("Lingkup Pekerjaan = daftar kerja yang disepakati"), `plain.borongan` ("borongan = harga tetap untuk seluruh
+  pekerjaan, bukan harian"), `plain.retention` ("retensi = uang yang ditahan sebentar setelah kerja selesai, sebagai
+  jaminan") (Indonesian UI strings); en: "Deposit = the down payment", "Scope of Work = the agreed list of work",
+  "Lump sum = one fixed price for the whole job, not per day", "Retention = money held for a short time after the
+  work is done, as a guarantee". Recorded in `SURFACE_TERMS` (`components/summary-card.js`); patterns match the UI
+  wording in both languages: deposit / DEPOSIT / DP; Lingkup Pekerjaan, Lingkup Kerja, Scope; borongan, Lump sum (en
+  UI word); retensi, retention. The glossary now holds all 14 canonical pairs (AHSP, OH, escrow, the 4 canonical,
+  the 7 ratified) plus coefficient and Bayesian as extra entries (16 in `TERMS`).
+  Wired by `explainLayers()` on every screen: checked that the explanation shows on the booking confirmation,
+  order (before and after the deposit), chat, Pesanan, money screen and the posting pay step, id + en. Gate RC-1
+  (every term explained on the same screen, every route, both roles, id + en) passes with the 16 terms.
+  Tests: `node --test` 139/139 (unit R3.1 now checks the 4 canonical texts exactly and that the glossary holds the
+  14 canonical pairs + the 2 extras; it checked "12 pairs" before); smoke exit 0, 296 OK; browser check 1457/1457
+  (the extra explanation lines keep 360 / 390 / 412 px clear: no horizontal scroll, nav clearance, 48 px).
+  Dictionaries now 102,261 (id) / 100,688 (en) bytes.
 - Mockup alignment walk (R5), every screen of `mockup/index.html` against the app at 390 px. Found and fixed:
   1. Material-tier pictures (posting material step): drawn dot-square pictures, not in the mockup. Now the mockup's
      tier disc (40 px round tint with the tier initial, as the Estimasi tier cards) and the step opens with the job
@@ -695,7 +709,6 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   holidays), bilingual shell, Service Worker, smoke test.
 
 ## Next
-- Project owner: send the two missing surface-glossary pairs (12 of 14 exist; see P11 "Glossary gap").
 - Project owner: decide the design-token gap (P11 "Found, NOT fixed": background, tinted surface, card borders,
   radius, shadow, dark palette, button radius) and the Beranda hero banner / location line.
 - Reviewer: review PR `feat/flow-simplification` at 360 / 390 / 412 px, id + en, light + dark.
