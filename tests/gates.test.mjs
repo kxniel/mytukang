@@ -95,7 +95,8 @@ test("Gate 2: filled buttons use the primary token only", () => {
   const rules = [...CSS.matchAll(/([^{}]*\.btn[^{}]*)\{([^}]*)\}/g)];
   assert.ok(rules.length > 3);
   for (const [, sel, body] of rules) assert.ok(!/#[0-9a-f]{3,6}\b/i.test(body), `literal colour in ${sel.trim()}`);
-  for (const f of CODE.filter((f) => /\.(js|html)$/.test(f))) assert.ok(!/class="btn[^"]*"[^>]*style=/.test(readFileSync(f, "utf8")), relative(ROOT, f));
+  // App code only (spec direction-c-implementation R1.2): the mockups are not app code.
+  for (const f of APP_CODE.filter((f) => /\.(js|html)$/.test(f))) assert.ok(!/class="btn[^"]*"[^>]*style=/.test(readFileSync(f, "utf8")), relative(ROOT, f));
 });
 
 test("Gate 3: four-tab floating nav per role, icon + label each, Akun from the header avatar", () => {
