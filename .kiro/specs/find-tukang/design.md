@@ -31,10 +31,10 @@ pages/search.js        pages/posted.js            pages/requests.js
   facts only:
   - `base` (kecamatan place id), `radiusKm`,
   - `rating` + `reviewCount` (the star sum is rating x reviewCount),
-  - `track`: `{ ringan|sedang|berat: { offered, accepted, completed } , replies: { total, fast } }`,
+  - `track`: `{ light|medium|heavy: { offered, accepted, completed } , replies: { total, fast } }`,
   - `rateMax` (top of the day-rate range; `dailyRate` is the bottom),
   - `competences`: `[{ id: "height" | "structure" | "electrical", validUntil }]`,
-  - `mudikUntil` (return date, ISO) for t19,
+  - `homecomingUntil` (return date, ISO) for t19,
   - `calendar`: booked days `[{ date, days }]` for t17 (calendar lock demo).
 - `data/trades.js`: `photo` and `focus` per trade (painting, carpentry,
   masonry have self-hosted photos copied from `mockup/assets/photos/` into
@@ -57,14 +57,14 @@ cracks = structure).
 ## Module `lib/matching/`
 - `geo.js`: `distanceKm(a, b)` (haversine), `etaMinutes(km)`, `proximity(eta)`.
 - `calendar.js`: `jobDays(date, days)`, `statusOn(tukang, day, ctx)` ->
-  `available | off | mudik | working | booked`; `loadAround(tukang, date, ctx)`.
-  Libur = the switch (`ctx.offIds`) or seed `seedStatus: "off"`; mudik = day
-  <= `mudikUntil`; working = an in-progress booking covering the day, or seed
+  `available | off | homecoming | working | booked`; `loadAround(tukang, date, ctx)`.
+  Libur = the switch (`ctx.offIds`) or seed `seedStatus: "off"`; homecoming = day
+  <= `homecomingUntil`; working = an in-progress booking covering the day, or seed
   `seedStatus: "working"` on today; booked = an active booking or a seed
   calendar entry covering the day.
 - `risk.js`: `risksOf(job, answers)`, `hasCompetence(tukang, risk, date)`.
 - `filter.js`: `checkTukang(tukang, job, ctx)` -> `{ pass, reason }`, reasons
-  in the A1 order: `skill`, `radius`, `off`, `mudik`, `working`, `competence`,
+  in the A1 order: `skill`, `radius`, `off`, `homecoming`, `working`, `competence`,
   `booked`, then `not_a_fit`.
 - `inputs.js`: `bayesRating(starSum, reviews)`, `pAccept(track, cls)`,
   `pComplete(track, cls)`, `response(track)`, `fairPrice(rate, median)`,
@@ -131,5 +131,5 @@ tukang lists, random dates, random bookings and Libur switches:
 4. every score in 0..1, and with >= 3 passing, position 3 has `explore`.
 Units: Bayesian (45 stars over 10 reviews -> 62.5 / 15 = 4.1667; 0 reviews ->
 3.5), holiday rule (2026-12-25 shows +25% / +50%, 2026-12-24 shows nothing),
-mudik t19 (not bookable on or before 2026-11-24, bookable on 2026-11-25).
+homecoming t19 (not bookable on or before 2026-11-24, bookable on 2026-11-25).
 Smoke: cards in id/en, "Saya bisa" limit, job page list, holiday rows.

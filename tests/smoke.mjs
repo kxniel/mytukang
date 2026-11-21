@@ -295,11 +295,11 @@ A.requestOtp(PHONE); A.verifyOtp(AUTH.demoOtpCode);
 check("session expires after 12 months", A.isLoggedIn() && !A.isLoggedIn(Date.now() + 13 * 31 * 24 * 60 * MIN) && !("mytukang:session" in store));
 
 // Seed data
-check("12 first seeds kept + 6 or more Bandung seeds in 2 domiciles (one on mudik), no invented badge, 1 team pair",
+check("12 first seeds kept + 6 or more Bandung seeds in 2 domiciles (one on homecoming), no invented badge, 1 team pair",
   Array.from({ length: 12 }, (_, i) => "t" + String(i + 1).padStart(2, "0")).every((x) => TUKANG.some((t) => t.id === x))
   && TUKANG.filter((t) => ["kota_bandung", "kab_bandung"].includes(t.city)).length >= 6
   && new Set(TUKANG.filter((t) => ["kota_bandung", "kab_bandung"].includes(t.city)).map((t) => t.city)).size === 2
-  && TUKANG.filter((t) => t.mudikUntil).length === 1 && TUKANG.filter((t) => t.badge).length === 0 && TUKANG.filter((t) => t.team.length).length === 1
+  && TUKANG.filter((t) => t.homecomingUntil).length === 1 && TUKANG.filter((t) => t.badge).length === 0 && TUKANG.filter((t) => t.team.length).length === 1
   && TUKANG.filter((t) => t.teamWith).length === 1);
 check(`stores ${S.STORES.length}, prices ${P.PRICES.length}, holidays ${H.HOLIDAYS.length}`,
   S.STORES.length === 3 && P.PRICES.every((p) => p.sampledAt && p.city && p.source && P.TIERS.every((t) => Array.isArray(p.range[t]) && p.range[t][0] <= p.range[t][1] && p[t] === undefined))
@@ -404,8 +404,8 @@ check("search 'pintu' finds the door job in another trade", go("#/post?step=job&
 // A6-A8: guided questions, one topic per screen
 PO.answer({ job: "damp_wall" });
 let d = PO.getDraft();
-check("damp wall (one work type) skips the type question; one decision per screen (role-clarity B1; sedang: meals + survey asked)",
-  PO.workClassFor(d).class === "sedang" && PO.stepsFor(d).join() === "package,trade,job,photo,room,floor,size,condition,material,pay,team,schedule,time,access,location,meals,survey,review");
+check("damp wall (one work type) skips the type question; one decision per screen (role-clarity B1; medium: meals + survey asked)",
+  PO.workClassFor(d).class === "medium" && PO.stepsFor(d).join() === "package,trade,job,photo,room,floor,size,condition,material,pay,team,schedule,time,access,location,meals,survey,review");
 check("photo is required for repair and blocks Next", PO.photoRequired(d) && PO.stepError(d, "photo") === "gp.err.photo" && go("#/post?step=photo").includes(id["gp.photo.required"]));
 PO.answer({ job: "paint_interior" });
 check("install new makes the photo optional", (PO.answer({ type: "install" }), !PO.photoRequired(PO.getDraft()) && PO.stepError(PO.getDraft(), "photo") === ""));
@@ -449,7 +449,7 @@ check("summary: 12 expandable lines in order, SIMULASI and the AHSP breakdown (p
 // Keputusan Final v1.1 A-05, BH-02: what the homeowner pays = team wage (+ transport) + 10% fee;
 // daily = Channel A, so the materials are bought by the homeowner outside escrow.
 check("summary: sticky total is the buyer price of the chosen pay system (AHSP wage + platform fee, Channel A materials outside)", h.includes(`<strong>${rupiahFmt(PO.draftTotal(d))}</strong>`)
-  && PO.draftTotal(d) === PO.ahspFor(d).labour.harian.mid + Math.min(500000, Math.round(PO.ahspFor(d).labour.harian.mid * 0.1)));
+  && PO.draftTotal(d) === PO.ahspFor(d).labour.daily.mid + Math.min(500000, Math.round(PO.ahspFor(d).labour.daily.mid * 0.1)));
 check("estimate invariants: low <= mid <= high, whole rupiah", (() => { const e = PO.estimateFor(d); return e.totalLow <= e.totalMid && e.totalMid <= e.totalHigh && Number.isInteger(e.totalMid); })());
 const wcMapped = PO.workClassFor(d);
 check("work class: review step shows the class card with reasons, AHSP source (mapped job)", h.includes('class="card wc-card" data-work-class="' + wcMapped.class + '" data-wc-source="ahsp"')
@@ -492,7 +492,7 @@ check("work class: Pesanan shows the class and reasons of the unmapped job (demo
 const stored = PO.getPost(post.id);
 const was = JSON.stringify(stored.workClass);
 let threw = 0;
-for (const f of [() => { stored.workClass.class = "ringan"; }, () => { stored.workClass = null; }, () => { delete stored.workClass; }, () => { stored.classHistory.push({}); }]) {
+for (const f of [() => { stored.workClass.class = "light"; }, () => { stored.workClass = null; }, () => { delete stored.workClass; }, () => { stored.classHistory.push({}); }]) {
   try { f(); } catch (e) { if (e.name === "WorkClassLockedError") threw++; }
 }
 check("work class: a direct code edit of the stored class is refused (throws), the class stays", threw === 4 && JSON.stringify(PO.getPost(post.id).workClass) === was);
@@ -700,7 +700,7 @@ ST.setRole("homeowner");
   OR.approveOwnerNow(o.id, right);
   OR.payDepositNow(o.id);
   OR.fundStageNow(o.id, 1); // Stage-1 top-up (Final §2.10): the deposit counts toward Stage 1
-  check("Scope part 8 lists the per-trade result checklist; inspection window of the job's class", o.scope.completion.checklist.includes("paint_even") && go(`#/booking/${o.id}`).includes(id["cl.paint_even"]) && o.deal.inspectionHours === { ringan: 24, sedang: 48, berat: 72 }[post.workClass.class]);
+  check("Scope part 8 lists the per-trade result checklist; inspection window of the job's class", o.scope.completion.checklist.includes("paint_even") && go(`#/booking/${o.id}`).includes(id["cl.paint_even"]) && o.deal.inspectionHours === { light: 24, medium: 48, heavy: 72 }[post.workClass.class]);
   let hs = go(`#/booking/${o.id}`);
   check("after the deposit the order links to the completion screen", hs.includes(`href="#/complete/${o.id}"`) && hs.includes(id["work.toStart"]));
   hs = go(`#/complete/${o.id}`);
@@ -780,7 +780,7 @@ ST.setRole("homeowner");
   const t1 = Date.now();
   OR.submitCompletionNow(o2.id, { after: w2.work.before.map((b) => ({ beforeId: b.id, src: PHOTO, sameAngle: true })), checks: CP.checklistOf(w2), note: "ok" }, t1);
   const win = CP.inspectionHoursOf(w2) * 3600000;
-  check("class timer: Ringan 24 / Sedang 48 / Berat 72 h, this job " + w2.deal.cls, win === { ringan: 24, sedang: 48, berat: 72 }[w2.deal.cls] * 3600000);
+  check("class timer: Ringan 24 / Sedang 48 / Berat 72 h, this job " + w2.deal.cls, win === { light: 24, medium: 48, heavy: 72 }[w2.deal.cls] * 3600000);
   OR.sweepOrders(t1 + win - 60000);
   check("homeowner silent < class window: still SUBMITTED", OR.getOrder(o2.id).escrow.state === "SUBMITTED");
   OR.sweepOrders(t1 + win + 60000);

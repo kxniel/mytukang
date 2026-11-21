@@ -248,10 +248,10 @@ test("Property 4 (guided-posting): drafts are sanitised; survey, Borongan, photo
 });
 
 // Feature: guided-posting (revised), Property 5: availability. Working wins over Off; Off is only ever the manual flag
-// (find-tukang: a mudik trip is the tukang's own dated Libur; it is cleared here and pinned in tests/find-tukang.test.mjs)
+// (find-tukang: a homecoming trip is the tukang's own dated Libur; it is cleared here and pinned in tests/find-tukang.test.mjs)
 test("Property 5 (guided-posting): three availability states", () => {
   for (let i = 0; i < N; i++) {
-    const x = { ...one(TUKANG), seedStatus: undefined, mudikUntil: undefined };
+    const x = { ...one(TUKANG), seedStatus: undefined, homecomingUntil: undefined };
     const offIds = r() < 0.5 ? [x.id] : [];
     const bookings = Array.from({ length: int(0, 3) }, () => ({ tukangId: r() < 0.5 ? x.id : "other", status: one(["active", "in_progress", "done"]) }));
     const s = AV.availabilityOf(x, { offIds, bookings });

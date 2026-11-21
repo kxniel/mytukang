@@ -169,7 +169,7 @@ export const TUKANG = [
   // track: platform history per work class { offered, accepted, completed } and
   //   replies { total, fast } (fast = answered within 15 minutes).
   // competences: risky-work competences { id: height | structure | electrical, validUntil }.
-  // mudikUntil: return date of a mudik trip (Libur until then, bookable after).
+  // homecomingUntil: return date of a homecoming trip (Libur until then, bookable after).
   // calendar: days already booked outside the app's bookings { date, days } (demo).
   {
     id: "t13", name: "Budi Santoso", role: "builder",
@@ -177,7 +177,7 @@ export const TUKANG = [
     dailyRate: 230000, rateMax: 260000, overtimeRate: 35000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "babakan_ciparay", radiusKm: 8,
     rating: 4.9, reviewCount: 68,
-    track: { ringan: { offered: 30, accepted: 27, completed: 27 }, sedang: { offered: 45, accepted: 39, completed: 38 }, berat: { offered: 12, accepted: 9, completed: 9 }, replies: { total: 90, fast: 81 } },
+    track: { light: { offered: 30, accepted: 27, completed: 27 }, medium: { offered: 45, accepted: 39, completed: 38 }, heavy: { offered: 12, accepted: 9, completed: 9 }, replies: { total: 90, fast: 81 } },
     competences: [{ id: "height", validUntil: "2028-06-30" }],
     team: [], badge: null,
     verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
@@ -191,7 +191,7 @@ export const TUKANG = [
     dailyRate: 260000, rateMax: 300000, overtimeRate: 40000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "bojongloa_kaler", radiusKm: 10,
     rating: 4.7, reviewCount: 19,
-    track: { ringan: { offered: 10, accepted: 8, completed: 8 }, sedang: { offered: 12, accepted: 10, completed: 9 }, berat: { offered: 4, accepted: 3, completed: 3 }, replies: { total: 30, fast: 21 } },
+    track: { light: { offered: 10, accepted: 8, completed: 8 }, medium: { offered: 12, accepted: 10, completed: 9 }, heavy: { offered: 4, accepted: 3, completed: 3 }, replies: { total: 30, fast: 21 } },
     competences: [],
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "active",
@@ -205,7 +205,7 @@ export const TUKANG = [
     dailyRate: 260000, rateMax: 280000, overtimeRate: 35000, hours: H8,
     city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "margahayu", radiusKm: 10,
     rating: 3.5, reviewCount: 4,
-    track: { ringan: { offered: 4, accepted: 3, completed: 3 }, sedang: { offered: 2, accepted: 1, completed: 1 }, replies: { total: 6, fast: 3 } },
+    track: { light: { offered: 4, accepted: 3, completed: 3 }, medium: { offered: 2, accepted: 1, completed: 1 }, replies: { total: 6, fast: 3 } },
     competences: [],
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",
@@ -219,7 +219,7 @@ export const TUKANG = [
     dailyRate: 210000, rateMax: 240000, overtimeRate: 30000, hours: H8,
     city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "margahayu", radiusKm: 12,
     rating: 4.6, reviewCount: 41,
-    track: { ringan: { offered: 25, accepted: 20, completed: 20 }, sedang: { offered: 30, accepted: 22, completed: 21 }, berat: { offered: 5, accepted: 3, completed: 2 }, replies: { total: 55, fast: 30 } },
+    track: { light: { offered: 25, accepted: 20, completed: 20 }, medium: { offered: 30, accepted: 22, completed: 21 }, heavy: { offered: 5, accepted: 3, completed: 2 }, replies: { total: 55, fast: 30 } },
     competences: [],
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "active",
@@ -233,7 +233,7 @@ export const TUKANG = [
     dailyRate: 250000, rateMax: 290000, overtimeRate: 40000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "bandung_kulon", radiusKm: 10,
     rating: 4.4, reviewCount: 18,
-    track: { ringan: { offered: 12, accepted: 9, completed: 9 }, sedang: { offered: 14, accepted: 10, completed: 9 }, berat: { offered: 3, accepted: 2, completed: 2 }, replies: { total: 28, fast: 20 } },
+    track: { light: { offered: 12, accepted: 9, completed: 9 }, medium: { offered: 14, accepted: 10, completed: 9 }, heavy: { offered: 3, accepted: 2, completed: 2 }, replies: { total: 28, fast: 20 } },
     competences: [{ id: "height", validUntil: "2027-03-31" }],
     calendar: [{ date: "2026-11-20", days: 3 }, { date: "2026-11-26", days: 2 }],
     team: [], badge: null,
@@ -257,15 +257,15 @@ export const TUKANG = [
     jobs: [],
   },
   {
-    // On mudik (home-town trip) until the return date; bookable after it.
+    // On homecoming (home-town trip) until the return date; bookable after it.
     id: "t19", name: "Iwan Setiadi", role: "builder",
     skills: ["painting", "wall_putty"],
     dailyRate: 240000, rateMax: 270000, overtimeRate: 35000, hours: H8,
     city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "dayeuhkolot", radiusKm: 12,
     rating: 4.8, reviewCount: 57,
-    track: { ringan: { offered: 20, accepted: 18, completed: 18 }, sedang: { offered: 35, accepted: 30, completed: 30 }, berat: { offered: 10, accepted: 8, completed: 8 }, replies: { total: 60, fast: 50 } },
+    track: { light: { offered: 20, accepted: 18, completed: 18 }, medium: { offered: 35, accepted: 30, completed: 30 }, heavy: { offered: 10, accepted: 8, completed: 8 }, replies: { total: 60, fast: 50 } },
     competences: [{ id: "height", validUntil: "2027-12-31" }],
-    mudikUntil: "2026-11-24",
+    homecomingUntil: "2026-11-24",
     team: [], badge: null,
     verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
     portfolio: [{ id: "t19-1", date: "2026-06-14", photos: 3 }],
@@ -278,7 +278,7 @@ export const TUKANG = [
     dailyRate: 340000, rateMax: 380000, overtimeRate: 50000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung", "kab_bandung"], base: "babakan_ciparay", radiusKm: 10,
     rating: 4.7, reviewCount: 33,
-    track: { ringan: { offered: 10, accepted: 9, completed: 9 }, sedang: { offered: 20, accepted: 17, completed: 17 }, berat: { offered: 10, accepted: 8, completed: 8 }, replies: { total: 40, fast: 30 } },
+    track: { light: { offered: 10, accepted: 9, completed: 9 }, medium: { offered: 20, accepted: 17, completed: 17 }, heavy: { offered: 10, accepted: 8, completed: 8 }, replies: { total: 40, fast: 30 } },
     competences: [{ id: "structure", validUntil: "2028-01-31" }],
     team: [], badge: null,
     verification: { path: "skk", status: "verified" }, bpjsBpu: "active",
@@ -292,7 +292,7 @@ export const TUKANG = [
     dailyRate: 240000, rateMax: 270000, overtimeRate: 35000, hours: H8,
     city: "kab_bandung", areas: ["kab_bandung", "kota_bandung"], base: "margahayu", radiusKm: 10,
     rating: 4.5, reviewCount: 27,
-    track: { ringan: { offered: 12, accepted: 10, completed: 10 }, sedang: { offered: 15, accepted: 12, completed: 12 }, berat: { offered: 6, accepted: 5, completed: 5 }, replies: { total: 35, fast: 22 } },
+    track: { light: { offered: 12, accepted: 10, completed: 10 }, medium: { offered: 15, accepted: 12, completed: 12 }, heavy: { offered: 6, accepted: 5, completed: 5 }, replies: { total: 35, fast: 22 } },
     competences: [],
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "active",
@@ -306,7 +306,7 @@ export const TUKANG = [
     dailyRate: 260000, rateMax: 290000, overtimeRate: 40000, hours: H8,
     city: "kota_bandung", areas: ["kota_bandung"], base: "bojongloa_kaler", radiusKm: 10,
     rating: 4.6, reviewCount: 22,
-    track: { ringan: { offered: 8, accepted: 7, completed: 7 }, sedang: { offered: 14, accepted: 12, completed: 12 }, berat: { offered: 5, accepted: 4, completed: 4 }, replies: { total: 30, fast: 24 } },
+    track: { light: { offered: 8, accepted: 7, completed: 7 }, medium: { offered: 14, accepted: 12, completed: 12 }, heavy: { offered: 5, accepted: 4, completed: 4 }, replies: { total: 30, fast: 24 } },
     competences: [{ id: "height", validUntil: "2027-08-31" }],
     team: [], badge: null,
     verification: { path: "experience", status: "verified" }, bpjsBpu: "unset",

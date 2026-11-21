@@ -50,7 +50,7 @@ export const draft = (x, now = Date.now(), route = {}) => {
   return createOrder({ tukang: x, now, post: g.post, date: g.date, days: g.days, skill: g.skill, ownerId, offer: offerOf(x, route), ctx: orderContext(ownerId) });
 };
 
-// Days of the booking on which the tukang is not free (Libur, mudik, Bekerja, booked).
+// Days of the booking on which the tukang is not free (Libur, homecoming, Bekerja, booked).
 export const busyDays = (b, x, now = Date.now()) => {
   const ctx = matchCtx(now);
   return jobDays(b.date, b.days).filter((d) => statusOn(x, d, ctx) !== "available");

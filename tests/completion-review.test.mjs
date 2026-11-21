@@ -63,7 +63,7 @@ const completed = (now = T0) => {
   return o;
 };
 // Keputusan Final C-01, written out independently of lib/config.js.
-const WINDOW = { ringan: 24, sedang: 48, berat: 72 };
+const WINDOW = { light: 24, medium: 48, heavy: 72 };
 const withClass = (o, cls) => ({ ...o, deal: { ...o.deal, cls, warrantyDays: ORDER.warrantyDays[cls] } });
 const sum = (o, kind) => o.escrow.ledger.filter((m) => m.kind === kind).reduce((s, m) => s + m.amount, 0);
 
@@ -251,7 +251,7 @@ test("Property 4: escrow never reaches PAID before the homeowner's confirmation 
 // ---- Units --------------------------------------------------------------------
 
 test("Unit: the handover record holds both names, both times, the checklist and the pairs", () => {
-  let o = withClass(paidOrder(), "sedang");
+  let o = withClass(paidOrder(), "medium");
   const H = 48 * HOUR;
   o = C.startWork(o, { now: T0 + HOUR, before: [shot(T0 + HOUR), shot(T0 + HOUR)] }).order;
   o = submit(o, T0 + 5 * HOUR).order;
@@ -413,9 +413,9 @@ test("Unit: retention = 10% of each person's wage, carved out at EVERY stage rel
 
 // Keputusan Final v1.1 §2.1 point 3, F-03, §3.6 (repair R2, Task 5).
 test("Unit: per-person money: the tukang and each kenek are paid to their own rows; kenek money never passes through the tukang", () => {
-  const job = { id: "jk", trade: "painting", answers: { pay: "daily" }, workClass: { class: "sedang" },
+  const job = { id: "jk", trade: "painting", answers: { pay: "daily" }, workClass: { class: "medium" },
     ahsp: { tier: "standard", result: { team: { tukang: 1, kenek: 1, days: 2, size: 2 }, wages: { tukang: { mid: 200_000 }, kenek: { mid: 130_000 } },
-      labour: { harian: { mid: 660_000 }, borongan: { mid: 600_000 } }, roles: [], transport: { amount: null }, goodsTotal: { standard: 450_000 }, parts: [], materials: [], equipment: [] } } };
+      labour: { daily: { mid: 660_000 }, borongan: { mid: 600_000 } }, roles: [], transport: { amount: null }, goodsTotal: { standard: 450_000 }, parts: [], materials: [], equipment: [] } } };
   let o = O.createOrder({ tukang: byId("t07"), now: T0, post: job, days: 2 });
   assert.deepEqual(o.deal.persons.map((p) => [p.id, p.role, p.wage]), [["tk1", "tukang", 400_000], ["kn1", "kenek", 260_000]], "Final §2.2 team");
   assert.equal(o.deal.fee, 66_000, "10% of the team wage 660.000");
@@ -468,7 +468,7 @@ test("Unit: scope cannot be carried out after a rejected change order: pro-rata 
 });
 
 test("Unit: completing frees the tukang (Tersedia, JK-04) and the calendar lock; feeds ratings and leaderboard inputs", () => {
-  const tk = byId("t03"); // no seed status, no mudik, no seeded calendar
+  const tk = byId("t03"); // no seed status, no homecoming, no seeded calendar
   let o = O.createOrder({ tukang: tk, now: T0, days: 2 });
   o = O.approveTukang(o, { now: T0 + 1 }).order;
   assert.ok(o.lock && MT.lockedOn(tk, o.date, { bookings: [o] }), "locked after the tukang's approval");
@@ -525,7 +525,7 @@ test("Unit: the screens render the flow (completion and review routes)", () => {
 });
 
 test("Unit: the auto-release timer follows the locked work class (Ringan 24 h, Sedang 48 h, Berat 72 h; Keputusan Final C-01)", () => {
-  assert.deepEqual(ORDER.inspectionHours, { ringan: 24, sedang: 48, berat: 72 });
+  assert.deepEqual(ORDER.inspectionHours, { light: 24, medium: 48, heavy: 72 });
   for (const [cls, h] of Object.entries(WINDOW)) {
     const o = submit(started(withClass(paidOrder(), cls), T0 + HOUR), T0 + 2 * HOUR).order;
     assert.equal(C.inspectionHoursOf(o), h, cls);
@@ -536,9 +536,9 @@ test("Unit: the auto-release timer follows the locked work class (Ringan 24 h, S
     assert.equal(a.escrow.log.find((l) => l.to === "RELEASED").at, T0 + 2 * HOUR + h * HOUR);
   }
   // The class comes from the job's locked work class, frozen on the deal at booking.
-  const post = { id: "j1", answers: { pay: "daily", meals: "owner" }, estimate: { team: 2, days: 4, wageMid: 1_200_000, total: 1_500_000 }, workClass: { class: "berat" } };
+  const post = { id: "j1", answers: { pay: "daily", meals: "owner" }, estimate: { team: 2, days: 4, wageMid: 1_200_000, total: 1_500_000 }, workClass: { class: "heavy" } };
   const fromJob = O.dealFor({ tukang: byId("t07"), post, days: 4, rate: 300_000 });
-  assert.equal(fromJob.cls, "berat");
+  assert.equal(fromJob.cls, "heavy");
   assert.equal(fromJob.inspectionHours, 72);
 });
 
@@ -546,14 +546,14 @@ test("Unit: the auto-release timer follows the locked work class (Ringan 24 h, S
 test("Unit: warranty per category (Paint 30, Ceramics 90, Stone 90, Wood 60, Ceiling 60, Odd Jobs 7, Leaks 30); the longer one applies", () => {
   assert.deepEqual(ORDER.warrantyByTrade, { painting: 30, tiling: 90, masonry: 90, carpentry: 60, ceiling: 60, handyman: 7, leaks: 30, electrical: 30 });
   const w = (cls, trade) => C.warrantyFor({ cls, trade }).warrantyDays;
-  assert.equal(w("ringan", "painting"), 30, "light class 7 vs Paint 30");
-  assert.equal(w("sedang", "tiling"), 90, "medium 30 vs Ceramics 90");
-  assert.equal(w("berat", "masonry"), 90);
-  assert.equal(w("ringan", "carpentry"), 60);
-  assert.equal(w("sedang", "ceiling"), 60);
-  assert.equal(w("berat", "handyman"), 30, "heavy 30 vs Odd Jobs 7: the class wins");
-  assert.equal(w("ringan", "handyman"), 7);
-  assert.equal(w("ringan", "unknown_trade"), 7, "no category rule: the class warranty");
+  assert.equal(w("light", "painting"), 30, "light class 7 vs Paint 30");
+  assert.equal(w("medium", "tiling"), 90, "medium 30 vs Ceramics 90");
+  assert.equal(w("heavy", "masonry"), 90);
+  assert.equal(w("light", "carpentry"), 60);
+  assert.equal(w("medium", "ceiling"), 60);
+  assert.equal(w("heavy", "handyman"), 30, "heavy 30 vs Odd Jobs 7: the class wins");
+  assert.equal(w("light", "handyman"), 7);
+  assert.equal(w("light", "unknown_trade"), 7, "no category rule: the class warranty");
   // On the order: frozen at booking, shown in the Scope, used for the retention release date.
   const tile = O.createOrder({ tukang: byId("t03"), now: T0, skill: "tiling", days: 2 });
   assert.equal(tile.deal.trade, "tiling");

@@ -39,10 +39,10 @@ the demo estimate, so the app never breaks. The JSON is never copied or edited.
   Cat Tembok Interior kg -> p05. Every other material has no example price.
 
 ## Wages (`lib/pricing/wages.js`)
-`wageBands(job, tukang)` -> `{ tukang, kepala, mandor, kenek }`, each
+`wageBands(job, tukang)` -> `{ tukang, head, foreman, kenek }`, each
 `{ low, mid, high, n, basis }` (`basis`: `match` | `all` | `seed`).
 - tukang: seed `builder` rates with a matching skill (else all builders).
-- kepala: seed `head_builder` rates. mandor: seed `foreman` rates.
+- head: seed `head_builder` rates. foreman: seed `foreman` rates.
 - low = min, mid = median (mean of the two middle values, rounded to rupiah),
   high = max.
 - kenek: seed `helper` rate (lowest), then per band
@@ -55,7 +55,7 @@ the demo estimate, so the app never breaks. The JSON is never copied or edited.
    finite number above 0 (returns null).
 2. Labour lines per item and role: `oh = coef x volume` (6-decimal float
    clean-up). Roles: `Pekerja` -> kenek; `Tukang`, `Tukang Cat/Pelitur`,
-   `Tukang Kayu` -> tukang; `Kepala Tukang` -> kepala; `Mandor` -> mandor.
+   `Tukang Kayu` -> tukang; `Kepala Tukang` -> head; `Mandor` -> foreman.
 3. Materials merged by name + unit across items (bought together), with the
    per-item coefficient kept for display. `qty = sum(coef x volume)`.
    Purchase: `pack` -> ceil(qty / size) packages x price; `per` -> ceil(qty)

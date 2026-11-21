@@ -20,7 +20,7 @@ const coef = (n) => fixed(n, (String(n).split(".")[1] || "").length > 3 ? 4 : 3)
 const oh = (n) => fixed(n, 4);
 // Volumes and quantities: up to 3 decimals, no trailing zeros (42 m², not 42.000).
 const qty = (n) => fixed(n, 3).replace(/[.,]?0+$/, "");
-const payKey = (pay) => (pay === "borongan" ? "borongan" : "harian");
+const payKey = (pay) => (pay === "borongan" ? "borongan" : "daily");
 const range = (o) => (o.low === o.high ? rupiah(o.mid) : tf("gp.range", { low: rupiah(o.low), high: rupiah(o.high) }));
 const row = (k, v, cls = "") => `<div${cls ? ` class="${cls}"` : ""}><dt>${k}</dt><dd>${v}</dd></div>`;
 
@@ -127,8 +127,8 @@ ${goods.length ? `<ul class="goods">${goods.map((m) => materialRow(m, tier, x)).
 ${row(esc(tf("ahsp.goodsTotal", { tier: t("tier." + tier) })), `<span class="nowrap">${goodsText(x, tier)}</span>`)}
 ${excluded ? row(esc(t("ahsp.excluded")), `<span class="nowrap">${rupiah(excluded)}</span>`) : ""}
 ${x.unlisted ? row(esc(t("ahsp.unlistedRow")), esc(tf("ahsp.unlistedCount", { n: x.unlisted }))) : ""}
-${["borongan", "harian"].map((k) => row(`${t("ahsp.labourTotal." + k)}`, `<span class="nowrap">${esc(range(x.labour[k]))}</span>`)).join("")}
-${["borongan", "harian"].filter((k) => k !== p).map((k) => row(t("ahsp.total." + k), `<strong class="price nowrap">${rupiah(x.totals[k][tier].mid)}</strong>`)).join("")}
+${["borongan", "daily"].map((k) => row(`${t("ahsp.labourTotal." + k)}`, `<span class="nowrap">${esc(range(x.labour[k]))}</span>`)).join("")}
+${["borongan", "daily"].filter((k) => k !== p).map((k) => row(t("ahsp.total." + k), `<strong class="price nowrap">${rupiah(x.totals[k][tier].mid)}</strong>`)).join("")}
 </dl>
 ${goods.length ? noteOf(x) : ""}
 ${excluded ? `<p class="meta with-ic">${icon("info", { size: 16 })}${esc(tf("ahsp.excludedNote", { v: rupiah(excluded) }))}</p>` : ""}

@@ -271,7 +271,7 @@ export const summaryRows = (d, job, e, x = null, wc = workClassFor(d)) => {
   const type = effectiveType(d);
   const steps = stepsFor(d);
   const tier = ahspTierOf(d);
-  const pay = d.pay === "borongan" ? "borongan" : "harian";
+  const pay = d.pay === "borongan" ? "borongan" : "daily";
   const mats = `<ul class="mats">${e.items.map((i) => `<li><span>${esc(tr("price.item", i.price))} · ${esc(i.qty)} ${esc(tr("price.unit", i.unit))} · ${t("gp.tier." + i.tier)}</span><span class="nowrap">${esc(range(i.low, i.high))}</span></li>`).join("")}${e.unpriced.map((u) => `<li><span>${esc(t("gp.mat." + u.item))} · ${t("gp.tier." + u.tier)}</span><span>${t("gp.sum.notListed")}</span></li>`).join("")}</ul>`;
   const design = d.design ? `<p class="meta">${t("gp.sum.design")}: ${t(`gp.design.${job.design}.${d.design}`)}</p>` : "";
   return [

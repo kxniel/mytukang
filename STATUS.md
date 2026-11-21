@@ -165,7 +165,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   (`lib/escrow/cancel.js` already implemented this split in P7.)
 - Correction round (Keputusan Final v1.1, same PR #21):
   - C-01: the inspection + auto-release timer is one timer per work class, read from the job's locked class frozen
-    on the deal (`deal.cls`): Ringan 24 h, Sedang 48 h, Berat 72 h from the digital handover (the tukang's signature
+    on the deal (`deal.cls`): Light 24 h, Medium 48 h, Heavy 72 h from the digital handover (the tukang's signature
     at submission). `ORDER.inspectionHours` replaces the flat `autoReleaseHours`; `inspectionHoursOf()` in
     `lib/completion.js`; copy no longer names "24 hours". Property 4 and the units use the class timer; a new unit pins
     all three values (released exactly at the window, not 1 ms early).
@@ -191,7 +191,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   never above the price) stays held for the class warranty (7/30/30 days); the sweep releases it with its own
   idempotent ledger row when no claim exists. Amount + release date on the completion screen, the order screen and
   Pesanan, for the homeowner and in tukang mode.
-- Auto-release: homeowner silent for the class window after the submission (Ringan 24 / Sedang 48 / Berat 72 h) ->
+- Auto-release: homeowner silent for the class window after the submission (Light 24 / Medium 48 / Heavy 72 h) ->
   the sweep releases at the deadline (by system), the job counts as completed, the 48 h review window starts there.
 - Dispute entry: either party, before the confirmation (and before the class deadline), reason from a list + at least
   one photo, before the confirmation and the class deadline -> DISPUTED with audit {by, at, from, to, reason "dispute"}; confirmation, auto-release and every money
@@ -260,7 +260,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   There is no `AGENTS.md` in the repo; steering + STATUS were the sources.
 - Pure module `lib/matching/` (filter, inputs, score, rank, calendar, geo, risk, holiday, interest, job).
   Hard filter in order: skill -> service radius (kecamatan centre, `data/places.js`) -> availability on
-  every job day (Libur hides entirely; mudik = Libur up to and including the return date; Bekerja =
+  every job day (Libur hides entirely; homecoming = Libur up to and including the return date; Bekerja =
   unavailable) -> competence for risky work (height / structure / electrical) -> calendar lock
   (active bookings + seed calendar) -> "Tidak cocok" for that job.
 - Score (E-11, exact weights) with every input computed from raw seed facts: P(accept) / P(complete)
@@ -280,11 +280,11 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   days, refuses a booked day, shows holiday +25% and emergency +50% (provisional) separately, only for
   the holiday day, "may decline without penalty"). Worker profile shows the plate label.
 - Seeds: 12 kept; 10 new Bandung tukang t13-t22 (Kota Bandung + Kab. Bandung, plate D), raw facts only;
-  t19 on mudik until 2026-11-24; t17 has seeded booked days (20-22 and 26-27 Nov); t18 is brand new.
+  t19 on homecoming until 2026-11-24; t17 has seeded booked days (20-22 and 26-27 Nov); t18 is brand new.
   Demo homeowner moved to Margahayu Utara, Babakan Ciparay, Kota Bandung (product.md first cluster).
 - `sw.js` cache `v13`. Tests: `node --test` 56/56 (new `tests/find-tukang.test.mjs`: 4 properties x 200
   seeded iterations, also run with seeds 1, 7, 42, 99, 2026, and mutation-checked; units: Bayesian,
-  holiday rule, mudik, filter order); smoke 215/215; `node --check` clean on 88 files. Headless Chromium
+  holiday rule, homecoming, filter order); smoke 215/215; `node --check` clean on 88 files. Headless Chromium
   at 390px (real OTP login): Cari and a published job's candidate list in id + en, light + dark, the
   holiday booking, the tukang feed and "Tidak cocok": zero console messages, no horizontal scroll, no
   text under 12px or weight 500, no card borders, every photo loaded.
@@ -292,11 +292,11 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 ### Automatic work class, P5 (`.kiro/specs/work-class/`, branch `feat/work-class`)
 - Spec written Requirements-First (requirements.md, design.md, tasks.md); only its tasks were built.
 - Pure classifier in `lib/work-class/` (`classify.js`, `inputs.js`, `lock.js`, `index.js`). Class =
-  duration: under 3 working hours Ringan, 3 h up to 2 working days Sedang, more than 2 days Berat;
+  duration: under 3 working hours Light, 3 h up to 2 working days Medium, more than 2 days Heavy;
   1 day = 7 h. Duration = base person-days x floor/access factor / team. Base: AHSP-mapped jobs =
   total labour OH of the P4 plan (all four roles); unmapped jobs = units / `perDay` (demo, SIMULASI,
-  never labelled AHSP). Heavy conditions make a job at least Sedang. Whole-house painting
-  (`paint_interior` / `paint_exterior`, new room answer "Seluruh rumah", not in Renovasi) is always Berat.
+  never labelled AHSP). Heavy conditions make a job at least Medium. Whole-house painting
+  (`paint_interior` / `paint_exterior`, new room answer "Seluruh rumah", not in Renovasi) is always Heavy.
 - Output: class + hours + days + source + ordered reasons (deciding one first).
 - Shown on the review step (card + summary row), on the job page (locked card + history), in
   Pesanan and in Permintaan (class, deciding reason, duration, source).
@@ -307,12 +307,12 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Field mismatch (SIMULASI, job page): photo + corrected size -> recalculation appended to the history
   (old record, new record, what changed, photo). Booking from the job is blocked until the homeowner
   and the tukang both confirm they saw it. Survey, Three-Question Test and survey fee unchanged.
-- Gates: the meals/survey step follows Sedang/Berat from `lib/work-class/` only; `estimateJob` no
-  longer returns a class. A damp wall 3 x 2 m is now Sedang (4.2 h), so it gets the meals step.
+- Gates: the meals/survey step follows Medium/Heavy from `lib/work-class/` only; `estimateJob` no
+  longer returns a class. A damp wall 3 x 2 m is now Medium (4.2 h), so it gets the meals step.
 - `sw.js` cache `v12`. Tests: `node --test` 48/48 (new `tests/work-class.test.mjs`: 4 properties x 200
-  seeded iterations, also run with seeds 1, 7, 42, 99, 2026; unit pins Ringan / Sedang / Berat);
+  seeded iterations, also run with seeds 1, 7, 42, 99, 2026; unit pins Light / Medium / Heavy);
   smoke 199/199. Headless Chromium at 390px: OTP login, mapped (paint_interior 3 x 4 m, team 3 ->
-  Sedang 10.5 h, AHSP 3.8.11.1) and unmapped (damp wall -> Sedang 5.3 h, demo, floor 2 + walk) jobs
+  Medium 10.5 h, AHSP 3.8.11.1) and unmapped (damp wall -> Medium 5.3 h, demo, floor 2 + walk) jobs
   on the review step and in Pesanan; mismatch with a real file upload, both confirmations, history;
   direct edits refused from the console; English + dark job page; zero console messages, no
   horizontal scroll.
@@ -525,7 +525,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
 - Reviewer: review PR `feat/find-tukang` on a 390px phone; approve or change the matching proposals in
   `MATCHING` (lib/config.js): prior weight 5, default radius 10 km, ETA 1.4 x road / 20 km/h / 60 min,
   load window +-7 days (busy = 4+ days), exploration < 10 jobs, FairPrice yellow/premium 0.5, risky jobs.
-- Seed calendar (t17) and mudik (t19) dates are fixed in Nov 2026; move them before a later demo.
+- Seed calendar (t17) and homecoming (t19) dates are fixed in Nov 2026; move them before a later demo.
 - "Saya bisa" on the job page needs the tukang side or the SIMULASI button; no push/notification yet.
 - Collusion cap (3 jobs per owner-tukang pair / 90 days) is not applied to the rating yet.
 - Reviewer: review PR `feat/work-class`. Decide the calibration below (team size vs the 3 x 4 m room)
@@ -610,13 +610,13 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   midpoint against the P4 median. Holiday/emergency amounts use `dailyRate` and are not added to the total.
 - P6 needs approval: job location = the homeowner's home kecamatan (no address picker yet); "other
   location" uses the same point.
-- Needs decision (work class calibration): the 3 x 4 m room repaint (42 m2, 4.48 OH) is Sedang only
-  with a team of 3 (1.49 days). With the suggested team of 2 it is 2.24 days = Berat; with a faded or
-  peeling wall (3.8.2 washing, +6.6 OH) it is Berat for any team. The unit pin uses a team of 3.
+- Needs decision (work class calibration): the 3 x 4 m room repaint (42 m2, 4.48 OH) is Medium only
+  with a team of 3 (1.49 days). With the suggested team of 2 it is 2.24 days = Heavy; with a faded or
+  peeling wall (3.8.2 washing, +6.6 OH) it is Heavy for any team. The unit pin uses a team of 3.
 - Work class: "total labour OH" = all four AHSP roles (Pekerja, Tukang, Kepala Tukang, Mandor), as the
   brief says. The P4 Harian days count only on-site roles (tukang + kenek), so the two day figures differ.
 - Needs approval: access "walk" adds 10% to the duration; cracks_large, rotten, many_broken, sagging
-  and heavy make a job at least Sedang; floor factor reuses the posting 15% per extra floor.
+  and heavy make a job at least Medium; floor factor reuses the posting 15% per extra floor.
 - Needs approval: whole house is a room answer ("Seluruh rumah") for interior/exterior painting only,
   never in Renovasi; the estimate still prices the measured walls.
 - The field-mismatch recalculation adopts the new class at once (recorded), and work is blocked until
@@ -637,7 +637,7 @@ session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundat
   wall estimate (3.6.1.8). It was chosen because it is not a painting price.
 - Transport per person per day is null (no seed figure exists; no number invented).
 - Revised posting: one draft at a time (`mytukang:postDraft`), posts in
-  `mytukang:jobPosts`; v1 drafts/posts are ignored. Class Ringan/Sedang/Berat is
+  `mytukang:jobPosts`; v1 drafts/posts are ignored. Class Light/Medium/Heavy is
   the demo scale of the estimate until the AHSP session.
 - Needs approval: the job catalog (24 jobs), condition lists, design options and
   example brands in `data/catalog.js` / i18n are proposals.
