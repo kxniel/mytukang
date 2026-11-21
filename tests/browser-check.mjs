@@ -87,7 +87,7 @@ const ROUTES = ["#/home", "#/search", "#/search?trade=painting", "#/orders", "#/
   "#/worker/t13", "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/booking/" + ids.order, "#/escrow/" + ids.order, "#/posted/" + ids.post,
   "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=photo", "#/post?step=room", "#/post?step=floor",
   "#/post?step=size", "#/post?step=condition", "#/post?step=material", "#/post?step=pay", "#/post?step=team", "#/post?step=schedule",
-  "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey", "#/power-out", "#/leaderboard",
+  "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey", "#/power-out", "#/partners", "#/partners?city=kab_bandung", "#/leaderboard",
   // Spec design-audit R3: the Akun sub-pages.
   "#/account/history", "#/account/ratings", "#/account/reputation", "#/account/about", "#/account/security"];
 const TUKANG_ROUTES = ["#/home", "#/requests", "#/orders", "#/chat", "#/account", "#/account/history", "#/account/reputation", "#/account/work", "#/account/about", "#/account/security"];

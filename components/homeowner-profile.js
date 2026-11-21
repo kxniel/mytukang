@@ -9,6 +9,7 @@ import { t, tf, tr } from "../lib/i18n.js";
 import { initials } from "../lib/format.js";
 import { icon } from "./icons.js";
 import { ratingIcons } from "./halloween.js";
+import { ownerRecord } from "../lib/review.js";
 
 const sim = () => `<span class="sim">${t("sim")}</span>`;
 const stars = (k) => Array.from({ length: 5 }, (_, i) => icon("star", { size: 18, filled: i < k, cls: i < k ? "star" : "star off" })).join("");
@@ -54,6 +55,19 @@ ${rated.length ? `<p class="rating">${icon("star", { size: 18, filled: true, cls
 </li>`).join("")}</ul>
 <p class="meta">${t("hp.ratingsNote")}</p>` : `<p class="meta">${t("hp.ratingsEmpty")}</p>`}
 </section>`;
+};
+
+// The homeowner's fact record (Final AD-12, owner decision of 22 Nov 2026): neutral
+// facts in the Final's words, never a star or an average. A homeowner with no
+// jobs reads "Pemilik baru — belum ada riwayat" (Indonesian UI string).
+export const homeownerRecord = (h = DEMO_HOMEOWNER, now = Date.now()) => {
+  const r = ownerRecord(h, now);
+  if (!r.jobs) return `<span class="meta" data-owner-record="new">${t("rec.new")}</span>`;
+  return `<span class="facts" data-owner-record>
+<span>${esc(tf("rec.paid", { k: r.paidOnTime, n: r.jobs }))}</span>
+<span>${esc(tf("rec.meals", { k: r.meals, n: r.jobs }))}</span>
+<span>${esc(tf("rec.cancel", { n: r.cancellations }))}</span>
+</span>`;
 };
 
 export const homeownerProfile = (h = DEMO_HOMEOWNER, phone = "") => [homeownerHead(h, phone), homeownerJobs(h), homeownerRatings(h)].join("\n");

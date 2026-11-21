@@ -13,7 +13,7 @@
 // sub-pages of pages/account.js, parameterised routes with seed ids and with data made
 // in the page through the app's own modules (a published job, a booked order, a PAID
 // order; the review-step draft only for #/post?step=review). Owner-only routes (search,
-// worker, book, post, posted, redirect, power-out) run in the homeowner role,
+// worker, book, post, posted, redirect, power-out, partners) run in the homeowner role,
 // worker-only routes (requests, earnings, account/work, account/strikes) in the tukang
 // role, everything else in both. Logged-out views (login, OTP step, side choice of a
 // fresh number) are driven through the real login form, then the drawn demo account
@@ -91,7 +91,7 @@ const ROLES = ONLY_ROLE ? [ONLY_ROLE] : ["homeowner", "tukang"];
 const BOTH = ["#/home", "#/orders", "#/chat", "#/chat/<booked>", "#/account", "#/account/history", "#/account/about", "#/account/security", "#/account/add-side",
   "#/settings", "#/leaderboard", "#/booking/<booked>", "#/booking/<paid>", "#/escrow/<booked>", "#/escrow/<paid>", "#/complete/<paid>", "#/review/<paid>"];
 const OWNER = [...BOTH, "#/account/ratings", "#/account/protection", "#/search", "#/search?trade=painting", "#/worker/t13", "#/book/t13", "#/post",
-  "#/posted/<post>", "#/redirect/new_build", "#/power-out", "#/post?step=review"];
+  "#/posted/<post>", "#/redirect/new_build", "#/power-out", "#/partners", "#/partners?city=kab_bandung", "#/post?step=review"];
 const TUKANG = [...BOTH, "#/account/work", "#/account/strikes", "#/requests", "#/earnings"];
 const GATES = ["login (#/home, no session)", "login OTP step", "side choice (fresh number)"];
 
@@ -101,7 +101,7 @@ const seedAccount = () => {
   const now = Date.now();
   return {
     session: JSON.stringify({ phone: DEMO_PHONE, createdAt: now, expiresAt: now + 365 * 864e5 }),
-    accounts: JSON.stringify({ [DEMO_PHONE]: { phone: DEMO_PHONE, createdAt: now, reputation: { homeowner: { rating: 4.8, reviewCount: 6 }, tukang: { rating: 4.6, reviewCount: 14 } }, schema: 2,
+    accounts: JSON.stringify({ [DEMO_PHONE]: { phone: DEMO_PHONE, createdAt: now, reputation: { tukang: { rating: 4.6, reviewCount: 14 } }, schema: 2,
       sides: { homeowner: { active: true, since: now }, tukang: { active: true, since: now, profileId: "t03", status: "complete" } } } }),
   };
 };

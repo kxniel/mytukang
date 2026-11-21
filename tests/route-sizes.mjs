@@ -30,7 +30,7 @@ const browser = await chromium.launch();
 // A logged-in session, written the way lib/auth.js writes it.
 const now = Date.now();
 const session = JSON.stringify({ phone: "+6281200001234", createdAt: now, expiresAt: now + 365 * 864e5 });
-const accounts = JSON.stringify({ "+6281200001234": { phone: "+6281200001234", createdAt: now, reputation: { homeowner: { rating: 4.8, reviewCount: 6 }, tukang: { rating: 4.6, reviewCount: 14 } }, schema: 2,
+const accounts = JSON.stringify({ "+6281200001234": { phone: "+6281200001234", createdAt: now, reputation: { tukang: { rating: 4.6, reviewCount: 14 } }, schema: 2,
   sides: { homeowner: { active: true, since: now }, tukang: { active: true, since: now, profileId: "t03", status: "complete" } } } });
 const ROUTES = [
   ["login", null, "#/home"],
