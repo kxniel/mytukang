@@ -7,7 +7,7 @@ import { plainLine } from "./summary-card.js";
 import { esc, clockOf } from "../lib/format.js";
 import { t } from "../lib/i18n.js";
 
-const sim = () => `<span class="tag sim">${t("sim")}</span>`;
+const sim = () => `<span class="sim">${t("sim")}</span>`;
 
 // Text of a message as it may be shown: demo/system lines are translated keys.
 export const visibleText = (m, revealed) => {
@@ -23,7 +23,7 @@ export const flagsOf = (m, revealed) => {
 };
 
 export const warning = (f) => (f.phone || f.keywords.length
-  ? `<p class="chat-warn" role="note">${icon("info", { size: 16 })}<span>${t(f.phone ? "chat.flag.phone" : "chat.flag.keyword")} ${t("bypass.warning")} ${sim()}</span></p>`
+  ? `<p class="callout warn" role="note" data-chat-warn>${t(f.phone ? "chat.flag.phone" : "chat.flag.keyword")} ${t("bypass.warning")} ${sim()}</p>`
   : "");
 
 // The fixed anti-bypass warning of the booking and chat screens (Keputusan
@@ -36,14 +36,14 @@ export const bypassWarning = ({ plain = false } = {}) => `<div class="bypass" da
 // `me` is the reader's side in the thread ("owner" | "tukang"); every caller
 // passes it (spec direction-c-implementation R12.1).
 export const messageItem = (m, { revealed = false, me } = {}) => {
-  if (m.from === "system") return `<li class="chat-sys" data-msg="${esc(m.id)}"><span class="meta">${esc(visibleText(m, revealed))}</span></li>`;
+  if (m.from === "system") return `<li class="chat-sys" data-msg="${esc(m.id)}"><span class="small">${esc(visibleText(m, revealed))}</span></li>`;
   const mine = m.from === me;
   const text = visibleText(m, revealed);
-  const status = mine ? `<span class="meta">${t(m.readAt ? "chat.read" : "chat.sent")}</span>` : "";
+  const status = mine ? ` · ${t(m.readAt ? "chat.read" : "chat.sent")}` : "";
   return `<li class="bubble${mine ? " mine" : ""}" data-msg="${esc(m.id)}">
 ${m.kind === "photo" ? `<img class="photo-preview" src="${esc(m.photo)}" alt="${t("chat.photoAlt")}" width="320" height="240">` : ""}
 ${text ? `<p>${esc(text)}</p>` : ""}
 ${warning(flagsOf(m, revealed))}
-<p class="chat-meta"><span class="meta">${esc(clockOf(m.at))}</span>${status}</p>
+<p class="small">${esc(clockOf(m.at))}${status}</p>
 </li>`;
 };

@@ -1,6 +1,6 @@
 // Scope of Work (spec booking-chat B1-B4; Keputusan Final §3.1): the 11 parts of the stored scope
 // data, in the current language. Rendering only: the data comes from lib/scope.js.
-// Shown on the booking confirmation, the order screen, Pesanan and pinned above the chat.
+// Shown on the booking confirmation, the order screen and the chat head.
 import { jobById } from "../data/catalog.js";
 import { PARTS } from "../lib/scope.js";
 import { FEES, ORDER } from "../lib/config.js";
@@ -152,15 +152,12 @@ export const scopeLines = (s) => {
   ];
 };
 
-// Layered (B3): the summary card first, the full 11-part document one tap
-// deeper ("Lihat rincian lengkap"). open: the detail starts expanded;
-// nested: inside another card (no card surface of its own); pinned: above the chat.
-// extra: more detail for this screen, shown inside the same layer.
-export const scopeCard = (scope, { open = false, nested = false, pinned = false, extra = "" } = {}) => `<section class="${nested ? "" : "card "}scope${pinned ? " pinned" : ""}" data-scope="${esc(scope.header.orderId)}">
-<h2 class="scope-title">${icon("clipboard-list", { size: 20 })}${t("scope.title")}</h2>
-<dl class="rows sum-lines">${scopeLines(scope).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-${layer(t("layer.more"), extra + parts(scope), { open, key: "scope" })}
-</section>`;
+// The 3-line summary (what, cost, finish) as plain rows.
+const sumLines = (s) => `<dl class="rows sum-lines">${scopeLines(s).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+
+// Layered (B3): the Scope one tap deeper, the 3-line summary first and then the
+// full 11 parts (the chat head; mockup chat.html links the strip to the Scope).
+export const scopeLayer = (s, { label = t("layer.more") } = {}) => layer(label, sumLines(s) + parts(s), { key: "scope" });
 
 // ---- Direction C (mockup c-full scope.html) ----
 // One task as a plain list line: AHSP items by their name and volume (the code
@@ -192,7 +189,7 @@ ${s.safety ? line(`<span class="meta">${t("scope.p.safety")}</span>`, esc(safety
 ${rows}
 </ul>
 ${note}
-<dl class="rows sum-lines">${scopeLines(s).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+${sumLines(s)}
 ${layer(t("layer.more"), extra + parts(s), { key: "scope" })}
 </section>`;
 

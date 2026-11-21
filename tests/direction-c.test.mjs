@@ -845,3 +845,127 @@ test("R19 (mockup order-detail.html): after the deposit #/booking is order detai
   assert.ok(!RETIRED_ORDER.test(h) && !/es-ledger|es-log|data-md=|class="mono"/.test(h));
   clear();
 });
+
+// ---- P4.6: Orders, Chat thread, Complete (mockups c-full orders.html, chat.html, complete.html) ----
+
+const RETIRED_JOB = /class="(card|tag|tags|tag sim|btn outline|sticky-cta|sim-note|warn-card|lead|phead|notices|chat-head|chat-warn|chat-meta|success|success-mark)[ "]/;
+// An order walked to a state with the same calls the app makes (HELD, SUBMITTED or PAID).
+const walk = async (tukangId, stop) => {
+  const OR = await import(at("lib/order.js"));
+  const SC = await import(at("lib/scope.js"));
+  const CP = await import(at("lib/completion.js"));
+  const id = OR.bookOrder({ tukang: byId(tukangId), days: 2, now: Date.now() + Math.floor(Math.random() * 1000) }).id;
+  if (stop === "DRAFT") return id;
+  OR.approveTukangNow(id);
+  OR.approveOwnerNow(id, Object.fromEntries(SC.quizFor(OR.getOrder(id).scope).map((q) => [q.id, q.correct])));
+  OR.payDepositNow(id);
+  OR.fundStageNow(id, 1);
+  if (stop === "HELD") return id;
+  OR.startWorkNow(id, ["data:image/jpeg;base64,AAAA"]);
+  for (let n = 1; n < (OR.getOrder(id).stages || []).length; n++) {
+    OR.submitStageProofNow(id, n, ["data:image/jpeg;base64,AAAA"]);
+    OR.confirmStageNow(id, n);
+    OR.fundStageNow(id, n + 1);
+    OR.startStageNow(id, n + 1);
+  }
+  const o = OR.getOrder(id);
+  OR.submitCompletionNow(id, { after: o.work.before.map((b) => ({ beforeId: b.id, src: "data:image/jpeg;base64,AAAA", sameAngle: true })), checks: CP.checklistOf(o), note: "ok" });
+  if (stop === "PAID") OR.confirmCompletionNow(id, CP.checklistOf(o));
+  return id;
+};
+
+test("R19 (mockup orders.html): Pesanan is h1, the Berjalan / Selesai / Batal filter, the notification row, then cards with the mini house, state and next step", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const NT = await import(at("lib/notify.js"));
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  location.hash = "#/orders"; R.render();
+  let h = els.main.innerHTML;
+  assert.ok(h.includes('<section class="surface sec" data-empty="owner">') && h.includes(`<a class="btn" href="#/search">${id["orders.cta"]}</a>`) && !/hw-|class="hw/.test(h), "empty: one surface, one button, no resident");
+  const draft = await walk("t13", "DRAFT");
+  const paid = await walk("t08", "PAID");
+  NT.notify("owner", "nt.submitted", draft);
+  location.hash = "#/orders"; R.render();
+  h = els.main.innerHTML;
+  assert.equal(els.nav.hidden, false, "tab root: nav shows");
+  assert.ok(!els.top.innerHTML.includes('class="back"'), "tab root: no back link");
+  inOrder(h, [`<h1>${id["orders.title"]}`, '<nav class="seg sec"', `<a href="#/orders?f=active" aria-current="true">${id["orders.f.active"]} · 1</a>`, `${id["orders.f.done"]} · 1</a>`, `${id["orders.f.cancelled"]}</a>`,
+    'class="hrow sec nrow"', id["nt.submitted"], `data-order="${draft}"`, 'class="mh" data-part="painting"', `<span class="ctag brand" data-es="DRAFT">${id["es.DRAFT"]}</span>`,
+    tf_(id["orders.next"], { step: id["orders.next.approve"] }), `<p class="foot">${id["orders.foot"]}`]);
+  assert.ok(!h.includes(`data-order="${paid}"`), "Berjalan holds no paid order");
+  assert.ok(!RETIRED_JOB.test(h) && !h.includes("data-scope="), "no retired markup; the Scope is one tap deeper");
+  location.hash = "#/orders?f=done"; R.render();
+  h = els.main.innerHTML;
+  assert.ok(h.includes(`<a href="#/orders?f=done" aria-current="true">`) && h.includes(`data-order="${paid}"`) && !h.includes(`data-order="${draft}"`) && h.includes('class="ctag ok"'));
+  location.hash = "#/orders?f=cancelled"; R.render();
+  assert.ok(els.main.innerHTML.includes("data-filter-empty") && !els.main.innerHTML.includes("data-order="));
+  // Worker side (undrawn): the same components.
+  ST.setRole("tukang");
+  location.hash = "#/orders"; R.render();
+  assert.ok(els.main.innerHTML.includes('<section class="surface sec" data-empty="tukang">') && !RETIRED_JOB.test(els.main.innerHTML));
+  ST.setRole("homeowner");
+  clear();
+});
+
+test("R19 (mockup chat.html): the thread has the other party as title, the job strip, the messages, the filter note with SIMULASI and the composer as the last bar", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  TH.setAppearance("halloween");
+  const o = await walk("t13", "HELD");
+  CH.send(o, { from: "owner", text: "Halo" });
+  location.hash = `#/chat/${o}`; R.render();
+  const h = els.main.innerHTML;
+  assert.equal(els.main.className, "has-bar");
+  assert.ok(els.top.innerHTML.includes('<span class="title">Budi Santoso</span>') && els.top.innerHTML.includes('href="#/chat"'), "header title = the other party");
+  inOrder(h, [`<section class="surface" data-scope="${o}" data-chat-head>`, `<a class="hrow" href="#/booking/${o}">`, 'class="mh" data-part="painting"', tf_(id["chat.head"], { task: "" }), '<span class="ctag brand" data-es="HELD">',
+    '<details class="layer" data-layer="scope">', 'data-fixed="final-3.7"', '<ol class="thread"', '<li class="bubble mine"', `<p class="small" data-filter-note><span class="sim">${id.sim}</span> ${id["chat.filterNote"]}</p>`,
+    '<form class="bar composer" data-composer novalidate>', 'data-chat-photo', 'id="chat-text"', '<button type="submit" class="btn"']);
+  assert.ok(!/<(section|details|p|ul|ol)\b/.test(h.slice(h.indexOf('<form class="bar composer"')).replace(/<\/form>[\s\S]*$/, "")), "the composer is the last block");
+  assert.ok(!h.includes("BETA") && !h.includes('data-action="sim-reply"') && !/class="hw[ -]|hw-peek/.test(h) && !RETIRED_JOB.test(h.replace(/<details class="layer" data-layer="scope">[\s\S]*?<\/details>/, "")), "no BETA, no simulated reply, no resident, no retired markup");
+  // Worker side: the homeowner is the title and the worker's own messages are mine.
+  ST.setRole("tukang");
+  const C = await import(at("pages/chat.js"));
+  const w = C.seedWorkerThread();
+  C.sendMessage(w.id, { text: "Siap" });
+  location.hash = `#/chat/${w.id}`; R.render();
+  assert.ok(els.top.innerHTML.includes(`<span class="title">${w.scope.header.owner}</span>`) && /<li class="bubble mine"[^>]*>\s*<p>Siap<\/p>/.test(els.main.innerHTML));
+  ST.setRole("homeowner");
+  TH.setAppearance("terang");
+  clear();
+});
+
+test("R19 (mockup complete.html): PAID is the mini house + Pekerjaan selesai, the statement, Upah diteruskan rows, the handover record, the review entry and the review bar", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const OR = await import(at("lib/order.js"));
+  const { rupiah: rupiahOf } = await import(at("lib/format.js"));
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  TH.setAppearance("halloween");
+  const p = await walk("t13", "PAID");
+  const o = OR.getOrder(p);
+  location.hash = `#/complete/${p}`; R.render();
+  let h = els.main.innerHTML;
+  assert.equal(els.main.className, "has-bar");
+  assert.ok(els.top.innerHTML.includes(`href="#/booking/${p}"`));
+  inOrder(h, ['class="mh lg" data-part="painting"', `<h1>${id["cp.done.title"]}</h1>`, '<p class="callout sec" role="status">', '<section class="surface sec retention" data-retention="held">', `<h2 class="grow">${id["cp.paid.title"]}</h2><span class="sim">SIMULASI</span>`,
+    tf_(id["cp.paid.now"], { name: "Budi" }), rupiahOf(o.retention.amount), '<section class="surface sec handover"', '<ol class="pairs">', `<span class="ctag ok">`,
+    o.scope.header.tukang, o.scope.header.owner, "data-review-entry", tf_(id["cp.rv.title"], { name: "Budi" }), '<div class="bar">', `<a class="btn block" href="#/review/${p}">`]);
+  barLast(h);
+  assert.ok(!/class="hw[ -]|hw-peek|hw-pumpkin/.test(h) && !RETIRED_JOB.test(h), "no resident (the house is not drawn), no retired markup");
+  // Another state (undrawn): the same head and components, no bar.
+  const s = await walk("t08", "HELD");
+  location.hash = `#/complete/${s}`; R.render();
+  h = els.main.innerHTML;
+  assert.equal(els.main.className, "");
+  inOrder(h, ['class="mh lg"', "<h1>", '<span class="ctag brand" data-es="HELD">', '<span class="sim">SIMULASI</span>', '<section class="surface sec">', 'data-action="start"']);
+  assert.ok(!RETIRED_JOB.test(h));
+  TH.setAppearance("terang");
+  clear();
+});

@@ -248,8 +248,10 @@ test("Gate 9: Kostum Halloween shows the residents, never in the header; Terang 
   const home = page("#/home");
   assert.ok(!/hw/.test(home.top), "no character in the header (feature map §4.1)");
   assert.ok(home.main.includes("hw-bat"));
+  // Residents only inside the drawn house (design §10.4 Empty states, design-audit R6): the
+  // Pesanan empty state draws no house, so no character there.
   const empty = page("#/orders").main;
-  for (const d of ["hw-ghost", "hw-web"]) assert.ok(empty.includes(d), d);
+  assert.ok(empty.includes("data-empty") && !/class="hw[ -]|hw-stage/.test(empty), "no resident on the Pesanan empty state");
   assert.ok(!/class="hw/.test(page("#/settings").main), "no character on a control");
   for (const ap of ["terang", "gelap"]) {
     T.setAppearance(ap);
@@ -263,7 +265,7 @@ test("Gate 9: Kostum Halloween shows the residents, never in the header; Terang 
   assert.ok(!/class="hw[ -]/.test(page("#/home").main));
   login();
   T.setAppearance("halloween");
-  assert.ok(page("#/orders").main.includes("hw-stage"));
+  assert.ok(page("#/home").main.includes("ch-ghost") && !page("#/orders").main.includes("hw-stage"));
   assert.match(CSS, /\[data-halloween="off"\] \.hw,\[data-halloween="off"\] \.hw-stage\{display:none!important\}/);
   assert.match(CSS, /@media \(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation:none!important/);
   assert.match(read("index.html"), /r\.dataset\.halloween=a==="halloween"\?"on":"off"/);
