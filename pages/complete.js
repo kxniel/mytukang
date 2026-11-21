@@ -20,6 +20,7 @@ import { getRole } from "../lib/store.js";
 import { ORDER } from "../lib/config.js";
 import { pairList, checklistField, retentionCard, handoverCard, checklistRows, stampText } from "../components/handover.js";
 import { line, shortTask } from "../components/scope-card.js";
+import { radioOption } from "../components/radio-option.js";
 import { stateTag, houseOf, whenOf, missing } from "./booking.js";
 import { backLink } from "./worker.js";
 import { isoDay } from "../lib/booking.js";
@@ -63,7 +64,7 @@ ${err(d.error)}
 const submitCard = (o, d) => {
   const before = o.work?.before || [];
   const after = Object.entries(d.after).map(([beforeId, src]) => ({ beforeId, ...preview(src) }));
-  const angle = (b, a) => (a ? `<label class="opt${d.angle[b.id] ? " on" : ""}"><input type="checkbox" data-angle="${esc(b.id)}"${d.angle[b.id] ? " checked" : ""}><span class="radio box">${icon("check", { size: 18 })}</span><span class="body"><strong>${t("cp.sameAngle")}</strong></span></label>
+  const angle = (b, a) => (a ? `${radioOption({ type: "checkbox", inputAttrs: ` data-angle="${esc(b.id)}"`, checked: Boolean(d.angle[b.id]), title: t("cp.sameAngle") })}
 ${pick(`data-after="${esc(b.id)}"`, t("cp.retake"), "link photo-pick")}` : "");
   return `<section class="surface sec">
 ${h2(t("cp.submit.title"), "tukang")}
@@ -157,7 +158,7 @@ const disputeForm = (o, d) => `<details class="surface sec dispute-new"${d.derro
 <form data-dispute novalidate>
 <p class="meta">${t("cp.dp.lead")}</p>
 <fieldset class="group"><legend><h3>${t("cp.dp.reason")}</h3></legend>
-${DISPUTE_REASONS.map((r) => `<label class="opt${d.reason === r ? " on" : ""}"><input type="radio" name="reason" value="${r}"${d.reason === r ? " checked" : ""}><span class="body"><strong>${t("cp.dp.r." + r)}</strong></span></label>`).join("")}
+${DISPUTE_REASONS.map((r) => radioOption({ group: "reason", value: r, checked: d.reason === r, title: t("cp.dp.r." + r) })).join("")}
 </fieldset>
 ${d.dphotos.length ? `<div class="thumbs">${d.dphotos.map((src, i) => `<img class="thumb" src="${esc(src)}" alt="${esc(tf("cp.dp.photoAlt", { n: i + 1 }))}" width="56" height="56">`).join("")}</div>` : ""}
 ${d.dphotos.length < DISPUTE_PHOTOS_MAX ? pick("data-dphoto", t("cp.dp.photo")) : ""}
@@ -240,7 +241,7 @@ export const render = (route = {}) => {
 <p class="chips-row">${stateTag(s)}${sim()}</p>
 <p class="meta">${t("cp.rule")}</p>`;
   const toChat = (main) => `<a class="btn ${main ? "" : "tonal "}block" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>`;
-  if (s === "HELD" && payoutFailed(o)) return `${head}${payoutCard(o, x, { surface: true })}<a class="btn block" href="#/escrow/${esc(o.id)}">${icon("wallet", { size: 20 })}${t("order.toEscrow")}</a>${toChat(false)}`;
+  if (s === "HELD" && payoutFailed(o)) return `${head}${payoutCard(o, x)}<a class="btn block" href="#/escrow/${esc(o.id)}">${icon("wallet", { size: 20 })}${t("order.toEscrow")}</a>${toChat(false)}`;
   if (s === "HELD") return `${head}${startCard(o, d)}${toChat(false)}`;
   if (s === "IN_PROGRESS") return `${head}${workCardOf(o, d)}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
   if (s === "NEGOSIASI") return `${head}${negotiationCard(o, o.stages[lastStageNo(o) - 1])}${canDispute(o, Date.now()) ? disputeForm(o, d) : ""}${toChat(false)}`;
@@ -283,7 +284,7 @@ export const mount = (root, rerender, route = {}) => {
   const d = mine(id);
   markReadFor(id, me(), sinceAction(actedAt));
   // Checkbox and radio labels follow their input without a re-render.
-  root.querySelectorAll("label.opt input").forEach((inp) => inp.addEventListener("change", () => {
+  root.querySelectorAll("label.ro input").forEach((inp) => inp.addEventListener("change", () => {
     if (inp.type === "radio") root.querySelectorAll(`input[name="${inp.name}"]`).forEach((r) => r.closest("label").classList.toggle("on", r.checked));
     else inp.closest("label").classList.toggle("on", inp.checked);
     if (inp.dataset.angle) d.angle[inp.dataset.angle] = inp.checked;

@@ -7,20 +7,19 @@
 // (and masked inside messages) until the deposit is recorded. Chat never
 // changes the price: "Tawar harga" happens before booking (pages/book.js).
 import { byId } from "../data/tukang.js";
-import { getBookings } from "../lib/booking.js";
+import { getBookings, isoDay } from "../lib/booking.js";
 import { getOrder, isOrder, depositPaid, bookOrder } from "../lib/order.js";
 import { getProfileTukang } from "../lib/profile.js";
 import { getThread, send, markRead, simulateReply, unreadCount, MAX_TEXT, readerOf } from "../lib/chat.js";
 import { scan } from "../lib/chat/filter.js";
 import { readPhoto } from "../lib/photo.js";
-import { avatar } from "../components/tukang-card.js";
 import { scopeLayer, shortTask } from "../components/scope-card.js";
 import { waitingLines } from "../components/materials.js";
 import { messageItem, visibleText, warning, bypassWarning } from "../components/chat-message.js";
 import { stateTag, houseOf, whenOf } from "./booking.js";
 import { backLink } from "./worker.js";
 import { icon } from "../components/icons.js";
-import { esc, rupiah, formatDay } from "../lib/format.js";
+import { esc, rupiah, formatDay, clockOf, initials } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 import { getRole, get, set } from "../lib/store.js";
 
@@ -65,29 +64,35 @@ export const seedWorkerThread = (now = Date.now()) => {
   return bookOrder({ tukang: me, days: 2, skill: me.skills[0], now });
 };
 
+// Time of the last message: the clock today, else the day.
+const lastAt = (o) => getThread(o.id).reduce((a, m) => Math.max(a, m.at || 0), 0);
+const timeOf = (ms) => (isoDay(ms) === isoDay(Date.now()) ? clockOf(ms) : formatDay(isoDay(ms)));
+
 const listView = () => {
   const list = getBookings().filter((b) => byId(b.tukangId));
   // Empty state per role, the C pattern of Pesanan (mockup empty.html): one surface, text, one button.
-  const tk = getRole() === "tukang";
+  const tk = () => getRole() === "tukang";
   if (!list.length) return `<h1>${t("chat.title")}</h1>
-<section class="surface sec" data-empty="${tk ? "tukang" : "owner"}">
+<section class="surface sec" data-empty="${tk() ? "tukang" : "owner"}">
 <h2>${t("chat.emptyTitle")}</h2>
-<p class="meta">${t(tk ? "chat.tk.emptyText" : "chat.emptyText")}</p>
-<a class="btn" href="${tk ? "#/home" : "#/search"}">${t(tk ? "orders.tk.cta" : "orders.cta")}</a>
+<p class="meta">${t(tk() ? "chat.tk.emptyText" : "chat.emptyText")}</p>
+<a class="btn" href="${tk() ? "#/home" : "#/search"}">${t(tk() ? "orders.tk.cta" : "orders.cta")}</a>
 </section>`;
+  // Undrawn (design §10.8): the Akun index rows (.idx / .rowlink) with the
+  // counterpart's .face, the job, the last message, its time and the unread tag.
   return `<h1>${t("chat.title")}</h1>
-<ul class="card list chats">${list.map((b) => {
+<ul class="surface idx sec" data-chats>${list.map((b) => {
     const x = byId(b.tukangId);
     const order = isOrder(b);
     const n = order ? unreadCount(reader(), [b.id]) : 0;
-    const body = `${avatar(x.name)}
-<div class="body">
-<h3>${esc(x.name)}</h3>
-<p class="meta">${esc(tr("skill", b.skill))} · ${esc(formatDay(b.date))}</p>
-${order ? `<p class="meta ell">${esc(lastLine(b))}</p>` : `<p class="meta with-ic">${icon("lock", { size: 16 })}${t("chat.hidden")}</p>`}
-</div>
-${n ? `<span class="tag unread">${esc(tf("chat.unread", { n }))}</span>` : ""}`;
-    return order ? `<li><a class="chat-row" href="#/chat/${esc(b.id)}">${body}</a></li>` : `<li>${body}</li>`;
+    const who = tk() && order ? b.scope?.header?.owner || x.name : x.name;
+    const job = order ? shortTask(b.scope.tasks[0]) : `${tr("skill", b.skill)} · ${formatDay(b.date)}`;
+    const at = order ? lastAt(b) : 0;
+    const body = `<span class="face" aria-hidden="true">${esc(initials(who))}</span>
+<span class="grow"><strong>${esc(who)}</strong><span class="meta">${esc(job)}</span>
+${order ? `<span class="meta ell">${esc(lastLine(b))}</span>` : `<span class="meta">${icon("lock", { size: 16 })} ${t("chat.hidden")}</span>`}</span>
+${at ? `<span class="small">${esc(timeOf(at))}</span>` : ""}${n ? `<span class="ctag brand">${esc(tf("chat.unread", { n }))}</span>` : ""}`;
+    return order ? `<li><a class="rowlink" href="#/chat/${esc(b.id)}" data-chat="${esc(b.id)}">${body}</a></li>` : `<li><div class="rowlink">${body}</div></li>`;
   }).join("")}</ul>`;
 };
 

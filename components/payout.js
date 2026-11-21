@@ -14,20 +14,20 @@ export const retryDeadline = (s) => addWorkingDaysMs(s.payout.failedAt, PAYOUT.r
 
 const sum = (x = {}) => Object.values(x).reduce((a, v) => a + (Number(v) || 0), 0);
 
-// surface: the Direction C order detail (a .surface with the .sim pill).
-export const payoutCard = (o, x, { primary = false, flash = "", now = Date.now(), surface = false } = {}) => payoutFailedStages(o).map((s) => {
+// The Direction C payout surface (order detail, money screen, completion), with the .sim pill.
+export const payoutCard = (o, x, { primary = false, flash = "", now = Date.now() } = {}) => payoutFailedStages(o).map((s) => {
   const due = retryDeadline(s);
   const again = Boolean(s.payout.retriedAt);
   const late = !again && now > due;
-  const sim = () => (surface ? `<span class="sim">${t("sim")}</span>` : simTag());
-  return `<section class="${surface ? "surface sec" : "card warn-card"} payout-card" role="status" data-payout-failed="${s.no}">${surface ? "" : icon("triangle-alert")}<div class="body">
+  const sim = `<span class="sim">${t("sim")}</span>`;
+  return `<section class="surface sec payout-card" role="status" data-payout-failed="${s.no}"><div class="body">
 <strong>${t("pf.title")}</strong>
 <p class="meta">${esc(tf("pf.text", { n: s.no, of: o.stages.length, amount: rupiah(sum(s.wages) - sum(s.retention) + sum(s.transport) + s.materials + s.fee), when: stampOf(s.payout.failedAt) }))}</p>
 <p class="meta">${esc(tf("pf.ask", { name: firstName(x.name) }))}</p>
-${again ? `<p class="meta" data-payout-again>${t("pf.again")} ${sim()}</p>`
-    : late ? `<p class="meta" data-payout-late>${esc(tf("pf.late", { days: PAYOUT.retryWithinWorkingDays }))} ${sim()}</p>`
+${again ? `<p class="meta" data-payout-again>${t("pf.again")} ${sim}</p>`
+    : late ? `<p class="meta" data-payout-late>${esc(tf("pf.late", { days: PAYOUT.retryWithinWorkingDays }))} ${sim}</p>`
       : `<p class="meta">${esc(tf("pf.retry", { when: stampOf(due), days: PAYOUT.retryWithinWorkingDays }))}</p>
-<button type="button" class="btn ${primary ? "" : "tonal "}block" data-action="payout-update" data-n="${s.no}">${icon("wallet", { size: 20 })}${t("pf.update")} ${sim()}</button>`}
+<button type="button" class="btn ${primary ? "" : "tonal "}block" data-action="payout-update" data-n="${s.no}">${icon("wallet", { size: 20 })}${t("pf.update")} ${sim}</button>`}
 ${flash ? `<p class="error" role="alert">${t(flash)}</p>` : ""}
 </div></section>`;
 }).join("");

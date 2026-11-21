@@ -36,9 +36,6 @@ const sim = () => `<span class="sim">${t("sim")}</span>`;
 // The job state as a C tag with text (never colour alone).
 const stateTag = (post) => `<span class="ctag ${post.status === "open" ? "ok" : "warn"}" data-status="${esc(post.status)}">${t("jobStatus." + post.status)}</span>`;
 
-// Pre-C pill, still used by the worker's Permintaan list (pages/requests.js).
-export const statusTag = (post) => `<span class="tag status-${post.status}">${icon(post.status === "open" ? "search" : "clipboard-list", { size: 16 })}${t("jobStatus." + post.status)}</span>`;
-
 const missing = () => `<section class="surface sec" data-posted-missing>
 <h2>${t("posted.missingTitle")}</h2><p class="meta">${t("posted.missingText")}</p>
 <a class="btn block" href="#/post">${t("posted.missingCta")}</a></section>`;

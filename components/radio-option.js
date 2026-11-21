@@ -5,8 +5,11 @@
 // (88px, posting), "side" (96px, side choice). Text arrives translated; the
 // caller escapes anything that is not a dictionary string. inputAttrs: extra
 // attributes on the input (the posting hooks data-answer / data-num / data-key).
-export const radioOption = ({ group, value, checked = false, title, desc = "", size = "row", extra = "", attrs = "", inputAttrs = "" }) => `<label class="ro ro-${size}${checked ? " on" : ""}"${attrs}>
-<input type="radio" name="${group}" value="${value}"${inputAttrs}${checked ? " checked" : ""}>
+// type "checkbox": the same drawn option for a tick list (the completion
+// checklist, the same-angle confirmation); its mark is square (.ro-check).
+// group may be empty for an input that carries its own data hook.
+export const radioOption = ({ group = "", value = "", checked = false, title, desc = "", size = "row", extra = "", attrs = "", inputAttrs = "", type = "radio" }) => `<label class="ro ro-${size}${type === "checkbox" ? " ro-check" : ""}${checked ? " on" : ""}"${attrs}>
+<input type="${type === "checkbox" ? "checkbox" : "radio"}"${group ? ` name="${group}"` : ""}${value === "" || value == null ? "" : ` value="${value}"`}${inputAttrs}${checked ? " checked" : ""}>
 ${extra}<span class="body"><strong>${title}</strong>${desc ? `<span class="meta">${desc}</span>` : ""}</span>
 <span class="ro-mark" aria-hidden="true"></span>
 </label>`;

@@ -26,8 +26,11 @@ const { default: en } = await import(at("lib/i18n/en.js"));
 
 const page = (hash) => { location.hash = hash; R.render(); return els.main.innerHTML; };
 const count = (s, sub) => s.split(sub).length - 1;
-// Filled (primary) buttons that are enabled: the decision of the screen.
-const primaries = (h) => [...h.matchAll(/<(?:button|a)\b[^>]*class="btn(?: block)?"(?![^>]*\sdisabled(?=[\s>]))[^>]*>/g)].length;
+// Filled (primary) buttons that are enabled: the decision of the screen. A
+// confirmation sheet is its own hidden dialog with its own one decision (Direction
+// C: its confirm is .btn, components/sheet.js), so it is left out, as in Gate 13.
+const noSheets = (h) => h.replace(/<div class="sheet-wrap"[\s\S]*?<\/button>\n<\/div>\n<\/div>/g, "");
+const primaries = (h) => [...noSheets(h).matchAll(/<(?:button|a)\b[^>]*class="btn(?: block)?"(?![^>]*\sdisabled(?=[\s>]))[^>]*>/g)].length;
 const right = (o) => Object.fromEntries(SC.quizFor(o.scope).map((q) => [q.id, q.correct]));
 let tick = 0;
 const newOrder = (k = 2) => OR.bookOrder({ tukang: TUKANG[k], now: Date.now() + 1000 + ++tick }).id;

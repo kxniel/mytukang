@@ -460,7 +460,7 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
     assert.ok(id["cash.warning"].startsWith("Pembayaran tunai di luar escrow tidak dilindungi"));
     ST.setRole("tukang");
     const ea = page("#/earnings");
-    assert.ok(ea.includes('class="earn-hero"') && ea.includes('class="cal"') && ea.includes(D["earn.legend.penalty"]) && ea.includes('data-day-type="penalty"') && ea.includes('class="sheet-wrap"'));
+    assert.ok(ea.includes('<section class="surface sec" data-earn-total="') && ea.includes('class="cal"') && ea.includes(D["earn.legend.penalty"]) && ea.includes('data-day-type="penalty"') && ea.includes('class="sheet-wrap"'));
     assert.ok(!/platform/i.test(ea), "no platform deduction line");
     assert.ok(page("#/account").includes('href="#/earnings"'));
     ST.setRole("homeowner");

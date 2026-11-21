@@ -4,6 +4,7 @@
 import { icon } from "./icons.js";
 import { checklistOf } from "../lib/completion.js";
 import { line } from "./scope-card.js";
+import { radioOption } from "./radio-option.js";
 import { esc, rupiah, stampOf, formatDate, fixed } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 
@@ -31,7 +32,8 @@ ${extra ? extra(b, a) : ""}
 </li>`;
 }).join("")}</ol>`;
 
-// Checkboxes (name="check"), or a read-only ticked list when checked = null.
+// Checkboxes (name="check") in the one option component (design §10.2), or a
+// read-only ticked list.
 export const checklistField = (o, checked = [], { name = "check", readOnly = false } = {}) => {
   const items = checklistOf(o);
   if (readOnly) return `<ul class="checks">${items.map((id) => `<li>${icon("circle-check", { size: 20 })}<span>${esc(t("cl." + id))}</span></li>`).join("")}</ul>`;
@@ -39,7 +41,7 @@ export const checklistField = (o, checked = [], { name = "check", readOnly = fal
 <legend><h3>${esc(tf("cp.checkLead", { n: items.length }))}</h3></legend>
 ${items.map((id) => {
     const on = checked.includes(id);
-    return `<label class="opt${on ? " on" : ""}"><input type="checkbox" name="${name}" value="${esc(id)}"${on ? " checked" : ""}><span class="radio box">${icon("check", { size: 18 })}</span><span class="body"><strong>${esc(t("cl." + id))}</strong></span></label>`;
+    return radioOption({ type: "checkbox", group: name, value: esc(id), checked: on, title: esc(t("cl." + id)) });
   }).join("")}
 </fieldset>`;
 };

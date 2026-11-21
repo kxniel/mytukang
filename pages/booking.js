@@ -357,7 +357,7 @@ export const detailView = (o, x, { fresh = false, back = backLink("#/orders", "p
     tukang: () => "",
     change: () => changeDecision(o),
     materials: () => materialsDecision(o, flash.id === o.id + ":mat" ? flash.key : ""),
-    payout: () => payoutCard(o, x, { primary: true, flash: flash.id === o.id + ":pf" ? flash.key : "", surface: true }),
+    payout: () => payoutCard(o, x, { primary: true, flash: flash.id === o.id + ":pf" ? flash.key : "" }),
     work: () => workCard(o),
   }[decision]();
   const none = !decide && (decision === "ended" || (decision === "work" && !workIsMain(s)));
