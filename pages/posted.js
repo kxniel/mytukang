@@ -1,7 +1,7 @@
 // A published job: success (pumpkin + ghost) right after publishing (?new=1),
 // its status, the survey card when a survey is mandatory (booking is blocked
 // until it is done), and the tukang who said "Saya bisa" and still pass the
-// filter, ranked (spec .kiro/specs/find-tukang/ G4-G5): at most 5, best choice
+// filter, ranked (spec .kiro/specs/find-tukang/ G4-G5): at most 5, "Disarankan" first
 // first, exploration slot at position 3.
 import { jobById, FIELD_LIMITS } from "../data/catalog.js";
 import { tradeById } from "../data/trades.js";

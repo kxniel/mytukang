@@ -10,6 +10,16 @@ export const newTag = () => `<span class="tag lb-new">${t("lb.new")}</span>`;
 // Plain progress toward the E-22 gate (counts after the pair cap).
 export const progressText = (g) => tf("lb.progress", { jobs: g.jobs, needJobs: g.needJobs, owners: g.owners, needOwners: g.needOwners });
 
+// The profile shows only the leaderboard BADGE and the review rating; the board
+// is its own screen (Keputusan Final v1.1 E-25). Ranked past the E-22 gate: the
+// "on the leaderboard" badge (it opens that board); never a paid job: "Tukang Baru".
+export const rankBadge = (rank) => {
+  if (!rank) return "";
+  if (rank.ranked) return `<a class="tag lb-badge" href="${esc(boardHref(rank.city, rank.skill))}" data-lb-badge>${t("lb.badgeOn")}</a>`;
+  return rank.isNew ? newTag() : "";
+};
+
+// The board's own rows and the tukang's own standing view (Beranda) only.
 export const rankCell = (rank) => {
   if (!rank) return `<span class="meta">${t("tp.unranked")}</span>`;
   const where = `<span class="meta rank-where">${esc(tf("tp.rankWhere", { skill: tr("skill", rank.skill), city: tr("city", rank.city) }))}</span>`;

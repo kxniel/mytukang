@@ -3,10 +3,10 @@
 import { byId } from "../data/tukang.js";
 import { avatar, ratingLine, priceBadge, verifiedTag, availTag } from "../components/tukang-card.js";
 import { domicileRank } from "../lib/standing.js";
-import { rankCell } from "../components/rank.js";
+import { rankBadge } from "../components/rank.js";
 import { icon } from "../components/icons.js";
 import { plateLabel } from "../components/match-card.js";
-import { isBeginner, isVerified, statsFor } from "../lib/profile.js";
+import { isVerified, statsFor } from "../lib/profile.js";
 import { mainTrade } from "../lib/search.js";
 import { getPost, canBook, canContinue } from "../lib/posting.js";
 import { stateOf } from "../lib/availability.js";
@@ -51,11 +51,10 @@ ${avatar(x.name, "lg")}
 <p class="meta">${icon("map-pin", { size: 16 })} ${esc(plateLabel(x) || tr("city", x.city))}</p>
 </div>
 </div>
-<p class="tags">${availTag(stateOf(x).state)}${isVerified(x) ? verifiedTag() : ""}${isBeginner(x) ? `<span class="tag">${esc(tr("badge", x.badge))}</span>` : ""}</p>
+<p class="tags">${availTag(stateOf(x).state)}${isVerified(x) ? verifiedTag() : ""}${rankBadge(rank)}</p>
 <dl class="stats">
 <div><dt>${t("tp.rating")}</dt><dd>${ratingLine(s)}</dd></div>
 <div><dt>${t("worker.reviews")}</dt><dd>${esc(s.reviewCount)}</dd></div>
-<div><dt>${t("tp.rank")} ${sim()}</dt><dd>${rankCell(rank)}</dd></div>
 </dl>
 </section>
 

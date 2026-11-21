@@ -151,7 +151,6 @@ const { BEGINNER } = await import(at("lib/config.js"));
 const SIM = `<span class="tag sim">${id.sim}</span>`;
 const count = (s, sub) => s.split(sub).length - 1;
 const tf_ = (tpl, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`).join(String(x)), tpl);
-const beginnerTag = (dict) => `<span class="tag">${dict["badge.beginner_verified"]}</span>`;
 
 // Req 6: one tap. The switch is the first control on Profile, a plain button per role.
 check("Akun starts with the role switch", prof.indexOf('data-open-sheet="role-sheet"') > -1
@@ -181,8 +180,9 @@ check(`tukang profile: ${joko.skills.length} skills as a list`,
 check("every tukang has 2+ skills, all from the catalog", TUKANG.every((x) => x.skills.length >= 2 && x.skills.every((k) => SKILLS.includes(k))));
 check("tukang profile: work area, daily rate, hours, overtime rate",
   tp.includes("Jakarta Timur, Bekasi") && tp.includes("Rp300.000") && tp.includes("08.00–17.00") && tp.includes("Rp45.000") && tp.includes(id["card.perHour"]));
-check("tukang profile: rating and leaderboard rank (sim)",
-  tp.includes("<strong>4,8</strong>") && tp.includes(`${id["tp.rank"]} ${SIM}`) && tp.includes("#1 dari 1") && tp.includes("Keramik · Jakarta Timur") && tp.includes('href="#/leaderboard?city=east_jakarta&amp;skill=tiling"'));
+// Keputusan Final v1.1 E-25: the profile shows only the leaderboard badge + the review rating.
+check("tukang profile: review rating and the leaderboard badge only (no rank cell)",
+  tp.includes("<strong>4,8</strong>") && tp.includes("data-lb-badge") && tp.includes(id["lb.badgeOn"]) && !tp.includes("#1 dari 1") && tp.includes('href="#/leaderboard?city=east_jakarta&amp;skill=tiling"'));
 // P9 (spec leaderboard-escrow A1): the rank is per kabupaten/kota and skill, never national.
 // Req 4
 check("role ladder has 5 steps, current one marked",
@@ -197,7 +197,6 @@ check("offline portfolio: past work photos and confirmed references",
   tp.includes(id["tp.offline"]) && tp.includes("3 foto") && tp.includes("2 foto") && !tp.includes('class="photo"') && tp.includes(id["portfolio.title.t03-2"])
   && tp.includes(`${id["tp.refsTitle"]} ${SIM}`) && tp.includes("0812 •••• 1301") && !tp.includes("0812-0000-1301") && tp.includes(id["tp.confirmed"]));
 check(`demo profile picker is labelled sim and lists all ${TUKANG.length}`, tp.includes(`${id["tp.pickerLabel"]} ${SIM}`) && count(tp, "<option ") === TUKANG.length);
-check("team lead is not a beginner", !tp.includes(beginnerTag(id)) && !tp.includes(id["tp.beginnerTitle"]));
 check("no raw-array markers on tukang profile", !/\['|\["|\[object|undefined|NaN/.test(tp));
 
 // The kenek of the pair points back to the lead
@@ -211,42 +210,31 @@ PR.setProfileTukangId("t01"); R.render();
 check("SKK path shows 'SKK Terverifikasi'", els.main.innerHTML.includes("<strong>SKK Terverifikasi</strong>"));
 check("SKK is not mandatory: verified tukang without SKK exist", TUKANG.some((x) => PR.isVerified(x) && x.verification.path === "experience"));
 
-// Pemula — Terverifikasi
+// No invented beginner label (Keputusan Final v1.1 defines only "Tukang Baru" E-25 and "Job Perdana" E-18).
 const fajar = byId("t12");
 PR.setProfileTukangId("t12"); R.render(); tp = els.main.innerHTML;
-check("seed has exactly one 'Pemula — Terverifikasi' tukang, verified without SKK",
-  TUKANG.filter(PR.isBeginner).length === 1 && PR.isBeginner(fajar) && fajar.verification.path === "experience" && id["badge.beginner_verified"] === "Pemula — Terverifikasi");
-check("Pemula profile shows the label, progress 0 of 3 (sim), Tukang Baru on the domicile board",
-  tp.includes(beginnerTag(id)) && tp.includes(`${id["tp.beginnerTitle"]} ${SIM}`) && tp.includes(`0 dari ${BEGINNER.graduateJobs}`) && tp.includes(id["lb.new"])
-  && tp.includes('data-action="sim-job"'));
-check("tukang profile carries 5+ sim labels", count(tp, SIM) >= 5);
-
-// Req 5: label removed automatically after 3 jobs with good ratings
+check("no invented beginner label: no BEGINNER config, no isBeginner, no Pemula text; a never-paid tukang shows Tukang Baru",
+  BEGINNER === undefined && PR.isBeginner === undefined && TUKANG.every((x) => !x.badge) && !/Pemula|Beginner/.test(tp) && tp.includes(id["lb.new"]) && !tp.includes('data-action="sim-job"'));
+check("tukang profile carries sim labels", count(tp, SIM) >= 3);
 const homeBefore = JSON.stringify(A.getAccount().reputation.homeowner);
-PR.addDemoJob("t12", 2);
-check("a poorly rated job does not count", PR.goodJobCount(fajar) === 0 && PR.isBeginner(fajar));
-PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5);
-check("2 good jobs: label still shown", PR.isBeginner(fajar) && (R.render(), els.main.innerHTML.includes(beginnerTag(id))));
-PR.addDemoJob("t12", 5);
+PR.addDemoJob("t12", 2); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5);
 R.render(); tp = els.main.innerHTML;
-check("3rd good job removes the label on Profile", !PR.isBeginner(fajar) && !tp.includes(beginnerTag(id)) && tp.includes(id["tp.beginnerDone"].replace("{badge}", id["badge.beginner_verified"]).replaceAll('"', "&quot;"))
-  && !tp.includes('data-action="sim-job"'));
-check("tukang rating and rank now come from the jobs", tp.includes("<strong>4,3</strong>") && !tp.includes(id["tp.unranked"]));
+check("tukang rating now comes from the jobs", tp.includes("<strong>4,3</strong>"));
 const { tukangCard } = await import(at("components/tukang-card.js"));
-check("label also gone from the tukang card (Home)", !tukangCard(fajar).includes(beginnerTag(id)) && tukangCard(fajar).includes('<strong>4,3</strong> <span class="meta">(4)</span>'));
+check("the tukang card (Home) shows the same rating", tukangCard(fajar).includes('<strong>4,3</strong> <span class="meta">(4)</span>'));
 // Req 3: the tukang side changed, the homeowner side did not
 check("tukang jobs never change homeowner reputation", JSON.stringify(A.getAccount().reputation.homeowner) === homeBefore);
 ST.setRole("homeowner"); location.hash = "#/profile"; R.render();
 check("homeowner view after switching back: homeowner ★ 4,8 (6), tukang side from t12 ★ 4,3 (4)",
   els.main.innerHTML.includes(`6 ${id["rep.reviews"]}`) && els.main.innerHTML.includes("<strong>4,3</strong>") && els.main.innerHTML.includes(`4 ${id["rep.reviews"]}`));
 PR.resetDemoJobs("t12");
-check("reset brings the beginner label back (Profile data and card)", PR.isBeginner(fajar) && tukangCard(fajar).includes(beginnerTag(id)));
+check("reset clears the demo jobs", !tukangCard(fajar).includes("<strong>4,3</strong>"));
 
 // English
 ST.setRole("tukang"); PR.setProfileTukangId("t03"); location.hash = "#/profile"; R.render();
 click("lang"); tp = els.main.innerHTML;
 check("tukang profile in English", tp.includes("Experienced Verified") && tp.includes(en["tp.teamTitle"]) && tp.includes("08:00–17:00")
-  && tp.includes("#1 of 1") && tp.includes("<li>Tiling</li>") && !tp.includes(id["tp.teamTitle"]) && !tp.includes(id["tp.pickerNote"]));
+  && tp.includes(en["lb.badgeOn"]) && tp.includes("<li>Tiling</li>") && !tp.includes(id["tp.teamTitle"]) && !tp.includes(id["tp.pickerNote"]));
 ST.setRole("homeowner"); R.render();
 check("homeowner profile in English", els.main.innerHTML.includes("Margahayu Utara village, Babakan Ciparay district") && els.main.innerHTML.includes(en["hp.jobsTitle"])
   && !els.main.innerHTML.includes(id["hp.jobsTitle"]));
@@ -307,11 +295,11 @@ A.requestOtp(PHONE); A.verifyOtp(AUTH.demoOtpCode);
 check("session expires after 12 months", A.isLoggedIn() && !A.isLoggedIn(Date.now() + 13 * 31 * 24 * 60 * MIN) && !("mytukang:session" in store));
 
 // Seed data
-check("12 first seeds kept + 6 or more Bandung seeds in 2 domiciles (one on mudik), 1 beginner, 1 team pair",
+check("12 first seeds kept + 6 or more Bandung seeds in 2 domiciles (one on mudik), no invented badge, 1 team pair",
   Array.from({ length: 12 }, (_, i) => "t" + String(i + 1).padStart(2, "0")).every((x) => TUKANG.some((t) => t.id === x))
   && TUKANG.filter((t) => ["kota_bandung", "kab_bandung"].includes(t.city)).length >= 6
   && new Set(TUKANG.filter((t) => ["kota_bandung", "kab_bandung"].includes(t.city)).map((t) => t.city)).size === 2
-  && TUKANG.filter((t) => t.mudikUntil).length === 1 && TUKANG.filter((t) => t.badge).length === 1 && TUKANG.filter((t) => t.team.length).length === 1
+  && TUKANG.filter((t) => t.mudikUntil).length === 1 && TUKANG.filter((t) => t.badge).length === 0 && TUKANG.filter((t) => t.team.length).length === 1
   && TUKANG.filter((t) => t.teamWith).length === 1);
 check(`stores ${S.STORES.length}, prices ${P.PRICES.length}, holidays ${H.HOLIDAYS.length}`,
   S.STORES.length === 3 && P.PRICES.every((p) => p.updatedAt && P.TIERS.every((t) => p[t]))
@@ -465,7 +453,7 @@ check("success screen: nobody said Saya bisa yet; SIMULASI replies button", h.in
 const replied = IN.simulateReplies(post);
 const cand = IN.candidatesFor(PO.getPost(post.id));
 h = go("#/posted/" + post.id);
-check("job page: interested tukang ranked, max 5, best choice first, Pilih books for the job",
+check("job page: interested tukang ranked, max 5, Disarankan first, Pilih books for the job",
   replied >= 1 && cand.list.length >= 1 && cand.list.length <= 5 && cand.list.every((x) => h.includes(`href="#/book/${x.tukang.id}?post=${post.id}"`))
   && h.includes(id["match.best"]) && count(h, 'class="wk') - count(h, 'class="wk-') === cand.list.length && h.includes(tf_(id["match.said"], { n: cand.passed })));
 check("job page cards: photo or initials, plate label, Bayesian rating, jobs done, sample work, range + light, no home address",
@@ -574,7 +562,7 @@ ST.setRole("homeowner");
   const day = BK.addDays(BK.isoDay(Date.now()), 7);
   let hs = go(`#/search?trade=painting&date=${day}`);
   const r = MT.rankFor(TUKANG, MT.searchJob("painting", day), IN.matchCtx());
-  check("Cari: at most 5 ranked cards, best choice first, exploration at 3 when 3+ pass",
+  check("Cari: at most 5 ranked cards, Disarankan first, exploration at 3 when 3+ pass",
     r.list.length <= 5 && count(hs, "<article class=\"wk") === r.list.length && hs.includes(`data-tukang="${r.list[0].tukang.id}" data-position="1"`)
     && (r.passed < 3 || hs.includes('data-position="3" data-explore')) && hs.includes(id["match.best"]) && hs.includes(tf_(id["match.count"], { n: r.passed })));
   check("Cari: no tukang from outside the radius (Bekasi painters t07, t12)", !hs.includes('data-tukang="t07"') && !hs.includes('data-tukang="t12"'));
@@ -875,11 +863,18 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   hs = go("#/worker/t19");
   check("below the gate: not on its own board (Kab. Bandung painting)", !go("#/leaderboard?city=kab_bandung&skill=painting").includes('data-tukang="t19"') && go("#/leaderboard?city=kab_bandung&skill=painting").includes('data-tukang="t16"'));
   hs = go("#/worker/t19");
-  check("below the gate: the profile shows the progress in plain words", hs.includes(tfill(id["lb.progress"], { jobs: 3, needJobs: 5, owners: 2, needOwners: 3 })));
+  // E-25: the profile is separate from the board (badge + rating only); the progress is the tukang's own standing view.
+  check("below the gate: the profile shows no rank and no progress (badge + rating only)", !hs.includes(tfill(id["lb.progress"], { jobs: 3, needJobs: 5, owners: 2, needOwners: 3 })) && !hs.includes("data-lb-badge"));
   hs = go("#/worker/t18");
-  check("no paid job yet: Tukang Baru with the starting score 50", hs.includes(id["lb.new"]) && hs.includes(tfill(id["lb.startScore"], { score: 50 })));
+  check("no paid job yet: the Tukang Baru badge on the profile", hs.includes(id["lb.new"]));
+  {
+    const PRF = await import(at("lib/profile.js"));
+    STR.setRole("tukang"); PRF.setProfileTukangId("t19");
+    check("below the gate: the tukang's own Beranda card shows the progress in plain words", go("#/home").includes(tfill(id["lb.progress"], { jobs: 3, needJobs: 5, owners: 2, needOwners: 3 })));
+    PRF.setProfileTukangId("t03"); STR.setRole("homeowner");
+  }
   hs = go("#/home");
-  check("owner Beranda: 'Tukang terbaik di kotamu' card opens the leaderboard", hs.includes('data-lb-entry="owner"') && hs.includes('href="#/leaderboard"') && hs.includes(id["home.lbOwnerTitle"]));
+  check("owner Beranda: 'Peringkat tukang di kotamu' card opens the leaderboard", hs.includes('data-lb-entry="owner"') && hs.includes('href="#/leaderboard"') && hs.includes(id["home.lbOwnerTitle"]));
   STR.setRole("tukang");
   hs = go("#/home");
   const earnHome = Number((hs.match(/data-earn-entry="(\d+)"/) || [])[1]);
