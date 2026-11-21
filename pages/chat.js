@@ -1,4 +1,4 @@
-// Chat BETA (spec booking-chat F1-F5). List: one conversation per booking.
+// Chat (spec booking-chat F1-F5; no BETA tag since direction-c-implementation R17.4). List: one conversation per booking.
 // Thread (#/chat/<order>): one decision, the message (spec flow-simplification
 // R1.6); the Scope summary pinned on top, text + photo messages with
 // read status, the anti-bypass warning (Keputusan Final §3.7, fixed text), the
@@ -28,7 +28,6 @@ export const titleKey = "nav.chat";
 export const hasCta = (route = {}) => Boolean(route.id && getOrder(route.id));
 
 const sim = () => `<span class="tag sim">${t("sim")}</span>`;
-const beta = () => `<span class="tag beta">${t("chat.beta")}</span>`;
 
 // Demo contact number of a seed tukang (fake, 0812-0000-xxxx like the seed references).
 export const demoPhone = (tukangId) => `0812-0000-${String(tukangId).replace(/\D/g, "").padStart(4, "0").slice(-4)}`;
@@ -59,14 +58,14 @@ export const seedWorkerThread = (now = Date.now()) => {
 
 const listView = () => {
   const list = getBookings().filter((b) => byId(b.tukangId));
-  if (!list.length) return `<h1>${t("chat.title")} ${beta()}</h1>
+  if (!list.length) return `<h1>${t("chat.title")}</h1>
 <section class="card empty">
 ${icon("message-circle", { size: 32 })}
 <h2>${t("chat.emptyTitle")}</h2>
 <p class="meta">${t("chat.emptyText")}</p>
 <a class="btn" href="#/search">${t("orders.cta")}</a>
 </section>`;
-  return `<h1>${t("chat.title")} ${beta()}</h1>
+  return `<h1>${t("chat.title")}</h1>
 <ul class="card list chats">${list.map((b) => {
     const x = byId(b.tukangId);
     const order = isOrder(b);
@@ -88,7 +87,7 @@ const threadView = (o) => {
   const items = getThread(o.id).map((m) => ({ at: m.at, html: messageItem(m, { revealed, me: reader() }) })).sort((a, b) => a.at - b.at);
   return `${backLink("#/chat", "chat.back")}
 <section class="card chat-head">
-<div class="phead">${avatar(x.name)}<div class="body"><h3>${esc(x.name)} ${beta()}</h3>
+<div class="phead">${avatar(x.name)}<div class="body"><h3>${esc(x.name)}</h3>
 <p class="meta">${esc(tr("skill", o.skill))} · ${esc(formatDay(o.date))}</p>
 <p class="meta with-ic">${icon(revealed ? "user" : "lock", { size: 16 })}${revealed ? esc(tf("chat.phone", { phone: demoPhone(x.id) })) : t("chat.hidden")}</p>
 </div></div>
@@ -100,7 +99,6 @@ ${bypassWarning()}
 <p class="sim-note">${t("chat.filterNote")}</p>
 ${draftError.id === o.id && draftError.key ? `<p class="error" role="alert">${t(draftError.key)}</p>` : ""}
 <ol class="thread" aria-label="${t("chat.title")}">${items.map((i) => i.html).join("")}</ol>
-<button type="button" class="link" data-action="sim-reply">${icon("message-circle", { size: 20 })}${t("chat.simReply")} ${sim()}</button>
 <form class="sticky-cta composer" data-composer novalidate>
 ${peekGhost(32)}
 <label class="icon-btn photo-pick" aria-label="${t("chat.addPhoto")}">${icon("camera", { size: 24 })}<input class="photo-input" type="file" accept="image/*" data-chat-photo></label>
@@ -155,9 +153,23 @@ export const mount = (root, rerender, route = {}) => {
       if (next) next.focus();
     }
   });
-  const reply = root.querySelector('[data-action="sim-reply"]');
-  if (reply) reply.addEventListener("click", () => {
-    simulateReply(id, Date.now(), reader());
-    rerender(true);
-  });
+};
+
+// Demo panel (R18): the simulated reply of the other party in this thread, and
+// one worker-side thread for the demo (R12.3).
+export const demo = (route) => {
+  const id = route.id && getOrder(route.id) ? route.id : null;
+  const worker = getRole() === "tukang" && !get("demoWorkerThread");
+  if (!id && !worker) return null;
+  return {
+    html: `<section class="demo-sec"><h3>${t("demo.chatTitle")}</h3>
+${id ? `<button type="button" class="btn tonal block" data-action="sim-reply">${t("chat.simReply")}</button>` : ""}
+${worker ? `<button type="button" class="btn tonal block" data-demo="worker-thread">${t("demo.workerThread")}</button>` : ""}</section>`,
+    mount: (root, done) => {
+      const reply = root.querySelector('[data-action="sim-reply"]');
+      if (reply) reply.addEventListener("click", () => { simulateReply(id, Date.now(), reader()); done(); });
+      const w = root.querySelector('[data-demo="worker-thread"]');
+      if (w) w.addEventListener("click", () => { seedWorkerThread(); done(); });
+    },
+  };
 };

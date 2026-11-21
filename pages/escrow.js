@@ -3,7 +3,7 @@
 // BOTH parties approved the scope), the ledger with idempotency keys and the
 // audit log of every transition.
 import { byId } from "../data/tukang.js";
-import { getOrder, canPayDeposit, payDepositNow, fundStageNow, updatePayoutNow, simulatePayoutFailureNow, resolveDisputeNow } from "../lib/order.js";
+import { getOrder, canPayDeposit, payDepositNow, fundStageNow, updatePayoutNow, simulatePayoutFailureNow, resolveDisputeNow, approveTukangNow } from "../lib/order.js";
 import { mediationDueOf } from "../lib/completion.js";
 import { payoutCard, failToggle } from "../components/payout.js";
 import { hasStages, isFunded, nextUnfunded, fundAmountOf } from "../lib/escrow/index.js";
@@ -168,7 +168,6 @@ ${ok ? `<p class="meta with-ic">${icon("clock", { size: 16 })}${esc(tf("order.pa
 ${error.id === o.id && error.key ? `<p class="error" role="alert">${t(error.key)}</p>` : ""}
 </section>` : fundCard(o) || `<section class="card escrow" data-held-card><h2>${t("escrow.heldNow")}</h2><p><strong class="price nowrap">${rupiah(moneyView(o).heldNow)}</strong></p></section>`}
 ${payoutCard(o, x, { flash: error.id === o.id + ":pf" ? error.key : "" })}
-${mediatorCard(o)}
 ${["DRAFT", "MENUNGGU_DEPOSIT"].includes(e.state) ? "" : `<a class="btn ${canFund(o) ? "tonal " : ""}block" href="#/chat/${esc(o.id)}">${icon("message-circle", { size: 20 })}${t("order.toChat")}</a>`}
 ${layer(t("escrow.details"), `<section>
 <h3>${t("escrow.statusTitle")}</h3>
@@ -177,20 +176,46 @@ ${moneyRows(o)}
 <p class="meta">${t("escrow.partner")}</p>
 </section>
 ${stagesCard(o)}
-<section>
+`, { cls: "card", key: "money" })}
+${["CANCELLED", "REFUNDED", "EXPIRED"].includes(e.state) ? "" : cashCard()}`;
+};
+
+// ---- Demo panel controls of one order (spec direction-c-implementation R18) ----
+// The mediator decision, the payout-failure toggle, the SIMULASI tukang
+// approval, and the engineering view (ledger with idempotency keys, audit log)
+// live ONLY in the demo panel. They call the same lib/order transitions as
+// before, so every move still writes the escrow ledger and audit log.
+export const orderDemo = (id) => {
+  const o = getOrder(id);
+  if (!o) return null;
+  const e = o.escrow;
+  const html = `<section class="demo-sec" data-demo-order="${esc(o.id)}">
+<h3>${t("demo.orderTitle")}</h3>
+${!o.approvals?.tukang && ["DRAFT", "MENUNGGU_DEPOSIT"].includes(e.state) ? `<button type="button" class="btn tonal block" data-demo="approve-tukang">${t("gate.simTukang")}</button>` : ""}
+${mediatorCard(o)}
+${payoutAhead(o) ? failToggle(o) : ""}
 <h3>${t("escrow.ledgerTitle")}</h3>
 ${e.ledger.length ? `<ul class="es-ledger">${e.ledger.map((m) => `<li><div class="ln"><strong>${t("es.move." + m.kind)}${m.to ? ` · ${esc(toName(o, m.to))}` : ""}</strong><span class="nowrap">${rupiah(m.amount)}</span></div>
 <p class="meta">${esc(stampOf(m.at))} · <span class="mono">${esc(m.key)}</span></p></li>`).join("")}</ul>` : `<p class="meta">${t("escrow.ledgerEmpty")}</p>`}
 <p class="meta">${t("escrow.idempotent")}</p>
-</section>
-<section>
 <h3>${t("escrow.logTitle")}</h3>
 <ol class="es-log">${e.log.map((l) => `<li><strong>${esc(tf("escrow.logLine", { from: t("es." + l.from), to: t("es." + l.to) }))}</strong>
 <p class="meta">${esc(tf("escrow.logBy", { by: t("es.by." + l.by), when: stampOf(l.at) }))}</p></li>`).join("") || `<li class="meta">${t("escrow.logEmpty")}</li>`}</ol>
-</section>`, { cls: "card", key: "money" })}
-${["CANCELLED", "REFUNDED", "EXPIRED"].includes(e.state) ? "" : cashCard()}
-${payoutAhead(o) ? failToggle(o) : ""}`;
+</section>`;
+  const mount = (root, done) => {
+    const a = root.querySelector('[data-demo="approve-tukang"]');
+    if (a) a.addEventListener("click", () => { approveTukangNow(id); done(); });
+    root.querySelectorAll("[data-md]").forEach((b) => b.addEventListener("click", () => {
+      const r = resolveDisputeNow(id, Number(b.dataset.n), b.dataset.md, 0.5);
+      error = r.ok ? { id: null, key: "" } : { id: id + ":md", key: "md.err." + r.error };
+      done();
+    }));
+    const simFail = root.querySelector('[data-action="sim-fail"]');
+    if (simFail) simFail.addEventListener("click", () => { simulatePayoutFailureNow(id, simFail.dataset.on === "1"); done(); });
+  };
+  return { html, mount };
 };
+export const demo = (route) => (route.id ? orderDemo(route.id) : null);
 
 // A payout can still happen (a stage is not paid yet) and none is failing now.
 const payoutAhead = (o) => hasStages(o) && ["HELD", "IN_PROGRESS", "SUBMITTED"].includes(o.escrow.state) && o.stages.some((s) => !["PAID", "RETENSI_DITAHAN"].includes(s.state) && !s.payout?.failedAt);
@@ -200,16 +225,6 @@ export const mount = (root, rerender, route = {}) => {
   if (pf) pf.addEventListener("click", () => {
     const r = updatePayoutNow(route.id, Number(pf.dataset.n));
     error = r.ok ? { id: null, key: "" } : { id: route.id + ":pf", key: "pf.err." + r.error };
-    rerender();
-  });
-  root.querySelectorAll("[data-md]").forEach((b) => b.addEventListener("click", () => {
-    const r = resolveDisputeNow(route.id, Number(b.dataset.n), b.dataset.md, 0.5);
-    error = r.ok ? { id: null, key: "" } : { id: route.id + ":md", key: "md.err." + r.error };
-    rerender();
-  }));
-  const simFail = root.querySelector('[data-action="sim-fail"]');
-  if (simFail) simFail.addEventListener("click", () => {
-    simulatePayoutFailureNow(route.id, simFail.dataset.on === "1");
     rerender();
   });
   const fund = root.querySelector('[data-action="fund"]');

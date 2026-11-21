@@ -27,15 +27,15 @@ finished green is not started; the PR is then finalised with the remaining phase
 - [x] 2.5 Chat sender per role, reply from counterpart, worker-side demo thread; tests.
 
 ## Session stop (21 Nov 2026)
-The session stopped after P2, the last green phase: P3 was not started because it could not be finished green in the remaining session context (brief §3). P3–P6 remain open.
+The first session stopped after P2 (brief §3); the continuation resumed at P3.
 
 ## P3 Shell
-- [ ] 3.1 Tokens: six appearance sets in `lib/tokens.js` mirrored in `css/app.css`; alias block; R5 rewrite.
-- [ ] 3.2 Appearance model + migration + pre-paint; Halloween default test.
-- [ ] 3.3 Header + DEMO button; docked nav (3/4 tabs), nav on tab roots only.
-- [ ] 3.4 Demo panel; move every demo control off user routes; tests.
-- [ ] 3.5 Settings radio + one radio-option component; remove BETA; ban-list gates; sw bump.
-- [ ] 3.6 design.md token table with measurements.
+- [x] 3.1 Tokens: six appearance sets in `lib/tokens.js` mirrored in `css/app.css`; alias block; R5 rewrite.
+- [x] 3.2 Appearance model + migration + pre-paint; Halloween default test.
+- [x] 3.3 Header + DEMO button; docked nav (3/4 tabs), nav on tab roots only.
+- [x] 3.4 Demo panel; move every demo control off user routes; tests.
+- [x] 3.5 Settings radio + one radio-option component; remove BETA; ban-list gates; sw bump.
+- [x] 3.6 design.md token table with measurements.
 
 ## P4 Drawn screens
 - [ ] 4.1 House component, Rumah, power-out entry, draft card, arrival line.

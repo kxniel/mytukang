@@ -4,6 +4,7 @@
 // Run: node --test
 import { store, els, at } from "./stub-dom.mjs";
 import test from "node:test";
+const ESC = await import(new URL("../pages/escrow.js", import.meta.url).href);
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -80,7 +81,10 @@ test("R1.1: at most one enabled primary button on every booking and chat screen 
       if (n > 1) bad.push(`${lang} ${h}: ${n} primary buttons`);
     }
     // Where a button is the decision, it is there.
-    if (primaries(page(`#/booking/${tukangTurn}`)) !== 1) bad.push(`${lang}: tukang step has no decision button`);
+    // The tukang's approval is the tukang's decision: the homeowner waits, and the SIMULASI approval
+    // lives in the demo panel only (spec direction-c-implementation R18, owner decision 4.3).
+    if (primaries(page(`#/booking/${tukangTurn}`)) !== 0) bad.push(`${lang}: the owner sees a button at the tukang step`);
+    if (page(`#/booking/${tukangTurn}`).includes("approve-tukang") || !ESC.orderDemo(tukangTurn).html.includes('data-demo="approve-tukang"')) bad.push(`${lang}: the SIMULASI approval is not in the demo panel only`);
     if (primaries(page(`#/escrow/${dep}`)) !== 1) bad.push(`${lang}: deposit screen has no decision button`);
     if (!page("#/book/t03").includes('data-action="confirm-booking"')) bad.push(`${lang}: booking confirmation lost "Ya, pesan"`);
   }
@@ -130,7 +134,12 @@ test("R1.3 + R1.5: the order and money screens keep everything else one tap deep
   assert.ok(h.indexOf("data-money") > more && h.indexOf("data-co-form") > more && h.indexOf('data-open-sheet="cancel-sheet"') > more);
   const m = page(`#/escrow/${oid}`);
   const layerAt = m.indexOf('data-layer="money"');
-  assert.ok(layerAt > 0 && m.indexOf("es-ledger") > layerAt && m.indexOf("es-log") > layerAt && m.indexOf("es-steps") > layerAt);
+  assert.ok(layerAt > 0 && m.indexOf("es-steps") > layerAt);
+  // Rincian uang = money rows and the state list only; the ledger, keys and audit log are demo panel
+  // engineering fields (spec direction-c-implementation R18.6).
+  assert.ok(!m.includes("es-ledger") && !m.includes("es-log") && !m.includes('class="mono"'));
+  const d = ESC.orderDemo(oid).html;
+  assert.ok(d.includes("es-ledger") && d.includes("es-log") && d.includes('class="mono"'));
   assert.ok(m.indexOf(id["escrow.notReal"]) < layerAt, "SIMULASI stays visible");
   reset();
 });
