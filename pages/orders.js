@@ -9,7 +9,7 @@ import { jobById } from "../data/catalog.js";
 import { getBookings } from "../lib/booking.js";
 import { getPosts, postTotal } from "../lib/posting.js";
 import { getRole } from "../lib/store.js";
-import { initials } from "../components/tukang-card.js";
+import { initials } from "../lib/format.js";
 import { icon } from "../components/icons.js";
 import { miniHouse } from "../components/mini-house.js";
 import { workClassLine } from "../components/work-class.js";

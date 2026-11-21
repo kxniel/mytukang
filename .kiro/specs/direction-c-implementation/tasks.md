@@ -47,9 +47,9 @@ The fourth session completed groups 4.2 (9b3e381) and 4.3 (4111637), each commit
 - [x] 4.5 Account index, sub-pages, guard + add-side form, strikes screen, Penilaian Pemilik, settings, leaderboard, empty states.
 
 ## P5 Undrawn screens
-- [ ] 5.1 Convert or STOP each undrawn screen (design §10.8).
-- [ ] 5.2 Photo removal, sw bump, PROVENANCE.md, Gate 8/RC-3 rewrite.
-- [ ] 5.3 Posted → summary link; survey SIMULASI; remove alias block.
+- [x] 5.1 Convert or STOP each undrawn screen (design §10.8).
+- [x] 5.2 Photo removal, sw bump, PROVENANCE.md, Gate 8/RC-3 rewrite.
+- [x] 5.3 Posted → summary link; survey SIMULASI; remove alias block.
 
 ## P6 Checks and PR
 - [ ] 6.1 `tests/c-check.mjs`, browser check, route sizes, CSS bytes.

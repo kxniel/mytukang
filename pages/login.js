@@ -24,48 +24,42 @@ const fill = (key, values) => Object.entries(values).reduce((s, [k, v]) => s.rep
 const returning = () => hasRole() && Object.keys(get("accounts", {}) || {}).length > 0;
 
 const phoneStep = () => `${returning() ? "" : house(null)}
-<section class="login-hero">
-<h1>${t(returning() ? "login.welcomeBack" : "login.title")}</h1>
+<h1 class="sec">${t(returning() ? "login.welcomeBack" : "login.title")}</h1>
 <p class="lead">${t(returning() ? "login.sameNumber" : "login.sub")}</p>
-${returning() ? `<p class="meta" data-returning>${t("login.enterAs")} <strong>${t("side." + getRole())}</strong></p>` : ""}
-</section>
-<form class="card" id="phone-form" novalidate>
-<label class="field" for="phone">${t("login.phoneLabel")}</label>
+<form class="sec" id="phone-form" novalidate>
+<label class="label" for="phone">${t("login.phoneLabel")}</label>
 <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national"
  placeholder="${t("login.phonePlaceholder")}" aria-describedby="phone-hint phone-error" required>
-<p class="meta hint" id="phone-hint">${t("login.phoneHint")}</p>
+<p class="small hint" id="phone-hint">${t("login.phoneHint")}</p>
 <p class="error" id="phone-error" role="alert"></p>
+${returning() ? `<p class="surface sunk hint" data-returning><span class="meta">${t("login.enterAs")}</span> <strong>${t("side." + getRole())}</strong></p>` : ""}
 <button class="btn block" type="submit">${t("login.send")}</button>
 </form>
-<p class="note"><span class="tag sim">${t("sim")}</span> ${t("login.noSms")}<br>${t("login.noPassword")}</p>`;
+<p class="callout sec"><span class="sim">${t("sim")}</span> ${t("login.noSms")}<br>${t("login.noPassword")}</p>`;
 
 // The wrong-code and locked messages (undrawn, design §10.4 "OTP error and lock
 // states use .note.bad"): one .callout.bad, empty (hidden) otherwise.
 const otpStep = (o, now) => {
   const locked = Boolean(o.lockedUntil);
   const off = locked ? " disabled" : "";
-  return `<section class="login-hero">
-<h1>${t("otp.title")}</h1>
+  return `<h1>${t("otp.title")}</h1>
 <p class="lead">${t("otp.sub")} <strong class="nowrap">${esc(formatPhone(o.phone))}</strong></p>
-</section>
-<p class="card sim-line"><strong>${t("sim")} — ${t("otp.demoCode")}: <span class="nowrap">${esc(AUTH.demoOtpCode)}</span></strong>
-<span class="meta">${t("login.noSms")}</span></p>
-<div class="card warn" role="note">
-${icon("shield-check")}
-<p><strong>${t("otp.warning")}</strong></p>
-</div>
-<form class="card" id="otp-form" novalidate>
-<label class="field" for="otp">${t("otp.label")}</label>
+<p class="callout warn sec"><strong>${t("sim")} — ${t("otp.demoCode")}: <span class="nowrap">${esc(AUTH.demoOtpCode)}</span></strong>
+<br>${t("login.noSms")}</p>
+<form class="sec" id="otp-form" novalidate>
+<label class="label" for="otp">${t("otp.label")}</label>
 <input class="input code" id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
  autocomplete="one-time-code" aria-describedby="otp-timer otp-error"${off}>
-<p class="meta hint" id="otp-timer">${locked ? "" : timerText(o, now)}</p>
+<p class="small hint" id="otp-timer">${locked ? "" : timerText(o, now)}</p>
 <p class="callout bad sec" id="otp-error" role="alert"${locked ? " data-otp-locked" : ""}>${locked ? fill("otp.locked", { time: clock(o.lockedUntil - now) }) : ""}</p>
-<button class="btn block" type="submit"${off}>${t("otp.submit")}</button>
-<div class="row actions">
+<div class="hrow sec">
 <button class="link" type="button" data-otp="change">${t("otp.change")}</button>
+<span class="grow"></span>
 <button class="link" type="button" data-otp="resend"${off}>${t("otp.resend")}</button>
 </div>
-</form>`;
+<button class="btn block" type="submit"${off}>${t("otp.submit")}</button>
+</form>
+<div class="callout sec hrow" role="note">${icon("lock", { size: 20 })}<span><strong>${t("otp.warning")}</strong></span></div>`;
 };
 
 const timerText = (o, now) =>
@@ -73,17 +67,15 @@ const timerText = (o, now) =>
 
 // First login, after OTP (mockup role.html; owner decision 4.1): one question.
 let picked = "homeowner";
-const sideStep = () => `<section class="login-hero">
-<h1>${t("side.title")}</h1>
+const sideStep = () => `<h1>${t("side.title")}</h1>
 <p class="lead">${t("side.lead")}</p>
-</section>
 <form id="side-form" novalidate>
 <fieldset><legend class="sr-only">${t("side.title")}</legend>
 ${["homeowner", "tukang"].map((x) => radioOption({ group: "side", value: x, checked: picked === x, title: t("side.option." + x), desc: t("side.option." + x + ".desc"), size: "side" })).join("")}
 </fieldset>
 <button class="btn block" type="submit" data-side-go>${t("side.go." + picked)}</button>
 </form>
-<p class="note">${t("side.remembered")}</p>`;
+<p class="meta hint">${t("side.remembered")}</p>`;
 
 export const render = (now = Date.now()) => {
   if (isLoggedIn(now)) return sideStep();

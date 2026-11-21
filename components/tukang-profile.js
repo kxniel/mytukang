@@ -5,7 +5,7 @@ import { t, tf, tr } from "../lib/i18n.js";
 import {
   getProfileTukang, setProfileTukangId, statsFor, isVerified, teamOf, maskPhone,
 } from "../lib/profile.js";
-import { initials } from "./tukang-card.js";
+import { initials } from "../lib/format.js";
 import { icon } from "./icons.js";
 import { domicileRank } from "../lib/standing.js";
 import { rankTag } from "./rank.js";
@@ -15,11 +15,11 @@ import { matchCtx } from "../lib/interest.js";
 import { inputsFor, searchJob, addDays } from "../lib/matching/index.js";
 import { rangeText, lightTag, placeText, kmText, ratingFact, rateSource, tradeWord, tradeTitle, medianOfTrade, plateText } from "./match-card.js";
 
-const sim = () => `<span class="tag sim">${t("sim")}</span>`;
+const sim = () => `<span class="sim">${t("sim")}</span>`;
 
 // The demo tukang picker: rendered only inside the demo panel (spec R18.3).
-export const picker = (cur) => `<div class="card">
-<label class="field" for="tp-pick">${t("tp.pickerLabel")} ${sim()}</label>
+export const picker = (cur) => `<div class="surface sunk sec">
+<label class="label" for="tp-pick">${t("tp.pickerLabel")} ${sim()}</label>
 <select id="tp-pick" class="input select" data-action="pick-tukang">${TUKANG.map(
   (x) => `<option value="${esc(x.id)}"${x.id === cur.id ? " selected" : ""}>${esc(x.name)} · ${esc(tr("role", x.role))}</option>`
 ).join("")}</select>

@@ -62,7 +62,7 @@ for (const h of ["#/home", "#/profile", ""]) {
 }
 const loginHtml = els.main.innerHTML;
 check("login asks for phone only (no email, no password field)", loginHtml.includes('type="tel"') && !/type="(email|password)"/.test(loginHtml));
-check("login shows sim label and no-SMS note", loginHtml.includes(`<span class="tag sim">${id.sim}</span> ${id["login.noSms"]}`));
+check("login shows sim label and no-SMS note", loginHtml.includes(`<p class="callout sec"><span class="sim">${id.sim}</span> ${id["login.noSms"]}`));
 click("lang");
 check("language toggle works on login (en)", root.lang === "en" && els.main.innerHTML.includes(en["login.title"]));
 click("lang");
@@ -221,7 +221,7 @@ check("offline portfolio: past work photos and confirmed references",
   tp.includes(id["tp.offline"]) && tp.includes("3 foto") && tp.includes("2 foto") && !tp.includes('class="photo"') && tp.includes(id["portfolio.title.t03-2"])
   && tp.includes(`${id["tp.refsTitle"]}</h2>${CSIM}`) && tp.includes("0812 •••• 1301") && !tp.includes("0812-0000-1301") && tp.includes(id["tp.confirmed"]));
 const dpanel = (await import("../components/demo-panel.js")).demoPanel();
-check(`demo profile picker lives in the demo panel only, labelled sim, lists all ${TUKANG.length}`, !tp.includes('data-action="pick-tukang"') && dpanel.includes(`${id["tp.pickerLabel"]} ${SIM}`) && count(dpanel, "<option ") === TUKANG.length);
+check(`demo profile picker lives in the demo panel only, labelled sim, lists all ${TUKANG.length}`, !tp.includes('data-action="pick-tukang"') && dpanel.includes(`${id["tp.pickerLabel"]} ${CSIM}`) && count(dpanel, "<option ") === TUKANG.length);
 check("no raw-array markers on tukang profile", !/\['|\["|\[object|undefined|NaN/.test(tp));
 
 // The kenek of the pair points back to the lead
@@ -245,8 +245,9 @@ const homeBefore = JSON.stringify(A.getAccount().reputation.homeowner);
 PR.addDemoJob("t12", 2); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5); PR.addDemoJob("t12", 5);
 tp = acct();
 check("tukang rating now comes from the jobs", tp.includes("<strong>4,3</strong>"));
-const { tukangCard } = await import(at("components/tukang-card.js"));
-check("the tukang card (Home) shows the same rating", tukangCard(fajar).includes('<strong>4,3</strong> <span class="meta">(4)</span>'));
+// The pre-C tukang card is gone (Direction C P5): the public worker profile, the C place a homeowner reads the rating, shows the same rating.
+const workerPage = (x) => { const was = location.hash; location.hash = "#/worker/" + x.id; R.render(); const h = els.main.innerHTML; location.hash = was; R.render(); return h; };
+check("the public worker profile shows the same rating", workerPage(fajar).includes(`<b>4,3</b> ${id["wcard.ofReviews"].replace("{n}", 4)}`));
 // Req 3: the tukang side changed, the homeowner side did not
 check("tukang jobs never change homeowner reputation", JSON.stringify(A.getAccount().reputation.homeowner) === homeBefore);
 ST.setRole("homeowner"); location.hash = "#/profile"; R.render();
@@ -254,7 +255,7 @@ ST.setRole("homeowner"); location.hash = "#/profile"; R.render();
 check("homeowner view after switching back: homeowner ★ 4,8 (6), tukang side from t12 ★ 4,3 (4)",
   h.includes(`6 ${id["rep.reviews"]}`) && h.includes("<strong>4,3</strong>") && h.includes(`4 ${id["rep.reviews"]}`)); }
 PR.resetDemoJobs("t12");
-check("reset clears the demo jobs", !tukangCard(fajar).includes("<strong>4,3</strong>"));
+check("reset clears the demo jobs", !workerPage(fajar).includes("<b>4,3</b>"));
 
 // English
 ST.setRole("tukang"); PR.setProfileTukangId("t03"); location.hash = "#/profile"; R.render();
@@ -295,19 +296,23 @@ T.setAppearance("gelap"); R.render();
 check("Gelap -> saved, Halloween off", root.dataset.appearance === "gelap" && store["mytukang:appearance"] === '"gelap"' && root.dataset.halloween === "off");
 T.setAppearance("terang"); R.render();
 check("Terang -> light", root.dataset.theme === "light" && root.dataset.appearance === "terang");
-// Tukang card skills: clean joined text, no raw-array markers, in both languages.
-const skillsText = (dict, t) => t.skills.slice(0, 3).map((k) => dict[`skill.${k}`]).join(" · ");
 // The tukang cards live on Cari since Direction C (Rumah has the house; feature map §4.5).
+// The pre-C tukang card (skills line) is gone (P5): the C worker card (components/match-card.js
+// workerCard) names each tukang's trade in the reading language, with no raw-array markers.
 const cardSkillsCheck = (lang, dict) => {
-  // Rumah no longer lists tukang cards (feature map §4.5): the card component itself is checked.
-  const html = rankNearby(TUKANG, DEMO_HOMEOWNER.city).slice(0, 5).map(TCARD.tukangCard).join("");
-  const shown = rankNearby(TUKANG, DEMO_HOMEOWNER.city).slice(0, 5);
-  const expected = shown.map((t) => skillsText(dict, t));
-  check(`card skills (${lang}) are joined with " · "`, expected.every((e) => e.includes(" · ") && html.includes(`<p class="skills">${e}</p>`)));
-  check(`card skills (${lang}) have no raw-array markers`, !/\['|\["|\[object|undefined/.test(html));
+  location.hash = "#/search"; R.render();
+  const html = els.main.innerHTML;
+  const cards = html.split('<a class="wcard"').slice(1);
+  check(`worker cards (${lang}) name each tukang's trade in ${lang}`, cards.length > 0 && cards.every((c) => {
+    const tid = mainTrade(byId(c.match(/data-tukang="([^"]+)"/)[1]))?.id;
+    const title = MCARD.tradeTitle(tid);
+    return c.includes(`<span class="meta">${title}</span>`) && (!tid || title.toLowerCase().includes(dict["trade." + tid].toLowerCase()));
+  }));
+  check(`worker cards (${lang}) have no raw-array markers`, !/\['|\["|\[object|undefined|NaN/.test(html));
+  location.hash = "#/home"; R.render();
 };
-const { rankNearby } = await import(at("lib/search.js"));
-const TCARD = await import(at("components/tukang-card.js"));
+const { mainTrade, rankNearby } = await import(at("lib/search.js"));
+const MCARD = await import(at("components/match-card.js"));
 check("default language id", root.lang === "id" && els.nav.innerHTML.includes(id["nav.orders"]) && els.main.innerHTML.includes(id["home.houseTitle"]));
 cardSkillsCheck("id", id);
 click("lang");
@@ -726,7 +731,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v31)", sw.includes('"v31"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v32)", sw.includes('"v32"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -852,7 +857,8 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
 }
 click("lang");
 check("guided-posting, AHSP, work-class and matching files are cached offline (v27)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v31"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+  // Direction C P5 (brief §5.6, §8): v32, and no photo is precached any more.
+  return sw.includes('"v32"') && !/assets\/photos|\.jpg"/.test(sw) && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
