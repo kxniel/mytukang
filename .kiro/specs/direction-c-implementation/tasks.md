@@ -30,7 +30,7 @@ finished green is not started; the PR is then finalised with the remaining phase
 The first session stopped after P2 (brief §3); the continuation resumed at P3 and stopped after P3, the last green phase, because P4 (every drawn screen with its tests) could not be finished green in the remaining session context. P4–P6 remain open.
 The third session completed P4 group 4.1 (committed and green, 512e15e) and stopped before group 4.2. Groups 4.2–4.5, P5 and P6 remain open.
 The fourth session completed groups 4.2 (9b3e381) and 4.3 (4111637), each committed and green, and stopped before group 4.4. Groups 4.4–4.5, P5 and P6 remain open.
-The fifth session completed groups 4.4 and 4.5, P5 and P6 (each part committed green, 2f6a4c6 … 5ab9e0b). PR #34 is finalised and ready for review; it is not merged.
+The fifth session completed groups 4.4 and 4.5, P5 and P6 (each part committed green, 2f6a4c6 … 5ab9e0b). PR #34 is finalised and not merged; its draft flag could not be cleared from the sandbox (GitHub offers that through GraphQL only), so the owner presses "Ready for review".
 
 ## P3 Shell
 - [x] 3.1 Tokens: six appearance sets in `lib/tokens.js` mirrored in `css/app.css`; alias block; R5 rewrite.
