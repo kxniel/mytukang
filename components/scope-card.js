@@ -50,7 +50,7 @@ export const transportRow = (amount, rule, { li = false } = {}) => {
   if (!rule) return "";
   const detail = esc(rule.km == null ? t("tr.unknownKm") : tf("tr.detail", { km: fmtKm(rule.km), perDay: rupiah(rule.perDay), persons: rule.persons, days: rule.days }));
   if (li) return line(`${t("tr.line")} <span class="ctag">${t("tr.provisional")}</span><span class="meta d-block">${detail}</span>`, `<span class="price" data-transport="${amount}">${rupiah(amount)}</span>`);
-  return row(`${t("tr.line")} <span class="tag">${t("tr.provisional")}</span><span class="meta d-block">${detail}</span>`, `<span class="nowrap" data-transport="${amount}">${rupiah(amount)}</span>`);
+  return row(`${t("tr.line")} <span class="ctag">${t("tr.provisional")}</span><span class="meta d-block">${detail}</span>`, `<span class="nowrap" data-transport="${amount}">${rupiah(amount)}</span>`);
 };
 const fmtKm = (km) => String(km).replace(".", ",");
 
@@ -58,7 +58,7 @@ const priceRows = (p) => `<dl class="rows">
 ${transportRow(p.transport || 0, p.transportRule)}
 ${row(t("scope.price.deal"), `<span class="nowrap">${rupiah(p.price)}</span>`)}
 ${row(`${t("scope.price.fee")}<span class="meta d-block">${esc(p.firstJob ? t("scope.price.feeFirst") : tf("scope.price.feeRule", { pct: FEES.platformPct, cap: rupiah(FEES.capRupiah) }))}</span>`, `<span class="nowrap" data-fee="${p.fee}">${rupiah(p.fee)}</span>`)}
-${row(`<strong>${t("scope.price.total")}</strong> <span class="tag">${icon("lock", { size: 16 })}${t("scope.locked")}</span>`, `<strong class="price nowrap">${rupiah(p.total)}</strong>`)}
+${row(`<strong>${t("scope.price.total")}</strong> <span class="ctag">${icon("lock", { size: 16 })}${t("scope.locked")}</span>`, `<strong class="price nowrap">${rupiah(p.total)}</strong>`)}
 ${p.pay ? row(t("gp.sum.wage"), esc(t("gp.pay." + p.pay))) : ""}
 ${row(t("scope.price.source"), esc(t("scope.source." + p.source)))}
 ${row(t("scope.price.deposit"), `<span class="nowrap">${rupiah(p.deposit)}</span>`)}

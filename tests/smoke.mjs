@@ -165,6 +165,8 @@ const { DEMO_HOMEOWNER } = await import(at("data/account.js"));
 const { BEGINNER } = await import(at("lib/config.js"));
 const SIM = `<span class="tag sim">${id.sim}</span>`;
 const CSIM = `<span class="sim">${id.sim}</span>`;
+// A confirmation sheet is its own hidden dialog with its own one filled confirm (Direction C, components/sheet.js).
+const noSheets = (h) => h.replace(/<div class="sheet-wrap"[\s\S]*?<\/button>\n<\/div>\n<\/div>/g, "");
 const count = (s, sub) => s.split(sub).length - 1;
 const tf_ = (tpl, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`).join(String(x)), tpl);
 
@@ -488,7 +490,7 @@ check("summary: sticky total is the buyer price of the chosen pay system (AHSP w
   && PO.draftTotal(d) === PO.ahspFor(d).labour.daily.mid + Math.min(500000, Math.round(PO.ahspFor(d).labour.daily.mid * 0.1)));
 check("estimate invariants: low <= mid <= high, whole rupiah", (() => { const e = PO.estimateFor(d); return e.totalLow <= e.totalMid && e.totalMid <= e.totalHigh && Number.isInteger(e.totalMid); })());
 const wcMapped = PO.workClassFor(d);
-check("work class: review step shows the class card with reasons, AHSP source (mapped job)", h.includes('class="card wc-card" data-work-class="' + wcMapped.class + '" data-wc-source="ahsp"')
+check("work class: review step shows the class card with reasons, AHSP source (mapped job)", h.includes('<section class="surface sec" data-wc-card data-work-class="' + wcMapped.class + '" data-wc-source="ahsp"')
   && h.includes(id["wc.source.ahsp"]) && h.includes(id["wc.class." + wcMapped.class]) && h.includes("3.8.11.1") && h.includes(id["wc.locked"]));
 const post = PO.publish();
 check("publish saves the job and deletes the draft", post && post.status === "open" && !post.survey.required && PO.getDraft() === null && PO.getPosts().length === 1);
@@ -521,7 +523,7 @@ PO.answer({ photo: "data:image/jpeg;base64,AAAA", room: "bedroom", floor: 1, con
 h = go("#/post?step=review");
 check("unmapped job (damp wall): demo estimate note, no AHSP card", PO.ahspFor(PO.getDraft()) === null && h.includes(id["gp.review.simNote"].split(" dari")[0]) && !h.includes('class="surface sunk ahsp"'));
 check("work class: unmapped job still gets a class at review, from the demo figures (SIMULASI), never AHSP", PO.workClassFor(PO.getDraft()).source === "demo"
-  && h.includes('data-wc-source="demo"') && h.includes(`${id["wc.source.demo"]} ${SIM}`) && !h.includes(id["wc.source.ahsp"]));
+  && h.includes('data-wc-source="demo"') && h.includes(`${id["wc.source.demo"]} ${CSIM}`) && !h.includes(id["wc.source.ahsp"]));
 const demoPost = PO.publish();
 h = go("#/orders");
 check("work class: Pesanan shows the class and reasons of the unmapped job (demo source)", demoPost && demoPost.workClass.source === "demo" && h.includes('class="wc-line" data-work-class="' + demoPost.workClass.class + '" data-wc-source="demo"') && h.includes(id["wc.source.example"]));
@@ -535,7 +537,7 @@ for (const f of [() => { stored.workClass.class = "light"; }, () => { stored.wor
 }
 check("work class: a direct code edit of the stored class is refused (throws), the class stays", threw === 4 && JSON.stringify(PO.getPost(post.id).workClass) === was);
 h = go("#/posted/" + post.id);
-check("work class: job page shows the locked class, reasons and history; no control edits the class", h.includes('class="card wc-card"') && h.includes(id["wc.lockedPosted"]) && h.includes(id["wc.hist.title"])
+check("work class: job page shows the locked class, reasons and history; no control edits the class", h.includes('<section class="surface sec" data-wc-card') && h.includes(id["wc.lockedPosted"]) && h.includes(id["wc.hist.title"])
   && h.includes(tf_(id["wc.hist.publish"], { cls: id["wc.class." + post.workClass.class] })) && !/data-(set|answer)="?class/.test(h) && !/name="class"/.test(h));
 check("work class: field mismatch report is labelled SIMULASI and needs a photo + corrected size", h.includes(`${id["wc.mm.title"]} ${CSIM}`) && h.includes("data-mm-photo") && h.includes('id="mm-length"')
   && PO.reportMismatch(post.id, { size: { length: 6, width: 8 } }) === null && PO.reportMismatch(post.id, { photo: "data:image/jpeg;base64,AAAA", size: PO.currentSize(stored) }) === null);
@@ -679,7 +681,7 @@ ST.setRole("homeowner");
   // the SIMULASI tukang approval is the next decision (was: 3 questions + tukang button on one screen).
   check("order screen: gate card, question 1 of 3 only, ask a human, deposit button DISABLED, tukang step not yet shown",
     hs.includes("data-gate") && count(hs, 'class="group quiz-q"') === 1 && hs.includes('data-quiz-at="1"') && !hs.includes('data-action="approve-tukang"') && hs.includes(id["gate.help"])
-    && /class="btn block" data-action="to-escrow" disabled/.test(hs) && count(hs, 'class="btn block"') + count(hs, 'class="btn"') === 1);
+    && /class="btn block" data-action="to-escrow" disabled/.test(hs) && count(noSheets(hs), 'class="btn block"') + count(noSheets(hs), 'class="btn"') === 1);
   // Direction C (mockup orders.html): the card names the job and links to the order, where the Scope is.
   check("Pesanan lists the order with its escrow state and the Scope", go("#/orders").includes(`data-order="${o.id}"`) && els.main.innerHTML.includes(id["es.DRAFT"]) && els.main.innerHTML.includes(`<a class="hrow" href="#/booking/${o.id}">`) && go(`#/booking/${o.id}`).includes(`data-scope="${o.id}"`));
   check("before the tukang approves: no calendar lock", !MT.lockedOn(pick, o.date, IN.matchCtx()));
@@ -724,7 +726,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v30)", sw.includes('"v30"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v31)", sw.includes('"v31"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -850,7 +852,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
 }
 click("lang");
 check("guided-posting, AHSP, work-class and matching files are cached offline (v27)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  return sw.includes('"v30"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+  return sw.includes('"v31"') && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js", "assets/photos/tukang-3.jpg"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
@@ -955,10 +957,10 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   check("Akun drawer (tukang): earnings link", hs.includes('href="#/earnings"'));
   hs = go("#/earnings");
   check("earnings: hero total, Monday-first grid, legend, per-day sheets, penalty only as a deduction, no platform line",
-    hs.includes('class="earn-hero"') && hs.includes(">" + id["cal.wd1"] + "<") && hs.indexOf(id["cal.wd1"]) < hs.indexOf(id["cal.wd0"]) && hs.includes(id["earn.legend.penalty"])
+    hs.includes('<section class="surface sec" data-earn-total="') && hs.includes(">" + id["cal.wd1"] + "<") && hs.indexOf(id["cal.wd1"]) < hs.indexOf(id["cal.wd0"]) && hs.includes(id["earn.legend.penalty"])
     && cnt(hs, 'data-open-sheet="day-') === cnt(hs, 'class="sheet-wrap"') && !/platform/i.test(hs) && hs.includes('data-deduction="penalty"'));
   const total = Number(hs.match(/data-earn-total="(\d+)"/)[1]);
-  check("earnings: the hero total equals the Total row", hs.includes(`<span class="price nowrap">${rupiahFmt(total)}</span></div>`));
+  check("earnings: the hero total equals the Total row", hs.includes(`<span class="price">${rupiahFmt(total)}</span></li>\n</ul>`));
   hs = go("#/earnings?m=-1");
   check("earnings: previous month, next arrow back to this month", hs.includes('href="#/earnings?m=0"') && hs.includes('href="#/earnings?m=-2"'));
   click("lang");

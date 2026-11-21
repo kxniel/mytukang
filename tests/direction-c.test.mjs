@@ -1313,7 +1313,7 @@ test("R19 (mockup empty.html): the chat list, Permintaan and Penghasilan empty s
 
 // ---- P4/P5: Posting first / last (mockups posting.html, posting-estimate.html), posted, redirect ----
 
-// The work-class card and history (components/work-class.js, shared with Pesanan) stay pre-C inside the detail layer.
+// The work-class card and history were pre-C inside the detail layer; since P5 they are C surfaces (this strip is a no-op kept for older markup).
 const noWorkClass = (h) => h.replace(/class="card wc-(card|history)"/g, "");
 const RETIRED_POST = /class="(card|tag sim|sticky-cta|cta-sum|sim-note|pick-card|link-card|trade-ic|summary|sum-card|success|success-mark|stage-card|wk|wk-[a-z]+|tk-photo|band)[ "]/;
 const postDraft = async (PO) => {
@@ -1457,4 +1457,237 @@ test("R19 / design §10.8 (redirect): surfaces, the SIMULASI pill on the partner
   location.hash = "#/redirect/leaking_roof"; R.render();
   assert.ok(!els.main.innerHTML.includes('class="sim"') && els.main.innerHTML.includes('<a class="btn block" href="#/post?step=job">'), "only the partner directory is a simulation");
   clear();
+});
+
+// ---- P5: undrawn screens under the coverage rule (design §10.8): C components only ----
+
+// Pre-C markup that no converted P5 screen may render.
+const RETIRED_P5 = /class="(card|card empty|tag|tags|tag sim|btn outline|btn block outline|btn danger|btn block danger|opt|opt on|phead|avatar|chat-row|card-foot|warn-card|redirect-card|trade-ic|earn-hero|jobrow|sumrow|sect-h|ic-box|po-row|po-list|quote|rv-card|req-actions|status-card|job-row|checks facts|chip|chip on)[ "]/;
+
+test("R19 / design §10.8 (chat list): one .idx surface of rows per thread with the counterpart's .face, name, job, last message, time and the unread .ctag; both roles", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const { initials: ini } = await import(at("lib/format.js"));
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  const o = await walk("t13", "HELD");
+  CH.send(o, { from: "tukang", text: "Saya datang jam 8" });
+  location.hash = "#/chat"; R.render();
+  let h = els.main.innerHTML;
+  inOrder(h, [`<h1>${id["chat.title"]}</h1>`, '<ul class="surface idx sec" data-chats>', `<a class="rowlink" href="#/chat/${o}" data-chat="${o}">`, `<span class="face" aria-hidden="true">${ini("Budi Santoso")}</span>`,
+    "<strong>Budi Santoso</strong>", '<span class="meta ell">Saya datang jam 8</span>', '<span class="small">', `<span class="ctag brand">${tf_(id["chat.unread"], { n: 1 })}</span>`]);
+  assert.ok(!RETIRED_P5.test(h), "no retired list markup");
+  assert.match(CSS3x(), /\.rowlink\{[^}]*min-height:64px/, "each row is at least 56px tall");
+  // Worker side: the counterpart is the homeowner.
+  ST.setRole("tukang");
+  const C = await import(at("pages/chat.js"));
+  const w = C.seedWorkerThread();
+  location.hash = "#/chat"; R.render();
+  h = els.main.innerHTML;
+  assert.ok(h.includes(`data-chat="${w.id}"`) && h.includes(`<strong>${w.scope.header.owner}</strong>`) && h.includes(`<span class="face" aria-hidden="true">${ini(w.scope.header.owner)}</span>`) && !RETIRED_P5.test(h));
+  ST.setRole("homeowner");
+  clear();
+});
+
+test("R19 / design §10.8 (Permintaan): each direct booking is a C surface with the mini house, the job, the homeowner and day, and whose turn it is; it opens the order", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const OR = await import(at("lib/order.js"));
+  clear();
+  login("0812 0000 1234");
+  ST.setRole("tukang");
+  PR.setProfileTukangId("t13");
+  const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
+  location.hash = "#/requests"; R.render();
+  const h = els.main.innerHTML;
+  inOrder(h, [`<h1>${id["req.title"]}</h1>`, '<div class="stack-12 sec" data-requests>', `<a class="surface" href="#/booking/${o.id}" data-request="${o.id}">`, 'class="mh" data-part="painting"',
+    o.scope.header.owner, `<span class="ctag warn">${id["req.directWaiting"]}</span>`]);
+  assert.ok(!RETIRED_P5.test(h) && !h.includes("data-yes"), "no retired markup, no open-feed job");
+  ST.setRole("homeowner");
+  clear();
+});
+
+test("R19 (mockup worker-home.html): Beranda is the status row with Libur, the feed h1 with the count and 'Saya bisa n/10' line, then C job cards in the card composition", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const AV = await import(at("lib/availability.js"));
+  const { rupiah: rp } = await import(at("lib/format.js"));
+  const PO = await import(at("lib/posting.js"));
+  clear();
+  login("0812 0000 1234");
+  ST.setRole("tukang");
+  PR.setProfileTukangId("t13");
+  location.hash = "#/home"; R.render();
+  let h = els.main.innerHTML;
+  const s1 = PO.samplePosts().find((p) => p.id === "s1");
+  // Mockup order: status row (tag + automatic line, Libur switch), feed h1, the count + n/10 line, the cards, the footnote.
+  inOrder(h, ['<section class="surface sec" data-status="available">', `<span class="ctag ok">${id["avail.available"]}</span>`, 'data-off="t13"',
+    `<h1 class="sec">${id["feed.title"]} <span class="sim">${id.sim}</span></h1>`, tf_(id["req.used"], { n: 0, max: CFG.MATCHING.interestPerDay }),
+    '<section class="surface sec" data-post="s1"', 'class="mh lg" data-part="painting"', `<strong class="d-block">${id["gp.job.paint_interior"]}</strong>`,
+    `${id["trade.painting"]} · ${id["gp.pkg.finishing"]} · `, `<span class="ctag ok">${id["jobStatus.open"]}</span>`, '<ul class="lines">',
+    ...["book.location", "gp.sum.schedule", "gp.estTotal", "scope.owner", "feed.start", "feed.status"].map((k) => `<span class="meta">${id[k]}</span>`),
+    '<div class="chips-row">', `<button type="button" class="btn tonal sm" data-yes="s1">`, '<summary class="btn quiet sm">', `<button type="button" class="cchip" data-naf="s1" data-reason="schedule">`, `<p class="foot">${id["req.note"]}</p>`]);
+  assert.ok(h.includes("Bojongloa Kaler") && h.includes(rp(PO.postTotal(s1))) && h.includes("Wulan Sari"), "location, estimate, homeowner");
+  assert.ok(!RETIRED_P5.test(h) && !h.includes("<img") && !/class="hello|data-lb-entry|data-earn-entry/.test(h), "no retired markup, no photo, no own card, earnings or rank");
+  assert.ok(!h.includes(id["home.tukangAsk"]), "the greeting and the own card moved to Akun (feature map §4.3)");
+  // Libur: the feed is a notice surface; "Saya bisa" is gone.
+  AV.setOff("t13", true);
+  location.hash = "#/home"; R.render();
+  h = els.main.innerHTML;
+  assert.ok(h.includes(`<section class="surface sec" data-feed><h2>${id["req.offTitle"]}</h2>`) && !h.includes("data-yes") && !RETIRED_P5.test(h));
+  AV.setOff("t13", false);
+  // A draft profile: the completion card under the feed h1.
+  clear();
+  login("081255550001");
+  A.chooseSide("tukang", Date.now(), () => 0.5);
+  location.hash = "#/home"; R.render();
+  h = els.main.innerHTML;
+  inOrder(h, [`<h1 class="sec">${id["feed.title"]}`, '<section class="surface sec" data-feed-draft>', `<a class="btn tonal block" href="#/account/add-side?side=tukang" data-complete-profile>${id["feed.draftCta"]}</a>`]);
+  assert.ok(!h.includes("data-yes") && !RETIRED_P5.test(h));
+  ST.setRole("homeowner");
+  clear();
+});
+
+test("R19 / design §10.8 (Penghasilan): back header with the title, the total surface with SIMULASI, the calendar surface (>= 48px columns at 360px), the paid jobs as ul.lines with the Total row; day sheets in C", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  login("0812 0000 1234");
+  ST.setRole("tukang");
+  location.hash = "#/earnings"; R.render();
+  const h = els.main.innerHTML;
+  const total = Number((h.match(/data-earn-total="(\d+)"/) || [])[1]);
+  assert.ok(els.top.innerHTML.includes('class="back" href="#/account"'), "pushed screen: back to Akun in the header");
+  assert.ok(els.top.innerHTML.includes(`<span class="title">${id["earn.title"]}</span>`) && !h.includes("<h1"), "the header carries the title; no repeated h1");
+  inOrder(h, ['<section class="surface sec" data-earn-total=', `<span class="sim">${id.sim}</span></div>`, '<span class="ctag brand">',
+    '<section class="surface sec cal-card">', '<div class="monthbar">', '<a class="cchip" href="#/earnings" aria-current="page">', '<div class="cal" role="grid"',
+    '<section class="surface sec" data-paid-jobs>', '<ul class="lines">', '<li class="total">']);
+  assert.ok(h.includes('data-deduction="penalty"') && h.includes('<div class="sheet-wrap" id="day-') && h.includes('<button type="button" class="btn quiet block" data-close-sheet>'));
+  assert.ok(total > 0 && h.includes(`<span class="price">${(await import(at("lib/format.js"))).rupiah(total)}</span></li>\n</ul>`), "the Total row equals the total");
+  assert.ok(!RETIRED_P5.test(h) && !/class="(rows|ibtn tone)"/.test(h), "no retired markup");
+  // 360px: main 16 + the card's -12px reach and 4px padding -> (360 - 32 + 24 - 8) / 7 = 49px per column.
+  assert.match(CSS3x(), /\.surface\.cal-card\{margin-left:-12px;margin-right:-12px;padding:12px 4px\}/);
+  assert.ok((360 - 32 + 24 - 8) / 7 >= 48);
+  ST.setRole("homeowner");
+  clear();
+});
+
+test("R19 / design §10.8 (power-out): C surfaces, the safety .callout.bad, the Tier 2 rows with Pesan, the NIDI/SLO .callout.warn, SIMULASI, one quiet way home", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const POW = await import(at("pages/power-out.js"));
+  clear();
+  login("081200001234");
+  POW.setAnswer("inside");
+  location.hash = "#/power-out"; R.render();
+  const h = els.main.innerHTML;
+  const first = POW.certifiedTukang()[0];
+  inOrder(h, ['<section class="surface sec" data-po>', `<h1 class="grow">${id["po.title"]}</h1><span class="sim">${id.sim}</span>`, `<div class="callout bad sec" role="note"><strong>${id["redirect.safetyTitle"]}</strong>`,
+    '<button type="button" class="cchip" data-po="inside" aria-pressed="true">', '<section class="surface sec" data-po-path="inside">', tf_(id["po.in.respond"], { h: 2 }), '<ul class="lines">', id["po.pt.mcb_box"],
+    '<section class="surface sec" data-po-tukang=', `<li data-po-tk="${first.id}">`, `<a class="btn tonal sm" href="#/book/${first.id}?job=power_out" data-po-book="${first.id}">${id["po.list.book"]}</a>`,
+    `<div class="callout warn sec" role="note"><strong>${id["po.in.nidiTitle"]}</strong>`, id["po.in.nidi"], id["po.t3.title"], `<a class="btn quiet block" href="#/home">`]);
+  assert.ok(!RETIRED_P5.test(h) && !/class="btn(?: block)?"/.test(h), "no retired markup, no filled button");
+  POW.setAnswer(null);
+  clear();
+});
+
+test("R19 / design §10.2, §10.8 (review): C surfaces; Penilaian Pemilik facts and yes/no questions with the one radio component; blind rule kept; one filled button", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const RVL = await import(at("lib/review.js"));
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  const p = await walk("t13", "PAID");
+  location.hash = `#/review/${p}`; R.render();
+  const h = els.main.innerHTML;
+  assert.ok(els.top.innerHTML.includes(`<span class="title">${id["rv.title"]}</span>`) && !h.includes(`<h1>${id["rv.title"]}</h1>`), "the header carries the title");
+  inOrder(h, ['<section class="surface sec" data-rv-state="hidden">', `<span class="ctag">`, '<section class="surface sec" data-rv="tukang"', '<span class="face" aria-hidden="true">', "data-rv-tukang", 'name="stars"',
+    '<section class="surface sec" data-rv="owner"', `<h2 class="grow">${id["rv.forOwner"]}</h2><span class="sim">${id.sim}</span>`, "data-rv-facts",
+    `<label class="ro ro-row">\n<input type="radio" name="${RVL.OWNER_QUESTIONS[0]}" value="${RVL.ANSWERS[0]}">`, `<p class="foot">${id["rv.note"]}</p>`, `<a class="btn quiet block" href="#/booking/${p}">`]);
+  assert.ok(!RETIRED_P5.test(h) && !h.includes('class="opt'), "no inline .opt copies");
+  assert.equal((h.match(/class="btn(?: block)?"/g) || []).length, 1, "one filled button");
+  const owner = h.slice(h.indexOf('data-rv="owner"'));
+  assert.ok(!owner.includes('name="stars"'), "no stars in Penilaian Pemilik (AD-12)");
+  assert.ok(!read("pages/review.js").includes("label.opt"), "mount follows the radio component");
+  clear();
+});
+
+test("R19 / design §10.2 (complete states): the checklist, the same-angle tick and the dispute reasons use the one option component; the handover component keeps the PAID rows", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const OR = await import(at("lib/order.js"));
+  const CP = await import(at("lib/completion.js"));
+  clear();
+  login("081200001234");
+  ST.setRole("homeowner");
+  const s = await walk("t13", "SUBMITTED");
+  location.hash = `#/complete/${s}`; R.render();
+  let h = els.main.innerHTML;
+  const items = CP.checklistOf(OR.getOrder(s));
+  inOrder(h, ["data-confirm-form", '<fieldset class="group" data-checklist>', `<label class="ro ro-row ro-check">\n<input type="checkbox" name="ocheck" value="${items[0]}">`, "data-dispute", '<input type="radio" name="reason" value="']);
+  assert.ok(!RETIRED_P5.test(h) && !h.includes('class="opt') && !h.includes('class="radio box"'), "no inline .opt copies");
+  // IN_PROGRESS (worker submits): the same component, name="check".
+  const w = await walk("t08", "HELD");
+  OR.startWorkNow(w, ["data:image/jpeg;base64,AAAA"]);
+  for (let n = 1; n < (OR.getOrder(w).stages || []).length; n++) { OR.submitStageProofNow(w, n, ["data:image/jpeg;base64,AAAA"]); OR.confirmStageNow(w, n); OR.fundStageNow(w, n + 1); OR.startStageNow(w, n + 1); }
+  location.hash = `#/complete/${w}`; R.render();
+  h = els.main.innerHTML;
+  assert.ok(h.includes('<input type="checkbox" name="check" value="') && h.includes('class="ro ro-row ro-check"') && !h.includes('class="opt'));
+  assert.ok(!read("pages/complete.js").includes("label.opt") && !read("components/handover.js").includes('class="opt'));
+  assert.match(CSS3x(), /\.ro-check \.ro-mark\{border-radius:6px\}/);
+  clear();
+});
+
+test("R19 / design §10.8 (logout and cancel sheets): the confirm is the one .btn, cancel is .btn.quiet; no danger or outline buttons", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  login("081200001234");
+  location.hash = "#/account"; R.render();
+  let h = els.main.innerHTML;
+  const logout = h.slice(h.indexOf('<div class="sheet-wrap" id="logout-sheet"'));
+  inOrder(logout, ['<div class="sheet" role="dialog"', `<h2 id="logout-sheet-title">${id["logout.title"]}</h2>`, "<p>", `<button type="button" class="btn block" data-confirm="logout">${id["logout.confirm"]}</button>`,
+    `<button type="button" class="btn quiet block" data-close-sheet>${id["common.cancel"]}</button>`]);
+  const o = await walk("t13", "HELD");
+  location.hash = `#/booking/${o}`; R.render();
+  h = els.main.innerHTML;
+  const cancel = h.slice(h.indexOf('<div class="sheet-wrap" id="cancel-sheet"'));
+  assert.ok(cancel.includes(`<button type="button" class="btn block" data-confirm="cancel-order">${id["order.cancel.confirm"]}</button>\n<button type="button" class="btn quiet block" data-close-sheet>${id["common.back"]}</button>`));
+  for (const x of [logout, cancel]) assert.ok(!/class="btn[^"]*(danger|outline)/.test(x));
+  assert.ok(!/\.btn\.(danger|outline)/.test(CSS3x()), "the pre-C button rules are gone");
+  clear();
+});
+
+test("R19 / design §10.4 (OTP error and lock, undrawn): the message is one .callout.bad (empty and hidden until a wrong code); the lock disables the input and names the time", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  clear();
+  const t0 = Date.now();
+  A.requestOtp("0812 0000 1234", t0);
+  location.hash = "#/home"; R.render();
+  let h = els.main.innerHTML;
+  assert.ok(h.includes('<p class="callout bad sec" id="otp-error" role="alert"></p>'), "empty until a wrong code (mount fills it)");
+  assert.match(CSS3x(), /\.callout:empty\{display:none\}/);
+  for (let i = 0; i < CFG.AUTH.maxWrongAttempts; i++) A.verifyOtp("000000", t0 + i);
+  R.render();
+  h = els.main.innerHTML;
+  assert.ok(h.includes('aria-describedby="otp-timer otp-error" disabled') && h.includes('<p class="callout bad sec" id="otp-error" role="alert" data-otp-locked>') && h.includes(id["otp.locked"].split("{")[0]));
+  assert.ok(!h.includes('<p class="error" id="otp-error"'));
+  clear();
+});
+
+test("Design §10.8 leftovers: the payout card is the C surface only; the work-class card and history are C surfaces; the Scope layer tags are .ctag", async () => {
+  const PY = read("components/payout.js");
+  assert.ok(!PY.includes("warn-card") && !/surface\s*\?/.test(PY), "no pre-C payout branch");
+  const WC = await import(at("components/work-class.js"));
+  const PO = await import(at("lib/posting.js"));
+  const post = PO.samplePosts()[0];
+  const card = WC.workClassCard(post.workClass, { note: "posted" });
+  assert.ok(card.startsWith(`<section class="surface sec" data-wc-card data-work-class="${post.workClass.class}"`) && card.includes(`<div class="hrow"><h2 class="grow">${id["wc.title"]}</h2><span class="ctag"`));
+  const hist = WC.historyList(post);
+  assert.ok(hist.startsWith('<section class="surface sec" data-wc-history>') && hist.includes('<ul class="lines">'));
+  for (const x of [card, hist, WC.workClassLine(post.workClass)]) assert.ok(!RETIRED_P5.test(x), "no retired work-class markup");
+  assert.ok(!/class="tag"/.test(read("components/scope-card.js")), "Scope layer tags are .ctag");
 });

@@ -39,6 +39,8 @@ ${returning() ? `<p class="meta" data-returning>${t("login.enterAs")} <strong>${
 </form>
 <p class="note"><span class="tag sim">${t("sim")}</span> ${t("login.noSms")}<br>${t("login.noPassword")}</p>`;
 
+// The wrong-code and locked messages (undrawn, design §10.4 "OTP error and lock
+// states use .note.bad"): one .callout.bad, empty (hidden) otherwise.
 const otpStep = (o, now) => {
   const locked = Boolean(o.lockedUntil);
   const off = locked ? " disabled" : "";
@@ -57,7 +59,7 @@ ${icon("shield-check")}
 <input class="input code" id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
  autocomplete="one-time-code" aria-describedby="otp-timer otp-error"${off}>
 <p class="meta hint" id="otp-timer">${locked ? "" : timerText(o, now)}</p>
-<p class="error" id="otp-error" role="alert">${locked ? fill("otp.locked", { time: clock(o.lockedUntil - now) }) : ""}</p>
+<p class="callout bad sec" id="otp-error" role="alert"${locked ? " data-otp-locked" : ""}>${locked ? fill("otp.locked", { time: clock(o.lockedUntil - now) }) : ""}</p>
 <button class="btn block" type="submit"${off}>${t("otp.submit")}</button>
 <div class="row actions">
 <button class="link" type="button" data-otp="change">${t("otp.change")}</button>

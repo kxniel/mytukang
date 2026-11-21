@@ -2,7 +2,6 @@
 import { TUKANG } from "../data/tukang.js";
 import { TRADES, tradeById } from "../data/trades.js";
 import { DEMO_HOMEOWNER } from "../data/account.js";
-import { tukangCard, avatar, ratingLine, priceBadge, availTag, initials } from "../components/tukang-card.js";
 import { icon } from "../components/icons.js";
 import { tradeIcon } from "../components/trade-icon.js";
 import { house, mountHouse, HOUSE_PINS, tradeName } from "../components/house.js";
@@ -13,7 +12,7 @@ import { feedSection, mountFeed } from "./requests.js";
 import { draftCard } from "../components/post-entry.js";
 import { stateOf, availableNow, setOff, isOffSwitchOn } from "../lib/availability.js";
 import { getRole } from "../lib/store.js";
-import { getProfileTukang, statsFor } from "../lib/profile.js";
+import { getProfileTukang } from "../lib/profile.js";
 import { rankNearby, mainTrade } from "../lib/search.js";
 import { esc, greetingKey, firstName } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
@@ -79,47 +78,37 @@ ${free ? `<a class="row-link" href="#/search" data-avail-row><span class="mh" ar
 <p class="foot">${t("home.note")}</p>`;
 };
 
-// Tukang mode: my availability. Available and Working are automatic; only
-// Libur is a switch, and only I can change it.
-const statusCard = (x) => {
+// Tukang mode (mockup c-full worker-home.html): the status row. Available and
+// Working are automatic; only Libur is a switch, and only I can change it.
+const AVAIL_TAG = { available: "ok", working: "brand", off: "" };
+const statusRow = (x) => {
   const s = stateOf(x);
   const on = isOffSwitchOn(x.id);
-  return `<section class="card status-card">
-<h2>${t("avail.myTitle")}</h2>
-<p class="tags">${availTag(s.state)}</p>
-<p class="meta">${t("avail.explain." + s.state)}</p>
-${s.offPending ? `<p class="meta with-ic" role="status">${icon("info", { size: 16 })}${t("avail.offPending")}</p>` : ""}
-<div class="switch-row">
-<label class="body" for="off-switch"><strong>${t("avail.offSwitch")}</strong><span class="meta">${t("avail.offSwitchText")}</span></label>
-<input class="switch" id="off-switch" type="checkbox" role="switch" data-off="${esc(x.id)}"${on ? " checked" : ""}>
+  const v = AVAIL_TAG[s.state] ?? "";
+  return `<section class="surface sec" data-status="${esc(s.state)}">
+<h2 class="sr-only">${t("avail.myTitle")}</h2>
+<div class="hrow">
+<span class="grow"><span class="ctag${v ? " " + v : ""}">${t("avail." + s.state)}</span><span class="meta d-block">${t("avail.explain." + s.state)}</span></span>
+<label class="hrow nrow" for="off-switch"><strong>${t("avail.offSwitch")}</strong></label>
+<input class="switch" id="off-switch" type="checkbox" role="switch" data-off="${esc(x.id)}" aria-describedby="off-text"${on ? " checked" : ""}>
 </div>
-<p class="meta">${t("avail.autoNote")}</p>
+<p class="small" id="off-text">${t("avail.offSwitchText")} ${t("avail.autoNote")}</p>
+${s.offPending ? `<p class="callout sec" role="status">${t("avail.offPending")}</p>` : ""}
 </section>`;
 };
 
-// Tukang mode: a short summary of the tukang's own profile. The full worker
-// dashboard comes in a later session.
-const tukangView = (hour) => {
+// Beranda (Worker Mode, mockup worker-home.html; Keputusan §3.5): the arrival
+// line, the status row with Libur, then the job feed. The own profile, the
+// earnings and the rank are Akun rows (feature map §4.3).
+const tukangView = () => {
   const x = getProfileTukang();
-  return `<section class="hello">
-<h1>${esc(tf(greetingKey(hour), { name: firstName(x.name) }))}</h1>
-<p class="lead">${t("home.tukangAsk")}</p>
-</section>
-${arrivalLine("tukang")}
-<div class="card tukang">
-${avatar(x.name)}
-<div class="body">
-<h3>${esc(x.name)}</h3>
-<p class="meta">${esc(tr("role", x.role))} · ${esc(tr("city", x.city))}</p>
-<div class="card-foot">${ratingLine(statsFor(x))}${priceBadge(x.dailyRate)}</div>
-</div>
-</div>
-${statusCard(x)}
+  return `${arrivalLine("tukang")}
+${statusRow(x)}
 ${feedSection()}`;
 };
 
 export const render = (_route, hour = new Date().getHours()) =>
-  getRole() === "tukang" ? tukangView(hour) : customer(hour);
+  getRole() === "tukang" ? tukangView() : customer(hour);
 
 export const mountSearch = (root) => {
   const form = root.querySelector("[data-search]");

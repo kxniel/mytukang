@@ -173,7 +173,7 @@ export const render = (route = {}) => {
   const pre = ["DRAFT", "MENUNGGU_DEPOSIT"].includes(o.escrow.state);
   // This screen's own decision: the deposit, else the next stage's funding (with a failing payout next to it).
   const fund = pre ? "" : fundCard(o);
-  const decide = pre ? depositCard(o) : fund ? fund + payoutCard(o, x, { surface: true }) : "";
+  const decide = pre ? depositCard(o) : fund ? fund + payoutCard(o, x) : "";
   return detailView(o, x, { back: backLink("#/booking/" + esc(o.id), "escrow.back"), money: true, decide, paid: route.query?.paid === "1" && o.escrow.state === "HELD" });
 };
 
