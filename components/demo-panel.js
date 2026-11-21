@@ -11,7 +11,7 @@ import { getProfileTukang, setProfileTukangId, clearImpersonation } from "../lib
 import { addSanction } from "../lib/sides.js";
 import { picker } from "./tukang-profile.js";
 
-const sim = () => `<span class="tag sim">${t("sim")}</span>`;
+const sim = () => `<span class="sim">${t("sim")}</span>`;
 
 // The identity a simulated sanction attaches to (§3.29): the phone for the
 // homeowner side; the worker profile (its NIK hash once one exists) for the worker side.

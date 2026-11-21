@@ -8,7 +8,7 @@ import { icon } from "./icons.js";
 import { esc, rupiah, stampOf, firstName } from "../lib/format.js";
 import { t, tf } from "../lib/i18n.js";
 
-const simTag = () => `<span class="tag sim">${t("sim")}</span>`;
+const simTag = () => `<span class="sim">${t("sim")}</span>`;
 
 export const retryDeadline = (s) => addWorkingDaysMs(s.payout.failedAt, PAYOUT.retryWithinWorkingDays);
 
@@ -35,8 +35,8 @@ ${flash ? `<p class="error" role="alert">${t(flash)}</p>` : ""}
 // SIMULASI: make the next transfer fail, so the F-18 path can be shown.
 export const failToggle = (o) => {
   const on = Boolean(o.sim?.failNextPayout);
-  return `<section class="card" data-fail-toggle="${on}">
+  return `<section class="surface sec" data-fail-toggle="${on}">
 <p class="meta">${t(on ? "pf.sim.on" : "pf.sim.lead")} ${simTag()}</p>
-<button type="button" class="btn outline block" data-action="sim-fail" data-on="${on ? "0" : "1"}">${t(on ? "pf.sim.off" : "pf.sim.fail")}</button>
+<button type="button" class="btn quiet block" data-action="sim-fail" data-on="${on ? "0" : "1"}">${t(on ? "pf.sim.off" : "pf.sim.fail")}</button>
 </section>`;
 };

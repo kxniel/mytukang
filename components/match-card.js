@@ -10,7 +10,7 @@ import { mainTrade } from "../lib/search.js";
 import { rateStale } from "../lib/profile.js";
 import { placeOf } from "../lib/matching/index.js";
 import { icon } from "./icons.js";
-import { initials } from "./tukang-card.js";
+import { initials } from "../lib/format.js";
 import { esc, rupiah, decimal, formatNumber, formatDate } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
 

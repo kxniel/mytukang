@@ -6,7 +6,7 @@ import { DEMO_HOMEOWNER } from "../data/account.js";
 import { byId } from "../data/tukang.js";
 import { esc, decimal, formatDate } from "../lib/format.js";
 import { t, tf, tr } from "../lib/i18n.js";
-import { initials } from "./tukang-card.js";
+import { initials } from "../lib/format.js";
 import { icon } from "./icons.js";
 import { ratingIcons } from "./halloween.js";
 

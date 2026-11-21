@@ -12,10 +12,10 @@ export const draftCard = () => {
   const steps = stepsFor(d);
   const job = jobById(d.job);
   const what = job ? t("gp.job." + job.id) : t("gp.pkg." + packageById(d.package).id);
-  return `<section class="card draft-card">
-<div class="phead">
-<span class="trade-ic">${icon("pencil")}</span>
-<div class="body">
+  return `<section class="surface sec draft-card">
+<div class="hrow">
+<span class="mh" aria-hidden="true">${icon("pencil")}</span>
+<div class="grow">
 <h3>${t("gp.draft.title")}</h3>
 <p class="meta">${esc(tf("gp.draft.text", { job: what, n: steps.indexOf(d.step) + 1, total: steps.length }))}</p>
 </div>

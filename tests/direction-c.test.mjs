@@ -401,7 +401,7 @@ test("R18.2-R18.7: the demo panel holds every demo control; no user route render
   assert.ok(CHP.demo({ id: o.id }).html.includes('data-action="sim-reply"'));
   ST.setRole("tukang");
   const panel = DP.demoPanel();
-  assert.ok(panel.includes('data-action="pick-tukang"') && panel.includes('data-demo="sanction-fraud"') && panel.includes('data-demo="sanction-service"') && panel.includes(`<span class="tag sim">${id.sim}</span>`));
+  assert.ok(panel.includes('data-action="pick-tukang"') && panel.includes('data-demo="sanction-fraud"') && panel.includes('data-demo="sanction-service"') && panel.includes(`<span class="sim">${id.sim}</span>`) && !panel.includes('class="tag sim"'));
   assert.ok(CHP.demo({}).html.includes('data-demo="worker-thread"'));
   // Sanction simulators write events that sanctionsOf reads: service stays on its side, fraud reaches both.
   const e1 = DP.simulateSanction("service");
@@ -1690,4 +1690,108 @@ test("Design §10.8 leftovers: the payout card is the C surface only; the work-c
   assert.ok(hist.startsWith('<section class="surface sec" data-wc-history>') && hist.includes('<ul class="lines">'));
   for (const x of [card, hist, WC.workClassLine(post.workClass)]) assert.ok(!RETIRED_P5.test(x), "no retired work-class markup");
   assert.ok(!/class="tag"/.test(read("components/scope-card.js")), "Scope layer tags are .ctag");
+});
+
+// ---- P5 cleanup (tasks 5.2, 5.3): photos, login/OTP, demo leftovers, the alias block ----
+
+test("R21.2-R21.3, R23 (brief §5.6): no .jpg in app code or the sw precache list; the photo files are gone; PROVENANCE records the removal; sw bumped to v32", async () => {
+  const { readdirSync, statSync, existsSync } = await import("node:fs");
+  const walk = (d) => readdirSync(join(ROOT, d)).flatMap((f) => (statSync(join(ROOT, d, f)).isDirectory() ? walk(`${d}/${f}`) : [`${d}/${f}`]));
+  const app = [...["pages", "components", "lib", "data", "css"].flatMap(walk), "index.html"].filter((f) => /\.(js|css|html|json)$/.test(f));
+  assert.ok(app.length > 50);
+  assert.deepEqual(app.filter((f) => /\.jpe?g\b/i.test(read(f))), [], "no .jpg in app code");
+  const sw = read("sw.js");
+  const files = JSON.parse(sw.slice(sw.indexOf("const FILES = [") + 14, sw.indexOf("];", sw.indexOf("const FILES = [")) + 1).replace(/,\s*\]$/, "]"));
+  assert.ok(files.length > 100 && files.every((f) => !/\.jpe?g$/i.test(f) && !f.startsWith("assets/photos/")), "no photo in the precache list");
+  assert.ok(files.filter((f) => f !== "./").every((f) => existsSync(join(ROOT, f))), "every precached file exists");
+  assert.match(sw, /const CACHE_VERSION = "v32";/);
+  assert.deepEqual(readdirSync(join(ROOT, "assets/photos")), ["PROVENANCE.md"]);
+  const prov = read("assets/photos/PROVENANCE.md");
+  assert.match(prov, /\*\*Status: removed\.\*\* On 21 Nov 2026 the Direction C implementation/);
+  assert.match(prov, /brief §5\.6/);
+  assert.match(prov, /no recorded licence or consent source/, "the provenance history is kept");
+  const { TRADES } = await import(at("data/trades.js"));
+  assert.ok(TRADES.every((x) => !("photo" in x) && !("samples" in x) && !("focus" in x)));
+});
+
+test("Design §7.1, tasks 5.3: the alias block is gone; every rule uses the C token names; the trade icons fill from the C tokens", async () => {
+  const CSS = CSS3x();
+  assert.ok(!CSS.includes("Pre-C names") && !CSS.includes("kept as aliases"), "no alias comment");
+  for (const n of ["primary", "primary-tint", "on-tint", "surface", "surface-2", "text-2", "muted", "border", "shadow", "success", "warning", "danger", "pumpkin", "hero-a", "hw-tile-1", "hw-ic-3", "radius", "r-card", "r-btn", "pill"]) {
+    assert.ok(!new RegExp(`--${n}(?![\\w-])`).test(CSS), `--${n}`);
+  }
+  assert.match(/\.btn\{([^}]*)\}/.exec(CSS)[1], /background:var\(--brand\);color:var\(--on-brand\)/);
+  assert.match(CSS, /\.card\{[^}]*background:var\(--sheet\)[^}]*border-radius:var\(--r-surface\)/, "the posting steps keep .card, on C tokens");
+  // The Halloween resident colours are illustration tokens, not aliases: they stay.
+  assert.match(CSS, /--hw-line:#000000;/);
+  const TI = await import(at("components/trade-icon.js"));
+  assert.ok(/fill="var\(--ic-[12]\)"/.test(TI.shapeIcon("cat", { halloween: false })));
+  const hw = TI.shapeIcon("cat", { halloween: true });
+  assert.ok(/fill="var\(--(ic-2|hw-yellow)\)"/.test(hw) && !/hw-(tile|ic)-/.test(hw));
+  assert.ok(!/\.(phead|card-foot|price-badge|section-head|sim-line|sim-note|choice|login-hero|corner-pumpkin|brand-logo)[{ .,:]/.test(CSS.replace(/\/\*[\s\S]*?\*\//g, "")), "unused pre-C rules deleted");
+});
+
+test("R19 (mockups login.html, otp.html, login-returning.html): the login, OTP and returning forms are C markup in mockup order; every hook kept", async () => {
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const RETIRED_LOGIN = /class="(card|card sim-line|card warn|tag sim|login-hero|note|field|row actions)[ "]/;
+  clear();
+  location.hash = "#/home"; R.render();
+  let h = els.main.innerHTML;
+  const order = (x, parts) => parts.map((p) => x.indexOf(p)).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1]));
+  assert.ok(order(h, ['class="house"', `<h1 class="sec">${id["login.title"]}</h1>`, `<p class="lead">${id["login.sub"]}</p>`, '<form class="sec" id="phone-form" novalidate>',
+    `<label class="label" for="phone">${id["login.phoneLabel"]}</label>`, '<input class="input" id="phone" name="phone" type="tel"', 'id="phone-error" role="alert"',
+    `<button class="btn block" type="submit">${id["login.send"]}</button>`, `<p class="callout sec"><span class="sim">${id.sim}</span> ${id["login.noSms"]}`]), "login.html order");
+  assert.ok(!RETIRED_LOGIN.test(h) && !h.includes("data-returning"), "no retired login markup");
+  assert.match(CSS3x(), /\.input\{[^}]*min-height:56px[^}]*border-radius:var\(--r-inner\);background:var\(--sheet\);box-shadow:inset 0 0 0 1\.5px var\(--edge\)/, ".input has the mockup .field look");
+  // OTP (otp.html): head, the SIMULASI demo-code note, the code field and timer, change/resend, the button, the never-share note.
+  A.requestOtp("0812 0000 1234");
+  R.render();
+  h = els.main.innerHTML;
+  assert.ok(order(h, [`<h1>${id["otp.title"]}</h1>`, `<p class="callout warn sec"><strong>${id.sim} — ${id["otp.demoCode"]}: <span class="nowrap">123456</span></strong>`,
+    '<form class="sec" id="otp-form" novalidate>', `<label class="label" for="otp">${id["otp.label"]}</label>`, '<input class="input code" id="otp"', 'id="otp-timer"',
+    'data-otp="change"', 'data-otp="resend"', `${id["otp.submit"]}</button>`, `<div class="callout sec hrow" role="note">`, id["otp.warning"]]), "otp.html order");
+  assert.ok(!RETIRED_LOGIN.test(h));
+  // Returning (login-returning.html): "Masuk sebagai" on a sunk surface, no other-side button (owner decision 4.1).
+  A.verifyOtp("123456");
+  ST.setRole("homeowner");
+  A.logout();
+  R.render();
+  h = els.main.innerHTML;
+  assert.ok(order(h, [`<h1 class="sec">${id["login.welcomeBack"]}</h1>`, 'id="phone-form"', `<p class="surface sunk hint" data-returning><span class="meta">${id["login.enterAs"]}</span> <strong>${id["side.homeowner"]}</strong></p>`,
+    `${id["login.send"]}</button>`, `<span class="sim">${id.sim}</span>`]) && !h.includes('class="house"'), "login-returning.html order");
+  assert.ok(!RETIRED_LOGIN.test(h) && !h.includes(id["side.go.tukang"]));
+  clear();
+});
+
+test("Design §10.8 demo leftovers: the demo panel, payout toggle and profile picker use .sim, .surface and .btn.quiet; the Rumah draft card is a .surface; the pre-C tukang card is gone", async () => {
+  const { existsSync } = await import("node:fs");
+  const R = await import(at("lib/router.js"));
+  await R.preload();
+  const RETIRED_DEMO = /class="(card|tag sim|btn outline|btn outline block|field|phead|trade-ic)[ "]/;
+  clear();
+  login("0812 0000 1234");
+  ST.setRole("tukang");
+  const DP = await import(at("components/demo-panel.js"));
+  const panel = DP.demoPanel();
+  assert.ok(panel.includes(`<h2 id="demo-title" tabindex="-1">${id["demo.title"]} <span class="sim">${id.sim}</span></h2>`));
+  assert.ok(panel.includes(`<div class="surface sunk sec">\n<label class="label" for="tp-pick">${id["tp.pickerLabel"]} <span class="sim">${id.sim}</span></label>`) && panel.includes('data-action="pick-tukang"'));
+  assert.ok(!RETIRED_DEMO.test(panel));
+  const PY = await import(at("components/payout.js"));
+  const toggle = PY.failToggle({ sim: { failNextPayout: false } });
+  assert.ok(toggle.startsWith('<section class="surface sec" data-fail-toggle="false">') && toggle.includes(`<span class="sim">${id.sim}</span>`)
+    && toggle.includes(`<button type="button" class="btn quiet block" data-action="sim-fail" data-on="1">${id["pf.sim.fail"]}</button>`) && !RETIRED_DEMO.test(toggle));
+  ST.setRole("homeowner");
+  const PO = await import(at("lib/posting.js"));
+  PO.clearDraft();
+  PO.answer({ package: "finishing" });
+  const { draftCard } = await import(at("components/post-entry.js"));
+  const card = draftCard();
+  assert.ok(card.startsWith('<section class="surface sec draft-card">\n<div class="hrow">\n<span class="mh" aria-hidden="true">') && card.includes(`<h3>${id["gp.draft.title"]}</h3>`)
+    && card.includes(`<a class="btn tonal block" href="#/post">${id["gp.draft.continue"]}</a>`) && !RETIRED_DEMO.test(card));
+  location.hash = "#/home"; R.render();
+  assert.ok(els.main.innerHTML.includes(card));
+  PO.clearDraft();
+  assert.ok(!existsSync(join(ROOT, "components/tukang-card.js")) && !read("sw.js").includes("tukang-card"), "the unused pre-C tukang card is deleted (Cari uses the C workerCard)");
+  clear();
 });

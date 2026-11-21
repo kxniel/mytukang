@@ -27,7 +27,7 @@ import { moneyLayer, canFund, orderDemo } from "./escrow.js";
 import { capOf, committed } from "../lib/change-order.js";
 import { quizFor } from "../lib/scope.js";
 import { ORDER } from "../lib/config.js";
-import { initials } from "../components/tukang-card.js";
+import { initials } from "../lib/format.js";
 import { backLink } from "./worker.js";
 import { scopeWork, moneySurface, agreeTag, line, shortTask } from "../components/scope-card.js";
 import { layer } from "../components/summary-card.js";

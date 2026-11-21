@@ -80,18 +80,27 @@ R.start();
 // Retired palette, split so this file does not contain the literal values itself.
 const RETIRED = [["08", "66ff"], ["18", "77F2"], ["f0", "f2f5"], ["1c", "1e21"], ["65", "676b"], ["da", "dde1"]].map((p) => "#" + p.join(""));
 
-test("Gate 1: no retired palette token anywhere in CSS, JS or HTML", () => {
+test("Gate 1: no retired palette value anywhere in CSS, JS or HTML; no pre-C token name in app code (design §7.1)", () => {
   const hits = CODE.flatMap((f) => RETIRED.filter((tok) => readFileSync(f, "utf8").toLowerCase().includes(tok.toLowerCase()))
     .map((tok) => `${relative(ROOT, f)}: ${tok}`));
   assert.deepEqual(hits, []);
   const steering = read(".kiro/steering/design.md").toLowerCase();
   assert.ok(RETIRED.every((tok) => !steering.includes(tok.toLowerCase())), "design.md still has a retired token");
+  // Direction C P5 (design §7.1, §16.2): the pre-C token names (the former alias block, the hero
+  // and nav tokens, the old radius names) appear nowhere in css/app.css or app code.
+  const names = ["primary", "on-primary", "primary-tint", "on-tint", "halloween", "on-halloween", "accent", "on-accent", "pumpkin",
+    "success", "warning", "danger", "on-danger", "surface", "surface-2", "text-2", "muted", "border", "shadow", "shadow-2", "raise",
+    "hero-[a-z]+", "nav-rgb", "nav-ic-[0-9]", "brand-ink", "ok-ink", "warn-ink", "bad-ink", "pen-tint", "on-pen", "none-tile", "on-none",
+    "hw-ind", "hw-ic-[0-9]", "hw-glow-[a-z]", "hw-tile-[0-9]", "radius", "r-card", "r-card-lg", "r-btn", "pill"];
+  const retiredName = new RegExp(`--(${names.join("|")})(?![\\w-])`);
+  const app = APP_CODE.filter((f) => /^(pages|components|lib|data|css)\//.test(relative(ROOT, f)) || ["index.html", "sw.js"].includes(relative(ROOT, f)));
+  assert.deepEqual(app.filter((f) => retiredName.test(readFileSync(f, "utf8"))).map((f) => `${relative(ROOT, f)}: ${readFileSync(f, "utf8").match(retiredName)[0]}`), []);
 });
 
-test("Gate 2: filled buttons use the primary token only", () => {
+test("Gate 2: filled buttons use the brand token only (design §7.1: --brand / --on-brand)", () => {
   const btn = /\.btn\{([^}]*)\}/.exec(CSS)[1];
-  assert.match(btn, /background:var\(--primary\)/);
-  assert.match(btn, /color:var\(--on-primary\)/);
+  assert.match(btn, /background:var\(--brand\)/);
+  assert.match(btn, /color:var\(--on-brand\)/);
   const rules = [...CSS.matchAll(/([^{}]*\.btn[^{}]*)\{([^}]*)\}/g)];
   assert.ok(rules.length > 3);
   for (const [, sel, body] of rules) assert.ok(!/#[0-9a-f]{3,6}\b/i.test(body), `literal colour in ${sel.trim()}`);
@@ -226,17 +235,20 @@ test("Gate 7: every screen fully in id and en, no hardcoded UI text in pages/com
   delete store["mytukang:homeowner:chats"];
 });
 
-test("Gate 8: initials avatars on tonal containers, no grey placeholders", () => {
+test("Gate 8: initials avatars on tonal containers, no grey placeholders, no stock photos (brief §5.6)", () => {
   login();
-  assert.match(CSS, /\.avatar\{[^}]*background:var\(--primary-tint\)/);
+  assert.match(CSS, /\.avatar\{[^}]*background:var\(--brand-soft\)/);
   for (const h of ROUTES) {
     const { main } = page(h);
-    // The only images allowed are the final trade icons (design.md category grid), the user's own photo
-    // and the self-hosted tukang / sample-work photos (design.md "Imagery and copy"; spec find-tukang D1).
-    // P12: the Beranda hero photo (approved mockup) is one more self-hosted photo.
-    assert.ok(!main.includes('class="photo"') && !/<img\b(?![^>]*class="(cat-ic|thumb|photo-preview|tk-photo|tk-sample|hero-photo)")/.test(main), h);
-    for (const m of main.matchAll(/<img class="(?:tk-photo|tk-sample|hero-photo)" src="([^"]+)"/g)) assert.match(m[1], /^assets\/photos\/[a-z0-9-]+\.jpg$/, `${h}: self-hosted photo`);
+    // Direction C (brief §5.6): the stock tukang, sample-work and hero photos are gone. The only
+    // images allowed are the drawn trade icons and the user's own photos (preview, thumbnails).
+    assert.ok(!main.includes('class="photo"') && !/<img\b(?![^>]*class="(cat-ic|thumb|photo-preview)")/.test(main), h);
+    assert.ok(!main.includes("assets/photos"), `${h}: no assets/photos image`);
   }
+  // No assets/photos reference anywhere in app code (pages, components, lib, data, css, index.html, sw.js).
+  const app = APP_CODE.filter((f) => /^(pages|components|lib|data|css)\//.test(relative(ROOT, f)) || ["index.html", "sw.js"].includes(relative(ROOT, f)));
+  assert.ok(app.length > 50);
+  assert.deepEqual(app.filter((f) => readFileSync(f, "utf8").includes("assets/photos")).map((f) => relative(ROOT, f)), []);
   // Direction C worker profile (mockup worker-profile.html .ph.lg): the initials circle is .face.lg.
   assert.match(page("#/worker/t03").main, /<span class="face lg" aria-hidden="true">JS<\/span>/);
 });
@@ -293,7 +305,7 @@ test("Gate 12: SIMULASI label on every simulation screen", () => {
   assert.ok(html().includes("SIMULASI — kode OTP demo: <span"));
   A.cancelOtp();
   R.render();
-  assert.ok(html().includes('<span class="tag sim">SIMULASI</span>'));
+  assert.ok(html().includes('<span class="sim">SIMULASI</span>'));
   login();
   const book = page("#/book/t03").main;
   // Booking moves no money: the plain SIMULASI line (role-clarity C3); the escrow label is on the money screen.
@@ -422,9 +434,10 @@ test("Gate RC-2: spacing (margin, padding, gap) on the 4 px grid", () => {
   assert.deepEqual([...new Set(off)], []);
 });
 
-test("Gate RC-3: card photos keep one locked aspect ratio per card type; text boxes have no fixed height", () => {
-  // Direction C worker cards (.wcard) carry no photo (R21.2); the photo-card rules are gone.
-  assert.ok(!/(^|\})\.(wk-ph|wk|tk-photo)[{ .]/m.test(CSS) && !/(^|;|\{)height:\d/.test(CSS.match(/(?:^|\})\.wcard\{([^}]*)\}/m)[1]), ".wcard: no photo box, no fixed height");
+test("Gate RC-3: no stock-photo classes; the user's own photos keep one locked aspect ratio; text boxes have no fixed height", () => {
+  // Direction C (brief §5.6, R21.2): worker cards (.wcard) carry no photo and every stock-photo rule is gone.
+  assert.ok(!/(^|\})[^{}]*\.(wk-ph|wk|tk-photo|tk-sample|hero-photo|home-hero)[{ .,:]/m.test(CSS.replace(/\/\*[\s\S]*?\*\//g, "")) && !/(^|;|\{)height:\d/.test(CSS.match(/(?:^|\})\.wcard\{([^}]*)\}/m)[1]), ".wcard: no photo box, no fixed height; no stock-photo class");
+  assert.ok(!/object-position/.test(CSS), "no photo focus rules");
   for (const [sel, ratio] of [[".photo-preview", "4/3"], [".thumb", "1/1"]]) {
     const rule = CSS.match(new RegExp(`(?:^|\\})${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`, "m"));
     assert.ok(rule && rule[1].includes(`aspect-ratio:${ratio}`) && !/(^|;)height:\d/.test(rule[1]), `${sel} aspect-ratio ${ratio}`);
