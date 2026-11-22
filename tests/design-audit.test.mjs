@@ -119,7 +119,7 @@ test("R3.2: row summaries come from the sub-page data (id + en)", () => {
   assert.equal(sum, "Dari tukang: 6 penilaian, berdasarkan kejadian nyata");
   assert.ok(h.includes(sum), "reputation received");
   const rp = page("#/account/ratings");
-  const ownerLine = rp.slice(rp.indexOf('<li class="rec"'), rp.indexOf("</li>", rp.indexOf('<li class="rec"')));
+  const ownerLine = rp.slice(rp.indexOf('<li class="stack"'), rp.indexOf("</li>", rp.indexOf('<li class="stack"')));
   assert.ok(ownerLine.includes(id["rep.homeowner"]) && !/star|<strong>|\d,\d/.test(ownerLine) && !rp.includes(`6 ${id["rep.reviews"]}`), "no homeowner star average");
   assert.ok(rp.includes('<span class="facts" data-owner-record>\n<span>Bayar tepat waktu 6 dari 6</span>\n<span>5 dari 6 pekerjaan terakhir menyediakan makan</span>\n<span>Membatalkan 0× dalam 90 hari</span>\n</span>'));
   // The average of the ratings given stays on the same sub-page.
