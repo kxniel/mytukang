@@ -146,7 +146,7 @@ const menu = (role) => {
     rows.push(row("leaderboard", s.rank ? boardHref(s.rank.city, s.rank.skill) : "#/leaderboard", "trophy", t("home.lbTukangTitle"), s.leaderboard,
       ` data-lb-entry="tukang" data-ranked="${s.rank?.ranked ? "1" : "0"}"`));
   } else if (role !== "tukang") {
-    rows.push(row("history", "#/account/history", "clipboard-list", t("acct.history"), s.history));
+    rows.push(row("history", "#/account/history", "clipboard-list", t("acct.history.owner"), s.history));
     rows.push(row("ratings", "#/account/ratings", "star", t("acct.ownerRatings"), s.ratings));
     rows.push(row("leaderboard", "#/leaderboard", "trophy", t("lb.title"), t("lb.summary")));
     rows.push(row("protection", "#/account/protection", "shield-check", t("acct.protect"), t("acct.protect.sum")));

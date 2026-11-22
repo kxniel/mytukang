@@ -62,7 +62,7 @@ const target = (x, route = {}, now = Date.now()) => {
 };
 
 // The homeowner's "Tawar harga" on this screen (a team wage), per tukang + job.
-let offer = { key: "", amount: null, error: "" };
+let offer = { key: "", amount: null, error: "", shown: null };
 const keyOf = (x, route) => `${x.id}|${route.query?.post || ""}|${route.query?.date || ""}`;
 const offerOf = (x, route) => (offer.key === keyOf(x, route) ? offer.amount : null);
 
@@ -85,12 +85,12 @@ const offerView = (x, route, now) => {
   const d = draft(x, now, route).deal;
   const bounds = offerBounds(d);
   if (!bounds) return `${backLink(esc(bookHref(route)), "common.back")}<p class="callout sec" role="note">${t("offer.err.bounds")}</p>`;
-  const mine = offer.key === keyOf(x, route) ? offer : { amount: null, error: "" };
+  const mine = offer.key === keyOf(x, route) ? offer : { amount: null, error: "", shown: null };
   return `${backLink(esc(bookHref(route)), "common.back")}
 <p class="meta">${esc(tf("offer.leadShort", { name: firstName(x.name), min: rupiah(bounds.min), max: rupiah(bounds.max) }))}</p>
 <form class="surface sec" data-offer-form novalidate>
 <label class="label" for="offer-amount">${t("offer.amountWage")}</label>
-<input class="input" id="offer-amount" name="amount" type="number" inputmode="numeric" min="${bounds.min}" max="${bounds.max}" step="1000" value="${mine.amount || d.teamWage}" required>
+<input class="input" id="offer-amount" name="amount" type="number" inputmode="numeric" min="${bounds.min}" max="${bounds.max}" step="1000" value="${mine.shown != null ? mine.shown : (mine.amount || d.teamWage)}" required>
 <p class="meta">${esc(tf("offer.median", { median: rupiah(bounds.median), pct: ORDER.offer.minPct }))}</p>
 ${mine.error ? `<p class="error" role="alert">${t(mine.error)}</p>` : ""}
 <button type="submit" class="btn block">${t("offer.apply")}</button>
@@ -156,10 +156,16 @@ export const mount = (root, _rerender, route = {}) => {
   const form = root.querySelector("[data-offer-form]");
   if (form && x) form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const amount = Math.round(Number(form.querySelector("#offer-amount").value));
+    const raw = form.querySelector("#offer-amount").value.trim();
+    const amount = Math.round(Number(raw));
     const bounds = offerBounds(draft(x, Date.now(), { ...route, query: { ...route.query } }).deal);
-    const ok = bounds && Number.isInteger(amount) && amount >= bounds.min && amount <= bounds.max;
-    offer = { key: keyOf(x, route), amount: ok ? amount : offerOf(x, route), error: ok ? "" : "offer.err.bounds" };
+    const typed = raw !== "" && Number.isInteger(amount);
+    const out = bounds && typed && (amount < bounds.min || amount > bounds.max);
+    const ok = bounds && typed && !out;
+    // K-07: an empty field is not an error state; the warning appears only
+    // for a typed value that is actually out of range, and that value stays
+    // in the field next to the warning. Only a valid offer is ever stored.
+    offer = { key: keyOf(x, route), amount: ok ? amount : offerOf(x, route), shown: out ? amount : null, error: out ? "offer.err.bounds" : "" };
     if (ok) location.hash = bookHref(route);
     else _rerender();
   });
@@ -178,7 +184,7 @@ export const mount = (root, _rerender, route = {}) => {
       _rerender();
       return;
     }
-    offer = { key: "", amount: null, error: "" };
+    offer = { key: "", amount: null, error: "", shown: null };
     location.hash = "#/booking/" + o.id + "?new=1";
   });
 };

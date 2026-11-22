@@ -1036,7 +1036,7 @@ test("R8.1, R19 (design §10.6): Akun rows in the §10.6 order for both roles; '
   let h = page("#/account");
   assert.deepEqual(accountRows(h), ["switch", "settings", "history", "ratings", "leaderboard", "protection", "security", "about", "logout"]);
   inOrder(h, ['<span class="face lg"', "<h1>Rina Kusuma</h1>", '<ul class="surface idx sec" data-index>',
-    `<strong>${id["acct.switch.tukang"]}</strong>`, `<strong>${id["settings.title"]}</strong>`, `<strong>${id["acct.history"]}</strong>`, `<strong>${id["acct.ownerRatings"]}</strong>`,
+    `<strong>${id["acct.switch.tukang"]}</strong>`, `<strong>${id["settings.title"]}</strong>`, `<strong>${id["acct.history.owner"]}</strong>`, `<strong>${id["acct.ownerRatings"]}</strong>`,
     `<strong>${id["lb.title"]}</strong>`, `<strong>${id["acct.protect"]}</strong>`, `<strong>${id["acct.security"]}</strong>`, `<strong>${id["acct.about"]}</strong>`, `<strong>${id["account.logout"]}</strong>`]);
   assert.equal(id["acct.ownerRatings"], "Penilaian Pemilik");
   assert.equal(id["acct.protect"], "Cara uang Anda dilindungi");
@@ -1750,7 +1750,7 @@ test("R21.2-R21.3, R23 (brief §5.6): no .jpg in app code or the sw precache lis
   const files = JSON.parse(sw.slice(sw.indexOf("const FILES = [") + 14, sw.indexOf("];", sw.indexOf("const FILES = [")) + 1).replace(/,\s*\]$/, "]"));
   assert.ok(files.length > 100 && files.every((f) => !/\.jpe?g$/i.test(f) && !f.startsWith("assets/photos/")), "no photo in the precache list");
   assert.ok(files.filter((f) => f !== "./").every((f) => existsSync(join(ROOT, f))), "every precached file exists");
-  assert.match(sw, /const CACHE_VERSION = "v38";/); // v38: static header emptied, no wordmark before boot (22 Nov 2026), every cached file change bumps it
+  assert.match(sw, /const CACHE_VERSION = "v40";/); // v40: light-fix group K-18/K-21/K-04/K-03/K-07/K-08/K-11b (22 Nov 2026), every cached file change bumps it
   assert.deepEqual(readdirSync(join(ROOT, "assets/photos")), ["PROVENANCE.md"]);
   const prov = read("assets/photos/PROVENANCE.md");
   assert.match(prov, /\*\*Status: removed\.\*\* On 21 Nov 2026 the Direction C implementation/);
@@ -1776,6 +1776,31 @@ test("Boot shell: logo only, painted by index.html itself, backgrounds locked to
       assert.equal(m[1].toUpperCase(), TOKS.TOKENS[a][mode].bg.toUpperCase(), `${a}/${mode}: shell background equals the TOKENS bg`);
     }
   }
+});
+
+test("Light-fix group (owner-approved direct, 22 Nov 2026): house residents planted, radio filled, nav stacked, offer warning timed, owner vocabulary", () => {
+  const H = read("components/house.js");
+  assert.ok(!H.includes("cat(66, 66"), "K-18: no cat on the roof slope anywhere");
+  assert.equal(H.split("cat(68, 270").length - 1, 2, "K-18: the cat sits on the front plinth in the main house and the hero alike");
+  assert.ok(H.includes("at(36, 170, 32)") && H.includes("atCrop(36, 170, 30)"), "K-21: the cobweb anchors in the eave corner (two surfaces), never floating at the roof tip");
+  assert.ok(!H.includes("at(0, 150, 32)") && !H.includes("atCrop(182, 170, 30)"), "K-21: the floating cobweb placements are gone");
+  assert.ok(H.includes('cx="196" cy="96" r="10"') && H.includes('stroke="var(--wood)"'), "K-21: the attic window is a framed round window seated in one shingle band");
+  const CSS = read("css/app.css");
+  assert.ok(CSS.includes(".ro.on .ro-mark{background:var(--brand)"), "K-04: the selected radio mark is a filled disc");
+  assert.ok(CSS.includes(".ro.on .ro-mark::after"), "K-04: the filled disc carries the on-brand check");
+  assert.ok(!CSS.includes("inset 0 0 0 7px var(--brand)"), "K-04: the old empty-ring rule is gone");
+  assert.ok(/nav#nav \.tab\{[^}]*flex-direction:column/.test(CSS), "K-03: nav labels stack below the icons by default");
+  assert.ok(!/nav#nav\[data-big\] \.tab\{[^}]*flex-direction/.test(CSS), "K-03: stacking no longer depends on the large-text mode");
+  assert.equal(id["acct.history.owner"], "Riwayat pesanan");
+  assert.equal(en["acct.history.owner"], "Order history");
+  assert.equal(id["acct.history"], "Riwayat pekerjaan", "K-08: the worker side keeps its own label");
+  assert.ok(!/70%|200%/.test(id["offer.err.bounds"]) && !/70%|200%/.test(en["offer.err.bounds"]), "K-07: the bounds warning states no rule twice; the rule lives in offer.median");
+  assert.ok(id["offer.median"].includes("{pct}%"), "K-07: the rule is stated once, above the field");
+  const B = read("pages/book.js");
+  assert.ok(B.includes('error: out ? "offer.err.bounds" : ""') && B.includes("shown: out ? amount : null"), "K-07: the warning fires only for a typed out-of-range value, which stays in the field");
+  assert.ok(id["scope.task.direct"].startsWith("Pekerjaan {skill} dengan sistem kerja harian selama {days}"), "K-11b: the direct-work sentence reads as a sentence");
+  const HD = read("components/header.js");
+  assert.ok(HD.includes("assets/flags/${getLang()}.svg") && !HD.includes('icon("languages"'), "K-22: the header language button carries the same flag disc as the welcome face pill");
 });
 
 test("Design §7.1, tasks 5.3: the alias block is gone; every rule uses the C token names; the trade icons fill from the C tokens", async () => {

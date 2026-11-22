@@ -26,7 +26,7 @@ ${demoButton()}`;
 <span class="spacer"></span>
 ${gated
   ? `<span class="demo-hit"><span class="demo">${t("app.demo")}</span></span>
-<button type="button" class="icon-btn" data-action="lang" aria-label="${t("lang.switch")}" lang="${getLang() === "id" ? "en" : "id"}">${icon("languages", { size: 20 })}<span>${t("lang.short")}</span></button>`
+<button type="button" class="icon-btn" data-action="lang" aria-label="${t("lang.switch")}" lang="${getLang() === "id" ? "en" : "id"}"><img class="flag" src="assets/flags/${getLang()}.svg" width="24" height="24" alt=""><span>${t("lang.short")}</span></button>`
   : `${demoButton()}
 <a class="head-avatar" href="#/account" aria-label="${t("nav.account")}"${current ? ' aria-current="page"' : ""}><span class="avatar sm" aria-hidden="true">${esc(initials(name))}</span></a>`}`;
 };
