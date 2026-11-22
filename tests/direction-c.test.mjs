@@ -668,26 +668,48 @@ test("R10, R9.1-R9.2: the demo number skips the side choice; a returning device 
 
 // ---- P4.3: worker feed on Beranda ----
 
-test("R19.3 (brief §5.1): the Worker Mode job feed is on Beranda; Permintaan holds direct bookings only", async () => {
+// Owner decision K-13 (22 Nov 2026): the Permintaan tab is merged into the top of
+// worker Beranda (it replaces the 4-tab line of Final §3.5; the test of the old
+// separate tab is rewritten to the merged screen, testing.md doctrine).
+test("R19.3 + K-13: worker Beranda = Permintaan on top (direct bookings, sent Saya bisa), then the job feed; #/requests opens Beranda", async () => {
   const R = await import(at("lib/router.js"));
   await R.preload();
   const OR = await import(at("lib/order.js"));
+  const IN = await import(at("lib/interest.js"));
   clear();
   login("0812 0000 1234");
   ST.setRole("tukang");
   PR.setProfileTukangId("t13");
   location.hash = "#/home"; R.render();
-  const home = els.main.innerHTML;
+  let home = els.main.innerHTML;
   assert.ok(home.includes("data-feed") && home.includes(id["feed.title"]) && home.includes('data-post="s1"'), "feed with a sample job on Beranda");
   assert.ok(home.includes("data-yes"), "Saya bisa on Beranda");
+  assert.ok(home.includes("data-requests-sec") && home.includes("data-requests-empty") && home.indexOf("data-requests-sec") < home.indexOf("data-feed"), "Permintaan on top, empty");
   location.hash = "#/requests"; R.render();
-  let req = els.main.innerHTML;
-  assert.ok(!req.includes("data-post=") && !req.includes("data-yes") && req.includes("data-requests-empty"), "no open-feed jobs on Permintaan");
-  // A direct booking of this tukang (in the tukang scope) is listed there.
+  assert.equal(R.parseHash("#/requests").name, "home", "old Permintaan links open Beranda");
+  assert.ok(els.main.innerHTML.includes("data-requests-sec") && els.main.innerHTML.includes("data-feed"));
+  // A direct booking of this tukang (in the tukang scope) is listed at the top.
   const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
-  location.hash = "#/requests"; R.render();
-  req = els.main.innerHTML;
-  assert.ok(req.includes(`data-request="${o.id}"`) && req.includes(id["req.directWaiting"]));
+  location.hash = "#/home"; R.render();
+  home = els.main.innerHTML;
+  assert.ok(home.includes(`data-request="${o.id}"`) && home.includes(id["req.directWaiting"]) && home.indexOf(`data-request="${o.id}"`) < home.indexOf("data-feed"));
+  // K-12: a sent "Saya bisa" leaves the feed and shows on top as Sent with its time.
+  assert.ok(IN.sayYes("s1", "t13").ok);
+  R.render();
+  home = els.main.innerHTML;
+  assert.ok(home.includes('data-interest="s1" data-istate="sent"') && home.includes(id["req.sent"] + " · ") && !home.includes('data-yes="s1"'));
+  // End states on the card: Not selected / Job filled / Closed (recorded), Selected (an order links it).
+  for (const k of ["not_selected", "filled", "closed"]) {
+    IN.recordOutcome("s1", k);
+    R.render();
+    assert.ok(els.main.innerHTML.includes(`data-interest="s1" data-istate="${k}"`) && els.main.innerHTML.includes(id["int.state." + k]), k);
+  }
+  const PO = await import(at("lib/posting.js"));
+  const post = PO.samplePosts().find((p) => p.id === "s1");
+  const mine = OR.bookOrder({ tukang: byId("t13"), post, owner: post.owner, skill: "painting" });
+  R.render();
+  home = els.main.innerHTML;
+  assert.ok(home.includes('data-interest="s1" data-istate="selected"') && home.includes(`href="#/booking/${mine.id}" data-interest-order="${mine.id}"`), "Selected links the order");
   // A draft worker profile sees the completion card instead of the feed.
   clear();
   login("081255550000");
@@ -695,6 +717,23 @@ test("R19.3 (brief §5.1): the Worker Mode job feed is on Beranda; Permintaan ho
   location.hash = "#/home"; R.render();
   assert.ok(els.main.innerHTML.includes("data-feed-draft") && !els.main.innerHTML.includes("data-yes"));
   clear();
+});
+
+test("K-12: interestState gives Sent until exactly one end state (pure)", async () => {
+  const M = await import(at("lib/matching/index.js"));
+  const e = { postId: "p1", tukangId: "t1", at: 1 };
+  const post = { id: "p1", status: "open" };
+  const ord = (tukangId, state = "DRAFT") => ({ id: "o-" + tukangId, postId: "p1", tukangId, escrow: { state } });
+  assert.equal(M.interestState(e, { post, today: "2026-11-22", start: "2026-11-25" }).state, "sent");
+  assert.deepEqual(M.interestState(e, { post, orders: [ord("t1")] }), { state: "selected", orderId: "o-t1" });
+  assert.equal(M.interestState(e, { post, orders: [ord("t2")], interested: ["t1", "t2"] }).state, "not_selected");
+  assert.equal(M.interestState(e, { post, orders: [ord("t2")], interested: ["t1"] }).state, "filled");
+  assert.equal(M.interestState(e, { post, orders: [ord("t1", "CANCELLED")] }).state, "sent", "an ended order does not count");
+  assert.equal(M.interestState(e, { post: null }).state, "closed");
+  assert.equal(M.interestState(e, { post: { ...post, status: "survey_needed" } }).state, "closed");
+  assert.equal(M.interestState(e, { post, today: "2026-11-22", start: "2026-11-21" }).state, "closed", "start date passed");
+  assert.equal(M.interestState(e, { post, outcome: { state: "filled" } }).state, "filled");
+  assert.ok(M.INTEREST_STATES.every((k) => id["int.text." + k] && en["int.text." + k]));
 });
 
 // ---- P4.4: Search and the worker profile (mockups c-full search.html, worker-profile.html) ----
@@ -837,7 +876,9 @@ test("R19 (mockup scope.html): #/book and the pre-deposit #/booking render the C
   assert.equal(els.main.className, "has-bar");
   assert.ok(els.top.innerHTML.includes('<span class="title">Pesan Budi</span>'));
   inOrder(h, [`<h1>${id["sc.title"]}</h1>`, `data-scope="${o.id}"`, `<h2 class="grow">${id["sc.money"]}</h2>`, 'data-agree data-gate data-step="owner"', 'data-quiz-at="1"', '<label class="ro ro-row">',
-    `data-action="help">`, "data-no-dp", `<p class="foot">${id["sc.cancelFree"]}</p>`, 'data-open-sheet="cancel-sheet"', '<div class="bar">', '<button type="button" class="btn block" data-action="to-escrow" disabled aria-disabled="true">']);
+    `data-action="help">`, "data-no-dp", `<p class="foot">${id["sc.cancelFree"]}</p>`, 'data-open-sheet="cancel-sheet"', '<div class="bar">', '<span class="gate-wait" role="status" data-gate-wait="2">', tf_(id["gate.wait.youAnd"], { other: "Budi" })]);
+  // K-09: no dead button while the both-parties gate is open.
+  assert.ok(!h.includes('data-action="to-escrow"'), "no deposit button before both approve");
   barLast(h);
   assert.ok(!RETIRED_ORDER.test(noScopeLayer(h)) && !h.includes('class="opt'), "no retired order markup, the C radio option");
   OR.approveOwnerNow(o.id, Object.fromEntries(SC.quizFor(o.scope).map((q) => [q.id, q.correct])));
@@ -845,7 +886,7 @@ test("R19 (mockup scope.html): #/book and the pre-deposit #/booking render the C
   location.hash = `#/booking/${o.id}`; R.render();
   h = els.main.innerHTML;
   assert.equal(h.split(`<span class="ctag ok">`).length - 1, 2, "both rows agreed");
-  assert.ok(h.includes('data-action="to-escrow" aria-disabled="false"') && !h.includes("data-gate") && !h.includes("data-quiz"));
+  assert.ok(h.includes('<button type="button" class="btn block" data-action="to-escrow">') && !h.includes("data-gate") && !h.includes("data-quiz"));
   clear();
 });
 
@@ -1283,7 +1324,11 @@ test("R19 (mockup settings.html, design §10.3): Tampilan radio group with swatc
       `<h2>${id["settings.a11y"]}</h2>`, '<div class="surface switch-row">', `<strong>${id["settings.contrast"]}</strong>`, '<input type="checkbox" role="switch" class="switch" id="hc-toggle"',
       `<p class="small">${id["settings.textSize"]}</p>`,
       `<h2 id="set-lang">${id["settings.language"]}</h2>`, 'name="lang" value="id"', 'name="lang" value="en"',
+      // K-15 (combined fix session 2): Notifikasi, then Data demo; no location or radius settings.
+      `<h2>${id["settings.notify"]}</h2>`, id["settings.notify.always"], 'id="nt-reviewNotice" data-notify="reviewNotice" checked', 'id="nt-chat" data-notify="chat" checked',
+      `<h2>${id["settings.demo"]}</h2>`, 'data-open-sheet="restart-sheet"', 'data-open-sheet="wipe-sheet"',
       `<p class="foot">${id["settings.saved"]}</p>`]);
+    assert.ok(!/radius|lokasi/i.test(h), "no location or radius setting");
     assert.equal(h.split('class="ro ro-row').length - 1, 6, "4 appearances + 2 languages, all the one radio component");
     assert.equal(h.split('<span class="sw"').length - 1, 4, "one flat swatch per appearance");
     // Each swatch: the page colour, then the pure accent (palette brief: Hijau #00AA13, Biru #005BAA, Halloween #8B5CF6).
@@ -1292,41 +1337,67 @@ test("R19 (mockup settings.html, design §10.3): Tampilan radio group with swatc
     }
     assert.ok(!/A3461F|F6EEE1/i.test(h), "no terracotta or cream swatch");
     assert.ok(!/Sebelum Anda memilih|mengikuti pengaturan HP\./.test(h.replace(id["settings.textSize"], "")), "owner decision 4.4: no 'follows the phone' line");
-    assert.ok(!h.includes(id["settings.done"]) && !/class="btn/.test(h), "no Selesai button; back is in the header");
+    // The only buttons: the two Data demo actions and their confirmation sheets (K-15).
+    const bare = h.replace(/<div class="sheet-wrap"[\s\S]*?<\/div>\n<\/div>/g, "");
+    assert.ok(!h.includes(id["settings.done"]) && (bare.match(/class="btn/g) || []).length === 2 && (bare.match(/class="btn quiet block" data-open-sheet=/g) || []).length === 2, "no Selesai button; back is in the header");
     assert.ok(!/palette|class="hw|data-ch|pumpkin/i.test(h) && !RETIRED_P4.test(h), "no palette, no character, no retired markup");
   }
   ST.setRole("homeowner");
   clear();
 });
 
-test("R19 (mockup leaderboard.html): board title + SIMULASI, what counts, city and skill chips, ranked .surface rows (closed details), the why-only note with the gate and meanings, the footnote; own row marked for a worker", async () => {
+// K-14 (combined fix session 2, owner brief): the board layout changes (podium,
+// dense rows, one filter bar with search sheets, pinned own row, the "how" link);
+// the E-22 gate and E-25 weights do not. The test of the old layout is rewritten.
+test("R19 + K-14 (leaderboard): title + SIMULASI, lead, ONE filter bar (city, skill sheets with search and groups), top-3 podium, dense rows, the how link, footnote; own row pinned with E-22 progress", async () => {
   const R = await import(at("lib/router.js"));
   await R.preload();
+  const SDg = await import(at("lib/standing.js"));
   const page = (h) => { location.hash = h; R.render(); return els.main.innerHTML; };
   clear();
   login("081200001234");
   ST.setRole("homeowner");
-  const h = page("#/leaderboard?city=kota_bandung&skill=painting");
+  const h = page("#/leaderboard");
   assert.ok(els.top.innerHTML.includes('class="back" href="#/account"') && els.top.innerHTML.includes(`<span class="title">${id["lb.title"]}</span>`), "pushed from Akun");
-  const n = h.split('<li class="lb-row"').length - 1;
-  assert.ok(n >= 1);
+  const rows = SDg.leaderboardFor("kota_bandung", "painting");
   inOrder(h, [`<h1 class="grow">${tf_(id["lb.boardOf"], { skill: id["skill.painting"], city: id["city.kota_bandung"] })}</h1><span class="sim">SIMULASI</span>`,
     `<p class="lead">${tf_(id["lb.lead"], { days: 90 })}</p>`,
-    `<div class="scroller" role="group" aria-label="${id["lb.city"]}">`, `aria-current="page">${id["city.kota_bandung"]}</a>`,
-    `<div class="scroller" role="group" aria-label="${id["lb.skill"]}">`, 'data-icon="cat"', `${id["skill.painting"]}</a>`,
-    '<ol class="lb-list sec stack-12">', '<details class="surface">', '<span class="price rk"', '#1</span>', '<span class="face" aria-hidden="true">', '<strong class="name">',
-    '<span class="meta">/100</span>', '<ul class="lines">', `${id["lb.c.quality"]} · ${tf_(id["lb.weight"], { pct: 30 })}`, 'class="btn tonal sm block" href="#/worker/',
-    '<section class="surface sunk sec" data-meaning>', `<h3>${tf_(id["lb.whyFew"], { n })}</h3>`, "data-gate", id["lb.m.quality"],
-    `<p class="foot">${id["lb.foot"]}</p>`]);
-  assert.ok(!h.includes("<details open") && !h.includes('data-me="1"'), "rows closed; the homeowner has no own row");
+    `<div class="lb-filter sec" role="group" aria-label="${id["lb.filter"]}">`, `data-open-sheet="lb-city">${tf_(id["lb.cityIs"], { city: id["city.kota_bandung"] })}`,
+    `data-open-sheet="lb-skill">${tf_(id["lb.skillIs"], { skill: id["skill.painting"] })}`,
+    `<ol class="lb-podium sec" aria-label="${id["lb.top3"]}">`, '<li class="lb-row lb-seat" data-tukang=', '<span class="rk">#1</span>',
+    'data-open-sheet="lb-how"', id["lb.howTitle"], `<p class="foot">${id["lb.foot"]}</p>`,
+    '<div class="sheet-wrap" id="lb-city" hidden>', `<h3 class="sec">${id["lb.yourCity"]}</h3>`, `<h3 class="sec">${tf_(id["lb.plate"], { plate: "D" })}</h3>`, `<h3 class="sec">${tf_(id["lb.plate"], { plate: "B" })}</h3>`,
+    '<div class="sheet-wrap" id="lb-skill" hidden>', 'data-pick-filter="lb-skill"', `<h3 class="sec">${id["trade.painting"]}</h3>`,
+    '<div class="sheet-wrap" id="lb-how" hidden>', "data-gate", `${id["lb.c.quality"]} · ${tf_(id["lb.weight"], { pct: 30 })}`, id["lb.m.quality"]]);
+  // The own city is pinned first and not repeated under its plate.
+  const city = h.slice(h.indexOf('id="lb-city"'), h.indexOf('id="lb-skill"'));
+  assert.equal(city.split(`>${id["city.kota_bandung"]}</span>`).length - 1, 1);
+  // Seats 1-3 from the board, then dense rows for rank 4 and below, one score each.
+  assert.equal(h.split('<li class="lb-row').length - 1, rows.length);
+  assert.equal(h.split('class="lb-seat"').length - 1 + h.split('class="lb-row lb-seat"').length - 1, 3, "three seats");
+  if (rows.length > 3) assert.ok(h.includes('<ol class="surface idx lb-list sec" start="4">') && h.includes('<span class="rk">#4</span>'));
+  for (const r of rows) assert.ok(h.includes(`id="lb-p-${r.tukang.id}"`) && h.includes(`data-open-sheet="lb-p-${r.tukang.id}"`), "each row opens its sheet");
+  assert.ok(!h.includes("<details") && !h.includes("data-meaning") && !h.includes('class="scroller"'), "no giant explanation card, no chip scrollers");
+  assert.ok(!h.includes('data-me="1"') && !h.includes("data-lb-me"), "the homeowner has no own row");
   assert.equal(h.split('class="sim"').length - 1, 1, "one SIMULASI label");
   assert.ok(!RETIRED_P4.test(h) && !/class="hw|data-ch|class="house/.test(h), "no retired markup; no house, so no resident");
-  // The demo worker sees the own row marked (a .ctag on a sunk surface).
+  // A short board: empty seats show EMPTY plus the requirement.
+  const short = page("#/leaderboard?city=kab_bandung&skill=painting");
+  const n = SDg.leaderboardFor("kab_bandung", "painting").length;
+  assert.ok(n < 3);
+  assert.equal(short.split("data-empty-seat=").length - 1, 3 - n);
+  assert.ok(short.includes(`<strong>${id["lb.emptySeat"]}</strong>`) && short.includes(tf_(id["lb.need"], { jobs: 5, owners: 3, days: 90 })));
+  // The demo worker: the own row is marked and pinned in the bar.
   ST.setRole("tukang");
   PR.setProfileTukangId("t13");
   const k = page("#/leaderboard?city=kota_bandung&skill=painting");
-  assert.ok(/<li class="lb-row" data-tukang="t13"[^>]*data-me="1">\n<details class="surface sunk">/.test(k) && k.includes(`<span class="ctag brand">${id["lb.you"]}</span>`));
+  assert.equal(els.main.className, "has-bar");
   assert.equal(k.split('data-me="1"').length - 1, 1);
+  assert.ok(k.includes('<div class="bar lb-me" data-lb-me="ranked">') && k.includes(`<span class="ctag brand">${id["lb.you"]}</span>`));
+  // Below the gate: the progress bar toward E-22 as the target.
+  PR.setProfileTukangId("t19");
+  const g = page("#/leaderboard?city=kab_bandung&skill=painting");
+  assert.ok(g.includes('data-lb-me="progress"') && g.includes('role="progressbar"') && g.includes(id["lb.progress"].split("—")[0].trim()));
   PR.setProfileTukangId("t03");
   ST.setRole("homeowner");
   clear();
@@ -1347,9 +1418,10 @@ test("R19 (mockup empty.html): the chat list, Permintaan and Penghasilan empty s
   h = page("#/chat");
   assert.ok(h.includes(`<section class="surface sec" data-empty="tukang">\n<h2>${id["chat.emptyTitle"]}</h2>\n<p class="meta">${id["chat.tk.emptyText"]}</p>\n<a class="btn" href="#/home">${id["orders.tk.cta"]}</a>`), "worker chat list empty: worker copy, no Cari tukang");
   assert.ok(!h.includes(id["orders.cta"]) && !h.includes('href="#/search"'));
-  h = page("#/requests");
-  assert.ok(h.includes(`<section class="surface sec" data-requests-empty>\n<h2>${id["req.directEmptyTitle"]}</h2>`) && h.includes(`<a class="btn tonal" href="#/home">${id["req.toFeed"]}</a>`));
-  for (const x of [page("#/chat"), page("#/requests")]) {
+  // K-13: Permintaan is the top of Beranda; empty, it is one line (no tab, no button of its own).
+  h = page("#/home");
+  assert.ok(h.includes(`<p class="meta" data-requests-empty>${id["req.emptyBoth"]}</p>`));
+  for (const x of [page("#/chat")]) {
     assert.ok(!RETIRED_P4.test(x) && !/class="hw|data-ch|class="house/.test(x), "no retired markup, no house, no resident");
     assert.ok((x.match(/class="btn[ "]/g) || []).length <= 1, "at most one button");
   }
@@ -1536,7 +1608,7 @@ test("R19 / design §10.8 (chat list): one .idx surface of rows per thread with 
   clear();
 });
 
-test("R19 / design §10.8 (Permintaan): each direct booking is a C surface with the mini house, the job, the homeowner and day, and whose turn it is; it opens the order", async () => {
+test("R19 / design §10.8 + K-13 (Permintaan on Beranda): each direct booking is a C surface with the mini house, the job, the homeowner and day, and whose turn it is; it opens the order", async () => {
   const R = await import(at("lib/router.js"));
   await R.preload();
   const OR = await import(at("lib/order.js"));
@@ -1545,16 +1617,16 @@ test("R19 / design §10.8 (Permintaan): each direct booking is a C surface with 
   ST.setRole("tukang");
   PR.setProfileTukangId("t13");
   const o = OR.bookOrder({ tukang: byId("t13"), days: 2, now: Date.now() });
-  location.hash = "#/requests"; R.render();
+  location.hash = "#/home"; R.render();
   const h = els.main.innerHTML;
-  inOrder(h, [`<h1>${id["req.title"]}</h1>`, '<div class="stack-12 sec" data-requests>', `<a class="surface" href="#/booking/${o.id}" data-request="${o.id}">`, 'class="mh" data-part="painting"',
-    o.scope.header.owner, `<span class="ctag warn">${id["req.directWaiting"]}</span>`]);
-  assert.ok(!RETIRED_P5.test(h) && !h.includes("data-yes"), "no retired markup, no open-feed job");
+  inOrder(h, [`<h2 id="req-h">${id["req.title"]}</h2>`, `<h3 class="sec">${id["req.directTitle"]}</h3>`, '<div class="stack-12" data-requests>', `<a class="surface" href="#/booking/${o.id}" data-request="${o.id}">`, 'class="mh" data-part="painting"',
+    o.scope.header.owner, `<span class="ctag warn">${id["req.directWaiting"]}</span>`, "data-feed"]);
+  assert.ok(!RETIRED_P5.test(h), "no retired markup");
   ST.setRole("homeowner");
   clear();
 });
 
-test("R19 (mockup worker-home.html): Beranda is the status row with Libur, the feed h1 with the count and 'Saya bisa n/10' line, then C job cards in the card composition", async () => {
+test("R19 (mockup worker-home.html) + K-05/K-13: Beranda is Permintaan, the slim status card (one switch, one sentence), the feed heading with the count and 'Saya bisa n/10' line, then C job cards", async () => {
   const R = await import(at("lib/router.js"));
   await R.preload();
   const AV = await import(at("lib/availability.js"));
@@ -1567,9 +1639,11 @@ test("R19 (mockup worker-home.html): Beranda is the status row with Libur, the f
   location.hash = "#/home"; R.render();
   let h = els.main.innerHTML;
   const s1 = PO.samplePosts().find((p) => p.id === "s1");
-  // Mockup order: status row (tag + automatic line, Libur switch), feed h1, the count + n/10 line, the cards, the footnote.
-  inOrder(h, ['<section class="surface sec" data-status="available">', `<span class="ctag ok">${id["avail.available"]}</span>`, 'data-off="t13"',
-    `<h1 class="sec">${id["feed.title"]} <span class="sim">${id.sim}</span></h1>`, tf_(id["req.used"], { n: 0, max: CFG.MATCHING.interestPerDay }),
+  // Order: the page h1 (screen readers), Permintaan, the status card (tag, Libur switch, ONE
+  // sentence), the feed heading, the count + n/10 line, the cards, the footnote.
+  inOrder(h, [`<h1 class="sr-only">${id["nav.home"]}</h1>`, "data-requests-sec", '<section class="surface sec" data-status="available">', `<span class="ctag ok">${id["avail.available"]}</span>`, 'data-off="t13"',
+    `<p class="meta" id="off-text">${id["avail.explain.available"]}</p>`,
+    `<h2 class="sec">${id["feed.title"]} <span class="sim">${id.sim}</span></h2>`, tf_(id["req.used"], { n: 0, max: CFG.MATCHING.interestPerDay }),
     '<section class="surface sec" data-post="s1"', 'class="mh lg" data-part="painting"', `<strong class="d-block">${id["gp.job.paint_interior"]}</strong>`,
     `${id["trade.painting"]} · ${id["gp.pkg.finishing"]} · `, `<span class="ctag ok">${id["jobStatus.open"]}</span>`, '<ul class="lines">',
     ...["book.location", "gp.sum.schedule", "gp.estTotal", "scope.owner", "feed.start", "feed.status"].map((k) => `<span class="meta">${id[k]}</span>`),
@@ -1581,15 +1655,19 @@ test("R19 (mockup worker-home.html): Beranda is the status row with Libur, the f
   AV.setOff("t13", true);
   location.hash = "#/home"; R.render();
   h = els.main.innerHTML;
-  assert.ok(h.includes(`<section class="surface sec" data-feed><h2>${id["req.offTitle"]}</h2>`) && !h.includes("data-yes") && !RETIRED_P5.test(h));
+  assert.ok(h.includes(`<section class="surface sec" data-feed><h3>${id["req.offTitle"]}</h3>`) && !h.includes("data-yes") && !RETIRED_P5.test(h));
   AV.setOff("t13", false);
-  // A draft profile: the completion card under the feed h1.
+  // K-05: one toggle and one short sentence on the status card.
+  const card = /<section class="surface sec" data-status[\s\S]*?<\/section>/.exec(h)?.[0] || "";
+  assert.equal((card.match(/role="switch"/g) || []).length, 1);
+  assert.equal((card.match(/<p /g) || []).length, 1);
+  // A draft profile: the completion card under the feed heading.
   clear();
   login("081255550001");
   A.chooseSide("tukang", Date.now(), () => 0.5);
   location.hash = "#/home"; R.render();
   h = els.main.innerHTML;
-  inOrder(h, [`<h1 class="sec">${id["feed.title"]}`, '<section class="surface sec" data-feed-draft>', `<a class="btn tonal block" href="#/account/add-side?side=tukang" data-complete-profile>${id["feed.draftCta"]}</a>`]);
+  inOrder(h, [`<h2 class="sec">${id["feed.title"]}`, '<section class="surface sec" data-feed-draft>', `<a class="btn tonal block" href="#/account/add-side?side=tukang" data-complete-profile>${id["feed.draftCta"]}</a>`]);
   assert.ok(!h.includes("data-yes") && !RETIRED_P5.test(h));
   ST.setRole("homeowner");
   clear();
@@ -1750,7 +1828,7 @@ test("R21.2-R21.3, R23 (brief §5.6): no .jpg in app code or the sw precache lis
   const files = JSON.parse(sw.slice(sw.indexOf("const FILES = [") + 14, sw.indexOf("];", sw.indexOf("const FILES = [")) + 1).replace(/,\s*\]$/, "]"));
   assert.ok(files.length > 100 && files.every((f) => !/\.jpe?g$/i.test(f) && !f.startsWith("assets/photos/")), "no photo in the precache list");
   assert.ok(files.filter((f) => f !== "./").every((f) => existsSync(join(ROOT, f))), "every precached file exists");
-  assert.match(sw, /const CACHE_VERSION = "v42";/); // v42: light-fix group K-18/K-21/K-04/K-03/K-07/K-08/K-11b (22 Nov 2026), every cached file change bumps it
+  assert.match(sw, /const CACHE_VERSION = "v43";/); // v43: combined fix session 2 (items A–J, 22 Nov 2026), every cached file change bumps it
   assert.deepEqual(readdirSync(join(ROOT, "assets/photos")), ["PROVENANCE.md"]);
   const prov = read("assets/photos/PROVENANCE.md");
   assert.match(prov, /\*\*Status: removed\.\*\* On 21 Nov 2026 the Direction C implementation/);

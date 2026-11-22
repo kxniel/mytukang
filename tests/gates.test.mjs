@@ -108,14 +108,14 @@ test("Gate 2: filled buttons use the brand token only (design §7.1: --brand / -
   for (const f of APP_CODE.filter((f) => /\.(js|html)$/.test(f))) assert.ok(!/class="btn[^"]*"[^>]*style=/.test(readFileSync(f, "utf8")), relative(ROOT, f));
 });
 
-test("Gate 3: docked nav, owner 3 tabs and worker 4 (Final §3.5), icon + label each, tab roots only; Akun from the header avatar (spec direction-c-implementation R17)", () => {
+test("Gate 3: docked nav, owner 3 tabs and worker 3 (owner decision K-13, 22 Nov 2026, replacing the 4 tabs of Final §3.5), icon + label each, tab roots only; Akun from the header avatar (spec direction-c-implementation R17)", () => {
   login();
   assert.deepEqual(NAV.homeowner.map((i) => i.id), ["home", "orders", "chat"]);
-  assert.deepEqual(NAV.tukang.map((i) => i.id), ["home", "requests", "orders", "chat"]);
+  assert.deepEqual(NAV.tukang.map((i) => i.id), ["home", "orders", "chat"]);
   assert.deepEqual(NAV.homeowner.map((i) => id[i.label]), ["Rumah", "Pesanan", "Chat"]);
   assert.deepEqual(NAV.homeowner.map((i) => en[i.label]), ["Home", "Orders", "Chat"]);
-  assert.deepEqual(NAV.tukang.map((i) => id[i.label]), ["Beranda", "Permintaan", "Pesanan", "Chat"]);
-  assert.deepEqual(NAV.tukang.map((i) => en[i.label]), ["Home", "Requests", "Orders", "Chat"]);
+  assert.deepEqual(NAV.tukang.map((i) => id[i.label]), ["Beranda", "Pesanan", "Chat"]);
+  assert.deepEqual(NAV.tukang.map((i) => en[i.label]), ["Home", "Orders", "Chat"]);
   ST.setRole("homeowner");
   const { nav, top } = page("#/home");
   const items = nav.split('<a class="tab"').slice(1);
@@ -135,9 +135,10 @@ test("Gate 3: docked nav, owner 3 tabs and worker 4 (Final §3.5), icon + label 
   assert.match(CSS, /nav#nav \.tab\{[^}]*min-height:56px/);
   assert.match(CSS, /nav#nav \.dotn\{[^}]*background:var\(--badge\);color:var\(--on-badge\)/);
   ST.setRole("tukang");
+  // The old #/requests link opens Beranda (its content is the top of Beranda).
   const w = page("#/requests").nav;
-  assert.equal(w.split('<a class="tab"').length - 1, 4);
-  assert.ok(w.includes('href="#/requests" aria-label="Permintaan" aria-current="page"'));
+  assert.equal(w.split('<a class="tab"').length - 1, 3);
+  assert.ok(w.includes('href="#/home" aria-label="Beranda" aria-current="page"') && !w.includes("#/requests"));
   ST.setRole("homeowner");
 });
 
@@ -340,6 +341,15 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   const pid = flowOrder(TUKANG[7], "PAID");
   const p8 = ["#/complete/" + sid, "#/booking/" + sid, "#/complete/" + pid, "#/review/" + pid, "#/booking/" + pid];
   for (const h of ["#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid, ...p8]) counts[h] = filled(page(h).main);
+  // K-09: while the both-parties gate is open the bar shows a waiting status (the quiz is the
+  // action, answered with radio options); once both approve, "Bayar deposit" is the one button.
+  OR.approveOwnerNow(oid, Object.fromEntries(SC.quizFor(OR.getOrder(oid).scope).map((q) => [q.id, q.correct])));
+  OR.approveTukangNow(oid);
+  const paying = filled(page("#/booking/" + oid).main);
+  // K-13: the worker Beranda (with Permintaan on top) uses tonal buttons only.
+  ST.setRole("tukang");
+  const beranda = filled(page("#/home").main);
+  ST.setRole("homeowner");
   delete store["mytukang:homeowner:bookings"];
   delete store["mytukang:homeowner:chats"];
   console.log(JSON.stringify(counts));
@@ -350,10 +360,12 @@ test("Gate 13: at most one filled button per screen; exactly one where a button 
   assert.equal(counts["#/settings"], 0, "Pengaturan: options only");
   for (const h of ["#/orders", "#/chat", "#/worker/t03", "#/book/t03", "#/search?q=zzzz", "#/redirect/leaking_roof",
     "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=size", "#/post?step=pay", "#/post?step=review",
-    "#/booking/" + oid, "#/escrow/" + oid, "#/chat/" + oid, ...p8]) assert.equal(counts[h], 1, h);
+    "#/escrow/" + oid, "#/chat/" + oid, ...p8]) assert.equal(counts[h], 1, h);
+  assert.equal(counts["#/booking/" + oid], 0, "gate open: a waiting status, no dead button");
+  assert.equal(paying, 1, "both approved: Bayar deposit");
   assert.equal(counts["#/search"], 0, "Cari shows the post-a-job card and the search bar, no filled button");
-  // Permintaan lists sample jobs (role-clarity A7): one tonal "Saya bisa" per job, no filled button.
-  assert.equal(counts["#/requests"], 0, "Permintaan rows use tonal buttons");
+  // Beranda lists sample jobs (role-clarity A7): one tonal "Saya bisa" per job, no filled button.
+  assert.equal(beranda, 0, "worker Beranda rows use tonal buttons");
   // Rumah (Direction C): "Posting Paket" is the one filled button; search is a field, not a tab.
   assert.equal(counts["#/home"], 1, "Rumah: Posting Paket");
   assert.ok(page("#/home").main.includes('class="rumah-field" href="#/search" role="search"'));

@@ -5,8 +5,11 @@
 // through the guard sheet to the add-side form. The long tail lives one tap
 // away on sub-pages (#/account/<section>).
 import { getRole, ROLES } from "../lib/store.js";
-import { getAccount, getSession, formatPhone, logout } from "../lib/auth.js";
-import { isActive, appealSanction } from "../lib/sides.js";
+import { getAccount, getSession, maskedPhone, logout } from "../lib/auth.js";
+import { getPhoneChange, requestPhoneChange, verifyPhoneChange, cancelPhoneChange, deleteAccount } from "../lib/account.js";
+import { AUTH } from "../lib/config.js";
+import { isActive, appealSanction, nikStatus } from "../lib/sides.js";
+import { simbox } from "../components/simbox.js";
 import { tukangHead, tukangWorkProfile, tukangPortfolio, tukangCounts, mountTukangProfile } from "../components/tukang-profile.js";
 import { homeownerHead, homeownerJobs, homeownerRatings, homeownerStats, homeownerRecord } from "../components/homeowner-profile.js";
 import { ownerRecord } from "../lib/review.js";
@@ -20,8 +23,7 @@ import { boardHref, myRankLine } from "../components/rank.js";
 import { getProfileTukang, statsFor } from "../lib/profile.js";
 import { domicileRank, monthTotal, monthAt } from "../lib/standing.js";
 import { getAppearance, isContrast } from "../lib/theme.js";
-import { isoDay } from "../lib/booking.js";
-import { esc, decimal, formatDate, rupiah } from "../lib/format.js";
+import { esc, decimal, rupiah, stampOf } from "../lib/format.js";
 import { t, tf, getLang } from "../lib/i18n.js";
 import { backLink } from "./worker.js";
 
@@ -76,12 +78,73 @@ const protectionCard = () => `<section class="surface" data-protect>
 
 const aboutCard = () => `<section class="surface"><p class="meta">${t("profile.aboutText")}</p></section>`;
 
-const securityCard = (session) => `<section class="surface">
-<ul class="lines">
-<li><span>${t("account.phone")}</span><strong class="nowrap">${esc(formatPhone(session?.phone))}</strong></li>
-<li><span>${t("account.until")}</span><span>${session ? esc(formatDate(isoDay(session.expiresAt))) : "—"}</span></li>
-</ul>
-</section>`;
+// Akun dan keamanan (K-01 + K-17, trimmed): the masked number with "Ganti
+// nomor" (demo OTP), sessions and devices with Keluar, the worker side's NIK
+// status, ONE "coming soon" notice (no buttons that pretend to work), and
+// "Hapus akun" with its consequences. No password or 2FA management and no
+// session-expiry date on screen.
+let change = { open: false, error: "", value: "" };
+const changeError = (r) => (r.error === "wrong" ? tf("otp.wrong", { n: r.attemptsLeft }) : r.error === "locked" ? t("sec.err.locked") : t("sec.err." + r.error));
+
+const changeForm = (now) => {
+  const c = getPhoneChange(now);
+  const err = change.error ? `<p class="callout bad sec" role="alert">${esc(change.error)}</p>` : "";
+  if (c?.phone) return `<form class="sec" data-change-otp novalidate>
+<p class="meta">${esc(tf("sec.otpFor", { phone: maskedPhone(c.phone) }))}</p>
+${simbox({ warn: true, cls: "sec", text: `<strong><span class="nowrap">${esc(AUTH.demoOtpCode)}</span></strong> — ${t("otp.demoCode")}. ${t("login.noSms")}` })}
+<label class="label" for="chg-otp">${t("otp.label")}</label>
+<input class="input code" id="chg-otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code"${c.lockedUntil ? " disabled" : ""}>
+${err}
+<button type="submit" class="btn block"${c.lockedUntil ? " disabled" : ""}>${t("sec.verify")}</button>
+<button type="button" class="btn quiet block" data-change="cancel">${t("common.cancel")}</button>
+<p class="meta">${t("otp.warning")}</p>
+</form>`;
+  const done = change.done ? `<p class="callout sec" role="status" data-changed>${t("sec.changed")}</p>` : "";
+  change.done = false;
+  if (!change.open) return `${done}${err}<button type="button" class="btn quiet block" data-change="open">${t("otp.change")}</button>`;
+  return `<form class="sec" data-change-phone novalidate>
+<label class="label" for="chg-phone">${t("sec.newPhone")}</label>
+<input class="input" id="chg-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${t("login.phonePlaceholder")}" value="${esc(change.value)}" aria-describedby="chg-hint">
+<p class="small hint" id="chg-hint">${t("login.phoneHint")}</p>
+${err}
+<button type="submit" class="btn block">${t("sec.sendCode")}</button>
+<button type="button" class="btn quiet block" data-change="cancel">${t("common.cancel")}</button>
+</form>`;
+};
+
+const securityCard = (session, role, now = Date.now()) => {
+  const a = getAccount(now);
+  const nik = nikStatus(a, role === "tukang" || isActive(a, "tukang") ? getProfileTukang() : null);
+  return `<section class="surface" data-sec-phone>
+<h2>${t("account.phone")}</h2>
+<ul class="lines"><li><span>${t("sec.thisNumber")}</span><strong class="nowrap" data-masked>${esc(maskedPhone(session?.phone))}</strong></li></ul>
+<p class="meta">${t("sec.phoneNote")}</p>
+${changeForm(now)}
+</section>
+<section class="surface sec" data-sec-sessions>
+<div class="hrow"><h2 class="grow">${t("sec.sessions")}</h2>${sim()}</div>
+<ul class="lines"><li><span><strong>${t("sec.thisPhone")}</strong><span class="small d-block">${esc(tf("sec.since", { when: session ? stampOf(session.createdAt) : "—" }))}</span></span><span class="ctag ok">${t("sec.active")}</span></li></ul>
+<p class="meta">${t("sec.sessionsNote")}</p>
+<button type="button" class="btn quiet block" data-open-sheet="logout-sheet">${icon("log-out", { size: 20 })}${t("account.logout")}</button>
+</section>
+${nik === "none" ? "" : `<section class="surface sec" data-sec-nik="${nik}">
+<div class="hrow"><h2 class="grow">${t("sec.nik")}</h2>${sim()}</div>
+<ul class="lines"><li><span>${t("sec.nikStatus")}</span><span class="ctag${nik === "verified" ? " ok" : " warn"}">${t("sec.nik." + nik)}</span></li></ul>
+<p class="meta">${t("sec.nikNote." + nik)} ${t("wcard.noCrime")}</p>
+${nik === "pending" ? `<a class="btn tonal block" href="${addSideHref("tukang")}">${t("feed.draftCta")}</a>` : ""}
+</section>`}
+<section class="surface sunk sec" data-sec-soon>
+<h2>${t("sec.soonTitle")}</h2>
+<p class="meta">${t("sec.soonText")}</p>
+</section>
+<section class="surface sec" data-sec-delete>
+<h2>${t("sec.delete")}</h2>
+<ul class="facts">${["data", "chats", "nik", "strikes", "undo"].map((k) => `<li>${t("sec.deleteWhat." + k)}</li>`).join("")}</ul>
+<p class="small">${sim()} ${t("sec.deleteDemo")}</p>
+<button type="button" class="btn quiet block" data-open-sheet="delete-sheet">${t("sec.delete")}</button>
+</section>
+${sheet({ id: "delete-sheet", action: "delete-account", danger: true, title: t("sec.deleteTitle"), text: t("sec.deleteText"), confirmLabel: t("sec.deleteConfirm"), cancelLabel: t("common.cancel") })}`;
+};
 
 const draftNote = () => `<p class="callout warn" data-work-draft>${t("feed.draftText")}</p>
 <a class="btn block sec" href="${addSideHref("tukang")}" data-complete-profile>${t("feed.draftCta")}</a>`;
@@ -100,7 +163,7 @@ export const summaries = (role = getRole(), now = Date.now()) => {
   const out = {
     settings: settingsSummary(),
     about: t("acct.about.sum"),
-    security: tf("acct.security.sum", { phone: formatPhone(session?.phone) }),
+    security: tf("acct.security.sum", { phone: maskedPhone(session?.phone) }),
     logout: t("acct.logout.sum"),
   };
   const to = other(role);
@@ -166,7 +229,7 @@ const sheets = (role, session) => {
   }) : guardSheet(to)}
 ${sheet({
     id: "logout-sheet", action: "logout", danger: true,
-    title: t("logout.title"), text: esc(tf("logout.text", { phone: formatPhone(session?.phone) })),
+    title: t("logout.title"), text: esc(tf("logout.text", { phone: maskedPhone(session?.phone) })),
     confirmLabel: t("logout.confirm"), cancelLabel: t("common.cancel"),
   })}`;
 };
@@ -180,11 +243,11 @@ const subPage = (section, role, session, route) => {
     work: () => (!x ? "" : x.status === "draft" ? draftNote() : `${tukangWorkProfile()}\n${repCard(reputation(), role, "surface sec")}`),
     strikes: () => (x ? strikesView(x) : ""),
     about: () => aboutCard(),
-    security: () => securityCard(session),
+    security: () => securityCard(session, role),
     "add-side": () => addSideForm(formSide(route, role)),
   }[section]();
   return `${backLink("#/account", "settings.back")}
-${body}`;
+${body}${section === "security" ? sheets(role, session) : ""}`;
 };
 
 export const render = (route) => {
@@ -192,7 +255,7 @@ export const render = (route) => {
   const role = getRole();
   const section = sectionOf(route);
   if (section) return subPage(section, role, session, route);
-  const phone = formatPhone(session?.phone);
+  const phone = maskedPhone(session?.phone);
   return `${backLink("#/home", "common.back")}
 ${role === "tukang" && getProfileTukang() ? tukangHead(phone) : homeownerHead(DEMO_HOMEOWNER, phone)}
 ${menu(role)}
@@ -215,6 +278,38 @@ export const mount = (root, rerender) => {
     } else if (action === "logout") {
       logout();
       rerender();
+    } else if (action === "delete-account") {
+      deleteAccount();
+      change = { open: false, error: "", value: "" };
+      location.hash = "#/home";
+      rerender();
     }
+  });
+  mountChange(root, rerender);
+};
+
+const mountChange = (root, rerender) => {
+  root.querySelectorAll("[data-change]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.change === "open") change = { open: true, error: "", value: "" };
+    else { cancelPhoneChange(); change = { open: false, error: "", value: "" }; }
+    rerender();
+    root.querySelector("#chg-phone, [data-change=\"open\"]")?.focus?.();
+  }));
+  const pf = root.querySelector("[data-change-phone]");
+  if (pf) pf.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const value = pf.querySelector("#chg-phone").value;
+    const r = requestPhoneChange(value);
+    change = { open: true, error: r.ok ? "" : changeError(r), value: r.ok ? "" : value };
+    rerender();
+    root.querySelector("#chg-otp, #chg-phone")?.focus?.();
+  });
+  const of = root.querySelector("[data-change-otp]");
+  if (of) of.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = verifyPhoneChange(of.querySelector("#chg-otp").value);
+    change = { open: false, error: r.ok ? "" : changeError(r), value: "" };
+    if (r.ok) change.done = true;
+    rerender();
   });
 };

@@ -98,8 +98,11 @@ test("Property 1: the deposit is never payable, nor its button enabled, before b
       const html = page("#/booking/" + o.id);
       const btn = /<button type="button" class="btn block" data-action="to-escrow"( disabled)?/.exec(html);
       if (["DRAFT", "MENUNGGU_DEPOSIT"].includes(o.escrow.state)) {
-        assert.ok(btn, "deposit button shown before the deposit");
-        assert.equal(Boolean(btn[1]), !O.bothApproved(o), `button disabled iff an approval is missing (${o.escrow.state})`);
+        // K-09 (combined fix session 2, owner brief): while an approval is missing the bar shows
+        // a waiting status instead of a disabled button; the button exists only after both.
+        assert.equal(Boolean(btn), O.canPayDeposit(o), `deposit button iff both approved (${o.escrow.state})`);
+        assert.ok(!btn || !btn[1], "never a disabled deposit button");
+        assert.equal(html.includes("data-gate-wait="), !O.canPayDeposit(o), "waiting status iff the gate is open");
         const esc = page("#/escrow/" + o.id);
         assert.equal(/data-action="pay" disabled/.test(esc), !O.bothApproved(o));
       } else assert.ok(!btn || btn[1], "no enabled deposit button after the gate");

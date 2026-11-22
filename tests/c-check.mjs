@@ -14,7 +14,7 @@
 // in the page through the app's own modules (a published job, a booked order, a PAID
 // order; the review-step draft only for #/post?step=review). Owner-only routes (search,
 // worker, book, post, posted, redirect, power-out, partners) run in the homeowner role,
-// worker-only routes (requests, earnings, account/work, account/strikes) in the tukang
+// worker-only routes (earnings, account/work, account/strikes) in the tukang
 // role, everything else in both. Logged-out views (login, OTP step, side choice of a
 // fresh number) are driven through the real login form, then the drawn demo account
 // (+6281200001234, both sides active) is seeded into localStorage the way lib/auth.js
@@ -92,7 +92,8 @@ const BOTH = ["#/home", "#/orders", "#/chat", "#/chat/<booked>", "#/account", "#
   "#/settings", "#/leaderboard", "#/booking/<booked>", "#/booking/<paid>", "#/escrow/<booked>", "#/escrow/<paid>", "#/complete/<paid>", "#/review/<paid>"];
 const OWNER = [...BOTH, "#/account/ratings", "#/account/protection", "#/search", "#/search?trade=painting", "#/worker/t13", "#/book/t13", "#/post",
   "#/posted/<post>", "#/redirect/new_build", "#/power-out", "#/partners", "#/partners?city=kab_bandung", "#/post?step=review"];
-const TUKANG = [...BOTH, "#/account/work", "#/account/strikes", "#/requests", "#/earnings"];
+// #/requests is no route since owner decision K-13 (Permintaan is the top of #/home).
+const TUKANG = [...BOTH, "#/account/work", "#/account/strikes", "#/earnings"];
 // Palette + welcome brief (22 Nov 2026): the welcome face first; Masuk / Daftar open the phone step.
 const GATES = ["welcome face (#/home, no session)", "login OTP step", "side choice (fresh number)", "sign-in step (#/home?entry=signin)", "sign-up step (#/home?entry=signup)"];
 

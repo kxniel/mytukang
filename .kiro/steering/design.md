@@ -85,8 +85,9 @@ Welcome field (white text on the gradient, measured at the wordmark and headline
   ledger, idempotency keys, audit log, sanction simulators). No user screen renders a demo control.
 - Navigation is docked at the bottom, solid, shown on tab roots only.
   - Owner: 3 tabs, Rumah / Pesanan / Chat (en: Home / Orders / Chat).
-  - Worker (Keputusan §3.5): 4 tabs, Beranda / Permintaan / Pesanan / Chat (en: Home / Requests /
-    Orders / Chat).
+  - Worker: 3 tabs, Beranda / Pesanan / Chat (en: Home / Orders / Chat). Owner decision K-13
+    (22 Nov 2026) merged Permintaan (direct bookings and the sent "Saya bisa" with their status)
+    into the top of Beranda; it replaces the 4-tab line of Keputusan §3.5. `#/requests` opens Beranda.
   - Icon + text label on every tab; the active tab is a brand pill with on-brand text. Each tab
     keeps its full name in `aria-label` in the current language, with the badge count (e.g.
     "Pesanan, 1 baru" / "Orders, 1 new"). Badges only for active orders and unread messages.

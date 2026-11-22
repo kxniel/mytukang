@@ -58,7 +58,8 @@ test("R2 (design §10.6): one index of rows in the §10.6 order, switch first, K
 
 test("R3: the sub-pages carry the profile parts (work = the C profile); nothing of the old page is lost", () => {
   ST.setRole("homeowner");
-  const phone = "+62 812 0000 1234";
+  // K-01 (combined fix session 2): Akun shows the number masked everywhere.
+  const phone = "+62 812-••••-1234";
   assert.equal(HP.homeownerProfile(DEMO_HOMEOWNER, phone), [HP.homeownerHead(DEMO_HOMEOWNER, phone), HP.homeownerJobs(), HP.homeownerRatings()].join("\n"));
   const index = page("#/account");
   assert.ok(index.includes(HP.homeownerHead(DEMO_HOMEOWNER, phone)));
@@ -75,7 +76,13 @@ test("R3: the sub-pages carry the profile parts (work = the C profile); nothing 
   assert.ok(pr.includes(id["home.protectTitle"]) && pr.includes(id["home.protectText"]) && pr.includes(`<span class="sim">${id.sim}</span>`));
   assert.ok(page("#/account/about").includes(id["profile.aboutText"]));
   const sec = page("#/account/security");
-  assert.ok(sec.includes(phone) && sec.includes(id["account.until"]));
+  // K-01/K-17: masked number + change number, sessions + log out, the coming-soon notice, delete
+  // account; no raw session-expiry date, no password/2FA control.
+  assert.ok(sec.includes(phone) && !sec.includes("+62 812 0000 1234") && sec.includes('data-change="open"') && sec.includes("data-sec-sessions")
+    && sec.includes('data-open-sheet="logout-sheet"') && sec.includes(id["sec.soonTitle"]) && sec.includes('data-open-sheet="delete-sheet"'));
+  const soon = /<section[^>]*data-sec-soon>[\s\S]*?<\/section>/.exec(sec)?.[0] || "";
+  assert.ok(soon && !/<button|<a |<input/.test(soon), "the coming-soon notice is a notice, no controls");
+  assert.ok(!sec.includes("Tetap masuk sampai") && !/kata sandi<\/(button|a)/i.test(sec), "no session-expiry date, no password control");
   assert.ok(index.includes('data-open-sheet="logout-sheet"') && index.includes(id["logout.text"].replace("{phone}", phone)));
   // Every sub-page has a way back to the index: the back button of the pushed-screen header (design §10.3).
   for (const s of ["history", "ratings", "reputation", "protection", "about", "security"]) { page("#/account/" + s); assert.ok(els.top.innerHTML.includes('class="back" href="#/account"'), s); }

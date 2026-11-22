@@ -3,8 +3,10 @@ import { icon } from "./icons.js";
 
 // Docked bottom navigation, Direction C (feature map §4.1; mockup c-full .nav):
 // solid, shown on tab roots only. Owner: 3 tabs Rumah / Pesanan / Chat (search
-// lives on Rumah). Worker: 4 tabs Beranda / Permintaan / Pesanan / Chat
-// (Keputusan §3.5). Icon + text label each; the active tab is a brand pill.
+// lives on Rumah). Worker: 3 tabs Beranda / Pesanan / Chat (owner decision
+// K-13, 22 Nov 2026: Permintaan is merged into the top of Beranda; it
+// replaces the 4-tab line of Keputusan §3.5). Icon + text label each; the
+// active tab is a brand pill.
 // Akun opens from the header avatar.
 export const NAV = {
   homeowner: [
@@ -14,7 +16,6 @@ export const NAV = {
   ],
   tukang: [
     { id: "home", glyph: "house", label: "nav.home" },
-    { id: "requests", glyph: "briefcase", label: "nav.requests" },
     { id: "orders", glyph: "clipboard-list", label: "nav.orders" },
     { id: "chat", glyph: "message-circle", label: "nav.chat" },
   ],
@@ -33,7 +34,7 @@ export const bottomNav = (active, { role = "homeowner", badges = {} } = {}) =>
     const full = t(i.id === "home" && role === "homeowner" ? "nav.full.home.owner" : "nav.full." + i.id);
     const aria = n ? tf("nav.badgeAria", { label: full, n }) : full;
     return `<a class="tab" href="#/${i.id}" aria-label="${aria}"${on ? ' aria-current="page"' : ""}>
-${icon(i.glyph, { size: 24, filled: on && i.glyph !== "briefcase" && i.glyph !== "message-circle" })}<span class="tl">${t(i.label)}</span>${n ? `<b class="dotn" aria-hidden="true">${n > 9 ? "9+" : n}</b>` : ""}</a>`;
+${icon(i.glyph, { size: 24, filled: on && i.glyph !== "message-circle" })}<span class="tl">${t(i.label)}</span>${n ? `<b class="dotn" aria-hidden="true">${n > 9 ? "9+" : n}</b>` : ""}</a>`;
   }).join("") + '<span class="tl-probe" aria-hidden="true">Aa</span>';
 
 // Labels always sit under the icons (owner ruling K-03, 22 Nov 2026; the CSS
