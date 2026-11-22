@@ -298,16 +298,18 @@ const TH = await import(at("lib/theme.js"));
 const TOKS = await import(at("lib/tokens.js"));
 const CSS3 = read("css/app.css");
 
-test("R16: a first run with no saved choice is Kostum Halloween; Terang or Gelap turn Halloween off; Kontras tinggi overlays any", () => {
+test("R16: a first run with no saved choice is Kostum Halloween; Biru, Hijau or Gelap turn Halloween off; Kontras tinggi overlays any (palette brief)", () => {
   clear();
   assert.equal(TH.getAppearance(), "halloween");
   assert.equal(TH.isHalloween(), true);
   TH.applyTheme();
   assert.equal(document.documentElement.dataset.appearance, "halloween");
-  for (const a of ["terang", "gelap"]) {
+  assert.deepEqual(TOKS.APPEARANCES, ["biru", "hijau", "gelap", "halloween"], "Settings order: Biru first");
+  for (const [a, theme] of [["biru", "light"], ["hijau", "light"], ["gelap", "dark"]]) {
     TH.setAppearance(a);
     assert.equal(TH.isHalloween(), false, a);
     assert.equal(document.documentElement.dataset.halloween, "off");
+    assert.equal(document.documentElement.dataset.theme, theme, a);
   }
   for (const a of TOKS.APPEARANCES) {
     TH.setAppearance(a);
@@ -317,6 +319,7 @@ test("R16: a first run with no saved choice is Kostum Halloween; Terang or Gelap
     TH.setContrast(false);
   }
   assert.equal(TH.setAppearance("violet"), false, "no palette value is accepted");
+  assert.equal(TH.setAppearance("terang"), false, "the retired key is not a choice");
   clear();
 });
 
@@ -324,14 +327,19 @@ test("R22.1-R22.3: each legacy appearance case migrates; the legacy keys are gon
   const cases = [
     [{ halloween: true, theme: "light" }, "halloween", false],
     [{ theme: "dark" }, "gelap", false],
-    [{ theme: "light", halloween: false }, "terang", false],
-    [{ palette: "violet" }, "terang", false],
+    [{ theme: "light", halloween: false }, "biru", false],
+    [{ palette: "violet" }, "biru", false],
     [{ palette: "navy" }, "gelap", false],
-    [{ palette: "contrast" }, "terang", true],
+    [{ palette: "contrast" }, "biru", true],
     [{ palette: "contrast", theme: "dark" }, "gelap", true],
     [{ palette: "violet", theme: "dark" }, "gelap", false],
-    [{ halloween: false }, "terang", false],
+    [{ halloween: false }, "biru", false],
     [{}, null, false],
+    // Palette brief (22 Nov 2026): a saved appearance of the cream/terracotta build.
+    [{ appearance: "terang" }, "biru", false],
+    [{ appearance: "gelap" }, "gelap", false],
+    [{ appearance: "halloween" }, "halloween", false],
+    [{ appearance: "terang", contrast: true }, "biru", true],
   ];
   for (const [legacy, want, hc] of cases) {
     clear();
@@ -344,12 +352,17 @@ test("R22.1-R22.3: each legacy appearance case migrates; the legacy keys are gon
   }
   // The pre-paint script in index.html applies the same mapping before the first paint.
   const pre = read("index.html");
-  assert.match(pre, /a=h===true\?"halloween":m==="dark"\?"gelap":m==="light"\?"terang":p==="navy"\?"gelap":p\|\|h===false\?"terang":"halloween"/);
+  assert.match(pre, /if\(a==="terang"\)a="biru";if\(\["biru","hijau","gelap","halloween"\]\.indexOf\(a\)<0\)a=h===true\?"halloween":m==="dark"\?"gelap":m==="light"\?"biru":p==="navy"\?"gelap":p\|\|h===false\?"biru":"halloween"/);
+  assert.match(pre, /r\.dataset\.theme=a==="biru"\|\|a==="hijau"\?"light":"dark"/);
   clear();
 });
 
-test("R23: ban-list gates (no gradient, no backdrop-filter, no BETA key, no palette key in settings or theme state)", () => {
-  assert.ok(!/gradient\(/.test(CSS3), "no gradient( in app CSS");
+test("R23: ban-list gates (no gradient outside the welcome field, no backdrop-filter, no BETA key, no palette key in settings or theme state)", () => {
+  // Palette + welcome brief (22 Nov 2026, owner-approved mockup): the welcome face's brand field is the one
+  // gradient, between the two field tokens of the appearance. Everywhere else the identity stays flat.
+  const field = /\.wl-field\{[^}]*\}/.exec(CSS3)[0];
+  assert.match(field, /background:linear-gradient\(180deg,var\(--field-1\),var\(--field-2\)\)/);
+  assert.ok(!/gradient\(/.test(CSS3.replace(field, "")), "no other gradient( in app CSS");
   assert.ok(!/backdrop-filter/.test(CSS3), "no backdrop-filter in app CSS");
   assert.ok(!Object.keys(id).some((k) => /beta/i.test(k)) && !Object.keys(en).some((k) => /beta/i.test(k)), "no BETA key");
   assert.ok(!Object.values(id).includes("BETA"));
@@ -364,7 +377,15 @@ test("R18.1: the DEMO marker is a real button with a 48x48 padded box after logi
   clear();
   location.hash = "#/home";
   R.render();
-  assert.ok(els.top.innerHTML.includes('<span class="demo-hit"><span class="demo">DEMO</span></span>') && !els.top.innerHTML.includes('data-action="demo"'), "before login: a label");
+  // The welcome face (palette + welcome brief) has no header: its one DEMO label is in the small print.
+  assert.ok(els.top.innerHTML === "" && els.top.hidden === true, "the face draws its own top row");
+  assert.equal(els.main.innerHTML.split(">DEMO<").length - 1, 1, "one DEMO on the face");
+  assert.ok(els.main.innerHTML.includes('<p class="small wl-foot"><span class="demo">DEMO</span> <span class="sim">SIMULASI</span>') && !els.main.innerHTML.includes('data-action="demo"'), "before login: a label");
+  // The sign-in step keeps the gated header: the label (not a button) and the language chip.
+  location.hash = "#/home?entry=signin";
+  R.render();
+  assert.ok(els.top.hidden === false && els.top.innerHTML.includes('<span class="demo-hit"><span class="demo">DEMO</span></span>') && !els.top.innerHTML.includes('data-action="demo"'), "before login: a label");
+  assert.equal((els.top.innerHTML + els.main.innerHTML).split(">DEMO<").length - 1, 1, "one DEMO on the sign-in step");
   login("081200001234");
   for (const role of ["homeowner", "tukang"]) {
     ST.setRole(role);
@@ -485,7 +506,7 @@ test("R3.8: two animations only on the house, both off under prefers-reduced-mot
   assert.match(motion, /\.pin:active\{transform:scale\(\.96\)\}/);
   assert.match(motion, /:root\[data-halloween="on"\] \.house \.ch-ghost svg\{animation:ghost-peek 16s/);
   assert.match(css, /@keyframes ghost-peek\{0%,30%,100%\{transform:translateY\(100%\)\}10%,20%\{transform:translateY\(0\)\}\}/);
-  TH.setAppearance("terang");
+  TH.setAppearance("biru");
   assert.ok(!HS.house((id) => "#/search?trade=" + id).includes("ch-ghost"), "no ghost by day");
   TH.setAppearance("halloween");
   const night = HS.house((id) => "#/search?trade=" + id);
@@ -626,14 +647,22 @@ test("R10, R9.1-R9.2: the demo number skips the side choice; a returning device 
   ST.setRole("tukang");
   A.logout();
   R.render();
+  // Logged out: the welcome face (palette + welcome brief); Masuk opens the returning sign-in step.
+  assert.ok(els.main.innerHTML.includes("data-welcome-face"));
+  location.hash = "#/home?entry=signin";
+  R.render();
   const h = els.main.innerHTML;
   assert.ok(h.includes(id["login.welcomeBack"]) && h.includes(`<strong>${id["side.tukang"]}</strong>`));
   assert.ok(!h.includes(id["side.go.homeowner"]) && !h.includes(id["side.go.tukang"]), "no other-side button");
-  // A first visit (no stored side) gets the drawn login with the house.
+  // A first visit (no stored side): the face with the hero house, then the sign-in step with the drawn house.
   clear();
+  location.hash = "#/home";
   R.render();
-  assert.ok(els.main.innerHTML.includes(id["login.title"]) && els.main.innerHTML.includes('class="house"') && !els.main.innerHTML.includes("data-pin"));
-  assert.equal(id["login.title"], "Tukang ke rumahmu");
+  assert.ok(els.main.innerHTML.includes('<div class="house hero" aria-hidden="true">') && !els.main.innerHTML.includes("data-pin"));
+  location.hash = "#/home?entry=signin";
+  R.render();
+  assert.ok(els.main.innerHTML.includes(`<h1 class="sec">${id["welcome.signin"]}</h1>`) && els.main.innerHTML.includes('<div class="house" aria-hidden="true">') && !els.main.innerHTML.includes("data-pin"));
+  location.hash = "#/home";
   clear();
 });
 
@@ -947,7 +976,7 @@ test("R19 (mockup chat.html): the thread has the other party as title, the job s
   location.hash = `#/chat/${w.id}`; R.render();
   assert.ok(els.top.innerHTML.includes(`<span class="title">${w.scope.header.owner}</span>`) && /<li class="bubble mine"[^>]*>\s*<p>Siap<\/p>/.test(els.main.innerHTML));
   ST.setRole("homeowner");
-  TH.setAppearance("terang");
+  TH.setAppearance("biru");
   clear();
 });
 
@@ -978,7 +1007,7 @@ test("R19 (mockup complete.html): PAID is the mini house + Pekerjaan selesai, th
   assert.equal(els.main.className, "");
   inOrder(h, ['class="mh lg"', "<h1>", '<span class="ctag brand" data-es="HELD">', '<span class="sim">SIMULASI</span>', '<section class="surface sec">', 'data-action="start"']);
   assert.ok(!RETIRED_JOB.test(h));
-  TH.setAppearance("terang");
+  TH.setAppearance("biru");
   clear();
 });
 
@@ -1250,13 +1279,18 @@ test("R19 (mockup settings.html, design §10.3): Tampilan radio group with swatc
     assert.ok(els.top.innerHTML.includes('class="back" href="#/account"') && els.top.innerHTML.includes(`<span class="title">${id["settings.title"]}</span>`), "pushed header");
     inOrder(h, [`<h1>${id["settings.title"]}</h1>`,
       `<h2 id="set-appearance">${id["settings.appearance"]}</h2>`, '<div class="surface ro-list" role="radiogroup" aria-labelledby="set-appearance">',
-      'value="terang"', '<span class="sw" aria-hidden="true">', `<strong>${id["appearance.terang"]}</strong>`, 'value="gelap"', 'value="halloween"', id["appearance.halloween.desc"],
+      'value="biru"', '<span class="sw" aria-hidden="true">', `<strong>${id["appearance.biru"]}</strong>`, id["appearance.biru.desc"], 'value="hijau"', `<strong>${id["appearance.hijau"]}</strong>`, 'value="gelap"', 'value="halloween"', id["appearance.halloween.desc"],
       `<h2>${id["settings.a11y"]}</h2>`, '<div class="surface switch-row">', `<strong>${id["settings.contrast"]}</strong>`, '<input type="checkbox" role="switch" class="switch" id="hc-toggle"',
       `<p class="small">${id["settings.textSize"]}</p>`,
       `<h2 id="set-lang">${id["settings.language"]}</h2>`, 'name="lang" value="id"', 'name="lang" value="en"',
       `<p class="foot">${id["settings.saved"]}</p>`]);
-    assert.equal(h.split('class="ro ro-row').length - 1, 5, "3 appearances + 2 languages, all the one radio component");
-    assert.equal(h.split('<span class="sw"').length - 1, 3, "one flat swatch per appearance");
+    assert.equal(h.split('class="ro ro-row').length - 1, 6, "4 appearances + 2 languages, all the one radio component");
+    assert.equal(h.split('<span class="sw"').length - 1, 4, "one flat swatch per appearance");
+    // Each swatch: the page colour, then the pure accent (palette brief: Hijau #00AA13, Biru #005BAA, Halloween #8B5CF6).
+    for (const [a, accent] of [["biru", "#005BAA"], ["hijau", "#00AA13"], ["halloween", "#8B5CF6"]]) {
+      assert.ok(h.includes(`<span class="sw" aria-hidden="true"><span style="background:${TOKS.TOKENS[a].base.bg}"></span><span style="background:${accent}"></span></span>`), `${a} swatch`);
+    }
+    assert.ok(!/A3461F|F6EEE1/i.test(h), "no terracotta or cream swatch");
     assert.ok(!/Sebelum Anda memilih|mengikuti pengaturan HP\./.test(h.replace(id["settings.textSize"], "")), "owner decision 4.4: no 'follows the phone' line");
     assert.ok(!h.includes(id["settings.done"]) && !/class="btn/.test(h), "no Selesai button; back is in the header");
     assert.ok(!/palette|class="hw|data-ch|pumpkin/i.test(h) && !RETIRED_P4.test(h), "no palette, no character, no retired markup");
@@ -1716,7 +1750,7 @@ test("R21.2-R21.3, R23 (brief §5.6): no .jpg in app code or the sw precache lis
   const files = JSON.parse(sw.slice(sw.indexOf("const FILES = [") + 14, sw.indexOf("];", sw.indexOf("const FILES = [")) + 1).replace(/,\s*\]$/, "]"));
   assert.ok(files.length > 100 && files.every((f) => !/\.jpe?g$/i.test(f) && !f.startsWith("assets/photos/")), "no photo in the precache list");
   assert.ok(files.filter((f) => f !== "./").every((f) => existsSync(join(ROOT, f))), "every precached file exists");
-  assert.match(sw, /const CACHE_VERSION = "v34";/); // v34: owner-decision session (22 Nov 2026), every cached file change bumps it
+  assert.match(sw, /const CACHE_VERSION = "v35";/); // v35: palette + welcome face (22 Nov 2026), every cached file change bumps it
   assert.deepEqual(readdirSync(join(ROOT, "assets/photos")), ["PROVENANCE.md"]);
   const prov = read("assets/photos/PROVENANCE.md");
   assert.match(prov, /\*\*Status: removed\.\*\* On 21 Nov 2026 the Direction C implementation/);
@@ -1748,10 +1782,11 @@ test("R19 (mockups login.html, otp.html, login-returning.html): the login, OTP a
   await R.preload();
   const RETIRED_LOGIN = /class="(card|card sim-line|card warn|tag sim|login-hero|note|field|row actions)[ "]/;
   clear();
-  location.hash = "#/home"; R.render();
+  // Masuk on the welcome face (palette + welcome brief) opens this step; its heading is the entry.
+  location.hash = "#/home?entry=signin"; R.render();
   let h = els.main.innerHTML;
   const order = (x, parts) => parts.map((p) => x.indexOf(p)).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1]));
-  assert.ok(order(h, ['class="house"', `<h1 class="sec">${id["login.title"]}</h1>`, `<p class="lead">${id["login.sub"]}</p>`, '<form class="sec" id="phone-form" novalidate>',
+  assert.ok(order(h, ['<a class="link back" href="#/home" data-welcome-back>', 'class="house"', `<h1 class="sec">${id["welcome.signin"]}</h1>`, `<p class="lead">${id["login.sub"]}</p>`, '<form class="sec" id="phone-form" novalidate>',
     `<label class="label" for="phone">${id["login.phoneLabel"]}</label>`, '<input class="input" id="phone" name="phone" type="tel"', 'id="phone-error" role="alert"',
     `<button class="btn block" type="submit">${id["login.send"]}</button>`, `<p class="callout sec"><span class="sim">${id.sim}</span> ${id["login.noSms"]}`]), "login.html order");
   assert.ok(!RETIRED_LOGIN.test(h) && !h.includes("data-returning"), "no retired login markup");
@@ -1773,6 +1808,7 @@ test("R19 (mockups login.html, otp.html, login-returning.html): the login, OTP a
   assert.ok(order(h, [`<h1 class="sec">${id["login.welcomeBack"]}</h1>`, 'id="phone-form"', `<p class="surface sunk hint" data-returning><span class="meta">${id["login.enterAs"]}</span> <strong>${id["side.homeowner"]}</strong></p>`,
     `${id["login.send"]}</button>`, `<span class="sim">${id.sim}</span>`]) && !h.includes('class="house"'), "login-returning.html order");
   assert.ok(!RETIRED_LOGIN.test(h) && !h.includes(id["side.go.tukang"]));
+  location.hash = "#/home";
   clear();
 });
 

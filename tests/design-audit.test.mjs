@@ -134,6 +134,13 @@ test("R3.2: row summaries come from the sub-page data (id + en)", () => {
   T.setContrast(true);
   assert.ok(page("#/account").includes(`${id["appearance.gelap"]} · ${id["settings.contrastOn"]} · `));
   T.setContrast(false);
+  // Palette brief: the summary names the new keys in the reading language.
+  T.setAppearance("hijau");
+  assert.ok(page("#/account").includes(`${id["appearance.hijau"]} · `));
+  T.setAppearance("biru");
+  I.setLang("en");
+  assert.ok(page("#/account").includes(`${en["appearance.biru"]} · `) && en["appearance.biru"] === "Blue");
+  I.setLang("id");
   T.setAppearance("halloween");
   I.setLang("en");
   h = page("#/account");
@@ -150,12 +157,12 @@ test("R8: new copy in id + en, no banned words, no 'best' label", () => {
   }
 });
 
-test("R5: the six appearance token sets in CSS = lib/tokens.js; every text class measured (spec direction-c-implementation R15, R3.7)", () => {
+test("R5: the eight appearance token sets in CSS = lib/tokens.js; every text class measured (spec direction-c-implementation R15, R3.7; palette brief)", () => {
   const CSS = readFileSync(join(ROOT, "css/app.css"), "utf8");
   const block = (sel) => { const i = CSS.indexOf(sel + "{"); assert.ok(i >= 0, sel); return CSS.slice(i, CSS.indexOf("}", i)); };
   const rows = [];
   for (const a of TOK.APPEARANCES) for (const hc of [false, true]) {
-    const sel = a === "terang" && hc ? ':root[data-appearance="terang"][data-contrast="on"]' : TOK.selectorOf(a, hc);
+    const sel = TOK.selectorOf(a, hc);
     const css = block(sel);
     const v = TOK.TOKENS[a][hc ? "hc" : "base"];
     assert.deepEqual(Object.keys(v).sort(), Object.keys(TOK.VARS).sort(), `${a}/${hc} complete`);
@@ -167,6 +174,9 @@ test("R5: the six appearance token sets in CSS = lib/tokens.js; every text class
     need("ok", "okBg", 4.5, "tag"); need("warn", "warnBg", 4.5, "tag DEMO"); need("bad", "badBg", 4.5, "tag");
     need("onBrand", "brand", 4.5, "button");
   }
+  assert.equal(rows.filter((r) => / body text\/bg /.test(r)).length, 8, "eight states measured");
+  // Palette brief: no terracotta or cream left in any chrome token set.
+  assert.ok(!/A3461F|F6EEE1/i.test(JSON.stringify(TOK.TOKENS)) && !/A3461F|F6EEE1/i.test(CSS), "no terracotta #A3461F or cream #F6EEE1");
   assert.ok(contrast(TOK.BADGE.text, TOK.BADGE.bg) >= 4.5, "badge");
   assert.ok(CSS.includes(`--badge:${TOK.BADGE.bg}`));
   console.log(rows.join("\n"));
@@ -204,7 +214,7 @@ test("R5: inline icons keep the final files' geometry and take their colours fro
     try { statSync(join(ROOT, "assets/icons", n + ".svg")); check(`${n}.svg`, shapes); } catch { /* nav icons have no light file */ }
     check(`halloween/${n}.svg`, SH.HALLOWEEN_SHAPES[n]);
   }
-  T.setAppearance("terang");
+  T.setAppearance("biru");
   ST.setRole("homeowner");
   const h = page("#/home");
   assert.ok(/<svg class="cat-ic" data-icon="cat"[^>]*>(<(path|polygon) fill="var\(--ic-[12]\)"[^>]*\/>)+<\/svg>/.test(h), "tile icon from tokens");
@@ -212,8 +222,8 @@ test("R5: inline icons keep the final files' geometry and take their colours fro
   T.setAppearance("halloween");
 });
 
-test("R6: Terang and Gelap render nothing seasonal; no Halloween element ever sits in the header (spec direction-c-implementation R17.3)", () => {
-  for (const ap of ["terang", "gelap"]) {
+test("R6: Biru, Hijau and Gelap render nothing seasonal; no Halloween element ever sits in the header (spec direction-c-implementation R17.3)", () => {
+  for (const ap of ["biru", "hijau", "gelap"]) {
     T.setAppearance(ap);
     for (const role of ["homeowner", "tukang"]) {
       ST.setRole(role);

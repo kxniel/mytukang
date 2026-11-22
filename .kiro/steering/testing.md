@@ -22,6 +22,6 @@ Source of truth for the numbers under test: `docs/keputusan-final-mytukang-v1.1-
 ## Visual checks (every UI-affecting change)
 - Widths 360, 390 and 412 px; no horizontal scroll.
 - Both languages (Indonesian + English) — English mode shows no Indonesian text.
-- All six appearance states (Terang, Gelap, Kostum Halloween, each with Kontras tinggi on and off).
+- All eight appearance states (Biru, Hijau, Gelap, Kostum Halloween, each with Kontras tinggi on and off).
 - Zero console errors.
 - Record what was checked (and anything not checked) in STATUS.md.
