@@ -188,13 +188,13 @@ test("A2: Penilaian Pemilik shows the fact record, no homeowner star average; wo
   I.setLang("id");
   ST.setRole("homeowner");
   const h = page("#/account/ratings");
-  const line = h.slice(h.indexOf('<li class="rec"'), h.indexOf("</li>", h.indexOf('<li class="rec"')));
+  const line = h.slice(h.indexOf('<li class="stack"'), h.indexOf("</li>", h.indexOf('<li class="stack"')));
   assert.ok(line.includes(id["rep.homeowner"]));
   for (const s of ["Bayar tepat waktu 6 dari 6", "5 dari 6 pekerjaan terakhir menyediakan makan", "Membatalkan 0× dalam 90 hari"]) assert.ok(line.includes(s), s);
   assert.ok(!/star|<strong>|dari 5 bintang|\d,\d/.test(line), "no star, no average on the homeowner line");
   assert.ok(!h.includes("4,8 dari 6") && !h.includes(`6 ${id["rep.reviews"]}`));
   // The tukang line keeps its stars, and the ratings the homeowner GAVE to tukang (worker stars) stay.
-  const tk = h.slice(h.indexOf("</li>", h.indexOf('<li class="rec"')));
+  const tk = h.slice(h.indexOf("</li>", h.indexOf('<li class="stack"')));
   assert.ok(tk.includes('class="ic star"') && tk.includes(`52 ${id["rep.reviews"]}`));
   assert.ok(h.includes(id["hp.ratingsTitle"]) && h.includes("<strong>4,7</strong>"));
   // The Akun row keeps its fact-based summary.
@@ -303,7 +303,7 @@ test("B2: the header brand is the Atap M lockup (light / dark file), not the Rum
     T.setAppearance(ap);
     page("#/home");
     const brand = els.top.innerHTML.slice(0, els.top.innerHTML.indexOf("</a>"));
-    assert.ok(brand.includes(`<img class="lockup" src="assets/mytukang-logo-${file}.svg" width="100" height="32" alt="">`), ap);
+    assert.ok(brand.includes(`<img class="lockup" src="assets/mytukang-logo-${file}.svg" width="125" height="40" alt="">`), ap);
     assert.ok(!brand.includes("<svg"), `${ap}: no icon glyph in the brand`);
     assert.ok(brand.includes(`aria-label="${id["app.name"]}"`));
   }

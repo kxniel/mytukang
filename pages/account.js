@@ -65,7 +65,7 @@ const repValue = (rep) => (rep?.rating == null ? `<span class="meta">${t("card.n
 
 const repCard = (rep, role, cls = "surface") => `<section class="${cls}" data-rep>
 <div class="hrow"><h2 class="grow">${t("rep.title")}</h2>${sim()}</div>
-<ul class="lines">${ROLES.map((id) => `<li${id === "homeowner" ? ' class="rec"' : ""}${id === role ? ' aria-current="true"' : ""}><span>${t("rep." + id)}${id === role ? ` <span class="ctag brand">${t("role.current")}</span>` : ""}</span>${id === "homeowner" ? homeownerRecord() : repValue(rep[id])}</li>`).join("")}</ul>
+<ul class="lines">${ROLES.map((id) => `<li${id === "homeowner" ? ' class="stack"' : ""}${id === role ? ' aria-current="true"' : ""}><span>${t("rep." + id)}${id === role ? ` <span class="ctag brand">${t("role.current")}</span>` : ""}</span>${id === "homeowner" ? homeownerRecord() : repValue(rep[id])}</li>`).join("")}</ul>
 <p class="meta">${t("rep.note")}</p>
 </section>`;
 

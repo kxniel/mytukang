@@ -22,7 +22,7 @@ export const header = ({ gated = false, name = "", current = false, back = null,
 <span class="spacer"></span>
 ${demoButton()}`;
   }
-  return `<a class="brand" href="#/home" aria-label="${t("app.name")}"><img class="lockup" src="assets/mytukang-logo-${getTheme() === "dark" ? "dark" : "light"}.svg" width="100" height="32" alt=""></a>
+  return `<a class="brand" href="#/home" aria-label="${t("app.name")}"><img class="lockup" src="assets/mytukang-logo-${getTheme() === "dark" ? "dark" : "light"}.svg" width="125" height="40" alt=""></a>
 <span class="spacer"></span>
 ${gated
   ? `<span class="demo-hit"><span class="demo">${t("app.demo")}</span></span>

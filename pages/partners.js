@@ -17,7 +17,7 @@ export const titleKey = "partners.title";
 const cityOf = (query = {}) => (DIRECTORY_CITIES.includes(query.city) ? query.city
   : DIRECTORY_CITIES.includes(DEMO_HOMEOWNER.city) ? DEMO_HOMEOWNER.city : DIRECTORY_CITIES[0]);
 
-const partnerRow = (p) => `<li data-partner="${esc(p.id)}"><span class="hrow"><span class="face" aria-hidden="true">${esc(initials(t("partner.name." + p.id)))}</span><span class="grow"><strong class="d-block">${esc(t("partner.name." + p.id))}</strong>
+const partnerRow = (p) => `<li class="stack" data-partner="${esc(p.id)}"><span class="hrow"><span class="face" aria-hidden="true">${esc(initials(t("partner.name." + p.id)))}</span><span class="grow"><strong class="d-block">${esc(t("partner.name." + p.id))}</strong>
 <span class="meta d-block">${esc(t("partner.trade." + p.trade))} · ${esc(t("city." + p.city))}</span>
 <span class="small d-block">${esc(tf("partners.phone", { phone: p.phone }))}</span></span></span></li>`;
 
