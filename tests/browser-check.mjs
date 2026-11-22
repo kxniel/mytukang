@@ -54,6 +54,27 @@ const app = (fn, arg) => page.evaluate(fn, arg);
 await page.goto(BASE + "index.html");
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+// Palette + welcome brief (22 Nov 2026): the welcome face, then Masuk opens the phone step.
+await page.waitForSelector("[data-welcome-face]");
+check("logged out: the welcome face, no header", await page.isVisible("[data-welcome-face]") && !(await page.isVisible("header#top")));
+await page.click('[data-welcome="fingerprint"]');
+check("fingerprint: the coming-soon notice, no session", (await page.textContent("#fp-note")).length > 10 && !(await app(() => localStorage.getItem("mytukang:session"))));
+await page.click('[data-open-sheet="help-sheet"]');
+check("Bantuan opens the help sheet", await page.isVisible("#help-sheet .sheet"));
+await page.click("#help-sheet [data-close-sheet].btn");
+await page.click('[data-welcome="lang"]');
+// The English dictionary loads on first use; the face re-renders after it.
+await page.waitForFunction(() => document.documentElement.lang === "en" && document.querySelector(".wl-head")?.textContent.startsWith("Trusted"), null, { timeout: 5000 }).catch(() => {});
+check("language pill switches to English", (await app(() => document.documentElement.lang)) === "en" && (await page.textContent(".wl-head")).startsWith("Trusted"));
+await page.click('[data-welcome="lang"]');
+await page.waitForFunction(() => document.documentElement.lang === "id" && document.querySelector(".wl-head")?.textContent.startsWith("Tukang"), null, { timeout: 5000 });
+await page.click('[data-welcome="demo"]');
+await page.waitForSelector("nav#nav:not([hidden])");
+check("Coba demo: Rumah on the demo account, no OTP", (await app(() => JSON.parse(localStorage.getItem("mytukang:session")).phone)) === "+6281200001234" && await page.isVisible("main [data-house]"));
+await app(async () => { (await import("./lib/auth.js")).logout(); localStorage.clear(); location.hash = "#/home"; });
+await page.reload();
+await page.click('[data-entry="signin"]');
+await page.waitForSelector("#phone");
 await page.fill("#phone", "081200001234");
 await page.press("#phone", "Enter");
 await page.waitForSelector("#otp");
@@ -427,7 +448,7 @@ const P12_OWNER = ["#/booking/" + p12.mat, "#/booking/" + p12.pf, "#/escrow/" + 
   "#/power-out", "#/book/t23?job=power_out"];
 const P9_OWNER = [...P12_OWNER, "#/home", "#/leaderboard", "#/leaderboard?city=kab_bandung&skill=painting", "#/escrow/" + p9.fund, "#/escrow/" + p9.proof, "#/escrow/" + p9.paid,
   "#/booking/" + p9.fund, "#/complete/" + p9.fund, "#/complete/" + p9.proof, "#/account", "#/account/history", "#/account/ratings", "#/account/reputation", "#/account/security",
-  // Flow simplification (P11): the booking and chat screens in id + en x the six appearance states x 360 / 390 / 412.
+  // Flow simplification (P11): the booking and chat screens in id + en x the eight appearance states x 360 / 390 / 412.
   "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/booking/" + ids.order, "#/chat/" + ids.order, "#/chat", "#/escrow/" + ids.order];
 const P9_TUKANG = ["#/home", "#/orders", "#/earnings", "#/earnings?m=-1", "#/leaderboard", "#/account", "#/account/work", "#/account/history"];
 const style = () => page.evaluate(() => {
@@ -443,8 +464,8 @@ const style = () => page.evaluate(() => {
   const filled = [...document.querySelectorAll("main .btn")].filter((b) => !b.closest(".sheet-wrap") && !/(tonal|outline|danger|quiet)/.test(b.className)).length;
   return { bad, filled };
 });
-// The six appearance states (owner decision 4.4): Terang / Gelap / Kostum Halloween x Kontras tinggi.
-const STATES = [["terang", false], ["terang", true], ["gelap", false], ["gelap", true], ["halloween", false], ["halloween", true]];
+// The eight appearance states (owner decision 4.4; palette brief 22 Nov 2026): Biru / Hijau / Gelap / Kostum Halloween x Kontras tinggi.
+const STATES = [["biru", false], ["biru", true], ["hijau", false], ["hijau", true], ["gelap", false], ["gelap", true], ["halloween", false], ["halloween", true]];
 const stName = ([a, hc]) => a + (hc ? "+hc" : "");
 const setLook = (a, hc, l) => app(async ([a, hc, l]) => {
   const T = await import("./lib/theme.js");
@@ -476,7 +497,7 @@ for (const lang of ["id", "en"]) {
     }
   }
 }
-await setLook("terang", false, "id");
+await setLook("biru", false, "id");
 // Akun entry rows (the leaderboard stays in Akun, decision 4.3): one tap opens the leaderboard (both roles); tukang Pesanan empty state.
 for (const role of ["homeowner", "tukang"]) {
   await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
@@ -579,7 +600,7 @@ const TOK = await app(async () => (await import("./lib/tokens.js")).TOKENS);
 // R4: the Akun index height at 390 x 844, both roles, id + en; Pengaturan in the first viewport.
 await page.setViewportSize({ width: 390, height: 844 });
 for (const lang of ["id", "en"]) {
-  await setLook("terang", false, lang);
+  await setLook("biru", false, lang);
   for (const role of ["homeowner", "tukang"]) {
     await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
     await go("#/home");
@@ -600,7 +621,7 @@ for (const lang of ["id", "en"]) {
   }
 }
 await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
-// R5: the six appearance states x widths x languages; page, surfaces, tile icon, nav indicator and
+// R5: the eight appearance states x widths x languages; page, surfaces, tile icon, nav indicator and
 // primary button follow the tokens of the state (lib/tokens.js TOKENS[appearance][base|hc]).
 const looks = {};
 for (const st0 of STATES) for (const lang of ["id", "en"]) {
@@ -630,7 +651,7 @@ for (const st0 of STATES) for (const lang of ["id", "en"]) {
             btn: getComputedStyle(document.querySelector("main [data-posting]")).backgroundColor,
           }));
           const T0 = TOK[p][mode];
-          // Kostum Halloween draws its own trade shapes (--hw-*), so the tile icon check is for Terang / Gelap.
+          // Kostum Halloween draws its own trade shapes (--hw-*), so the tile icon check is for Biru / Hijau / Gelap.
           check(`${tag}: page, surfaces, tile icon, nav indicator and primary button use the ${stName(st0)} tokens`,
             c.bg === rgb(T0.bg) && c.surface === rgb(T0.sheet) && (p === "halloween" || (c.tile === rgb(T0.ic1) && c.tile2 === rgb(T0.ic2)))
             && c.ind === rgb(T0.brand) && c.label === rgb(T0.onBrand) && c.btn === rgb(T0.brand), JSON.stringify(c));
@@ -646,12 +667,12 @@ for (const st0 of STATES) for (const lang of ["id", "en"]) {
     }
   }
 }
-check("design-audit: the six appearance states give six different looks on Rumah", new Set(STATES.map((x) => looks[stName(x)])).size === 6, Object.keys(looks).join(","));
+check("design-audit: the eight appearance states give eight different looks on Rumah", new Set(STATES.map((x) => looks[stName(x)])).size === 8, Object.keys(looks).join(","));
 await app(async () => (await import("./lib/store.js")).setRole("homeowner"));
 // R6 (brief §2, design §16.2): residents live only on the drawn house. On every route under
 // Kostum Halloween: residents only inside .house, none in the header, none on a route where the
 // house is not drawn, none over text / buttons / prices / faces / warnings, none at the top edge.
-// Terang and Gelap: nothing seasonal.
+// Biru, Hijau and Gelap: nothing seasonal.
 const hwAudit = () => page.evaluate(() => {
   window.scrollTo(0, 0);
   const out = { bad: [], n: 0 };
@@ -726,7 +747,7 @@ for (const hc of [false, true]) for (const lang of ["id", "en"]) {
     }
   }
 }
-for (const mode of ["terang", "gelap"]) {
+for (const mode of ["biru", "hijau", "gelap"]) {
   await setLook(mode, false, "id");
   await page.setViewportSize({ width: 390, height: 800 });
   for (const role of ["homeowner", "tukang"]) {

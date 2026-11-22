@@ -5,15 +5,17 @@
 @font-face{font-family:Inter;src:url(../fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 
 /* ---- Tokens: Direction C "Rumah" (spec direction-c-implementation R15) ----
-   Six appearance states, mirrored from lib/tokens.js (design-audit R5): Terang,
-   Gelap, Kostum Halloween, each with Kontras tinggi off and on. Do not edit the
-   colour blocks by hand: they are generated from lib/tokens.js. */
-:root{color-scheme:light;--bg:#F6EEE1;--sheet:#FFFFFF;--sunk:#EDE2D1;--line:#D3C2A9;--edge:#927E62;--text:#1F1A17;--meta:#4E4741;--brand:#A3461F;--brand-text:#8A3A18;--on-brand:#FFFFFF;--brand-soft:#F6E3D6;--ok:#14532D;--ok-bg:#DCFCE7;--warn:#78350F;--warn-bg:#FEF3C7;--bad:#7F1D1D;--bad-bg:#FEE2E2;--focus:#A3461F;--ic-1:#E9A47E;--ic-2:#A3461F}
-:root[data-appearance="terang"][data-contrast="on"]{color-scheme:light;--bg:#FBF6EE;--sheet:#FFFFFF;--sunk:#F1E8DA;--line:#6B5B47;--edge:#5A4A38;--text:#000000;--meta:#2B2520;--brand:#8A3A18;--brand-text:#6E2E12;--on-brand:#FFFFFF;--brand-soft:#F6E3D6;--ok:#0B3B1F;--ok-bg:#DCFCE7;--warn:#5C2808;--warn-bg:#FEF3C7;--bad:#5F1414;--bad-bg:#FEE2E2;--focus:#6E2E12;--ic-1:#E9A47E;--ic-2:#8A3A18}
-:root[data-appearance="gelap"]{color-scheme:dark;--bg:#17120F;--sheet:#211A16;--sunk:#2A221D;--line:#3D322A;--edge:#8A7764;--text:#F6EEE1;--meta:#D5C9BA;--brand:#E8875A;--brand-text:#EE9A70;--on-brand:#1F1A17;--brand-soft:#3A2519;--ok:#86EFAC;--ok-bg:#0F2E1C;--warn:#FCD34D;--warn-bg:#3A2A06;--bad:#FCA5A5;--bad-bg:#3B1111;--focus:#EE9A70;--ic-1:#5A3A28;--ic-2:#E8875A}
-:root[data-appearance="halloween"]{color-scheme:dark;--bg:#130E0C;--sheet:#1E1714;--sunk:#271E1A;--line:#3A2E26;--edge:#7A6858;--text:#F8F1E7;--meta:#CFC3B4;--brand:#F97316;--brand-text:#FB923C;--on-brand:#1A0D03;--brand-soft:#3A2414;--ok:#86EFAC;--ok-bg:#0F2E1C;--warn:#FCD34D;--warn-bg:#3A2A06;--bad:#FCA5A5;--bad-bg:#3B1111;--focus:#FB923C;--ic-1:#FED7AA;--ic-2:#F97316}
-:root[data-appearance="gelap"][data-contrast="on"]{color-scheme:dark;--bg:#000000;--sheet:#120E0C;--sunk:#1C1613;--line:#8F7D69;--edge:#B8A58F;--text:#FFFFFF;--meta:#EDE4D8;--brand:#F4A37C;--brand-text:#F7B796;--on-brand:#000000;--brand-soft:#3A2519;--ok:#A7F3C0;--ok-bg:#0F2E1C;--warn:#FDE68A;--warn-bg:#3A2A06;--bad:#FECACA;--bad-bg:#3B1111;--focus:#F7B796;--ic-1:#5A3A28;--ic-2:#F4A37C}
-:root[data-appearance="halloween"][data-contrast="on"]{color-scheme:dark;--bg:#0A0706;--sheet:#15100E;--sunk:#1E1714;--line:#8A7866;--edge:#A8957F;--text:#FFFFFF;--meta:#E9E0D4;--brand:#FB923C;--brand-text:#FDBA74;--on-brand:#000000;--brand-soft:#3A2414;--ok:#A7F3C0;--ok-bg:#0F2E1C;--warn:#FDE68A;--warn-bg:#3A2A06;--bad:#FECACA;--bad-bg:#3B1111;--focus:#FDBA74;--ic-1:#FED7AA;--ic-2:#FB923C}
+   Eight appearance states, mirrored from lib/tokens.js (design-audit R5): Biru,
+   Hijau, Gelap, Kostum Halloween, each with Kontras tinggi off and on. Do not
+   edit the colour blocks by hand: they are generated from lib/tokens.js. */
+:root{color-scheme:light;--bg:#F2F7FC;--sheet:#FFFFFF;--sunk:#E3EEF7;--line:#C3D5E6;--edge:#708BA2;--text:#0F2233;--meta:#3E4E5E;--brand:#005BAA;--brand-text:#00509A;--on-brand:#FFFFFF;--brand-soft:#DCEBF7;--ok:#14532D;--ok-bg:#DCFCE7;--warn:#78350F;--warn-bg:#FEF3C7;--bad:#7F1D1D;--bad-bg:#FEE2E2;--focus:#005BAA;--ic-1:#9CC8EC;--ic-2:#005BAA}
+:root[data-appearance="biru"][data-contrast="on"]{color-scheme:light;--bg:#F7FBFE;--sheet:#FFFFFF;--sunk:#EAF2F9;--line:#54687C;--edge:#43586C;--text:#000000;--meta:#22303E;--brand:#00509A;--brand-text:#003E78;--on-brand:#FFFFFF;--brand-soft:#DCEBF7;--ok:#0B3B1F;--ok-bg:#DCFCE7;--warn:#5C2808;--warn-bg:#FEF3C7;--bad:#5F1414;--bad-bg:#FEE2E2;--focus:#003E78;--ic-1:#9CC8EC;--ic-2:#00509A}
+:root[data-appearance="hijau"]{color-scheme:light;--bg:#F3FAF3;--sheet:#FFFFFF;--sunk:#E2F2E2;--line:#BFDDBF;--edge:#6F9174;--text:#14231A;--meta:#425349;--brand:#00850E;--brand-text:#00680B;--on-brand:#FFFFFF;--brand-soft:#DFF5E2;--ok:#14532D;--ok-bg:#DCFCE7;--warn:#78350F;--warn-bg:#FEF3C7;--bad:#7F1D1D;--bad-bg:#FEE2E2;--focus:#00680B;--ic-1:#8FD694;--ic-2:#00AA13}
+:root[data-appearance="gelap"]{color-scheme:dark;--bg:#0D1622;--sheet:#152232;--sunk:#1C2C40;--line:#2C405A;--edge:#64809E;--text:#EAF3FB;--meta:#B9CCDE;--brand:#5EB1EF;--brand-text:#8CC6F5;--on-brand:#0A141F;--brand-soft:#17344E;--ok:#86EFAC;--ok-bg:#0F2E1C;--warn:#FCD34D;--warn-bg:#3A2A06;--bad:#FCA5A5;--bad-bg:#3B1111;--focus:#8CC6F5;--ic-1:#2A4A6B;--ic-2:#5EB1EF}
+:root[data-appearance="halloween"]{color-scheme:dark;--bg:#120E1C;--sheet:#1E1833;--sunk:#292040;--line:#3E3160;--edge:#7E6CA8;--text:#F4F1FA;--meta:#CFC6E6;--brand:#8B5CF6;--brand-text:#C4B5FD;--on-brand:#13092A;--brand-soft:#2E2450;--ok:#86EFAC;--ok-bg:#0F2E1C;--warn:#FCD34D;--warn-bg:#3A2A06;--bad:#FCA5A5;--bad-bg:#3B1111;--focus:#C4B5FD;--ic-1:#DDD0FA;--ic-2:#8B5CF6}
+:root[data-appearance="hijau"][data-contrast="on"]{color-scheme:light;--bg:#F8FCF8;--sheet:#FFFFFF;--sunk:#EAF4EA;--line:#4E6853;--edge:#3D5542;--text:#000000;--meta:#1E2B21;--brand:#00770D;--brand-text:#005C0A;--on-brand:#FFFFFF;--brand-soft:#DFF5E2;--ok:#0B3B1F;--ok-bg:#DCFCE7;--warn:#5C2808;--warn-bg:#FEF3C7;--bad:#5F1414;--bad-bg:#FEE2E2;--focus:#005C0A;--ic-1:#8FD694;--ic-2:#00770D}
+:root[data-appearance="gelap"][data-contrast="on"]{color-scheme:dark;--bg:#060B12;--sheet:#0D1622;--sunk:#152232;--line:#64809E;--edge:#8FA9C4;--text:#FFFFFF;--meta:#DCE9F5;--brand:#8CC6F5;--brand-text:#A9D4F8;--on-brand:#000000;--brand-soft:#17344E;--ok:#A7F3C0;--ok-bg:#0F2E1C;--warn:#FDE68A;--warn-bg:#3A2A06;--bad:#FECACA;--bad-bg:#3B1111;--focus:#A9D4F8;--ic-1:#2A4A6B;--ic-2:#8CC6F5}
+:root[data-appearance="halloween"][data-contrast="on"]{color-scheme:dark;--bg:#0A0714;--sheet:#150F24;--sunk:#1E1833;--line:#7E6CA8;--edge:#A08CC4;--text:#FFFFFF;--meta:#E6DFF5;--brand:#A78BFA;--brand-text:#C4B5FD;--on-brand:#000000;--brand-soft:#2E2450;--ok:#A7F3C0;--ok-bg:#0F2E1C;--warn:#FDE68A;--warn-bg:#3A2A06;--bad:#FECACA;--bad-bg:#3B1111;--focus:#C4B5FD;--ic-1:#DDD0FA;--ic-2:#A78BFA}
 :root{--badge:#B91C1C;--on-badge:#FFFFFF;
 --r-pill:999px;--r-surface:24px;--r-inner:12px;
 --nav-h:76px;--nav-clear:96px;--top-h:60px;
@@ -21,13 +23,19 @@
 --font-body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 /* Halloween resident colours (illustrations only) */
 --hw-line:#000000;--hw-rim:#6B7280;--hw-stem:#4A3423;--hw-eye:#FFC94D;--hw-glow:#FFF1B8;--hw-carve:#3B1D00;
---hw-ghost:#FFFFFF;--hw-ghost-eye:#000000;--hw-bat:#2E1B10;--hw-bat-eye:#FF5A5A;--hw-bat-line:#C4B5FD;--hw-cat:#0B0B0F;--hw-red:#EF4444;--hw-moon:#F3F4F6;--hw-yellow:#FEF08A;--hw-crater:#D1D5DB;--hw-web:#FFFFFF}
+--hw-ghost:#FFFFFF;--hw-ghost-eye:#000000;--hw-bat:#2E1B10;--hw-bat-eye:#FF5A5A;--hw-bat-line:#C4B5FD;--hw-cat:#0B0B0F;--hw-red:#EF4444;--hw-pumpkin:#F97316;--hw-moon:#F3F4F6;--hw-yellow:#FEF08A;--hw-crater:#D1D5DB;--hw-web:#FFFFFF}
 
-/* House illustration tokens (mockup c-full c.css; Gelap = the night house, not haunted: design §7.3) */
+/* House illustration tokens (mockup c-full c.css; Gelap = the night house, not haunted: design §7.3).
+   Biru and Hijau share the day house; Kostum Halloween is the violet-night house (palette brief). */
 :root{--sky:#ECD9BD;--ground:#DCC9A9;--roof:#B4532A;--roof-2:#8E3E1D;--ceil:#FFFFFF;--ceil-line:#E2D5C2;--wall:#F7F0E5;--paint:#E8C98F;--wood:#8B5A2B;--wood-2:#A06B3A;--glass:#CFE6F1;--brick:#C2683F;--mortar:#EAD9C4;--tile:#EFE6D8;--tile-line:#C9B9A1;--tool:#2F5D50;--knob:#F3D27A;--cat:#E08A3C;--cat-eye:#1F1A17;--cat-line:#E08A3C;--pin:#FFFFFF;--pin-text:#1F1A17}
-:root[data-appearance="gelap"]{--sky:#1B1530;--ground:#211B15;--roof:#3B2A3F;--roof-2:#2A1D2E;--ceil:#2E2638;--ceil-line:#3E3449;--wall:#2A2230;--paint:#2F2740;--wood:#4A3220;--wood-2:#5A3D27;--brick:#5A3328;--mortar:#2A2230;--tile:#2A2230;--tile-line:#3E3449;--tool:#1F3B33;--glass:#4A5A62;--knob:#B89A5A;--cat:#E08A3C;--cat-eye:#1F1A17;--cat-line:#E08A3C;--pin:#211A16;--pin-text:#F6EEE1}
-:root[data-appearance="halloween"]{--sky:#1B1530;--ground:#211B15;--roof:#3B2A3F;--roof-2:#2A1D2E;--ceil:#2E2638;--ceil-line:#3E3449;--wall:#2A2230;--paint:#2F2740;--wood:#4A3220;--wood-2:#5A3D27;--brick:#5A3328;--mortar:#2A2230;--tile:#2A2230;--tile-line:#3E3449;--tool:#1F3B33;--glass:#FDBA74;--knob:#FDBA74;--cat:#17102A;--cat-eye:#FF5A5A;--cat-line:#C4B5FD;--pin:#1E1714;--pin-text:#F8F1E7}
+:root[data-appearance="gelap"]{--sky:#1B1530;--ground:#211B15;--roof:#3B2A3F;--roof-2:#2A1D2E;--ceil:#2E2638;--ceil-line:#3E3449;--wall:#2A2230;--paint:#2F2740;--wood:#4A3220;--wood-2:#5A3D27;--brick:#5A3328;--mortar:#2A2230;--tile:#2A2230;--tile-line:#3E3449;--tool:#1F3B33;--glass:#4A5A62;--knob:#B89A5A;--cat:#E08A3C;--cat-eye:#1F1A17;--cat-line:#E08A3C;--pin:#152232;--pin-text:#EAF3FB}
+:root[data-appearance="halloween"]{--sky:#221238;--ground:#1A1226;--roof:#5B21B6;--roof-2:#451488;--ceil:#33254D;--ceil-line:#47356B;--wall:#2A1E42;--paint:#382A55;--wood:#4A3220;--wood-2:#5A3D27;--glass:#5A4A72;--brick:#6B3A5E;--mortar:#2A1E42;--tile:#2A1E42;--tile-line:#47356B;--tool:#1F3B33;--knob:#F3D27A;--cat:#17102A;--cat-eye:#FF5A5A;--cat-line:#C4B5FD;--pin:#1E1833;--pin-text:#F4F1FA}
 :root[data-contrast="on"]{--pin-text:var(--text);--pin:var(--sheet)}
+/* Welcome field (lib/tokens.js FIELD) */
+:root{--field-1:#0063B8;--field-2:#005BAA;--on-field:#FFFFFF}
+:root[data-appearance="hijau"]{--field-1:#00B815;--field-2:#00850E}
+:root[data-appearance="gelap"]{--field-1:#17344E;--field-2:#0D1622}
+:root[data-appearance="halloween"]{--field-1:#6D28D9;--field-2:#3B1473}
 
 /* ---- Base ---- */
 *{box-sizing:border-box}
@@ -122,7 +130,7 @@ a.card:active{background:var(--brand-soft)}
 .btn.block{display:flex;width:100%}
 .btn.tonal{background:var(--brand-soft);color:var(--text)}
 .btn:disabled{background:var(--sunk);color:var(--meta);box-shadow:none;cursor:not-allowed}
-.link{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 4px;border:0;background:none;color:var(--brand);font:700 16px var(--font-body);text-decoration:none;cursor:pointer}
+.link{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 4px;border:0;background:none;color:var(--brand-text);font:700 16px var(--font-body);text-decoration:none;cursor:pointer}
 .link:disabled{color:var(--meta);cursor:not-allowed}
 .link.back{margin:-8px 0 4px -4px}
 .actions{margin-top:8px}
@@ -224,7 +232,7 @@ a.search{text-decoration:none}
 .field h2 .ic{color:var(--brand)}
 .label{margin:12px 0 4px;font-weight:700;color:var(--text)}
 .stepper{display:flex;align-items:center;gap:12px;margin:4px 0}
-.step-btn{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border:2px solid var(--brand);border-radius:50%;background:var(--sheet);color:var(--brand);cursor:pointer}
+.step-btn{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border:2px solid var(--brand);border-radius:50%;background:var(--sheet);color:var(--brand-text);cursor:pointer}
 .step-btn:active{background:var(--brand-soft)}
 .step-val{flex:1;min-width:0;font:700 22px/1.2 var(--font-head);text-align:center;overflow-wrap:anywhere}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -293,7 +301,7 @@ h2 .ic{margin-right:8px;color:var(--brand)}
 .hw .ln{stroke:var(--hw-line);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
 .hw .rim{stroke:var(--hw-rim);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
 .hw-pumpkin .stem{fill:var(--hw-stem)}
-.hw-pumpkin .body{fill:var(--brand)}
+.hw-pumpkin .body{fill:var(--hw-pumpkin)}
 .hw-pumpkin .face{fill:var(--hw-eye)}
 .hw-pumpkin.off .body,.hw-pumpkin.off .face{fill:var(--line)}
 .hw-pumpkin.off .stem{fill:var(--meta)}
@@ -395,7 +403,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .sum-lines dt{flex:none;max-width:45%;color:var(--meta)}
 .sum-lines dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .layer{margin-top:8px;border-top:1px solid var(--line)}
-.layer>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 0;color:var(--brand);cursor:pointer;list-style:none}
+.layer>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 0;color:var(--brand-text);cursor:pointer;list-style:none}
 .layer>summary::-webkit-details-marker{display:none}
 .layer>summary .chev{transition:transform .15s ease}
 .layer[open]>summary .chev{transform:rotate(90deg)}
@@ -436,11 +444,6 @@ summary,button,.chip,.link{min-height:48px}
 .cal-legend .sw.pen{background:var(--bad-bg);color:var(--bad)}
 /* Leaderboard entry cards on Beranda (one tap to #/leaderboard) */
 .mat-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-/* ---- P12: Beranda hero (mockup ref 02) ---- */
-/* ---- Design audit: Halloween hero (spec design-audit R6) ----
-   Night colours from the palette's hero tone + a pumpkin-orange harvest-moon glow
-   behind the photo. Only under data-halloween="on"; off = the plain hero. */
-
 /* ---- Rumah: the house menu (spec direction-c-implementation R19, R20) ---- */
 .house{position:relative;margin-top:8px;border-radius:var(--r-surface);overflow:hidden;background:var(--sky);aspect-ratio:358/360}
 .house .scene{display:block;width:100%;height:100%}.house.empty{aspect-ratio:358/316}
@@ -467,6 +470,27 @@ summary,button,.chip,.link{min-height:48px}
 .arrival{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0;padding:12px 16px;border-radius:var(--r-inner);background:var(--sunk);color:var(--text)}
 .arrival button{min-height:48px;padding:0 8px;border:0;background:transparent;color:var(--brand-text);font:700 16px/1 var(--font-body);text-decoration:underline;cursor:pointer}
 .foot{margin:16px 0 0;color:var(--meta);font-size:14px;text-align:center}
+/* ---- Welcome face (pages/login.js) ---- */
+main.bare{padding:0}
+.top[hidden]{display:none}
+.wl-field{position:relative;padding:max(8px,env(safe-area-inset-top)) 16px 0;background:linear-gradient(180deg,var(--field-1),var(--field-2));color:var(--on-field);text-align:center}
+.wl-top{display:flex;justify-content:space-between;gap:8px}
+.wl-pill{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 12px;border:0;border-radius:var(--r-pill);background:var(--sheet);color:var(--text);font:700 15px var(--font-body);cursor:pointer}
+.wl-pill .flag{border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.wl-pill:focus-visible,.wl-field :focus-visible{outline:2px solid var(--on-field);outline-offset:2px}
+.wl-brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px}
+.wl-word{font:700 20px/1.3 var(--font-head)}
+.wl-head{margin:12px auto 0;max-width:18em;color:var(--on-field);font-size:24px;line-height:1.25}
+.wl-hero{position:relative;z-index:1;width:min(76%,300px);margin:4px auto 0}
+.house.hero{margin:0;border-radius:0;overflow:visible;background:none}
+.wl-wave{position:absolute;left:0;bottom:-1px;display:block;width:100%;height:96px;fill:var(--bg)}
+.wl-body{padding:4px 16px 24px;text-align:center}
+.wl-lead{margin:0 auto;max-width:30em;color:var(--meta)}
+.wl-actions{display:flex;gap:12px;margin-top:16px}
+.wl-actions .btn{flex:1;min-height:56px;margin:0}
+.wl-actions .wl-fp{flex:none;width:56px;padding:0;border-radius:var(--r-inner)}
+.wl-links{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0 0;color:var(--meta)}
+.wl-foot{margin:16px 0 0}
 @media (prefers-reduced-motion:no-preference){
 .pin{transition:transform .12s ease}.pin:active{transform:scale(.96)}
 :root[data-halloween="on"] .house .ch-ghost svg{animation:ghost-peek 16s ease-in-out infinite}

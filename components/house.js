@@ -27,9 +27,10 @@ const bricks = () => {
     return out;
   };
 
-const scene = ({ open = false, roofCat = true } = {}) => `
+// sky: false drops the sky rectangle and the ground band (the welcome hero).
+const scene = ({ open = false, roofCat = true, sky = true } = {}) => `${sky ? `
     <rect width="358" height="360" fill="var(--sky)"/>
-    <rect x="0" y="326" width="358" height="34" fill="var(--ground)"/>
+    <rect x="0" y="326" width="358" height="34" fill="var(--ground)"/>` : ""}
     <rect x="262" y="60" width="24" height="60" fill="var(--roof-2)"/>
     <polygon points="14,150 196,62 344,150" fill="var(--roof)"/>
     <g stroke="var(--roof-2)" stroke-width="2" opacity=".5"><path d="M58 129H309"/><path d="M104 107H272"/><path d="M150 85H235"/></g>
@@ -85,6 +86,17 @@ const gathered = () => (isHalloween() ? [
 export const emptyHouse = () => `<div class="house empty" aria-hidden="true">
 <svg class="scene" viewBox="0 ${CROP_Y} 358 ${CROP_H}" aria-hidden="true" focusable="false">${scene({ open: true, roofCat: false })}${cat(128, 268, 0.62)}</svg>
 ${gathered()}
+</div>`;
+
+// The welcome face's hero (pages/login.js; palette + welcome brief, 22 Nov 2026):
+// the same house WITHOUT the sky and the ground band, so it floats on the brand
+// field with transparent edges; static (no pins, no slides). The residents
+// follow the appearance as on Rumah, except the cat: here it sits on the front
+// plinth beside the door, painted in front of the wall (ginger by day, black in
+// Kostum Halloween). Decorative only. On Rumah the cat stays on the roof.
+export const heroHouse = () => `<div class="house hero" aria-hidden="true">
+<svg class="scene" viewBox="0 0 358 360" aria-hidden="true" focusable="false">${scene({ roofCat: false, sky: false })}${cat(68, 270, 0.62)}</svg>
+${residents()}
 </div>`;
 
 // The probe measures the rendered pin text size (a real trade name).

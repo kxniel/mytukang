@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="MyTukang">
+  <title>MyTukang — Concept A “Atap M” mark on a white tile</title>
+  <!-- The symbol of assets/mytukang-logo-light.svg (same path and stroke), centred on a white tile. -->
+  <rect width="256" height="256" rx="56" fill="#FFFFFF"/>
+  <g transform="translate(38.4 27.2) scale(0.7)">
+    <path d="M 48 224 L 48 64 L 112 168 L 208 64 L 208 224" fill="none" stroke="#5B21B6" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

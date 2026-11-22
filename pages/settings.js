@@ -1,18 +1,19 @@
 // Pengaturan, Direction C (mockup c-full settings.html; design §10.3; owner
-// decisions 4.3, 4.4): Tampilan is ONE choice (Terang / Gelap / Kostum
-// Halloween) with flat swatches, Aksesibilitas holds the Kontras tinggi switch
-// over any of them, then Bahasa. No palettes and no character on a control.
+// decisions 4.3, 4.4; palette brief 22 Nov 2026): Tampilan is ONE choice
+// (Biru / Hijau / Gelap / Kostum Halloween, in that order) with flat swatches,
+// Aksesibilitas holds the Kontras tinggi switch over any of them, then Bahasa. No palettes and no character on a control.
 // Every choice is saved on the device.
 import { APPEARANCES, getAppearance, setAppearance, isContrast, setContrast } from "../lib/theme.js";
-import { TOKENS } from "../lib/tokens.js";
+import { TOKENS, SWATCH } from "../lib/tokens.js";
 import { LANGS, getLang, setLang, t } from "../lib/i18n.js";
 import { radioOption } from "../components/radio-option.js";
 import { backLink } from "./worker.js";
 
 export const titleKey = "settings.title";
 
-// A flat colour sample of each appearance (its page and its accent), from its own tokens.
-const swatch = (a) => `<span class="sw" aria-hidden="true"><span style="background:${TOKENS[a].base.bg}"></span><span style="background:${TOKENS[a].base.brand}"></span></span>`;
+// A flat colour sample of each appearance: its page, then its pure accent
+// (Hijau shows the brand green #00AA13, not the darker button green).
+const swatch = (a) => `<span class="sw" aria-hidden="true"><span style="background:${TOKENS[a].base.bg}"></span><span style="background:${SWATCH[a]}"></span></span>`;
 
 // One section: the heading, then the options on one surface (mockup .rows.sheet).
 const group = (key, name, body) => `<section class="sec">

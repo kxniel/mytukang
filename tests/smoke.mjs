@@ -57,19 +57,27 @@ check("no dictionary value looks like a raw array or object",
 const MIN = 60 * 1000;
 const PHONE = "0812 0000 1234"; // fake demo number
 R.start();
+// Palette + welcome brief (22 Nov 2026): logged out, every hash shows the welcome face; Masuk opens the phone step.
 for (const h of ["#/home", "#/profile", ""]) {
   location.hash = h; R.render();
-  check(`logged out ${h || "(empty)"} shows login, no nav`, els.main.innerHTML.includes(id["login.title"]) && els.nav.innerHTML === "");
+  check(`logged out ${h || "(empty)"} shows the welcome face, no nav`, els.main.innerHTML.includes("data-welcome-face") && els.main.innerHTML.includes(id["welcome.headline"]) && els.nav.innerHTML === "");
 }
+const faceHtml = els.main.innerHTML;
+check("welcome face: Coba demo, Masuk · Daftar, DEMO + SIMULASI small print, no form", faceHtml.includes(`>${id["welcome.demo"]}</button>`) && faceHtml.includes('href="#/home?entry=signin"') && faceHtml.includes('href="#/home?entry=signup"')
+  && faceHtml.includes(`<span class="demo">${id["app.demo"]}</span> <span class="sim">${id.sim}</span>`) && !faceHtml.includes("<form"));
+location.hash = "#/home?entry=signin"; R.render();
 const loginHtml = els.main.innerHTML;
 check("login asks for phone only (no email, no password field)", loginHtml.includes('type="tel"') && !/type="(email|password)"/.test(loginHtml));
 check("login shows sim label and no-SMS note", loginHtml.includes(`<p class="callout sec"><span class="sim">${id.sim}</span> ${id["login.noSms"]}`));
 click("lang");
-check("language toggle works on login (en)", root.lang === "en" && els.main.innerHTML.includes(en["login.title"]));
+check("language toggle works on login (en)", root.lang === "en" && els.main.innerHTML.includes(en["welcome.signin"]) && els.main.innerHTML.includes(en["login.sub"]));
 click("lang");
+location.hash = "#/home?entry=signup"; R.render();
+check("Daftar: the phone step headed as registration, with the new-number line", els.main.innerHTML.includes(`<h1 class="sec">${id["welcome.signup"]}</h1>`) && els.main.innerHTML.includes(`<p class="hint" data-signup-note>${id["login.signup.note"]}</p>`) && els.main.innerHTML.includes('id="phone-form"'));
+location.hash = "#/home";
 T.setAppearance("gelap"); R.render();
 check("Gelap applies on login", root.dataset.appearance === "gelap" && root.dataset.theme === "dark");
-T.setAppearance("terang"); R.render();
+T.setAppearance("biru"); R.render();
 
 // Phone validation
 check("normalizePhone accepts 08, 62, +62 forms",
@@ -299,8 +307,10 @@ delete store["mytukang:appearance"]; R.render();
 check("first run with no saved choice: Kostum Halloween (owner decision 4.4)", root.dataset.appearance === "halloween" && root.dataset.halloween === "on");
 T.setAppearance("gelap"); R.render();
 check("Gelap -> saved, Halloween off", root.dataset.appearance === "gelap" && store["mytukang:appearance"] === '"gelap"' && root.dataset.halloween === "off");
-T.setAppearance("terang"); R.render();
-check("Terang -> light", root.dataset.theme === "light" && root.dataset.appearance === "terang");
+T.setAppearance("hijau"); R.render();
+check("Hijau -> light", root.dataset.theme === "light" && root.dataset.appearance === "hijau" && root.dataset.halloween === "off");
+T.setAppearance("biru"); R.render();
+check("Biru -> light", root.dataset.theme === "light" && root.dataset.appearance === "biru");
 // The tukang cards live on Cari since Direction C (Rumah has the house; feature map §4.5).
 // The pre-C tukang card (skills line) is gone (P5): the C worker card (components/match-card.js
 // workerCard) names each tukang's trade in the reading language, with no raw-array markers.
@@ -333,9 +343,11 @@ for (const h of ["#/orders", "#/account", "#/settings", "#/search", "#/chat", "#
 click("lang");
 check("toggle -> id", root.lang === "id");
 
-// Req 4: logout clears the session and shows login
+// Req 4: logout clears the session and shows login (the face; Masuk = the returning sign-in step)
 A.logout();
 location.hash = "#/profile"; R.render();
+check("logout shows the welcome face", els.main.innerHTML.includes("data-welcome-face"));
+location.hash = "#/home?entry=signin"; R.render();
 // This device has logged in before: the returning layout, the remembered side, no other-side button (owner decision 4.1).
 check("logout clears session and shows the returning login", !("mytukang:session" in store) && els.main.innerHTML.includes(id["login.welcomeBack"]) && els.main.innerHTML.includes("data-returning") && !els.main.innerHTML.includes(id["side.go.tukang"]) && els.nav.innerHTML === "");
 check("logout keeps the local account data", JSON.parse(store["mytukang:accounts"])["+6281200001234"].reputation.tukang.rating === 4.6);
@@ -736,7 +748,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v34)", sw.includes('"v34"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v35)", sw.includes('"v35"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -863,7 +875,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
 click("lang");
 check("guided-posting, AHSP, work-class and matching files are cached offline (v27)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   // Direction C P5 (brief §5.6, §8): v32, and no photo is precached any more.
-  return sw.includes('"v34"') && !/assets\/photos|\.jpg"/.test(sw) && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+  return sw.includes('"v35"') && !/assets\/photos|\.jpg"/.test(sw) && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
