@@ -392,3 +392,40 @@ test("B4: in Kostum Halloween the residents gather at the open door, the standar
   assert.ok(!/class="hw/.test(page("#/chat")), "Gelap: the house cat only");
   T.setAppearance("terang");
 });
+
+// ---- Follow-up owner decision (22 Nov 2026): S-14 and S-34 warn first, as §1.15 states ----
+
+test("S-14 and S-34: the first offence is a warning, a repeat within 90 days is 1 strike, homeowner side only", () => {
+  for (const c of ["S-14", "S-34"]) {
+    assert.deepEqual([SK.CODES[c].class, SK.CODES[c].side, SK.CODES[c].effect], ["service", "homeowner", "warn"], c);
+    // First offence: a warning, recorded, no strike, no S-07 KTP step.
+    let s = owner([ev(c, 10)]);
+    assert.equal(s.homeowner.strikes.length, 0, `${c}: first = no strike`);
+    assert.deepEqual(s.homeowner.warnings, [{ at: NOW - 10 * DAY, code: c }], `${c}: first = a warning`);
+    assert.equal(s.homeowner.reasons.length, 1);
+    assert.equal(s.homeowner.kycRequired, false);
+    assert.equal(s.homeowner.state, "active");
+    // Repeat within 90 days: 1 strike at the time of the repeat; the first stays a warning.
+    s = owner([ev(c, 10), ev(c, 2)]);
+    assert.equal(s.homeowner.strikes.length, 1, `${c}: repeat = 1 strike`);
+    assert.deepEqual(s.homeowner.strikes.map((x) => [x.code, x.at]), [[c, NOW - 2 * DAY]]);
+    assert.equal(s.homeowner.warnings.length, 1);
+    assert.equal(s.homeowner.kycRequired, true, `${c}: S-07 after the first strike`);
+    // Every further repeat is a strike: three offences = 2 strikes, not yet restricted (S-02 needs 3).
+    s = owner([ev(c, 20), ev(c, 10), ev(c, 2)]);
+    assert.equal(s.homeowner.strikes.length, 2);
+    assert.equal(s.homeowner.state, "active");
+    // A repeat more than 90 days after the first is a first offence again.
+    s = owner([ev(c, 100), ev(c, 2)]);
+    assert.equal(s.homeowner.strikes.length, 0, `${c}: lapsed warning`);
+    assert.equal(s.homeowner.warnings.length, 1);
+    // Evidence alone does not skip the warning (only S-19 escalates on evidence).
+    assert.equal(owner([ev(c, 3, { evidence: true })]).homeowner.strikes.length, 0);
+    // Service class: the worker side is never touched.
+    s = owner([ev(c, 10), ev(c, 2)]);
+    assert.equal(s.tukang.strikes.length + s.tukang.warnings.length, 0);
+  }
+  // Repeats count per code: one S-14 and one S-34 are two warnings, no strike.
+  const s = owner([ev("S-14", 5), ev("S-34", 3)]);
+  assert.deepEqual([s.homeowner.warnings.length, s.homeowner.strikes.length], [2, 0]);
+});
