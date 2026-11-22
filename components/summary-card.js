@@ -101,10 +101,27 @@ const closeOf = (html, from) => {
 // contains it. screen: the whole screen is a detail layer (the money screen):
 // terms of its default view are explained under its title. Run by the router
 // on every screen, so no component can forget it.
+// Glossary mode (K-11, combined fix session 2): a screen that carries the Scope
+// of Work detail layer (data-layer="scope": the scope screen, order detail, the
+// chat thread) gets every explanation in ONE block at the end of that layer,
+// so the boxes no longer stack through the chat or the cards.
+const SCOPE_LAYER = 'data-layer="scope"';
+const glossary = (keys) => `<div class="gloss" data-gloss><h3>${t("plain.title")}</h3>${keys.map(plainLine).join("")}</div>`;
+
 export const explainLayers = (html, { screen = false } = {}) => {
   let out = String(html);
   // Explanations a component already placed (e.g. the fixed §3.7 block).
   const done = new Set([...out.matchAll(/data-plain="([^"]+)"/g)].map((m) => m[1]));
+  const g = screen ? -1 : out.indexOf(SCOPE_LAYER);
+  if (g >= 0) {
+    const add = termsIn(out).filter((k) => !done.has(k));
+    if (!add.length) return out;
+    const open = out.lastIndexOf("<details", g);
+    const end = closeOf(out, open);
+    const body = out.lastIndexOf("</div>", end);
+    const pos = body > open ? body : end;
+    return out.slice(0, pos) + glossary(add) + out.slice(pos);
+  }
   if (screen) {
     const add = termsIn(out).filter((k) => !done.has(k));
     add.forEach((k) => done.add(k));

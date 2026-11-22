@@ -8,7 +8,7 @@ import { house, mountHouse, HOUSE_PINS, tradeName } from "../components/house.js
 import { showArrival } from "../lib/sides.js";
 import { switchSide, sideActive, guardSheet, mountSwitch, onGuardConfirm } from "../components/side-switch.js";
 import { mountSheets } from "../components/sheet.js";
-import { feedSection, mountFeed } from "./requests.js";
+import { feedSection, mountFeed, requestsSection, interestDemo } from "./requests.js";
 import { draftCard } from "../components/post-entry.js";
 import { stateOf, availableNow, setOff, isOffSwitchOn } from "../lib/availability.js";
 import { getRole } from "../lib/store.js";
@@ -78,8 +78,8 @@ ${free ? `<a class="row-link" href="#/search" data-avail-row><span class="mh" ar
 <p class="foot">${t("home.note")}</p>`;
 };
 
-// Tukang mode (mockup c-full worker-home.html): the status row. Available and
-// Working are automatic; only Libur is a switch, and only I can change it.
+// Tukang mode: the status card (K-05): the state tag, ONE switch (Libur, the
+// only manual state; Available and Working are automatic) and ONE short sentence.
 const AVAIL_TAG = { available: "ok", working: "brand", off: "" };
 const statusRow = (x) => {
   const s = stateOf(x);
@@ -87,25 +87,26 @@ const statusRow = (x) => {
   const v = AVAIL_TAG[s.state] ?? "";
   return `<section class="surface sec" data-status="${esc(s.state)}">
 <h2 class="sr-only">${t("avail.myTitle")}</h2>
-<div class="hrow">
-<span class="grow"><span class="ctag${v ? " " + v : ""}">${t("avail." + s.state)}</span><span class="meta d-block">${t("avail.explain." + s.state)}</span></span>
-<label class="hrow nrow" for="off-switch"><strong>${t("avail.offSwitch")}</strong></label>
-<input class="switch" id="off-switch" type="checkbox" role="switch" data-off="${esc(x.id)}" aria-describedby="off-text"${on ? " checked" : ""}>
-</div>
-<p class="small" id="off-text">${t("avail.offSwitchText")} ${t("avail.autoNote")}</p>
-${s.offPending ? `<p class="callout sec" role="status">${t("avail.offPending")}</p>` : ""}
+<div class="hrow"><span class="ctag${v ? " " + v : ""}">${t("avail." + s.state)}</span><label class="end" for="off-switch"><strong>${t("avail.offSwitch")}</strong></label>
+<input class="switch" id="off-switch" type="checkbox" role="switch" data-off="${esc(x.id)}" aria-describedby="off-text"${on ? " checked" : ""}></div>
+<p class="meta" id="off-text">${t(s.offPending ? "avail.offPending" : "avail.explain." + s.state)}</p>
 </section>`;
 };
 
-// Beranda (Worker Mode, mockup worker-home.html; Keputusan §3.5): the arrival
-// line, the status row with Libur, then the job feed. The own profile, the
-// earnings and the rank are Akun rows (feature map §4.3).
+// Beranda (Worker Mode; Keputusan §3.5; owner decision K-13, 22 Nov 2026):
+// Permintaan (direct bookings + sent "Saya bisa" with their status) at the
+// top, the status card, then the job feed. Worker nav: Beranda / Pesanan / Chat.
 const tukangView = () => {
   const x = getProfileTukang();
-  return `${arrivalLine("tukang")}
+  return `<h1 class="sr-only">${t("nav.home")}</h1>
+${arrivalLine("tukang")}
+${requestsSection()}
 ${statusRow(x)}
 ${feedSection()}`;
 };
+
+// The demo panel's controls for this screen: SIMULASI interest outcomes (worker side).
+export const demo = () => (getRole() === "tukang" && getProfileTukang() ? interestDemo() : null);
 
 export const render = (_route, hour = new Date().getHours()) =>
   getRole() === "tukang" ? tukangView() : customer(hour);

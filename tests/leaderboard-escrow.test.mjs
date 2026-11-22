@@ -438,8 +438,9 @@ test("Unit: screens render (leaderboard, earnings, escrow money view) in id and 
     I.setLang(lang);
     const D = lang === "id" ? id : en;
     const lb = page("#/leaderboard?city=kota_bandung&skill=painting");
-    // Direction C (mockup leaderboard.html): each row is a .surface details inside li.lb-row.
-    assert.ok(lb.includes('<li class="lb-row" data-tukang=') && lb.includes('<details class="surface') && !lb.includes('class="card lb-row"') && !lb.includes('data-new="1"') && lb.includes("data-gate") && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
+    // K-14: podium seats and dense rows are li.lb-row; each opens its sheet with the five parts; the
+    // gate rule and meanings are in the "how scores are calculated" sheet.
+    assert.ok(lb.includes('<li class="lb-row lb-seat" data-tukang=') && lb.includes('data-open-sheet="lb-p-') && !lb.includes('class="card lb-row"') && !lb.includes('data-new="1"') && lb.includes("data-gate") && lb.includes(D["lb.c.honesty"]) && lb.includes(D["lb.m.quality"]));
     // Below the gate: off the board. E-25: the profile is SEPARATE from the board: it
     // shows only the leaderboard badge + the review rating (no rank cell, no progress);
     // the progress line lives on the tukang's own standing view (Beranda card).

@@ -111,7 +111,7 @@ const ROUTES = ["#/home", "#/search", "#/search?trade=painting", "#/orders", "#/
   "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey", "#/power-out", "#/partners", "#/partners?city=kab_bandung", "#/leaderboard",
   // Spec design-audit R3: the Akun sub-pages.
   "#/account/history", "#/account/ratings", "#/account/reputation", "#/account/about", "#/account/security"];
-const TUKANG_ROUTES = ["#/home", "#/requests", "#/orders", "#/chat", "#/account", "#/account/history", "#/account/reputation", "#/account/work", "#/account/about", "#/account/security"];
+const TUKANG_ROUTES = ["#/home", "#/orders", "#/chat", "#/account", "#/account/history", "#/account/reputation", "#/account/work", "#/account/about", "#/account/security"];
 
 // Measures one screen. Opens every detail layer first, so the deep views are measured too.
 const audit = () => page.evaluate(() => {
@@ -265,8 +265,9 @@ for (const lang of ["id", "en"]) {
     await go("#/booking/" + ids.order);
     const r = await page.evaluate(() => {
       const bar = document.querySelector("main > .bar");
-      const p = bar?.querySelector(".price"), b = bar?.querySelector(".btn");
-      if (!p || !b) return "no total or button in the bar";
+      // K-09: before both approvals the bar holds the waiting status instead of the deposit button.
+      const p = bar?.querySelector(".price"), b = bar?.querySelector(".btn, .gate-wait");
+      if (!p || !b) return "no total or button/status in the bar";
       const pr = p.getBoundingClientRect(), br = b.getBoundingClientRect();
       const range = document.createRange(); range.selectNodeContents(p); const tr = range.getBoundingClientRect();
       const out = [];
@@ -355,9 +356,8 @@ for (const lang of ["id", "en"]) {
   await go("#/home");
   m = await page.innerHTML("main");
   check(`${lang}: tukang Home has no homeowner draft`, !m.includes("draft-card"));
-  await go("#/requests");
-  m = await page.innerHTML("main");
-  check(`${lang}: Permintaan never lists the account's own post`, !m.includes(ids.post));
+  // K-13: Permintaan is the top of Beranda (the page read just above).
+  check(`${lang}: Beranda's Permintaan never lists the account's own post`, !m.includes(ids.post));
   // tukang acts: Libur on and off again would be neutral; switch Libur on to test status isolation.
   await go("#/home");
   await page.click("#off-switch");
@@ -510,7 +510,7 @@ for (const role of ["homeowner", "tukang"]) {
   if (card) {
     await card.click();
     await page.waitForTimeout(80);
-    check(`P9 Akun ${role}: the row opens the leaderboard`, (await page.evaluate(() => location.hash)).startsWith("#/leaderboard") && Boolean(await page.$(".lb-list, .lb-pick")));
+    check(`P9 Akun ${role}: the row opens the leaderboard`, (await page.evaluate(() => location.hash)).startsWith("#/leaderboard") && Boolean(await page.$(".lb-podium")));
   }
 }
 // Tukang Akun: the earnings row shows the Earnings total and opens it.

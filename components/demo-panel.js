@@ -13,11 +13,11 @@ import { picker } from "./tukang-profile.js";
 
 const sim = () => `<span class="sim">${t("sim")}</span>`;
 
-// The identity a simulated sanction attaches to (§3.29): the phone for the
+// The identity a simulated sanction attaches to (§3.29): the account id (its first phone) for the
 // homeowner side; the worker profile (its NIK hash once one exists) for the worker side.
 const identityOf = (side) => {
   const a = getAccount();
-  if (side === "homeowner") return a?.phone || null;
+  if (side === "homeowner") return a?.id || a?.phone || null;
   return a?.sides?.tukang?.nikHash || getProfileTukang()?.id || null;
 };
 
