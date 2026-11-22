@@ -175,7 +175,8 @@ test("R11.2-R11.3: sanction states per class and side", () => {
   assert.equal(s.tukang.until, now - 1 * DAY + 3 * DAY);
   assert.equal(s.homeowner.state, "active");
   // Service, homeowner side: 3 strikes -> restricted until the 3-working-day review ends.
-  s = SK.sanctionsOf({ events: [ev("S-11", "homeowner", 3), ev("S-16", "homeowner", 2), ev("S-34", "homeowner", 0.5)], now });
+  // S-24 replaced S-34 here: since the owner decision of 22 Nov 2026 a first S-34 is a warning (§1.15), not a strike.
+  s = SK.sanctionsOf({ events: [ev("S-11", "homeowner", 3), ev("S-16", "homeowner", 2), ev("S-24", "homeowner", 0.5)], now });
   assert.equal(s.homeowner.state, "restricted");
   assert.equal(s.tukang.state, "active");
   assert.equal(s.homeowner.kycRequired, true, "S-07 after a strike");
