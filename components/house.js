@@ -4,9 +4,9 @@
 // laid over it, one per trade, named exactly like the plain list under it and
 // in the list's order. When text is large or pins would collide, the pins
 // hide and the list remains (fitPins). Residents live only on this house:
-// the ginger cat on the roof by day; in Kostum Halloween the night residents
-// (moon, bats over the chimney, the ghost in the attic window, the cobweb at
-// the eave, the pumpkin on the ground), each at its one home.
+// the cat on the front plinth by day; in Kostum Halloween the night residents
+// (moon, bats over the chimney, the ghost in the attic window, the cobweb in
+// the eave corner, the pumpkin on the ground), each at its one home.
 import { t } from "../lib/i18n.js";
 import { HOUSE_PINS } from "../data/trades.js";
 import { isHalloween } from "../lib/theme.js";
@@ -28,14 +28,13 @@ const bricks = () => {
   };
 
 // sky: false drops the sky rectangle and the ground band (the welcome hero).
-const scene = ({ open = false, roofCat = true, sky = true } = {}) => `${sky ? `
+const scene = ({ open = false, sky = true } = {}) => `${sky ? `
     <rect width="358" height="360" fill="var(--sky)"/>
     <rect x="0" y="326" width="358" height="34" fill="var(--ground)"/>` : ""}
     <rect x="262" y="60" width="24" height="60" fill="var(--roof-2)"/>
     <polygon points="14,150 196,62 344,150" fill="var(--roof)"/>
     <g stroke="var(--roof-2)" stroke-width="2" opacity=".5"><path d="M58 129H309"/><path d="M104 107H272"/><path d="M150 85H235"/></g>
-    <rect x="182" y="100" width="28" height="30" rx="14" fill="var(--glass)"/>
-    ${roofCat ? cat(66, 66, 0.62) : ""}
+    <circle cx="196" cy="96" r="10" fill="var(--glass)" stroke="var(--wood)" stroke-width="3"/><path d="M196 87v18M187 96h18" stroke="var(--wood)" stroke-width="2"/>
     <rect x="28" y="150" width="302" height="20" fill="var(--ceil)"/>
     <g stroke="var(--ceil-line)" stroke-width="1.5"><path d="M88 150v20M148 150v20M208 150v20M268 150v20"/></g>
     <rect x="36" y="170" width="286" height="140" fill="var(--wall)"/>
@@ -63,8 +62,8 @@ export const tradeName = (id) => `${t("trade." + id)}, ${t("house.hint." + id)}`
 const residents = () => (isHalloween() ? [
   `<span class="ch" style="${at(18, 14, 40)}">${moon(40)}</span>`,
   `<span class="ch" style="${at(276, 10, 60)}">${bat(60)}</span>`,
-  `<span class="ch ch-ghost" style="${at(180, 96, 32)}">${peekGhost(32)}</span>`,
-  `<span class="ch" style="${at(0, 150, 32)}">${cobweb(32)}</span>`,
+  `<span class="ch ch-ghost" style="${at(180, 88, 32)}">${peekGhost(32)}</span>`,
+  `<span class="ch" style="${at(36, 170, 32)}">${cobweb(32)}</span>`,
   `<span class="ch" style="${at(318, 318, 38)}">${pumpkin(38)}</span>`,
 ].join("") : "");
 
@@ -78,13 +77,13 @@ const CROP_H = 316;
 const atCrop = (x, y, w) => `left:${pct(x, 358)};top:${pct(y - CROP_Y, CROP_H)};width:${pct(w, 358)}`;
 const gathered = () => (isHalloween() ? [
   `<span class="ch" style="${atCrop(18, 60, 40)}">${moon(40)}</span>`,
-  `<span class="ch" style="${atCrop(182, 170, 30)}">${cobweb(30)}</span>`,
+  `<span class="ch" style="${atCrop(36, 170, 30)}">${cobweb(30)}</span>`,
   `<span class="ch" style="${atCrop(118, 178, 60)}">${bat(60)}</span>`,
   `<span class="ch" style="${atCrop(186, 252, 52)}">${ghost(52)}</span>`,
   `<span class="ch" style="${atCrop(66, 282, 48)}">${pumpkin(48)}</span>`,
 ].join("") : "");
 export const emptyHouse = () => `<div class="house empty" aria-hidden="true">
-<svg class="scene" viewBox="0 ${CROP_Y} 358 ${CROP_H}" aria-hidden="true" focusable="false">${scene({ open: true, roofCat: false })}${cat(128, 268, 0.62)}</svg>
+<svg class="scene" viewBox="0 ${CROP_Y} 358 ${CROP_H}" aria-hidden="true" focusable="false">${scene({ open: true })}${cat(128, 268, 0.62)}</svg>
 ${gathered()}
 </div>`;
 
@@ -93,9 +92,9 @@ ${gathered()}
 // field with transparent edges; static (no pins, no slides). The residents
 // follow the appearance as on Rumah, except the cat: here it sits on the front
 // plinth beside the door, painted in front of the wall (ginger by day, black in
-// Kostum Halloween). Decorative only. On Rumah the cat stays on the roof.
+// Kostum Halloween). Decorative only. The cat sits on the front plinth in every placement (K-18).
 export const heroHouse = () => `<div class="house hero" aria-hidden="true">
-<svg class="scene" viewBox="0 0 358 360" aria-hidden="true" focusable="false">${scene({ roofCat: false, sky: false })}${cat(68, 270, 0.62)}</svg>
+<svg class="scene" viewBox="0 0 358 360" aria-hidden="true" focusable="false">${scene({ sky: false })}${cat(68, 270, 0.62)}</svg>
 ${residents()}
 </div>`;
 
@@ -104,7 +103,7 @@ const probeText = () => t("trade.ceiling");
 
 // href(id): where a trade leads (the same target as its list item).
 export const house = (href) => `<div class="house"${href ? ` data-house role="group" aria-label="${t("house.label")}"` : ' aria-hidden="true"'}>
-<svg class="scene" viewBox="0 0 358 360" aria-hidden="true" focusable="false">${scene()}</svg>
+<svg class="scene" viewBox="0 0 358 360" aria-hidden="true" focusable="false">${scene()}${cat(68, 270, 0.62)}</svg>
 ${residents()}
 ${!href ? "" : HOUSE_PINS.map(([id, x, y]) => `<a class="pin" href="${href(id)}" style="left:${pct(x, 358)};top:${pct(y, 360)}" aria-label="${tradeName(id)}" data-pin="${id}">${t("trade." + id)}</a>`).join("")}
 ${href ? `<span class="pin pin-probe" aria-hidden="true">${probeText()}</span>` : ""}

@@ -57,10 +57,10 @@ test("A: a saved 'terang' becomes 'biru' (store and pre-paint script); gelap and
   clear();
 });
 
-test("A: house palettes: Biru and Hijau share the day house, Gelap the night house, Halloween the violet night with the black cat", () => {
+test("A: house palettes: each light appearance has its own day house in its theme family (K-23), Gelap the night house, Halloween the violet night with the black cat", () => {
   const block = (sel) => CSS.match(new RegExp(sel.replace(/[[\]]/g, "\\$&") + "\\{--sky[^}]*\\}"))[0];
-  assert.match(block(":root"), /--sky:#ECD9BD;.*--roof:#B4532A;.*--wall:#F7F0E5;.*--cat:#E08A3C;/);
-  assert.ok(!CSS.includes(':root[data-appearance="hijau"]{--sky'), "Hijau has no house block of its own");
+  assert.match(block(":root"), /--sky:#E3EEF7;.*--roof:#B4532A;.*--wall:#F4F8FC;--paint:#BCD6EE;.*--cat:#E08A3C;/);
+  assert.match(block(':root[data-appearance="hijau"]'), /--sky:#E2F2E2;--ground:#C6E3C6;.*--wall:#F4FAF4;--paint:#AFDDB2;/, "Hijau has its own day house in the green family (K-23)");
   assert.match(block(':root[data-appearance="gelap"]'), /--sky:#1B1530;--ground:#211B15;--roof:#3B2A3F;/);
   const hw = block(':root[data-appearance="halloween"]');
   for (const kv of ["--sky:#221238", "--ground:#1A1226", "--roof:#5B21B6", "--roof-2:#451488", "--ceil:#33254D", "--ceil-line:#47356B", "--wall:#2A1E42", "--paint:#382A55",
@@ -115,7 +115,7 @@ test("B: the face, top to bottom as the approved mockup; no header; nothing in t
   clear();
 });
 
-test("B: the hero house has no sky and no ground band, no pins or dots, the cat on the plinth in front of the wall; Rumah keeps the roof cat", () => {
+test("B: the hero house has no sky and no ground band, no pins or dots, the cat on the plinth in front of the wall; Rumah has the same plinth cat (K-18)", () => {
   for (const ap of ["biru", "halloween"]) {
     T.setAppearance(ap);
     const hero = HS.heroHouse();
@@ -124,7 +124,7 @@ test("B: the hero house has no sky and no ground band, no pins or dots, the cat 
     assert.ok(hero.includes('<g transform="translate(68 270) scale(0.62)">') && !hero.includes("translate(66 66)"), `${ap}: cat on the plinth`);
     assert.ok(hero.indexOf("translate(68 270)") > hero.indexOf('fill="var(--wall)"') && hero.indexOf("translate(68 270)") > hero.indexOf('fill="var(--tile)"'), `${ap}: painted in front of the wall`);
     const rumah = HS.house((t) => "#/search?trade=" + t);
-    assert.ok(rumah.includes('<g transform="translate(66 66) scale(0.62)">') && rumah.includes('fill="var(--sky)"'), `${ap}: Rumah unchanged`);
+    assert.ok(rumah.includes('<g transform="translate(68 270) scale(0.62)">') && !rumah.includes("translate(66 66)") && rumah.includes('fill="var(--sky)"'), `${ap}: Rumah carries the same house, cat on the plinth (K-18)`);
   }
   T.setAppearance("halloween");
   const night = HS.heroHouse();

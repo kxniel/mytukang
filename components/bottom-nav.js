@@ -36,12 +36,12 @@ export const bottomNav = (active, { role = "homeowner", badges = {} } = {}) =>
 ${icon(i.glyph, { size: 24, filled: on && i.glyph !== "briefcase" && i.glyph !== "message-circle" })}<span class="tl">${t(i.label)}</span>${n ? `<b class="dotn" aria-hidden="true">${n > 9 ? "9+" : n}</b>` : ""}</a>`;
   }).join("") + '<span class="tl-probe" aria-hidden="true">Aa</span>';
 
-// Large text (owner decision A3, 22 Nov 2026): the labels scale with the phone's
-// text size up to CAP (130%) and no further, so all of them stay on screen; the
-// icons keep 24 px and body text still reaches 200%. The probe is a hidden 16 px
-// text that takes the text size like every other text; from its rendered size
-// we read the scale. From STACK_FROM the labels stack under the icons (four
-// labels side by side do not fit beside their icons even at 105%).
+// Labels always sit under the icons (owner ruling K-03, 22 Nov 2026; the CSS
+// stacks every tab). Large text (owner decision A3, 22 Nov 2026): from
+// STACK_FROM the labels scale with the phone's text size up to CAP (130%) and
+// no further, so all of them stay on screen; the icons keep 24 px and body
+// text still reaches 200%. The probe is a hidden 16 px text that takes the
+// text size like every other text; from its rendered size we read the scale.
 const PROBE_PX = 16;
 const CAP = 1.3;
 const STACK_FROM = 1.05;

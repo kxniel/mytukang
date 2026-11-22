@@ -13,6 +13,9 @@ import { esc, rupiah, formatDate, formatDay, formatTime, fixed } from "../lib/fo
 import { t, tf, tr } from "../lib/i18n.js";
 
 const qty = (n) => fixed(n, 3).replace(/[.,]?0+$/, "");
+// Mid-sentence skill names read as ordinary words ("Pekerjaan listrik ...");
+// acronyms (second letter also capital) keep their capitals.
+const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const li = (text, ic = "check") => `<li>${icon(ic, { size: 20 })}<span>${esc(text)}</span></li>`;
 const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
 const part = (n, key, body) => `<section class="scope-part"><h3>${esc(tf("scope.part", { n, title: t("scope.p." + key) }))}</h3>${body}</section>`;
@@ -31,7 +34,7 @@ export const taskText = ({ k, v }) => {
   }
   if (k === "ahsp") return tf("scope.task.ahsp", { code: v.code, item: itemName(v.code), vol: qty(v.volume), unit: unitName(v.unit) });
   if (k === "condition") return tf("scope.task.condition", { cond: t("gp.cond." + v.condition) });
-  if (k === "direct") return tf("scope.task.direct", { skill: tr("skill", v.skill), days: daysText(v.days) });
+  if (k === "direct") return tf("scope.task.direct", { skill: lowerFirst(tr("skill", v.skill)), days: daysText(v.days) });
   return t("scope.task." + k);
 };
 
