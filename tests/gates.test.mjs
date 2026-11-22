@@ -310,7 +310,7 @@ test("Gate 12: SIMULASI label on every simulation screen", () => {
   A.logout();
   A.requestOtp("0812 0000 1234");
   R.render();
-  assert.ok(html().includes("SIMULASI — kode OTP demo: <span"));
+  assert.ok(html().includes('<p class="simbox-pills"><span class="sim">SIMULASI</span></p>') && html().includes('<strong><span class="nowrap">123456</span></strong> — kode OTP demo.'));
   A.cancelOtp();
   R.render();
   assert.ok(html().includes('<span class="sim">SIMULASI</span>'));

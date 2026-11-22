@@ -64,11 +64,11 @@ for (const h of ["#/home", "#/profile", ""]) {
 }
 const faceHtml = els.main.innerHTML;
 check("welcome face: Coba demo, Masuk · Daftar, DEMO + SIMULASI small print, no form", faceHtml.includes(`>${id["welcome.demo"]}</button>`) && faceHtml.includes('href="#/home?entry=signin"') && faceHtml.includes('href="#/home?entry=signup"')
-  && faceHtml.includes(`<span class="demo">${id["app.demo"]}</span> <span class="sim">${id.sim}</span>`) && !faceHtml.includes("<form"));
+  && faceHtml.includes(`<p class="simbox-pills"><span class="demo">${id["app.demo"]}</span><span class="sim">${id.sim}</span></p>`) && !faceHtml.includes("<form"));
 location.hash = "#/home?entry=signin"; R.render();
 const loginHtml = els.main.innerHTML;
 check("login asks for phone only (no email, no password field)", loginHtml.includes('type="tel"') && !/type="(email|password)"/.test(loginHtml));
-check("login shows sim label and no-SMS note", loginHtml.includes(`<p class="callout sec"><span class="sim">${id.sim}</span> ${id["login.noSms"]}`));
+check("login shows the standard simbox notice (K-24)", loginHtml.includes(`<div class="callout simbox sec"><p class="simbox-pills"><span class="sim">${id.sim}</span></p><p class="simbox-text">${id["login.noSms"]} ${id["login.noPassword"]}</p></div>`));
 click("lang");
 check("language toggle works on login (en)", root.lang === "en" && els.main.innerHTML.includes(en["welcome.signin"]) && els.main.innerHTML.includes(en["login.sub"]));
 click("lang");
@@ -92,13 +92,13 @@ const t0 = Date.now();
 check("valid phone starts OTP", A.requestOtp(PHONE, t0).ok);
 R.render();
 const otpHtml = els.main.innerHTML;
-const simLine = `${id.sim} — ${id["otp.demoCode"]}: <span class="nowrap">${AUTH.demoOtpCode}</span>`;
-check("OTP screen shows 'SIMULASI — kode OTP demo: 123456'",
-  otpHtml.includes(simLine) && `${id.sim} — ${id["otp.demoCode"]}: ${AUTH.demoOtpCode}` === "SIMULASI — kode OTP demo: 123456");
+const simLine = `<strong><span class="nowrap">${AUTH.demoOtpCode}</span></strong> — ${id["otp.demoCode"]}.`;
+check("OTP screen shows the demo code in the standard simbox (K-24)",
+  otpHtml.includes(`<div class="callout simbox warn sec"><p class="simbox-pills"><span class="sim">${id.sim}</span></p>`) && otpHtml.includes(simLine));
 check("OTP screen has 6-digit numeric input", otpHtml.includes('maxlength="6"') && otpHtml.includes('autocomplete="one-time-code"') && otpHtml.includes('inputmode="numeric"'));
 check("OTP screen warns never to share the code, including staff", otpHtml.includes(id["otp.warning"]) && /staf/.test(id["otp.warning"]) && /staff/.test(en["otp.warning"]));
 click("lang");
-check("OTP screen in English", els.main.innerHTML.includes(`${en.sim} — ${en["otp.demoCode"]}: `) && els.main.innerHTML.includes(en["otp.warning"]));
+check("OTP screen in English", els.main.innerHTML.includes(`<strong><span class="nowrap">123456</span></strong> — ${en["otp.demoCode"]}.`) && els.main.innerHTML.includes(en["otp.warning"]));
 click("lang");
 check("no network or SMS call in login code",
   ["lib/auth.js", "pages/login.js"].every((f) => !/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|wa\.me|sms:/.test(readFileSync(new URL("../" + f, import.meta.url), "utf8"))));
@@ -748,7 +748,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v40)", sw.includes('"v40"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v41)", sw.includes('"v41"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -875,7 +875,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
 click("lang");
 check("guided-posting, AHSP, work-class and matching files are cached offline (v27)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   // Direction C P5 (brief §5.6, §8): v32, and no photo is precached any more.
-  return sw.includes('"v40"') && !/assets\/photos|\.jpg"/.test(sw) && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+  return sw.includes('"v41"') && !/assets\/photos|\.jpg"/.test(sw) && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.

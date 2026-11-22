@@ -615,6 +615,10 @@ button.ro{width:100%;border:0;color:var(--text);font:inherit;text-align:left}
 .layer-body>.surface{margin-top:12px}
 .surface>.layer:first-child{margin-top:0;border-top:0}
 .callout.sec{margin-top:24px}
+.simbox-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.simbox-text{margin:0}
+.simbox.wl-foot{margin-top:16px}
+.entry-col{display:flex;flex-direction:column;min-height:calc(100dvh - var(--top-h) - 32px)}
 /* P5 undrawn screens: an empty message callout hides (OTP); the tick-list mark is square; buttons in a row or a line row */
 .callout:empty{display:none}
 .ro-check .ro-mark{border-radius:6px}

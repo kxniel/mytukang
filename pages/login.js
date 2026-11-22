@@ -15,6 +15,7 @@ import { house, heroHouse } from "../components/house.js";
 import { radioOption } from "../components/radio-option.js";
 import { icon } from "../components/icons.js";
 import { mountSheets } from "../components/sheet.js";
+import { simbox } from "../components/simbox.js";
 
 export const titleKey = "login.title";
 
@@ -44,7 +45,7 @@ const returning = () => hasRole() && Object.keys(get("accounts", {}) || {}).leng
 // unchanged; new numbers then meet the side gate, known numbers their side.
 const phoneStep = (entry) => {
   const back = entry === "signin" && returning();
-  return `<a class="link back" href="#/home" data-welcome-back>${icon("arrow-left", { size: 20 })}${t("common.back")}</a>
+  return `<div class="entry-col"><a class="link back" href="#/home" data-welcome-back>${icon("arrow-left", { size: 20 })}${t("common.back")}</a>
 ${back ? "" : house(null)}
 <h1 class="sec">${t(back ? "login.welcomeBack" : "welcome." + entry)}</h1>
 <p class="lead">${t(back ? "login.sameNumber" : "login.sub")}</p>
@@ -58,7 +59,8 @@ ${entry === "signup" ? `<p class="hint" data-signup-note>${t("login.signup.note"
 ${back ? `<p class="surface sunk hint" data-returning><span class="meta">${t("login.enterAs")}</span> <strong>${t("side." + getRole())}</strong></p>` : ""}
 <button class="btn block" type="submit">${t("login.send")}</button>
 </form>
-<p class="callout sec"><span class="sim">${t("sim")}</span> ${t("login.noSms")}<br>${t("login.noPassword")}</p>`;
+<span class="grow"></span>
+${simbox({ cls: "sec", text: `${t("login.noSms")} ${t("login.noPassword")}` })}</div>`;
 };
 
 // ---- The welcome face (the logged-out screen) ----
@@ -97,7 +99,7 @@ const welcome = () => `<div class="welcome" data-welcome-face>
 </div>
 <p class="callout sec" id="fp-note" role="status"></p>
 <p class="wl-links"><a class="link" href="${entryHref("signin")}" data-entry="signin">${t("welcome.signin")}</a><span aria-hidden="true">·</span><a class="link" href="${entryHref("signup")}" data-entry="signup">${t("welcome.signup")}</a></p>
-<p class="small wl-foot"><span class="demo">${t("app.demo")}</span> <span class="sim">${t("sim")}</span> ${t("login.noSms")} ${t("login.noPassword")}</p>
+${simbox({ demo: true, cls: "wl-foot", text: `${t("login.noSms")} ${t("login.noPassword")}` })}
 </div>
 ${helpSheet()}
 </div>`;
@@ -109,8 +111,7 @@ const otpStep = (o, now) => {
   const off = locked ? " disabled" : "";
   return `<h1>${t("otp.title")}</h1>
 <p class="lead">${t("otp.sub")} <strong class="nowrap">${esc(formatPhone(o.phone))}</strong></p>
-<p class="callout warn sec"><strong>${t("sim")} — ${t("otp.demoCode")}: <span class="nowrap">${esc(AUTH.demoOtpCode)}</span></strong>
-<br>${t("login.noSms")}</p>
+${simbox({ warn: true, cls: "sec", text: `<strong><span class="nowrap">${esc(AUTH.demoOtpCode)}</span></strong> — ${t("otp.demoCode")}. ${t("login.noSms")}` })}
 <form class="sec" id="otp-form" novalidate>
 <label class="label" for="otp">${t("otp.label")}</label>
 <input class="input code" id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
