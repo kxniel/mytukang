@@ -380,7 +380,7 @@ test("R18.1: the DEMO marker is a real button with a 48x48 padded box after logi
   // The welcome face (palette + welcome brief) has no header: its one DEMO label is in the small print.
   assert.ok(els.top.innerHTML === "" && els.top.hidden === true, "the face draws its own top row");
   assert.equal(els.main.innerHTML.split(">DEMO<").length - 1, 1, "one DEMO on the face");
-  assert.ok(els.main.innerHTML.includes('<p class="small wl-foot"><span class="demo">DEMO</span> <span class="sim">SIMULASI</span>') && !els.main.innerHTML.includes('data-action="demo"'), "before login: a label");
+  assert.ok(els.main.innerHTML.includes('<div class="callout simbox wl-foot"><p class="simbox-pills"><span class="demo">DEMO</span><span class="sim">SIMULASI</span></p>') && !els.main.innerHTML.includes('data-action="demo"'), "before login: a label");
   // The sign-in step keeps the gated header: the label (not a button) and the language chip.
   location.hash = "#/home?entry=signin";
   R.render();
@@ -1750,7 +1750,7 @@ test("R21.2-R21.3, R23 (brief §5.6): no .jpg in app code or the sw precache lis
   const files = JSON.parse(sw.slice(sw.indexOf("const FILES = [") + 14, sw.indexOf("];", sw.indexOf("const FILES = [")) + 1).replace(/,\s*\]$/, "]"));
   assert.ok(files.length > 100 && files.every((f) => !/\.jpe?g$/i.test(f) && !f.startsWith("assets/photos/")), "no photo in the precache list");
   assert.ok(files.filter((f) => f !== "./").every((f) => existsSync(join(ROOT, f))), "every precached file exists");
-  assert.match(sw, /const CACHE_VERSION = "v40";/); // v40: light-fix group K-18/K-21/K-04/K-03/K-07/K-08/K-11b (22 Nov 2026), every cached file change bumps it
+  assert.match(sw, /const CACHE_VERSION = "v41";/); // v41: light-fix group K-18/K-21/K-04/K-03/K-07/K-08/K-11b (22 Nov 2026), every cached file change bumps it
   assert.deepEqual(readdirSync(join(ROOT, "assets/photos")), ["PROVENANCE.md"]);
   const prov = read("assets/photos/PROVENANCE.md");
   assert.match(prov, /\*\*Status: removed\.\*\* On 21 Nov 2026 the Direction C implementation/);
@@ -1801,6 +1801,8 @@ test("Light-fix group (owner-approved direct, 22 Nov 2026): house residents plan
   assert.ok(id["scope.task.direct"].startsWith("Pekerjaan {skill} dengan sistem kerja harian selama {days}"), "K-11b: the direct-work sentence reads as a sentence");
   const HD = read("components/header.js");
   assert.ok(HD.includes("assets/flags/${getLang()}.svg") && !HD.includes('icon("languages"'), "K-22: the header language button carries the same flag disc as the welcome face pill");
+  const LG = read("pages/login.js");
+  assert.ok(LG.includes('from "../components/simbox.js"') && !LG.includes('<span class="sim">'), "K-24: the entry flow renders the one simbox notice, no hand-built sim pill");
 });
 
 test("Design §7.1, tasks 5.3: the alias block is gone; every rule uses the C token names; the trade icons fill from the C tokens", async () => {
@@ -1831,14 +1833,14 @@ test("R19 (mockups login.html, otp.html, login-returning.html): the login, OTP a
   const order = (x, parts) => parts.map((p) => x.indexOf(p)).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1]));
   assert.ok(order(h, ['<a class="link back" href="#/home" data-welcome-back>', 'class="house"', `<h1 class="sec">${id["welcome.signin"]}</h1>`, `<p class="lead">${id["login.sub"]}</p>`, '<form class="sec" id="phone-form" novalidate>',
     `<label class="label" for="phone">${id["login.phoneLabel"]}</label>`, '<input class="input" id="phone" name="phone" type="tel"', 'id="phone-error" role="alert"',
-    `<button class="btn block" type="submit">${id["login.send"]}</button>`, `<p class="callout sec"><span class="sim">${id.sim}</span> ${id["login.noSms"]}`]), "login.html order");
+    `<button class="btn block" type="submit">${id["login.send"]}</button>`, `<div class="callout simbox sec"><p class="simbox-pills"><span class="sim">${id.sim}</span></p><p class="simbox-text">${id["login.noSms"]} ${id["login.noPassword"]}</p></div>`]), "login.html order");
   assert.ok(!RETIRED_LOGIN.test(h) && !h.includes("data-returning"), "no retired login markup");
   assert.match(CSS3x(), /\.input\{[^}]*min-height:56px[^}]*border-radius:var\(--r-inner\);background:var\(--sheet\);box-shadow:inset 0 0 0 1\.5px var\(--edge\)/, ".input has the mockup .field look");
   // OTP (otp.html): head, the SIMULASI demo-code note, the code field and timer, change/resend, the button, the never-share note.
   A.requestOtp("0812 0000 1234");
   R.render();
   h = els.main.innerHTML;
-  assert.ok(order(h, [`<h1>${id["otp.title"]}</h1>`, `<p class="callout warn sec"><strong>${id.sim} — ${id["otp.demoCode"]}: <span class="nowrap">123456</span></strong>`,
+  assert.ok(order(h, [`<h1>${id["otp.title"]}</h1>`, `<div class="callout simbox warn sec"><p class="simbox-pills"><span class="sim">${id.sim}</span></p><p class="simbox-text"><strong><span class="nowrap">123456</span></strong> — ${id["otp.demoCode"]}.`,
     '<form class="sec" id="otp-form" novalidate>', `<label class="label" for="otp">${id["otp.label"]}</label>`, '<input class="input code" id="otp"', 'id="otp-timer"',
     'data-otp="change"', 'data-otp="resend"', `${id["otp.submit"]}</button>`, `<div class="callout sec hrow" role="note">`, id["otp.warning"]]), "otp.html order");
   assert.ok(!RETIRED_LOGIN.test(h));

@@ -94,7 +94,7 @@ test("B: the face, top to bottom as the approved mockup; no header; nothing in t
       '<div class="wl-body">', `<p class="wl-lead">${d["welcome.lead"]}</p>`, '<div class="wl-actions">', `<button type="button" class="btn" data-welcome="demo">${d["welcome.demo"]}</button>`,
       `data-welcome="fingerprint" aria-label="${d["welcome.fingerprint"]}"`, '<p class="callout sec" id="fp-note" role="status"></p>',
       `<a class="link" href="#/home?entry=signin" data-entry="signin">${d["welcome.signin"]}</a><span aria-hidden="true">·</span><a class="link" href="#/home?entry=signup" data-entry="signup">${d["welcome.signup"]}</a>`,
-      `<p class="small wl-foot"><span class="demo">${d["app.demo"]}</span> <span class="sim">${d.sim}</span> ${d["login.noSms"]} ${d["login.noPassword"]}</p>`,
+      `<div class="callout simbox wl-foot"><p class="simbox-pills"><span class="demo">${d["app.demo"]}</span><span class="sim">${d.sim}</span></p><p class="simbox-text">${d["login.noSms"]} ${d["login.noPassword"]}</p></div>`,
       `<h2 id="help-sheet-title">${d["acct.about"]}</h2>`, `<p class="meta">${d["profile.aboutText"]}</p>`]);
     // The top row holds exactly the two pills: left language, right Bantuan.
     const top = h.slice(h.indexOf('<div class="wl-top">'), h.indexOf('<div class="wl-brand">'));
@@ -161,7 +161,7 @@ test("B: Masuk and Daftar open the existing phone step with their heading; Dafta
   inOrder(h, [`<h1 class="sec">${id["welcome.signup"]}</h1>`, `<p class="lead">${id["login.sub"]}</p>`, `<p class="hint" data-signup-note>${id["login.signup.note"]}</p>`, '<form class="sec" id="phone-form" novalidate>']);
   // A new number then meets the side gate (existing behaviour).
   A.requestOtp("0812 9999 0001");
-  assert.ok(show("#/home?entry=signup").includes('id="otp-form"') && els.main.innerHTML.includes(`${id["otp.demoCode"]}: <span class="nowrap">123456</span>`), "the OTP step keeps the demo code hint");
+  assert.ok(show("#/home?entry=signup").includes('id="otp-form"') && els.main.innerHTML.includes(`<strong><span class="nowrap">123456</span></strong> — ${id["otp.demoCode"]}.`), "the OTP step keeps the demo code hint");
   A.verifyOtp("123456");
   assert.ok(show("#/home").includes('id="side-form"'), "side gate for a new number");
   // A live session with a side skips the face.
