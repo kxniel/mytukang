@@ -7,8 +7,11 @@ Final > the accessibility floors below > the drawn mockups > the feature map pro
 exact string differs between this file and a drawn mockup, the mockup string wins.
 
 ## Identity
-- Cream and terracotta, flat and solid. No gradients, no glass or frosted surfaces, no stock
-  photos, no decoration without a job.
+- Four appearances (palette brief, 22 Nov 2026): Biru (light, the standard brand colour, listed
+  first), Hijau (light), Gelap (dark, blue-based) and Kostum Halloween (dark violet). Flat and
+  solid. No gradients except the welcome face's brand field (one per appearance, `--field-1` to
+  `--field-2`), no glass or frosted surfaces, no stock photos, no decoration without a job.
+  Pumpkin orange #F97316 lives only in the house and costume artwork, never as UI brand.
 - Three elements only MyTukang has: the house as the owner's menu (labelled pins plus the plain
   2x3 trade list under it), the mini-house glyph on job surfaces (which part of the house the job
   is), and the resident characters (the ginger house cat by day; the same house haunted in Kostum
@@ -19,9 +22,10 @@ exact string differs between this file and a drawn mockup, the mockup string win
 - Source of truth is code: `lib/tokens.js`, mirrored in `css/app.css`, test-enforced
   (design-audit R5). This file lists the same values (token table, added with the tokens) but is
   not itself test-enforced.
-- Appearance has six states: Terang, Gelap and Kostum Halloween, each with Kontras tinggi on or
-  off. Kontras tinggi has three token sets, one per appearance. A first run with no saved choice
-  selects Kostum Halloween; picking Terang or Gelap turns Halloween off. Every new pair is
+- Appearance has eight states: Biru, Hijau, Gelap and Kostum Halloween, each with Kontras tinggi
+  on or off. Kontras tinggi has four token sets, one per appearance. A first run with no saved
+  choice selects Kostum Halloween; picking Biru, Hijau or Gelap turns Halloween off. A saved
+  "terang" (the retired cream/terracotta) reads and is rewritten as "biru". Every new pair is
   measured with `lib/contrast.js` and recorded here and in the PR.
 - Radius: 999 (pills: buttons, chips, tags, nav items, pins) / 24 (surfaces) / 12 (items inside a
   surface) / 50% (people and round icons only).
@@ -29,47 +33,51 @@ exact string differs between this file and a drawn mockup, the mockup string win
   and names Plus Jakarta Sans 700; body Inter 500.
 - Spacing: 4 / 8 / 12 / 16 / 24.
 
-## Token table (mirrors `lib/tokens.js`; measured with `lib/contrast.js`, 21 Nov 2026)
+## Token table (mirrors `lib/tokens.js`; measured with `lib/contrast.js`, palette brief 22 Nov 2026)
 
-| Token | Terang | Terang + Kontras tinggi | Gelap | Gelap + Kontras tinggi | Kostum Halloween | Kostum Halloween + Kontras tinggi |
-|---|---|---|---|---|---|---|
-| `--bg` | #F6EEE1 | #FBF6EE | #17120F | #000000 | #130E0C | #0A0706 |
-| `--sheet` | #FFFFFF | #FFFFFF | #211A16 | #120E0C | #1E1714 | #15100E |
-| `--sunk` | #EDE2D1 | #F1E8DA | #2A221D | #1C1613 | #271E1A | #1E1714 |
-| `--line` | #D3C2A9 | #6B5B47 | #3D322A | #8F7D69 | #3A2E26 | #8A7866 |
-| `--edge` | #927E62 | #5A4A38 | #8A7764 | #B8A58F | #7A6858 | #A8957F |
-| `--text` | #1F1A17 | #000000 | #F6EEE1 | #FFFFFF | #F8F1E7 | #FFFFFF |
-| `--meta` | #4E4741 | #2B2520 | #D5C9BA | #EDE4D8 | #CFC3B4 | #E9E0D4 |
-| `--brand` | #A3461F | #8A3A18 | #E8875A | #F4A37C | #F97316 | #FB923C |
-| `--brand-text` | #8A3A18 | #6E2E12 | #EE9A70 | #F7B796 | #FB923C | #FDBA74 |
-| `--on-brand` | #FFFFFF | #FFFFFF | #1F1A17 | #000000 | #1A0D03 | #000000 |
-| `--brand-soft` | #F6E3D6 | #F6E3D6 | #3A2519 | #3A2519 | #3A2414 | #3A2414 |
-| `--ok` | #14532D | #0B3B1F | #86EFAC | #A7F3C0 | #86EFAC | #A7F3C0 |
-| `--ok-bg` | #DCFCE7 | #DCFCE7 | #0F2E1C | #0F2E1C | #0F2E1C | #0F2E1C |
-| `--warn` | #78350F | #5C2808 | #FCD34D | #FDE68A | #FCD34D | #FDE68A |
-| `--warn-bg` | #FEF3C7 | #FEF3C7 | #3A2A06 | #3A2A06 | #3A2A06 | #3A2A06 |
-| `--bad` | #7F1D1D | #5F1414 | #FCA5A5 | #FECACA | #FCA5A5 | #FECACA |
-| `--bad-bg` | #FEE2E2 | #FEE2E2 | #3B1111 | #3B1111 | #3B1111 | #3B1111 |
-| `--focus` | #A3461F | #6E2E12 | #EE9A70 | #F7B796 | #FB923C | #FDBA74 |
-| `--ic-1` | #E9A47E | #E9A47E | #5A3A28 | #5A3A28 | #FED7AA | #FED7AA |
-| `--ic-2` | #A3461F | #8A3A18 | #E8875A | #F4A37C | #F97316 | #FB923C |
+| Token | Biru | Biru + Kontras tinggi | Hijau | Hijau + Kontras tinggi | Gelap | Gelap + Kontras tinggi | Kostum Halloween | Kostum Halloween + Kontras tinggi |
+|---|---|---|---|---|---|---|---|---|
+| `--bg` | #F2F7FC | #F7FBFE | #F3FAF3 | #F8FCF8 | #0D1622 | #060B12 | #120E1C | #0A0714 |
+| `--sheet` | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #152232 | #0D1622 | #1E1833 | #150F24 |
+| `--sunk` | #E3EEF7 | #EAF2F9 | #E2F2E2 | #EAF4EA | #1C2C40 | #152232 | #292040 | #1E1833 |
+| `--line` | #C3D5E6 | #54687C | #BFDDBF | #4E6853 | #2C405A | #64809E | #3E3160 | #7E6CA8 |
+| `--edge` | #708BA2 | #43586C | #6F9174 | #3D5542 | #64809E | #8FA9C4 | #7E6CA8 | #A08CC4 |
+| `--text` | #0F2233 | #000000 | #14231A | #000000 | #EAF3FB | #FFFFFF | #F4F1FA | #FFFFFF |
+| `--meta` | #3E4E5E | #22303E | #425349 | #1E2B21 | #B9CCDE | #DCE9F5 | #CFC6E6 | #E6DFF5 |
+| `--brand` | #005BAA | #00509A | #00850E | #00770D | #5EB1EF | #8CC6F5 | #8B5CF6 | #A78BFA |
+| `--brand-text` | #00509A | #003E78 | #00680B | #005C0A | #8CC6F5 | #A9D4F8 | #C4B5FD | #C4B5FD |
+| `--on-brand` | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #0A141F | #000000 | #13092A | #000000 |
+| `--brand-soft` | #DCEBF7 | #DCEBF7 | #DFF5E2 | #DFF5E2 | #17344E | #17344E | #2E2450 | #2E2450 |
+| `--ok` | #14532D | #0B3B1F | #14532D | #0B3B1F | #86EFAC | #A7F3C0 | #86EFAC | #A7F3C0 |
+| `--ok-bg` | #DCFCE7 | #DCFCE7 | #DCFCE7 | #DCFCE7 | #0F2E1C | #0F2E1C | #0F2E1C | #0F2E1C |
+| `--warn` | #78350F | #5C2808 | #78350F | #5C2808 | #FCD34D | #FDE68A | #FCD34D | #FDE68A |
+| `--warn-bg` | #FEF3C7 | #FEF3C7 | #FEF3C7 | #FEF3C7 | #3A2A06 | #3A2A06 | #3A2A06 | #3A2A06 |
+| `--bad` | #7F1D1D | #5F1414 | #7F1D1D | #5F1414 | #FCA5A5 | #FECACA | #FCA5A5 | #FECACA |
+| `--bad-bg` | #FEE2E2 | #FEE2E2 | #FEE2E2 | #FEE2E2 | #3B1111 | #3B1111 | #3B1111 | #3B1111 |
+| `--focus` | #005BAA | #003E78 | #00680B | #005C0A | #8CC6F5 | #A9D4F8 | #C4B5FD | #C4B5FD |
+| `--ic-1` | #9CC8EC | #9CC8EC | #8FD694 | #8FD694 | #2A4A6B | #2A4A6B | #DDD0FA | #DDD0FA |
+| `--ic-2` | #005BAA | #00509A | #00AA13 | #00770D | #5EB1EF | #8CC6F5 | #8B5CF6 | #A78BFA |
 
 Lowest measured ratio per text class (floor in brackets):
 
 | State | body [7] | meta [7] | link [4.5] | tag / avatar [4.5] | button [4.5] | control edge [3] |
 |---|---|---|---|---|---|---|
-| Terang | 13.46 | 7.13 | 6.76 | 6.25 | 6.08 | 3.05 |
-| Terang + Kontras tinggi | 17.30 | 12.46 | 9.46 | 8.18 | 7.78 | 7.00 |
-| Gelap | 13.56 | 9.59 | 7.75 | 6.51 | 6.60 | 3.65 |
-| Gelap + Kontras tinggi | 17.89 | 14.22 | 11.12 | 8.34 | 10.38 | 7.51 |
-| Kostum Halloween | 14.55 | 9.42 | 7.81 | 6.43 | 6.79 | 3.07 |
-| Kostum Halloween + Kontras tinggi | 17.68 | 13.53 | 11.19 | 8.63 | 9.28 | 6.12 |
+| Biru | 13.75 | 7.26 | 7.45 | 6.60 | 6.82 | 3.02 |
+| Biru + Kontras tinggi | 18.56 | 11.89 | 10.29 | 8.80 | 8.03 | 6.51 |
+| Hijau | 14.03 | 7.02 | 6.62 | 6.12 | 4.81 | 3.01 |
+| Hijau + Kontras tinggi | 18.62 | 13.09 | 7.99 | 7.21 | 5.76 | 7.22 |
+| Gelap | 12.61 | 8.59 | 8.80 | 7.02 | 7.95 | 3.45 |
+| Gelap + Kontras tinggi | 16.07 | 13.02 | 11.65 | 8.21 | 11.51 | 6.61 |
+| Kostum Halloween | 13.68 | 9.36 | 9.22 | 7.66 | 4.50 | 3.34 |
+| Kostum Halloween + Kontras tinggi | 17.02 | 13.16 | 10.10 | 7.66 | 7.71 | 5.70 |
 
-Nav and order badges: white on `#B91C1C` (6.47:1) in every state. Terang and Kostum Halloween are the mockup values (no token needed deepening); Gelap and the three Kontras tinggi sets are new.
+Nav and order badges: white on `#B91C1C` (6.47:1) in every state. The sets are the palette brief's values except six floor nudges (recorded in `lib/tokens.js`): Biru `--meta` #46586A -> #3E4E5E and `--edge` #7A97B0 -> #708BA2; Hijau `--meta` #43544A -> #425349, `--edge` #75997A -> #6F9174, `--brand-text`/`--focus` #00700C -> #00680B; Kostum Halloween `--on-brand` #170B33 -> #13092A. The night Kontras tinggi `--warn-bg`/`--bad-bg` keep the dark washes (#3A2A06 / #3B1111): the brief's #FEF3C7 / #FEE2E2 under #FDE68A / #FECACA text measure 1.11 / 1.18.
+
+Welcome field (white text on the gradient, measured at the wordmark and headline, 360 / 390 px): Biru 6.23, Hijau 3.07 (large text only), Gelap 14.28, Kostum Halloween 8.46.
 
 ## Shell
 - Header on tab roots: the mark, one DEMO marker, the avatar (48px) to Akun. Pushed screens: back
-  (48px), title, DEMO. Before login: the mark, DEMO and the "ID" language chip. No character in
+  (48px), title, DEMO. Before login, on the phone and OTP steps: the mark, DEMO and the "ID" language chip. The welcome face has no header: its own top row (language pill left, Bantuan right, nothing in the top centre) and its one DEMO marker in the small print. No character in
   the header.
 - The DEMO marker is one per screen. After login it is a real button (hit area at least 48x48 on
   a real padded box) that opens the demo panel. The panel carries SIMULASI and holds every demo
@@ -114,7 +122,7 @@ Nav and order badges: white on `#B91C1C` (6.47:1) in every state. Terang and Kos
   2. the ghost peeking from the attic of the drawn house, Kostum Halloween only, one slow cycle
      with a long pause.
 
-## Accessibility (numbers to meet, in all six appearance states)
+## Accessibility (numbers to meet, in all eight appearance states)
 - Contrast per text class: body text at least 7:1; meta text at least 7:1; link, tag and
   avatar-initial text at least 4.5:1; button labels at least 4.5:1; control edges at least 3:1.
 - No text under 12px or under weight 500; opacity never below 100%.
@@ -126,7 +134,7 @@ Nav and order badges: white on `#B91C1C` (6.47:1) in every state. Terang and Kos
 - Decorative images use empty alt; error messages use text, not colour alone.
 
 ## Verification loop (every design change)
-- Screenshot every changed screen at 360, 390 and 412px in the six appearance states, Indonesian
+- Screenshot every changed screen at 360, 390 and 412px in the eight appearance states, Indonesian
   and English, and compare with the matching mockup in `mockup/directions/shots-c/`. Fix
   differences before presenting a screen; never present a screen that was not checked.
 - Measurable checks (`tests/c-check.mjs`): no horizontal overflow; zero console errors; no text

@@ -299,7 +299,7 @@ const T = await import(at("lib/theme.js"));
 test("B2: the header brand is the Atap M lockup (light / dark file), not the Rumah tab's house glyph", () => {
   login();
   ST.setRole("homeowner");
-  for (const [ap, file] of [["terang", "light"], ["gelap", "dark"], ["halloween", "dark"]]) {
+  for (const [ap, file] of [["biru", "light"], ["hijau", "light"], ["gelap", "dark"], ["halloween", "dark"]]) {
     T.setAppearance(ap);
     page("#/home");
     const brand = els.top.innerHTML.slice(0, els.top.innerHTML.indexOf("</a>"));
@@ -307,7 +307,7 @@ test("B2: the header brand is the Atap M lockup (light / dark file), not the Rum
     assert.ok(!brand.includes("<svg"), `${ap}: no icon glyph in the brand`);
     assert.ok(brand.includes(`aria-label="${id["app.name"]}"`));
   }
-  T.setAppearance("terang");
+  T.setAppearance("biru");
   for (const f of ["light", "dark"]) assert.match(read(`assets/mytukang-logo-${f}.svg`), /Atap M/);
 });
 
@@ -330,7 +330,7 @@ test("B3: the house bat is #2E1B10 with two red #FF5A5A eyes and a lavender #C4B
   assert.deepEqual(tokens(css, "hw-bat-line"), ["#C4B5FD"]);
   assert.match(css, /\.hw-bat \.wing\{fill:var\(--hw-bat\);stroke:var\(--hw-bat-line\);stroke-width:2;/);
   assert.match(css, /\.hw-bat \.eyes\{fill:var\(--hw-bat-eye\)\}/);
-  T.setAppearance("terang");
+  T.setAppearance("biru");
 });
 
 test("C: both ghosts are a white silhouette with exactly two equal solid black oval eyes, no mouth, no outline", () => {
@@ -346,7 +346,7 @@ test("C: both ghosts are a white silhouette with exactly two equal solid black o
   assert.deepEqual(tokens(css, "hw-ghost"), ["#FFFFFF"]);
   assert.deepEqual(tokens(css, "hw-ghost-eye"), ["#000000"]);
   assert.equal(HW.stage, undefined, "the dead pre-C stage() is removed");
-  T.setAppearance("terang");
+  T.setAppearance("biru");
 });
 
 test("C: the roof cat is black #17102A with red #FF5A5A eyes and a lavender #C4B5FD outline in Kostum Halloween", () => {
@@ -361,7 +361,7 @@ test("C: the roof cat is black #17102A with red #FF5A5A eyes and a lavender #C4B
 test("B4: Pesanan, Chat and Search empty states draw the house, door open, the cat at the door (by day)", () => {
   login();
   ST.setRole("homeowner");
-  T.setAppearance("terang");
+  T.setAppearance("biru");
   for (const h of ["#/orders", "#/chat"]) {
     const m = page(h);
     const house = m.slice(m.indexOf('<div class="house empty" aria-hidden="true">'), m.indexOf("data-empty"));
@@ -390,7 +390,7 @@ test("B4: in Kostum Halloween the residents gather at the open door, the standar
   assert.ok(house.includes('<g transform="translate(128 268) scale(0.62)">'), "the black cat at the door");
   T.setAppearance("gelap");
   assert.ok(!/class="hw/.test(page("#/chat")), "Gelap: the house cat only");
-  T.setAppearance("terang");
+  T.setAppearance("biru");
 });
 
 // ---- Follow-up owner decision (22 Nov 2026): S-14 and S-34 warn first, as §1.15 states ----
