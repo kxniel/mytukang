@@ -1750,7 +1750,7 @@ test("R21.2-R21.3, R23 (brief §5.6): no .jpg in app code or the sw precache lis
   const files = JSON.parse(sw.slice(sw.indexOf("const FILES = [") + 14, sw.indexOf("];", sw.indexOf("const FILES = [")) + 1).replace(/,\s*\]$/, "]"));
   assert.ok(files.length > 100 && files.every((f) => !/\.jpe?g$/i.test(f) && !f.startsWith("assets/photos/")), "no photo in the precache list");
   assert.ok(files.filter((f) => f !== "./").every((f) => existsSync(join(ROOT, f))), "every precached file exists");
-  assert.match(sw, /const CACHE_VERSION = "v37";/); // v37: standard boot shell (logo only) added (22 Nov 2026), every cached file change bumps it
+  assert.match(sw, /const CACHE_VERSION = "v38";/); // v38: static header emptied, no wordmark before boot (22 Nov 2026), every cached file change bumps it
   assert.deepEqual(readdirSync(join(ROOT, "assets/photos")), ["PROVENANCE.md"]);
   const prov = read("assets/photos/PROVENANCE.md");
   assert.match(prov, /\*\*Status: removed\.\*\* On 21 Nov 2026 the Direction C implementation/);
@@ -1765,6 +1765,8 @@ test("Boot shell: logo only, painted by index.html itself, backgrounds locked to
   const boot = html.slice(html.indexOf('<div class="boot"'), html.indexOf("</main>"));
   assert.match(boot, /assets\/mytukang-mark\.svg/, "the shell shows the existing app mark asset");
   assert.ok(!/MyTukang|Loading/.test(boot.replace("assets/mytukang-mark.svg", "")), "logo only: no wordmark text, no loading text");
+  assert.ok(!/brand-name/.test(html), "the static header carries no wordmark: nothing textual paints before the first render");
+  assert.match(html, /<header class="top" id="top"><\/header>/, "the static header starts empty; the router fills it");
   const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   for (const a of TOKS.APPEARANCES) {
     for (const mode of ["base", "hc"]) {
