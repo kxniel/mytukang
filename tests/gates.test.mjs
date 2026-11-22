@@ -260,10 +260,14 @@ test("Gate 9: Kostum Halloween shows the residents, never in the header; Terang 
   const home = page("#/home");
   assert.ok(!/hw/.test(home.top), "no character in the header (feature map §4.1)");
   assert.ok(home.main.includes("hw-bat"));
-  // Residents only inside the drawn house (design §10.4 Empty states, design-audit R6): the
-  // Pesanan empty state draws no house, so no character there.
+  // Residents only inside the drawn house (design §10.4 Empty states, design-audit R6). Audit B4
+  // (22 Nov 2026): the Pesanan empty state draws the house again, door open, and the residents
+  // gather at the door (design.md Halloween; mockup empty-halloween.html) - inside the house only.
   const empty = page("#/orders").main;
-  assert.ok(empty.includes("data-empty") && !/class="hw[ -]|hw-stage/.test(empty), "no resident on the Pesanan empty state");
+  const drawn = empty.slice(empty.indexOf('<div class="house empty"'), empty.indexOf("data-empty"));
+  assert.ok(empty.includes("data-empty") && drawn.length > 0, "the house is drawn on the Pesanan empty state");
+  for (const r of ["hw-bat", "hw-ghost", "hw-pumpkin", "hw-web", "hw-moon"]) assert.ok(drawn.includes(r), `${r} gathers at the door`);
+  assert.ok(!/class="hw[ -]|hw-stage/.test(empty.slice(empty.indexOf("data-empty"))), "no resident outside the drawn house");
   assert.ok(!/class="hw/.test(page("#/settings").main), "no character on a control");
   for (const ap of ["terang", "gelap"]) {
     T.setAppearance(ap);
@@ -278,7 +282,9 @@ test("Gate 9: Kostum Halloween shows the residents, never in the header; Terang 
   login();
   T.setAppearance("halloween");
   assert.ok(page("#/home").main.includes("ch-ghost") && !page("#/orders").main.includes("hw-stage"));
-  assert.match(CSS, /\[data-halloween="off"\] \.hw,\[data-halloween="off"\] \.hw-stage\{display:none!important\}/);
+  // The .hw-stage (the pre-C empty-screen stage) is gone with its dead stage() function (audit C, 22 Nov 2026).
+  assert.match(CSS, /\[data-halloween="off"\] \.hw\{display:none!important\}/);
+  assert.ok(!/hw-stage/.test(CSS));
   assert.match(CSS, /@media \(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation:none!important/);
   assert.match(read("index.html"), /r\.dataset\.halloween=a==="halloween"\?"on":"off"/);
   T.setAppearance("terang");

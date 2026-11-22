@@ -87,7 +87,7 @@ const ROUTES = ["#/home", "#/search", "#/search?trade=painting", "#/orders", "#/
   "#/worker/t13", "#/book/t13?post=" + ids.post, "#/book/t13?post=" + ids.post + "&step=offer", "#/booking/" + ids.order, "#/escrow/" + ids.order, "#/posted/" + ids.post,
   "#/post?step=package", "#/post?step=trade", "#/post?step=job", "#/post?step=photo", "#/post?step=room", "#/post?step=floor",
   "#/post?step=size", "#/post?step=condition", "#/post?step=material", "#/post?step=pay", "#/post?step=team", "#/post?step=schedule",
-  "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey", "#/power-out", "#/leaderboard",
+  "#/post?step=time", "#/post?step=access", "#/post?step=location", "#/post?step=meals", "#/post?step=survey", "#/power-out", "#/partners", "#/partners?city=kab_bandung", "#/leaderboard",
   // Spec design-audit R3: the Akun sub-pages.
   "#/account/history", "#/account/ratings", "#/account/reputation", "#/account/about", "#/account/security"];
 const TUKANG_ROUTES = ["#/home", "#/requests", "#/orders", "#/chat", "#/account", "#/account/history", "#/account/reputation", "#/account/work", "#/account/about", "#/account/security"];
@@ -178,6 +178,88 @@ for (const h of ["#/home", "#/orders", "#/booking/" + ids.order, "#/book/t13?pos
   await page.evaluate(() => { location.hash = "#/settings"; });
   await page.waitForTimeout(40);
 }
+
+// Bottom-nav labels at 200% text (owner decision A3, 22 Nov 2026). The check used to
+// flag a label sticking out of the 4-tab nav; what is tested now is that every label
+// stays on screen (inside the viewport, the nav and its own tab, tabs not overlapping)
+// at 200% text, with the label scale capped at 130%, the icons unchanged (24 px) and
+// body text still at 200%. Both roles, id + en, 360/390/412 px; sizes are read after
+// the nav has reacted to the new text size (two frames).
+const navAt200 = () => page.evaluate(async () => {
+  const nav = document.querySelector("nav#nav");
+  const base = [...nav.querySelectorAll(".tab .tl")].map((l) => parseFloat(getComputedStyle(l).fontSize));
+  const bodyEl = document.querySelector("main p");
+  const body0 = parseFloat(getComputedStyle(bodyEl).fontSize);
+  for (const el of document.querySelectorAll("body *")) {
+    const s = getComputedStyle(el);
+    const fs = parseFloat(s.fontSize), lh = s.lineHeight;
+    el.style.fontSize = fs * 2 + "px";
+    if (/px$/.test(lh)) el.style.lineHeight = parseFloat(lh) * 2 + "px";
+  }
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  await new Promise((r) => setTimeout(r, 60));
+  const bad = [];
+  const nr = nav.getBoundingClientRect();
+  const tabs = [...nav.querySelectorAll(".tab")].map((tab, i) => {
+    const l = tab.querySelector(".tl"), lr = l.getBoundingClientRect(), tr = tab.getBoundingClientRect();
+    const name = l.textContent.trim();
+    if (lr.left < 0 || lr.right > innerWidth || lr.top < nr.top || lr.bottom > nr.bottom) bad.push(`${name} off screen/nav`);
+    if (lr.left < tr.left - 0.5 || lr.right > tr.right + 0.5 || lr.top < tr.top - 0.5 || lr.bottom > tr.bottom + 0.5) bad.push(`${name} outside its tab`);
+    if (l.scrollWidth > l.clientWidth + 1) bad.push(`${name} truncated`);
+    const k = parseFloat(getComputedStyle(l).fontSize) / base[i];
+    if (k > 1.3 + 0.01) bad.push(`${name} scaled ${k.toFixed(2)} > 1.3`);
+    const ic = tab.querySelector("svg").getBoundingClientRect();
+    if (Math.round(ic.width) !== 24 || Math.round(ic.height) !== 24) bad.push(`${name} icon ${ic.width}x${ic.height}`);
+    return tr;
+  });
+  tabs.forEach((a, i) => { const b = tabs[i + 1]; if (b && a.right > b.left + 0.5) bad.push(`tabs ${i}/${i + 1} overlap`); });
+  const body = parseFloat(getComputedStyle(bodyEl).fontSize) / body0;
+  if (Math.abs(body - 2) > 0.01) bad.push(`body text at ${body.toFixed(2)}x, not 2x`);
+  return bad;
+});
+for (const lang of ["id", "en"]) {
+  await app(async (l) => { await (await import("./lib/i18n.js")).setLang(l); }, lang);
+  for (const width of [360, 390, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const role of ["homeowner", "tukang"]) {
+      await app(async (r) => (await import("./lib/store.js")).setRole(r), role);
+      await go("#/settings");
+      await go("#/home");
+      const bad = await navAt200();
+      check(`200% text ${lang} ${width}px ${role}: nav labels on screen, capped at 130%, icons 24 px, body text 200%`, bad.length === 0, bad.join(" | "));
+      await page.reload();
+      await page.waitForSelector("nav#nav:not([hidden])");
+    }
+  }
+}
+await app(async () => { await (await import("./lib/i18n.js")).setLang("id"); (await import("./lib/store.js")).setRole("homeowner"); });
+
+// Audit B1 (22 Nov 2026): on the Scope of Work screen the total in the sticky bar was covered
+// by "Bayar deposit" at 390 px ("Rp2.62…"). The total must be fully readable: its whole text
+// inside the viewport, not clipped, and not overlapped by the button. id + en, 360/390/412 px.
+for (const lang of ["id", "en"]) {
+  await app(async (l) => { await (await import("./lib/i18n.js")).setLang(l); }, lang);
+  for (const width of [360, 390, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    await go("#/booking/" + ids.order);
+    const r = await page.evaluate(() => {
+      const bar = document.querySelector("main > .bar");
+      const p = bar?.querySelector(".price"), b = bar?.querySelector(".btn");
+      if (!p || !b) return "no total or button in the bar";
+      const pr = p.getBoundingClientRect(), br = b.getBoundingClientRect();
+      const range = document.createRange(); range.selectNodeContents(p); const tr = range.getBoundingClientRect();
+      const out = [];
+      if (tr.left < 0 || tr.right > innerWidth || tr.right > pr.right + 0.5) out.push(`text ${Math.round(tr.left)}-${Math.round(tr.right)} outside its box/viewport`);
+      if (p.scrollWidth > p.clientWidth + 1) out.push("clipped");
+      if (!(tr.right <= br.left || br.right <= tr.left || tr.bottom <= br.top || br.bottom <= tr.top)) out.push("covered by the button");
+      return out.join(", ");
+    });
+    check(`${lang} ${width}px scope: the total in the sticky bar is fully readable`, r === "", r);
+  }
+}
+await app(async () => { await (await import("./lib/i18n.js")).setLang("id"); });
+await page.setViewportSize({ width: 390, height: 800 });
+await go("#/home");
 
 // The doubled sizes sit on the shell elements too: start clean.
 await page.reload();

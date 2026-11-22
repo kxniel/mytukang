@@ -7,6 +7,7 @@ import { TUKANG } from "../data/tukang.js";
 import { TRADES, tradeById } from "../data/trades.js";
 import { HOLIDAYS } from "../data/holidays.js";
 import { icon } from "../components/icons.js";
+import { emptyHouse } from "../components/house.js";
 import { miniHouse } from "../components/mini-house.js";
 import { workerCard, tradeWord, tradeTitle, medianOfTrade } from "../components/match-card.js";
 import { searchForm, mountSearch } from "./home.js";
@@ -96,7 +97,8 @@ ${r.list.map((x) => workerCard(x, `#/worker/${x.tukang.id}?date=${date}`)).join(
 <p class="meta">${t("search.notYetText")}</p>
 <a class="btn tonal block sm" href="#/post">${t("home.hero.cta")}</a>
 </section>`
-    : `<section class="surface sec" role="status" data-empty>
+    : `${emptyHouse()}
+<section class="surface sec" role="status" data-empty>
 <h2>${esc(what ? tf("search.emptyTitle", { what, day }) : tf("match.emptyTitle", { day }))}</h2>
 <p class="meta">${t(q ? "search.emptyText" : "match.emptyText")}</p>
 ${q ? `<a class="link" href="#/search">${t("search.emptyCta")}</a>` : ""}

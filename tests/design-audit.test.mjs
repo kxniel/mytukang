@@ -110,15 +110,18 @@ test("R3: the sub-pages carry the profile parts (work = the C profile); nothing 
 test("R3.2: row summaries come from the sub-page data (id + en)", () => {
   ST.setRole("homeowner");
   const jobs = DEMO_HOMEOWNER.jobs.length;
-  const rep = A.getAccount().reputation.homeowner;
   let h = page("#/account");
   assert.ok(h.includes(id["acct.history.sumOwner"].replace("{n}", jobs)), "jobs done");
   // Penilaian Pemilik is fact-based, not stars (Final AD-12, §3.x two-sided rating): the row counts the
-  // assessments; the mockup's "4,8 dari 6" star summary is not adopted (Final > mockup). Reputation on its sub-page.
-  const sum = id["acct.ownerRatings.sum"].replace("{n}", rep.reviewCount);
+  // assessments; the mockup's "4,8 dari 6" star summary is not adopted (Final > mockup). The sub-page
+  // shows the fact record, no homeowner star average (owner decision A2, 22 Nov 2026).
+  const sum = id["acct.ownerRatings.sum"].replace("{n}", jobs);
   assert.equal(sum, "Dari tukang: 6 penilaian, berdasarkan kejadian nyata");
   assert.ok(h.includes(sum), "reputation received");
-  assert.ok(page("#/account/ratings").includes(`<strong>4,8</strong> <span class="meta">6 ${id["rep.reviews"]}</span>`));
+  const rp = page("#/account/ratings");
+  const ownerLine = rp.slice(rp.indexOf('<li class="stack"'), rp.indexOf("</li>", rp.indexOf('<li class="stack"')));
+  assert.ok(ownerLine.includes(id["rep.homeowner"]) && !/star|<strong>|\d,\d/.test(ownerLine) && !rp.includes(`6 ${id["rep.reviews"]}`), "no homeowner star average");
+  assert.ok(rp.includes('<span class="facts" data-owner-record>\n<span>Bayar tepat waktu 6 dari 6</span>\n<span>5 dari 6 pekerjaan terakhir menyediakan makan</span>\n<span>Membatalkan 0× dalam 90 hari</span>\n</span>'));
   // The average of the ratings given stays on the same sub-page.
   const rated = DEMO_HOMEOWNER.jobs.filter((j) => j.ratingGiven != null);
   const avg = (rated.reduce((s, j) => s + j.ratingGiven, 0) / rated.length).toFixed(1).replace(".", ",");
