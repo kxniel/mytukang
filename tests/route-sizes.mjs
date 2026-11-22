@@ -42,7 +42,6 @@ const ROUTES = [
   ["account", "homeowner", "#/account"],
   ["worker", "homeowner", "#/worker/t13"],
   ["home (tukang)", "tukang", "#/home"],
-  ["requests (tukang)", "tukang", "#/requests"],
   ["earnings (tukang)", "tukang", "#/earnings"],
 ];
 const rows = [];

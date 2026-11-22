@@ -280,7 +280,8 @@ test("A3: the label scale follows the text size up to 130% and stops there", () 
   ST.setRole("tukang");
   page("#/home");
   assert.ok(els.nav.innerHTML.includes('<span class="tl-probe" aria-hidden="true">Aa</span>'));
-  assert.equal((els.nav.innerHTML.match(/width="24" height="24"/g) || []).length, 4);
+  // Worker nav: 3 tabs since owner decision K-13 (22 Nov 2026).
+  assert.equal((els.nav.innerHTML.match(/width="24" height="24"/g) || []).length, 3);
   ST.setRole("homeowner");
 });
 

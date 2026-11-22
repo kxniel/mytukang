@@ -145,6 +145,21 @@ export const whenOf = (o) => {
 };
 const created = (x) => `<p class="callout sec" role="status"><strong>${t("order.newTitle")}</strong> ${esc(tf("order.newText", { name: firstName(x.name) }))}</p>`;
 
+// The bar while the both-parties gate is open (K-09, presentation only; the
+// state machine in lib/order.js is unchanged): who is still to approve, and
+// that the deposit button comes after both. No disabled button.
+const gateWait = (o, x) => {
+  const tk = getRole() === "tukang";
+  const a = o.approvals;
+  const mine = tk ? a.tukang : a.owner;
+  const theirs = tk ? a.owner : a.tukang;
+  const other = tk ? t("gate.theOwner") : firstName(x.name);
+  // Both approved: only the homeowner pays; the tukang waits for the deposit.
+  const key = mine && theirs ? "gate.wait.deposit" : !mine && !theirs ? "gate.wait.youAnd" : !mine ? "gate.wait.you" : "gate.wait.other";
+  const n = Number(!a.tukang) + Number(!a.owner);
+  return `<span class="gate-wait" role="status" data-gate-wait="${n}">${icon("clock", { size: 20 })}<span><strong>${esc(tf(key, { other }))}</strong><span class="meta d-block">${t(n ? "gate.waitThen" : "gate.waitPay")}</span></span></span>`;
+};
+
 const scopeView = (o, x, fresh) => {
   const decision = decisionOf(o);
   const ok = canPayDeposit(o);
@@ -160,7 +175,7 @@ ${agreeSurface(o, x, decision)}
 ${cancelSheet(o)}
 <div class="bar">
 <span class="sum"><span class="meta">${t("sc.total")}</span><span class="price">${rupiah(o.total)}</span></span>
-<button type="button" class="btn block" data-action="to-escrow"${ok ? "" : " disabled"} aria-disabled="${!ok}">${icon(ok ? "wallet" : "lock", { size: 20 })}${esc(tf("order.payDeposit", { amount: rupiah(o.escrow.deposit) }))}</button>
+${ok && getRole() !== "tukang" ? `<button type="button" class="btn block" data-action="to-escrow">${icon("wallet", { size: 20 })}${esc(tf("order.payDeposit", { amount: rupiah(o.escrow.deposit) }))}</button>` : gateWait(o, x)}
 </div>`;
 };
 

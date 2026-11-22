@@ -15,7 +15,7 @@ import { byId } from "../data/tukang.js";
 import { ORDER, MATCHING } from "../lib/config.js";
 import { icon } from "../components/icons.js";
 import { backLink } from "./worker.js";
-import { createOrder, bookOrder, orderContext, ownerIdNow, offerBounds } from "../lib/order.js";
+import { createOrder, bookOrder, orderContext, ownerIdNow, offerBounds, teamSplit } from "../lib/order.js";
 import { scopeWork, moneySurface, agreeTag, line } from "../components/scope-card.js";
 import { miniHouse } from "../components/mini-house.js";
 import { mainTrade } from "../lib/search.js";
@@ -79,6 +79,16 @@ export const busyDays = (b, x, now = Date.now()) => {
   return jobDays(b.date, b.days).filter((d) => statusOn(x, d, ctx) !== "available");
 };
 
+// "Tukang Rp… · Kenek Rp…" under the wage field (K-10): the typed number is the
+// TEAM wage; each person's part follows the deal's split (lib/order.js teamSplit).
+const splitText = (deal, amount) => {
+  const parts = teamSplit(deal, amount);
+  if (!parts) return "";
+  const n = { tukang: deal.persons.filter((p) => p.role === "tukang").length, kenek: deal.persons.filter((p) => p.role === "kenek").length };
+  const seen = { tukang: 0, kenek: 0 };
+  return esc(`${t("offer.split")}: ${parts.map((p) => `${t("offer.role." + p.role)}${n[p.role] > 1 ? " " + ++seen[p.role] : ""} ${rupiah(p.wage)}`).join(" · ")}`);
+};
+
 // The price-offer screen (spec flow-simplification R1.2): one decision, the
 // team wage offered, within the rate light (G-04, D-01..D-06).
 const offerView = (x, route, now) => {
@@ -90,7 +100,9 @@ const offerView = (x, route, now) => {
 <p class="meta">${esc(tf("offer.leadShort", { name: firstName(x.name), min: rupiah(bounds.min), max: rupiah(bounds.max) }))}</p>
 <form class="surface sec" data-offer-form novalidate>
 <label class="label" for="offer-amount">${t("offer.amountWage")}</label>
-<input class="input" id="offer-amount" name="amount" type="number" inputmode="numeric" min="${bounds.min}" max="${bounds.max}" step="1000" value="${mine.shown != null ? mine.shown : (mine.amount || d.teamWage)}" required>
+<input class="input" id="offer-amount" name="amount" type="number" inputmode="numeric" min="${bounds.min}" max="${bounds.max}" step="1000" value="${mine.shown != null ? mine.shown : (mine.amount || d.teamWage)}" aria-describedby="offer-split" required>
+<p class="meta" id="offer-split" aria-live="polite" data-offer-split>${splitText(d, mine.shown != null ? mine.shown : (mine.amount || d.teamWage))}</p>
+<p class="small">${t(d.persons.some((p) => p.role === "kenek") ? "offer.splitNote" : "offer.splitNoteOne")}</p>
 <p class="meta">${esc(tf("offer.median", { median: rupiah(bounds.median), pct: ORDER.offer.minPct }))}</p>
 ${mine.error ? `<p class="error" role="alert">${t(mine.error)}</p>` : ""}
 <button type="submit" class="btn block">${t("offer.apply")}</button>
@@ -154,6 +166,15 @@ export const mount = (root, _rerender, route = {}) => {
   const btn = root.querySelector('[data-action="confirm-booking"]');
   const x = byId(route.id);
   const form = root.querySelector("[data-offer-form]");
+  // The per-person line follows every keystroke.
+  const amountField = form?.querySelector("#offer-amount");
+  if (amountField && x) {
+    const deal = draft(x, Date.now(), route).deal;
+    amountField.addEventListener("input", () => {
+      const out = form.querySelector("[data-offer-split]");
+      if (out) out.innerHTML = splitText(deal, amountField.value);
+    });
+  }
   if (form && x) form.addEventListener("submit", (e) => {
     e.preventDefault();
     const raw = form.querySelector("#offer-amount").value.trim();

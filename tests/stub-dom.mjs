@@ -5,6 +5,8 @@ globalThis.localStorage = {
   getItem: (k) => store[k] ?? null,
   setItem: (k, v) => { store[k] = String(v); },
   removeItem: (k) => { delete store[k]; },
+  key: (i) => Object.keys(store)[i] ?? null,
+  get length() { return Object.keys(store).length; },
 };
 const mk = () => ({
   innerHTML: "", className: "", hidden: false, listeners: {}, setAttribute() {},

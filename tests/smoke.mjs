@@ -160,8 +160,9 @@ const prof = acct();
 // Homeowner reputation is the fact record (Final AD-12; owner decision 22 Nov 2026: no homeowner
 // stars); tukang reputation comes from the shown tukang profile (t03, 4.8 from 52 reviews).
 const ownerRec = (h) => h.slice(h.indexOf("data-owner-record"), h.indexOf("</span>\n</span>", h.indexOf("data-owner-record")));
-check("Profile shows phone, logout, the homeowner fact record and the tukang stars",
-  prof.includes("+62 812 0000 1234") && prof.includes(id["account.logout"]) && prof.includes("<strong>4,8</strong>")
+// K-01 (combined fix session 2): Akun shows the number masked.
+check("Profile shows the masked phone, logout, the homeowner fact record and the tukang stars",
+  prof.includes("+62 812-••••-1234") && !prof.includes("+62 812 0000 1234") && prof.includes(id["account.logout"]) && prof.includes("<strong>4,8</strong>")
   && prof.includes(`52 ${id["rep.reviews"]}`) && !prof.includes(`6 ${id["rep.reviews"]}`)
   && prof.includes("Bayar tepat waktu 6 dari 6") && prof.includes("5 dari 6 pekerjaan terakhir menyediakan makan") && prof.includes("Membatalkan 0× dalam 90 hari")
   && !/star|<strong>/.test(ownerRec(prof))
@@ -188,7 +189,7 @@ const tf_ = (tpl, v) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`
 check("Akun starts with the role switch", prof.indexOf('data-open-sheet="role-sheet"') > -1
   && prof.indexOf(DEMO_HOMEOWNER.name) < prof.indexOf('data-open-sheet="role-sheet"') && prof.indexOf('<ul class="surface idx sec" data-index><li class="on"><button type="button" class="rowlink" data-row="switch" data-open-sheet="role-sheet"') > -1);
 check("logout asks for confirmation naming the account",
-  prof.includes('data-open-sheet="logout-sheet"') && prof.includes(id["logout.text"].replace("{phone}", "+62 812 0000 1234")));
+  prof.includes('data-open-sheet="logout-sheet"') && prof.includes(id["logout.text"].replace("{phone}", "+62 812-••••-1234")));
 
 // Req 1 (homeowner): name, desa/kecamatan, job history, ratings given
 check("homeowner profile: name, desa and kecamatan",
@@ -629,7 +630,8 @@ check("handover -> the pending Libur starts", AV.stateOf(jk).state === "off" && 
 AV.setOff("t03", false);
 check("Libur off after handover -> Available (automatic)", AV.stateOf(jk).state === "available");
 check("the system never sets Libur: only setOff writes it", !/setOff\(/.test(readFileSync(new URL("../lib/posting.js", import.meta.url), "utf8") + readFileSync(new URL("../lib/booking.js", import.meta.url), "utf8")) && BK.handover === undefined);
-check("tukang nav: Beranda / Permintaan / Pesanan / Chat", (go("#/requests"), (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Beranda,Permintaan,Pesanan,Chat"));
+// Owner decision K-13 (22 Nov 2026): Permintaan is merged into the top of Beranda; 3 worker tabs.
+check("tukang nav: Beranda / Pesanan / Chat; #/requests opens Beranda", (go("#/requests"), (els.nav.innerHTML.match(/class="tl">[^<]+/g) || []).map((x) => x.slice(11)).join() === "Beranda,Pesanan,Chat") && els.main.innerHTML.includes("data-requests-sec"));
 ST.setRole("homeowner");
 
 // Find a tukang (spec .kiro/specs/find-tukang/)
@@ -701,21 +703,22 @@ ST.setRole("homeowner");
   hs = go(`#/booking/${o.id}?new=1`);
   // Flow simplification R1.3-R1.4: the homeowner's approval is the one decision, one question per view;
   // the SIMULASI tukang approval is the next decision (was: 3 questions + tukang button on one screen).
-  check("order screen: gate card, question 1 of 3 only, ask a human, deposit button DISABLED, tukang step not yet shown",
+  // K-09: while the gate is open the bar shows who is still to approve; no (dead) deposit button.
+  check("order screen: gate card, question 1 of 3 only, ask a human, a waiting status instead of the deposit button, tukang step not yet shown",
     hs.includes("data-gate") && count(hs, 'class="group quiz-q"') === 1 && hs.includes('data-quiz-at="1"') && !hs.includes('data-action="approve-tukang"') && hs.includes(id["gate.help"])
-    && /class="btn block" data-action="to-escrow" disabled/.test(hs) && count(noSheets(hs), 'class="btn block"') + count(noSheets(hs), 'class="btn"') === 1);
+    && !hs.includes('data-action="to-escrow"') && hs.includes('data-gate-wait="2"') && count(noSheets(hs), 'class="btn block"') + count(noSheets(hs), 'class="btn"') === 0);
   // Direction C (mockup orders.html): the card names the job and links to the order, where the Scope is.
   check("Pesanan lists the order with its escrow state and the Scope", go("#/orders").includes(`data-order="${o.id}"`) && els.main.innerHTML.includes(id["es.DRAFT"]) && els.main.innerHTML.includes(`<a class="hrow" href="#/booking/${o.id}">`) && go(`#/booking/${o.id}`).includes(`data-scope="${o.id}"`));
   check("before the tukang approves: no calendar lock", !MT.lockedOn(pick, o.date, IN.matchCtx()));
   check("tukang approves (SIMULASI) -> calendar lock: no longer matched for that date", OR.approveTukangNow(o.id).ok && MT.lockedOn(pick, o.date, IN.matchCtx())
     && !MT.rankFor(TUKANG, MT.searchJob("painting", o.date), IN.matchCtx()).list.some((x) => x.tukang.id === pick.id));
   hs = go(`#/booking/${o.id}`);
-  check("one approval is not enough: deposit still disabled", /data-action="to-escrow" disabled/.test(hs) && go(`#/escrow/${o.id}`).includes('data-action="pay" disabled'));
+  check("one approval is not enough: still waiting, no deposit button", !hs.includes('data-action="to-escrow"') && hs.includes('data-gate-wait="1"') && go(`#/escrow/${o.id}`).includes('data-action="pay" disabled'));
   const right = Object.fromEntries(SC.quizFor(o.scope).map((q) => [q.id, q.correct]));
   check("wrong answer: homeowner approval refused", OR.approveOwnerNow(o.id, { ...right, extra: "chat" }).error === "quiz" && !OR.getOrder(o.id).approvals.owner);
   check("Ask a human: request recorded, nothing approved", OR.requestHelpNow(o.id).ok && go(`#/booking/${o.id}`).includes(id["gate.helpSent"]) && !OR.bothApproved(OR.getOrder(o.id)));
   check("right answers: both approved -> MENUNGGU_DEPOSIT, deposit enabled", OR.approveOwnerNow(o.id, right).ok && OR.getOrder(o.id).escrow.state === "MENUNGGU_DEPOSIT"
-    && /class="btn block" data-action="to-escrow" aria-disabled="false"/.test(go(`#/booking/${o.id}`)));
+    && /<button type="button" class="btn block" data-action="to-escrow">/.test(go(`#/booking/${o.id}`)));
   hs = go(`#/escrow/${o.id}`);
   check("escrow screen: SIMULASI banner, status, audit log, pay enabled", hs.includes(id["escrow.notReal"]) && hs.includes('<span class="sim">SIMULASI</span>') && hs.includes('data-action="pay" aria-disabled="false"') && hs.includes(id["es.MENUNGGU_DEPOSIT"]));
   CH.send(o.id, { text: "WA saya 0812 3456 7890 ya, transfer saja" });
@@ -748,7 +751,7 @@ ST.setRole("homeowner");
   check("cancel after the deposit: refunded with the Keputusan Final split, calendar lock released", OR.getOrder(o.id).escrow.state === "REFUNDED" && !MT.lockedOn(pick, o.date, IN.matchCtx()));
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const files = ["lib", "lib/escrow", "lib/chat", "pages", "components"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`));
-  check("every app module is cached offline (sw.js v42)", sw.includes('"v42"') && files.every((f) => sw.includes(`"${f}"`)));
+  check("every app module is cached offline (sw.js v43)", sw.includes('"v43"') && files.every((f) => sw.includes(`"${f}"`)));
 }
 
 // Completion, handover and double-blind review (spec .kiro/specs/completion-review/)
@@ -875,7 +878,7 @@ for (const hh of ["#/post?step=package", "#/orders", "#/posted/" + post.id, "#/p
 click("lang");
 check("guided-posting, AHSP, work-class and matching files are cached offline (v27)", (() => { const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   // Direction C P5 (brief §5.6, §8): v32, and no photo is precached any more.
-  return sw.includes('"v42"') && !/assets\/photos|\.jpg"/.test(sw) && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
+  return sw.includes('"v43"') && !/assets\/photos|\.jpg"/.test(sw) && ["lib/interest.js", "lib/matching/index.js", "lib/matching/rank.js", "components/match-card.js", "data/places.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/work-class/index.js", "lib/work-class/classify.js", "lib/work-class/inputs.js", "lib/work-class/lock.js", "components/work-class.js"].every((f) => sw.includes(`"${f}"`)) && ["lib/pricing/map.js", "lib/pricing/wages.js", "lib/pricing/engine.js", "lib/pricing/traffic.js", "components/ahsp-card.js", "data/ahsp.js", "data/ahsp-se47-2026.json", "lib/estimate.js", "lib/posting.js", "lib/availability.js", "pages/post.js", "pages/posted.js", "pages/redirect.js", "pages/requests.js", "components/post-entry.js", "data/catalog.js", "assets/icons/dark/beranda.svg"].every((f) => sw.includes(`"${f}"`)); })());
 
 // Role clarity (spec .kiro/specs/role-clarity/ E4): a posting walk that reads ONLY the summary card,
 // then a role switch both ways through the router.
@@ -937,9 +940,10 @@ check("guided-posting, AHSP, work-class and matching files are cached offline (v
   let hs = go("#/account");
   check("Akun drawer: leaderboard link for the homeowner, no earnings link", hs.includes('href="#/leaderboard"') && !hs.includes('href="#/earnings"'));
   hs = go("#/leaderboard");
-  check("leaderboard opens on the homeowner's own city (Kota Bandung) and a skill; chips per city and skill, no national board",
-    hs.includes('aria-current="page">' + id["city.kota_bandung"]) && hs.includes("lb-row") && hs.includes(`<p class="foot">${id["lb.foot"]}</p>`)
-    && !/nasional|national/i.test(hs.replace(`<p class="foot">${id["lb.foot"]}</p>`, "")) && cnt(hs, '<div class="scroller" role="group"') === 2 && cnt(hs, 'aria-current="page"') === 2);
+  // K-14: ONE filter bar (City / Skill buttons opening search sheets) instead of two chip scrollers.
+  check("leaderboard opens on the homeowner's own city (Kota Bandung) and a skill; one filter bar for city and skill, no national board",
+    hs.includes(`data-open-sheet="lb-city">${id["lb.cityIs"].replace("{city}", id["city.kota_bandung"])}`) && hs.includes("lb-row") && hs.includes(`<p class="foot">${id["lb.foot"]}</p>`)
+    && !/nasional|national/i.test(hs.replace(`<p class="foot">${id["lb.foot"]}</p>`, "")) && cnt(hs, '<div class="lb-filter') === 1 && !hs.includes('class="scroller"') && cnt(hs, 'aria-current="page"') === 2);
   check("leaderboard (E-22): only tukang with 5 jobs from 3 homeowners are ranked; gate rule shown; five plain meanings; weights in the detail layer",
     !hs.includes('data-new="1"') && !hs.includes('data-tukang="t18"') && hs.includes('data-tukang="t13"') && hs.includes("data-gate") && ["quality", "punctuality", "honesty", "warranty", "response"].every((c) => hs.includes(id["lb.m." + c]))
     && hs.indexOf(tfill(id["lb.weight"], { pct: 30 })) > hs.indexOf("<details"));
