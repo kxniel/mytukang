@@ -883,7 +883,7 @@ Termin (= stage): Stage 1 (Days 1–2, skim coat + primer) Rp1.156.000 (team wag
 | Class | Codes | Sides |
 |---|---|---|
 | Service | B-03, B-04 (money only); B-05, B-09, B-10, B-25 (strike); B-27 (ladder); B-28 (light strike) | worker side |
-| Service | B-12, B-13, B-15, S-17 (money only); B-17, S-02, S-09 (restriction); S-11, S-12, S-14, S-16, S-21, S-22, S-24, S-28, S-33, S-34 (strike); S-25 (2 strikes at once); S-19, S-23, S-30 (a warning first, then a strike, as §1.15 states); S-37 (behaviour deposit) | homeowner side |
+| Service | B-12, B-13, B-15, S-17 (money only); B-17, S-02, S-09 (restriction); S-11, S-12, S-16, S-21, S-22, S-24, S-28, S-33 (strike); S-25 (2 strikes at once); S-14, S-19, S-23, S-30, S-34 (a warning first, then a strike, as §1.15 states); S-37 (behaviour deposit) | homeowner side |
 | Fraud | S-13, S-15, S-27, S-29, S-32 (strike); S-26 (strike, both sides by its own text); S-31 (both accounts closed) | both sides |
 | Safety / permanent closure | S-20 (permanent closure and identity blocked: both sides); the §1.15 ladder's final tier, permanent closure for proven serious violations (the affected side) | as stated |
 | Not sanction codes (rules, procedures, protections) | B-01, B-02, B-06, B-07, B-08, B-11, B-14, B-16, B-18, B-19, B-20, B-21, B-22, B-23, B-24, B-26; S-01, S-03, S-04, S-05, S-06, S-07, S-08, S-10, S-18, S-35, S-36 | — |
