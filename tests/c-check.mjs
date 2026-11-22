@@ -2,9 +2,9 @@
 // Ported from mockup/directions/c-full/check.mjs, run against the live app instead of
 // the mockups. Not part of `node --test`: it needs a headless Chromium.
 // Run: PW=<path to playwright/index.js> node tests/c-check.mjs [--quick] [--role=homeowner|tukang] [--conc=N]
-//   --quick   390 px only, Terang and Kostum Halloween (contrast off), for fast iteration
+//   --quick   390 px only, Biru and Kostum Halloween (contrast off), for fast iteration
 //   --role=   one role only (split a full run); --conc= parallel browser contexts (default 4)
-//   --widths=360,390 / --states=terang,gelap+hc   a subset of the matrix
+//   --widths=360,390 / --states=biru,gelap+hc   a subset of the matrix
 //   CC_SHOTS=<dir> writes a full-page screenshot of every view; CC_DEBUG=1 adds the
 //   parent chain and text of each overflowing element to the report
 // Exit code 1 on any issue.
@@ -18,10 +18,10 @@
 // role, everything else in both. Logged-out views (login, OTP step, side choice of a
 // fresh number) are driven through the real login form, then the drawn demo account
 // (+6281200001234, both sides active) is seeded into localStorage the way lib/auth.js
-// writes it. Matrix: role x id/en x six appearance states (terang, gelap, halloween x
+// writes it. Matrix: role x id/en x eight appearance states (biru, hijau, gelap, halloween x
 // Kontras tinggi off/on) x 360/390/412 px, one browser context per combination, routes
 // opened by setting location.hash (every page module preloaded, so render is
-// synchronous). Then a 200% text pass at 390 px, Terang, id, every route, both roles.
+// synchronous). Then a 200% text pass at 390 px, Biru, id, every route, both roles.
 //
 // Checks per view (all <details> in main opened first, as browser-check does):
 //   - overflow: documentElement.scrollWidth > viewport width
@@ -48,7 +48,7 @@
 //     none overlapping a link, button, .price, .callout.warn, .callout.bad, .ctag.bad, .btn
 //   - console errors, page errors, failed requests, HTTP >= 400 (no filter: index.html has
 //     a data: favicon, so nothing is exempt)
-//   - Rumah (#/home, homeowner, 390, Terang, id, no draft card): document height <= 1,240 px
+//   - Rumah (#/home, homeowner, 390, Biru, id, no draft card): document height <= 1,240 px
 //     (scrollHeight at 390 x 844, before details are opened, as check.mjs measures);
 //     the arrival line and draft state are recorded with it.
 // 200% pass: every font size and px line height doubled (tests/browser-check.mjs
@@ -80,8 +80,8 @@ const CONC = Number((argv.find((a) => a.startsWith("--conc=")) || "").slice(7)) 
 const opt = (k) => (argv.find((a) => a.startsWith(`--${k}=`)) || "").slice(k.length + 3) || null;
 const WIDTHS = opt("widths") ? opt("widths").split(",").map(Number) : QUICK ? [390] : [360, 390, 412];
 const stateName = ([a, hc]) => a + (hc ? "+hc" : "");
-const STATES0 = QUICK ? [["terang", false], ["halloween", false]]
-  : [["terang", false], ["terang", true], ["gelap", false], ["gelap", true], ["halloween", false], ["halloween", true]];
+const STATES0 = QUICK ? [["biru", false], ["halloween", false]]
+  : [["biru", false], ["biru", true], ["hijau", false], ["hijau", true], ["gelap", false], ["gelap", true], ["halloween", false], ["halloween", true]];
 const STATES = opt("states") ? STATES0.filter((x) => opt("states").split(",").includes(stateName(x))) : STATES0;
 const LANGS = ["id", "en"];
 const ROLES = ONLY_ROLE ? [ONLY_ROLE] : ["homeowner", "tukang"];
@@ -93,7 +93,8 @@ const BOTH = ["#/home", "#/orders", "#/chat", "#/chat/<booked>", "#/account", "#
 const OWNER = [...BOTH, "#/account/ratings", "#/account/protection", "#/search", "#/search?trade=painting", "#/worker/t13", "#/book/t13", "#/post",
   "#/posted/<post>", "#/redirect/new_build", "#/power-out", "#/partners", "#/partners?city=kab_bandung", "#/post?step=review"];
 const TUKANG = [...BOTH, "#/account/work", "#/account/strikes", "#/requests", "#/earnings"];
-const GATES = ["login (#/home, no session)", "login OTP step", "side choice (fresh number)"];
+// Palette + welcome brief (22 Nov 2026): the welcome face first; Masuk / Daftar open the phone step.
+const GATES = ["welcome face (#/home, no session)", "login OTP step", "side choice (fresh number)", "sign-in step (#/home?entry=signin)", "sign-up step (#/home?entry=signup)"];
 
 const PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==";
 const DEMO_PHONE = "+6281200001234";
@@ -407,11 +408,21 @@ const runCombo = async (role, lang, st, width) => {
   const { ctx, page, takeErrs } = await newPage(width, looks(lang, st));
   try {
     await page.goto(BASE + "index.html#/home", { waitUntil: "networkidle" });
-    await page.waitForSelector("#phone");
+    await page.waitForSelector("[data-welcome-face]");
     await settle(page);
     if (role === "homeowner") {
-      // Logged-out gates through the real login form.
+      // Logged-out gates through the real screens: the face, its two links, then the login form.
       record(GATES[0], role, lang, state, width, [...await page.evaluate(AUDIT), ...takeErrs()]);
+      await page.click('[data-entry="signup"]');
+      await page.waitForSelector("#phone");
+      await settle(page);
+      record(GATES[4], role, lang, state, width, [...await page.evaluate(AUDIT), ...takeErrs()]);
+      await page.click("[data-welcome-back]");
+      await page.waitForSelector("[data-welcome-face]");
+      await page.click('[data-entry="signin"]');
+      await page.waitForSelector("#phone");
+      await settle(page);
+      record(GATES[3], role, lang, state, width, [...await page.evaluate(AUDIT), ...takeErrs()]);
       await login(page, "081299990" + String(width).slice(-3));
       await settle(page);
       record(GATES[1], role, lang, state, width, [...await page.evaluate(AUDIT), ...takeErrs()]);
@@ -440,7 +451,7 @@ const runCombo = async (role, lang, st, width) => {
       const list = [];
       if (route === "#/home" && role === "homeowner") {
         const m = await page.evaluate(RUMAH);
-        if (width === 390 && st[0] === "terang" && !st[1] && lang === "id") {
+        if (width === 390 && st[0] === "biru" && !st[1] && lang === "id") {
           rumah.push(m);
           if (!m.draft && !m.arrival && m.h > 1240) list.push(`Rumah height ${m.h}px > 1240px`);
         }
@@ -464,15 +475,21 @@ const runCombo = async (role, lang, st, width) => {
   }
 };
 
-// The 200% pass: 390 px, Terang, id, every route, both roles; a reload before each
+// The 200% pass: 390 px, Biru, id, every route, both roles; a reload before each
 // route clears the doubled inline sizes.
 const run200 = async (role) => {
-  const { ctx, page, takeErrs } = await newPage(390, looks("id", ["terang", false]));
+  const { ctx, page, takeErrs } = await newPage(390, looks("id", ["biru", false]));
   try {
     await page.goto(BASE + "index.html#/home", { waitUntil: "networkidle" });
-    await page.waitForSelector("#phone");
+    await page.waitForSelector("[data-welcome-face]");
     await settle(page);
-    if (role === "homeowner") record(GATES[0] + " 200%", role, "id", "terang", 390, [...await page.evaluate(BIG), ...takeErrs()]);
+    if (role === "homeowner") record(GATES[0] + " 200%", role, "id", "biru", 390, [...await page.evaluate(BIG), ...takeErrs()]);
+    if (role === "homeowner") {
+      await page.goto(BASE + "index.html#/home?entry=signin", { waitUntil: "networkidle" });
+      await page.waitForSelector("#phone");
+      await settle(page);
+      record(GATES[3] + " 200%", role, "id", "biru", 390, [...await page.evaluate(BIG), ...takeErrs()]);
+    }
     const acc = seedAccount();
     await page.evaluate(([acc, role]) => {
       localStorage.setItem("mytukang:session", acc.session);
@@ -487,11 +504,11 @@ const run200 = async (role) => {
     for (const route of role === "homeowner" ? OWNER : TUKANG) {
       if (route === "#/post?step=review") await draftForReview(page, true);
       await go(page, resolve(route, ids));
-      record(labelOf(role, route) + " 200%", role, "id", "terang", 390, [...await page.evaluate(BIG), ...takeErrs()]);
+      record(labelOf(role, route) + " 200%", role, "id", "biru", 390, [...await page.evaluate(BIG), ...takeErrs()]);
       if (route === "#/post?step=review") await draftForReview(page, false);
     }
   } catch (e) {
-    issues.push({ route: "(run 200%)", role, lang: "id", state: "terang", width: 390, msg: "script error: " + String(e).split("\n")[0] });
+    issues.push({ route: "(run 200%)", role, lang: "id", state: "biru", width: 390, msg: "script error: " + String(e).split("\n")[0] });
   } finally {
     await ctx.close();
   }
@@ -521,10 +538,10 @@ const extra = issues.filter((i) => i.route.startsWith("("));
 nIssues += extra.length;
 out.push(`| **Total** (${order.length} routes) | **${views}** | **${nIssues}** |`);
 console.log(`\n## c-check summary${QUICK ? " (--quick)" : ""}${ONLY_ROLE ? ` (role ${ONLY_ROLE})` : ""}\n`);
-console.log(`Matrix: roles ${ROLES.join("/")} x ${LANGS.join("/")} x ${STATES.map(stateName).join(", ")} x ${WIDTHS.join("/")} px, plus 200% text at 390 px Terang id.\n`);
+console.log(`Matrix: roles ${ROLES.join("/")} x ${LANGS.join("/")} x ${STATES.map(stateName).join(", ")} x ${WIDTHS.join("/")} px, plus 200% text at 390 px Biru id.\n`);
 console.log(out.join("\n"));
 const rm = rumah[0];
-console.log(`\nRumah (#/home, homeowner, 390 px, Terang, id): ${rm ? `${rm.h}px (limit 1,240; draft card ${rm.draft ? "present" : "absent"}; arrival line ${rm.arrival ? "present" : "absent"})` : "not measured"}`);
+console.log(`\nRumah (#/home, homeowner, 390 px, Biru, id): ${rm ? `${rm.h}px (limit 1,240; draft card ${rm.draft ? "present" : "absent"}; arrival line ${rm.arrival ? "present" : "absent"})` : "not measured"}`);
 console.log(`Order states checked: ${[...dataStates].join("; ")}`);
 // Issues, deduplicated per (route, message); the contexts it appeared in, compacted.
 const groups = new Map();

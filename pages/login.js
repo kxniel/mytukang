@@ -1,15 +1,30 @@
 // Login gate (not a nav route). Shown by the router for every hash while
-// there is no session. Two steps: phone number, then the 6-digit code.
+// there is no session. First the welcome face (palette + welcome brief, 22 Nov
+// 2026, the owner-approved mockup): the brand field with the language and help
+// pills, the Atap M lockup, the headline and the hero house; then one line,
+// "Coba demo" + the fingerprint button (display only), and "Masuk · Daftar".
+// Masuk and Daftar open the two existing steps (phone number, then the 6-digit
+// code) with their own heading; the entry is in the hash (#/home?entry=signin
+// or signup) so the phone's back gesture returns to the face.
 import { AUTH } from "../lib/config.js";
 import { esc } from "../lib/format.js";
-import { t } from "../lib/i18n.js";
-import { getOtp, requestOtp, resendOtp, cancelOtp, verifyOtp, formatPhone, isLoggedIn, chooseSide } from "../lib/auth.js";
+import { t, getLang, setLang, hasLang } from "../lib/i18n.js";
+import { getOtp, requestOtp, resendOtp, cancelOtp, verifyOtp, formatPhone, isLoggedIn, chooseSide, startDemo } from "../lib/auth.js";
 import { get, getRole, hasRole } from "../lib/store.js";
-import { house } from "../components/house.js";
+import { house, heroHouse } from "../components/house.js";
 import { radioOption } from "../components/radio-option.js";
 import { icon } from "../components/icons.js";
+import { mountSheets } from "../components/sheet.js";
 
 export const titleKey = "login.title";
+
+// The entry chosen on the welcome face, read from the hash; null = the face.
+const ENTRIES = ["signin", "signup"];
+export const entryOf = (hash = globalThis.location?.hash) => {
+  const m = /[?&]entry=([a-z]+)(?:&|$)/.exec(String(hash || ""));
+  return m && ENTRIES.includes(m[1]) ? m[1] : null;
+};
+export const entryHref = (entry) => `#/home?entry=${entry}`;
 
 // 299000 ms -> "4:59"
 const clock = (ms) => {
@@ -23,19 +38,69 @@ const fill = (key, values) => Object.entries(values).reduce((s, [k, v]) => s.rep
 // button: switching happens in Akun (owner decision 4.1).
 const returning = () => hasRole() && Object.keys(get("accounts", {}) || {}).length > 0;
 
-const phoneStep = () => `${returning() ? "" : house(null)}
-<h1 class="sec">${t(returning() ? "login.welcomeBack" : "login.title")}</h1>
-<p class="lead">${t(returning() ? "login.sameNumber" : "login.sub")}</p>
+// The phone step, headed by its entry: Masuk (sign in; a returning device keeps
+// its welcome-back heading and remembered side) or Daftar (sign up, with the one
+// honest line that a new number gets an account). Fields and validation are
+// unchanged; new numbers then meet the side gate, known numbers their side.
+const phoneStep = (entry) => {
+  const back = entry === "signin" && returning();
+  return `<a class="link back" href="#/home" data-welcome-back>${icon("arrow-left", { size: 20 })}${t("common.back")}</a>
+${back ? "" : house(null)}
+<h1 class="sec">${t(back ? "login.welcomeBack" : "welcome." + entry)}</h1>
+<p class="lead">${t(back ? "login.sameNumber" : "login.sub")}</p>
+${entry === "signup" ? `<p class="hint" data-signup-note>${t("login.signup.note")}</p>` : ""}
 <form class="sec" id="phone-form" novalidate>
 <label class="label" for="phone">${t("login.phoneLabel")}</label>
 <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national"
  placeholder="${t("login.phonePlaceholder")}" aria-describedby="phone-hint phone-error" required>
 <p class="small hint" id="phone-hint">${t("login.phoneHint")}</p>
 <p class="error" id="phone-error" role="alert"></p>
-${returning() ? `<p class="surface sunk hint" data-returning><span class="meta">${t("login.enterAs")}</span> <strong>${t("side." + getRole())}</strong></p>` : ""}
+${back ? `<p class="surface sunk hint" data-returning><span class="meta">${t("login.enterAs")}</span> <strong>${t("side." + getRole())}</strong></p>` : ""}
 <button class="btn block" type="submit">${t("login.send")}</button>
 </form>
 <p class="callout sec"><span class="sim">${t("sim")}</span> ${t("login.noSms")}<br>${t("login.noPassword")}</p>`;
+};
+
+// ---- The welcome face (the logged-out screen) ----
+// The language pill shows the current language (its flag disc + code) and
+// switches to the other one, the same setting as Settings > Bahasa.
+const langPill = () => {
+  const l = getLang();
+  return `<button type="button" class="wl-pill" data-welcome="lang" aria-label="${t("lang.switch")}" lang="${l === "id" ? "en" : "id"}"><img class="flag" src="assets/flags/${l}.svg" width="28" height="28" alt=""><span aria-hidden="true">${t("lang.short")}</span></button>`;
+};
+// Bantuan opens the Account help content ("Bantuan dan tentang") in a sheet: the same strings, not a copy.
+const helpSheet = () => `<div class="sheet-wrap" id="help-sheet" hidden>
+<div class="sheet-scrim" data-close-sheet></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-sheet-title">
+<h2 id="help-sheet-title">${t("acct.about")}</h2>
+<p class="meta">${t("profile.aboutText")}</p>
+<button type="button" class="btn quiet block" data-close-sheet>${t("common.close")}</button>
+</div>
+</div>`;
+
+// Top to bottom as the approved mockup: field (pills left and right, nothing in
+// the top centre, the lockup in flow, the headline, the hero house over the
+// wave), the line, the button row, the two links, the DEMO / SIMULASI small print.
+const welcome = () => `<div class="welcome" data-welcome-face>
+<div class="wl-field">
+<div class="wl-top">${langPill()}<button type="button" class="wl-pill" data-open-sheet="help-sheet" aria-haspopup="dialog">${icon("headset", { size: 20 })}<span>${t("welcome.help")}</span></button></div>
+<div class="wl-brand"><img class="wl-mark" src="assets/mytukang-mark.svg" width="64" height="64" alt=""><span class="wl-word">${t("app.name")}</span></div>
+<h1 class="wl-head">${t("welcome.headline")}</h1>
+<div class="wl-hero">${heroHouse()}</div>
+<svg class="wl-wave" viewBox="0 0 390 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 46C70 14 150 10 220 34S330 70 390 30V100H0Z"/></svg>
+</div>
+<div class="wl-body">
+<p class="wl-lead">${t("welcome.lead")}</p>
+<div class="wl-actions">
+<button type="button" class="btn" data-welcome="demo">${t("welcome.demo")}</button>
+<button type="button" class="btn quiet wl-fp" data-welcome="fingerprint" aria-label="${t("welcome.fingerprint")}" aria-describedby="fp-note">${icon("fingerprint", { size: 28 })}</button>
+</div>
+<p class="callout sec" id="fp-note" role="status"></p>
+<p class="wl-links"><a class="link" href="${entryHref("signin")}" data-entry="signin">${t("welcome.signin")}</a><span aria-hidden="true">·</span><a class="link" href="${entryHref("signup")}" data-entry="signup">${t("welcome.signup")}</a></p>
+<p class="small wl-foot"><span class="demo">${t("app.demo")}</span> <span class="sim">${t("sim")}</span> ${t("login.noSms")} ${t("login.noPassword")}</p>
+</div>
+${helpSheet()}
+</div>`;
 
 // The wrong-code and locked messages (undrawn, design §10.4 "OTP error and lock
 // states use .note.bad"): one .callout.bad, empty (hidden) otherwise.
@@ -77,10 +142,17 @@ ${["homeowner", "tukang"].map((x) => radioOption({ group: "side", value: x, chec
 </form>
 <p class="meta hint">${t("side.remembered")}</p>`;
 
+// The face is drawn edge to edge with its own top row: the router shows no
+// header for it (the DEMO marker moves into its small print).
+const onFace = (now = Date.now()) => !isLoggedIn(now) && !getOtp(now)?.phone && !entryOf();
+export const bare = () => onFace();
+
 export const render = (now = Date.now()) => {
   if (isLoggedIn(now)) return sideStep();
   const o = getOtp(now);
-  return o?.phone ? otpStep(o, now) : phoneStep();
+  if (o?.phone) return otpStep(o, now);
+  const entry = entryOf();
+  return entry ? phoneStep(entry) : welcome();
 };
 
 // One countdown at a time. It stops by itself once the OTP screen is gone.
@@ -90,9 +162,35 @@ const stopTick = () => {
   tick = null;
 };
 
+const mountWelcome = (face, rerender) => {
+  mountSheets(face, () => {});
+  face.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-welcome]");
+    if (!btn) return;
+    const what = btn.dataset.welcome;
+    if (what === "lang") {
+      // Synchronous when the dictionary is loaded (as the header's language button).
+      const next = setLang(getLang() === "id" ? "en" : "id");
+      const again = () => { rerender(); document.querySelector('[data-welcome="lang"]')?.focus(); };
+      if (hasLang()) again();
+      else next.then(again);
+    } else if (what === "demo") {
+      startDemo();
+      if (location.hash !== "#/home") location.hash = "#/home";
+      else rerender();
+    } else if (what === "fingerprint") {
+      // Display only: no authentication is attempted.
+      face.querySelector("#fp-note").textContent = t("welcome.fingerprintSoon");
+    }
+  });
+};
+
 export const mount = (root, rerender) => {
   stopTick();
   const $ = (sel) => root.querySelector(sel);
+
+  const face = $("[data-welcome-face]");
+  if (face) return mountWelcome(face, rerender);
 
   const sideForm = $("#side-form");
   if (sideForm) {

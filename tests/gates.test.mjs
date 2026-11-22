@@ -160,7 +160,7 @@ test("Gate 5: type sizes (feature map §8.5: body 16px/1.5, h1 28px/700, nothing
   assert.ok(!/font-size:\s*\d*\.?\d+(em|rem)/.test(CSS), "relative sizes would hide the real px value");
 });
 
-test("Gate 6: button labels and body text in all six appearance states (measured)", () => {
+test("Gate 6: button labels and body text in all eight appearance states (measured)", () => {
   const rows = [];
   for (const a of TOK.APPEARANCES) for (const k of ["base", "hc"]) {
     const v = TOK.TOKENS[a][k];
@@ -172,7 +172,9 @@ test("Gate 6: button labels and body text in all six appearance states (measured
   }
   console.log(rows.join("\n"));
   // CSS and tokens.js agree (the full mirror is design-audit R5).
-  assert.ok(CSS.includes(`:root{color-scheme:light;--bg:${TOK.TOKENS.terang.base.bg};`));
+  assert.equal(rows.length, 8 * 5, "eight states x five pairs");
+  assert.ok(CSS.includes(`:root{color-scheme:light;--bg:${TOK.TOKENS.biru.base.bg};`));
+  assert.ok(CSS.includes(`:root[data-appearance="hijau"]{color-scheme:light;--bg:${TOK.TOKENS.hijau.base.bg};`));
   assert.ok(CSS.includes(`:root[data-appearance="halloween"]{color-scheme:dark;--bg:${TOK.TOKENS.halloween.base.bg};`));
 });
 
@@ -253,7 +255,7 @@ test("Gate 8: initials avatars on tonal containers, no grey placeholders, no sto
   assert.match(page("#/worker/t03").main, /<span class="face lg" aria-hidden="true">JS<\/span>/);
 });
 
-test("Gate 9: Kostum Halloween shows the residents, never in the header; Terang and Gelap remove every Halloween element", () => {
+test("Gate 9: Kostum Halloween shows the residents, never in the header; Biru, Hijau and Gelap remove every Halloween element", () => {
   login();
   T.setAppearance("halloween");
   assert.equal(root.dataset.halloween, "on");
@@ -269,7 +271,7 @@ test("Gate 9: Kostum Halloween shows the residents, never in the header; Terang 
   for (const r of ["hw-bat", "hw-ghost", "hw-pumpkin", "hw-web", "hw-moon"]) assert.ok(drawn.includes(r), `${r} gathers at the door`);
   assert.ok(!/class="hw[ -]|hw-stage/.test(empty.slice(empty.indexOf("data-empty"))), "no resident outside the drawn house");
   assert.ok(!/class="hw/.test(page("#/settings").main), "no character on a control");
-  for (const ap of ["terang", "gelap"]) {
+  for (const ap of ["biru", "hijau", "gelap"]) {
     T.setAppearance(ap);
     assert.equal(root.dataset.halloween, "off");
     for (const h of ROUTES) {
@@ -287,7 +289,7 @@ test("Gate 9: Kostum Halloween shows the residents, never in the header; Terang 
   assert.ok(!/hw-stage/.test(CSS));
   assert.match(CSS, /@media \(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation:none!important/);
   assert.match(read("index.html"), /r\.dataset\.halloween=a==="halloween"\?"on":"off"/);
-  T.setAppearance("terang");
+  T.setAppearance("biru");
 });
 
 test("Gate 10: no mascot file or reference in code", () => {

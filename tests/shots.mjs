@@ -1,8 +1,9 @@
 // Screenshots of app routes for review (spec direction-c-implementation P6.2).
 // Run: PW=<path to the playwright package> node tests/shots.mjs [out-dir] [name=role:hash ...]
 // Without route arguments it shoots the default list below. Each route is shot at
-// 390px, id, in Terang and Kostum Halloween, full page, logged in with the drawn demo
-// number (both sides active). Files: <out>/<name>-<role>-<appearance>.png.
+// 390px, id, in Biru and Kostum Halloween (SHOT_LOOKS=biru,hijau,gelap,halloween for others),
+// full page, logged in with the drawn demo number (both sides active).
+// Files: <out>/<name>-<role>-<appearance>.png.
 const PW = process.env.PW || "/inner_container/opt/toolchains/.nvm/versions/node/v22.23.4/lib/node_modules/@playwright/mcp/node_modules/playwright/index.js";
 const { createServer } = await import("node:http");
 const { readFile, mkdir } = await import("node:fs/promises");
@@ -35,7 +36,7 @@ const accounts = JSON.stringify({ "+6281200001234": { phone: "+6281200001234", c
   sides: { homeowner: { active: true, since: now }, tukang: { active: true, since: now, profileId: "t03", status: "complete" } } } });
 const errors = [];
 for (const { name, role, hash, click } of LIST) {
-  for (const appearance of ["terang", "halloween"]) {
+  for (const appearance of (process.env.SHOT_LOOKS || "biru,halloween").split(",")) {
     const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
     await ctx.addInitScript(([s, r, a, ap, seed]) => {
       if (sessionStorage.getItem("shots:seeded")) return;
