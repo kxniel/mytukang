@@ -1,9 +1,12 @@
 import { t, getLang } from "../lib/i18n.js";
 import { icon } from "./icons.js";
 import { esc, initials } from "../lib/format.js";
+import { getTheme } from "../lib/theme.js";
 
-// App header, Direction C (feature map §4.1; mockup c-full .top): the mark
-// (house + "MyTukang"), ONE DEMO marker and, after login, the avatar to Akun.
+// App header, Direction C (feature map §4.1; mockup c-full .top): the official
+// "Atap M" lockup (assets/mytukang-logo-{light,dark}.svg, the dark file in Gelap
+// and Kostum Halloween; audit B2: it replaced a Lucide house glyph that was the
+// same as the Rumah tab icon), ONE DEMO marker and, after login, the avatar to Akun.
 // After login the DEMO marker is a real button (a padded 48x48 box; the drawn
 // pill keeps its size) that opens the demo panel (spec R18.1). Before login
 // it is a plain label and the language button takes the avatar's place. No
@@ -19,7 +22,7 @@ export const header = ({ gated = false, name = "", current = false, back = null,
 <span class="spacer"></span>
 ${demoButton()}`;
   }
-  return `<a class="brand" href="#/home" aria-label="${t("app.name")}">${icon("house", { size: 22, filled: true })}<span class="brand-name">${t("app.name")}</span></a>
+  return `<a class="brand" href="#/home" aria-label="${t("app.name")}"><img class="lockup" src="assets/mytukang-logo-${getTheme() === "dark" ? "dark" : "light"}.svg" width="125" height="40" alt=""></a>
 <span class="spacer"></span>
 ${gated
   ? `<span class="demo-hit"><span class="demo">${t("app.demo")}</span></span>

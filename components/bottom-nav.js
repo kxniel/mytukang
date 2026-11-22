@@ -34,4 +34,42 @@ export const bottomNav = (active, { role = "homeowner", badges = {} } = {}) =>
     const aria = n ? tf("nav.badgeAria", { label: full, n }) : full;
     return `<a class="tab" href="#/${i.id}" aria-label="${aria}"${on ? ' aria-current="page"' : ""}>
 ${icon(i.glyph, { size: 24, filled: on && i.glyph !== "briefcase" && i.glyph !== "message-circle" })}<span class="tl">${t(i.label)}</span>${n ? `<b class="dotn" aria-hidden="true">${n > 9 ? "9+" : n}</b>` : ""}</a>`;
-  }).join("");
+  }).join("") + '<span class="tl-probe" aria-hidden="true">Aa</span>';
+
+// Large text (owner decision A3, 22 Nov 2026): the labels scale with the phone's
+// text size up to CAP (130%) and no further, so all of them stay on screen; the
+// icons keep 24 px and body text still reaches 200%. The probe is a hidden 16 px
+// text that takes the text size like every other text; from its rendered size
+// we read the scale. From STACK_FROM the labels stack under the icons (four
+// labels side by side do not fit beside their icons even at 105%).
+const PROBE_PX = 16;
+const CAP = 1.3;
+const STACK_FROM = 1.05;
+export const navScale = (probePx) => (Number.isFinite(probePx) && probePx > 0 ? probePx / PROBE_PX : 1);
+export const labelScale = (scale) => Math.min(Math.max(scale, 1), CAP);
+
+export const fitNav = (nav) => {
+  const probe = nav?.querySelector?.(".tl-probe");
+  const s = probe ? navScale(parseFloat(getComputedStyle(probe).fontSize)) : 1;
+  if (s >= STACK_FROM) {
+    nav.setAttribute("data-big", "");
+    nav.style.setProperty("--tl-scale", String(labelScale(s)));
+  } else if (nav?.removeAttribute) {
+    nav.removeAttribute("data-big");
+    nav.style.removeProperty("--tl-scale");
+  }
+  return s;
+};
+
+// On every render (the nav's content is replaced) and on every text-size change.
+let ro = null;
+export const mountNav = (nav) => {
+  ro?.disconnect();
+  ro = null;
+  const probe = nav?.querySelector?.(".tl-probe");
+  if (!probe) return;
+  fitNav(nav);
+  if (typeof ResizeObserver !== "function") return;
+  ro = new ResizeObserver(() => fitNav(nav));
+  ro.observe(probe);
+};

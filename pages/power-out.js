@@ -8,7 +8,8 @@
 //     registry, EL-02/EL-03), response within 2 hours (EL-07), Bandung
 //     per-point labour prices as ranges (EL-08), 30-day warranty (EL-04).
 // New installations / new panels / power upgrades stay Tier 3: the certified
-// partner directory (Phase 2). The directory and the tukang list are SIMULASI.
+// partner directory (Phase 2), linked from the Tier 3 card (pages/partners.js,
+// §3.8). The directory and the tukang list are SIMULASI.
 import { TUKANG } from "../data/tukang.js";
 import { CERTIFIED_JOBS } from "../data/catalog.js";
 import { ORDER } from "../lib/config.js";
@@ -100,6 +101,7 @@ ${answer === "outside" ? outsideCard() : answer ? insideCard() : ""}
 <h2>${t("po.t3.title")}</h2>
 <p class="meta">${t("po.t3.text")}</p>
 <p class="chips-row"><span class="ctag">${t("redirect.phase2")}</span></p>
+<a class="btn quiet block" href="#/partners" data-po-partners>${t("po.t3.link")}</a>
 </section>
 <a class="btn quiet block" href="#/home">${t("redirect.home")}</a>`;
 

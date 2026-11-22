@@ -258,7 +258,7 @@ test("R6: pages and dictionaries load on demand; every on-demand module is preca
   assert.ok(!/^import [^\n]*i18n\/(id|en)\.js/m.test(i18n), "no static dictionary import");
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const lazy = [...router.matchAll(/import\("\.\.\/(pages\/[^"]+)"\)/g)].map((m) => m[1]);
-  assert.equal(lazy.length, 20);
+  assert.equal(lazy.length, 21); // +pages/partners.js (Final §3.8 partner directory, owner decision A4)
   for (const f of [...lazy, "lib/session.js", "lib/i18n/id.js", "lib/i18n/en.js"]) assert.ok(sw.includes(`"${f}"`), f);
   assert.deepEqual(R.parseHash("#/book/t03?step=offer&date=2026-12-01"), { name: "book", id: "t03", query: { step: "offer", date: "2026-12-01" } });
   // A route renders synchronously once loaded.
