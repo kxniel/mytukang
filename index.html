@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120E1C">
 <script>try{var g=function(k){return JSON.parse(localStorage.getItem("mytukang:"+k))},r=document.documentElement,a=g("appearance"),m=g("theme"),p=g("palette"),h=g("halloween");if(a==="terang")a="biru";if(["biru","hijau","gelap","halloween"].indexOf(a)<0)a=h===true?"halloween":m==="dark"?"gelap":m==="light"?"biru":p==="navy"?"gelap":p||h===false?"biru":"halloween";r.dataset.appearance=a;r.dataset.contrast=g("contrast")===true||p==="contrast"?"on":"off";r.dataset.theme=a==="biru"||a==="hijau"?"light":"dark";r.dataset.halloween=a==="halloween"?"on":"off";r.lang=g("lang")==="en"?"en":"id"}catch(e){}</script>
+<style>
+.boot{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:#120E1C}
+html[data-appearance="biru"] .boot{background:#F2F7FC}
+html[data-appearance="hijau"] .boot{background:#F3FAF3}
+html[data-appearance="gelap"] .boot{background:#0D1622}
+html[data-appearance="halloween"] .boot{background:#120E1C}
+html[data-appearance="biru"][data-contrast="on"] .boot{background:#F7FBFE}
+html[data-appearance="hijau"][data-contrast="on"] .boot{background:#F8FCF8}
+html[data-appearance="gelap"][data-contrast="on"] .boot{background:#060B12}
+html[data-appearance="halloween"][data-contrast="on"] .boot{background:#0A0714}
+.boot img{width:88px;height:88px}
+</style>
 <meta name="description" content="MyTukang: find a daily tukang. Demo.">
 <title>MyTukang</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235B21B6'/%3E%3Cpath d='M8 23V10l8 7 8-7v13' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -31,6 +43,7 @@
 <body>
 <header class="top" id="top"><span class="brand"><span class="brand-name">MyTukang</span></span></header>
 <main id="main">
+<div class="boot" aria-hidden="true"><img src="assets/mytukang-mark.svg" alt="" width="88" height="88"></div>
 </main>
 <nav id="nav" hidden></nav>
 <div id="demo" hidden></div>

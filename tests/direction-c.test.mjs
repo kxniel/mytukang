@@ -1750,7 +1750,7 @@ test("R21.2-R21.3, R23 (brief §5.6): no .jpg in app code or the sw precache lis
   const files = JSON.parse(sw.slice(sw.indexOf("const FILES = [") + 14, sw.indexOf("];", sw.indexOf("const FILES = [")) + 1).replace(/,\s*\]$/, "]"));
   assert.ok(files.length > 100 && files.every((f) => !/\.jpe?g$/i.test(f) && !f.startsWith("assets/photos/")), "no photo in the precache list");
   assert.ok(files.filter((f) => f !== "./").every((f) => existsSync(join(ROOT, f))), "every precached file exists");
-  assert.match(sw, /const CACHE_VERSION = "v36";/); // v36: instant welcome face, boot loading screen removed (22 Nov 2026), every cached file change bumps it
+  assert.match(sw, /const CACHE_VERSION = "v37";/); // v37: standard boot shell (logo only) added (22 Nov 2026), every cached file change bumps it
   assert.deepEqual(readdirSync(join(ROOT, "assets/photos")), ["PROVENANCE.md"]);
   const prov = read("assets/photos/PROVENANCE.md");
   assert.match(prov, /\*\*Status: removed\.\*\* On 21 Nov 2026 the Direction C implementation/);
@@ -1758,6 +1758,22 @@ test("R21.2-R21.3, R23 (brief §5.6): no .jpg in app code or the sw precache lis
   assert.match(prov, /no recorded licence or consent source/, "the provenance history is kept");
   const { TRADES } = await import(at("data/trades.js"));
   assert.ok(TRADES.every((x) => !("photo" in x) && !("samples" in x) && !("focus" in x)));
+});
+
+test("Boot shell: logo only, painted by index.html itself, backgrounds locked to TOKENS bg", () => {
+  const html = read("index.html");
+  const boot = html.slice(html.indexOf('<div class="boot"'), html.indexOf("</main>"));
+  assert.match(boot, /assets\/mytukang-mark\.svg/, "the shell shows the existing app mark asset");
+  assert.ok(!/MyTukang|Loading/.test(boot.replace("assets/mytukang-mark.svg", "")), "logo only: no wordmark text, no loading text");
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const a of TOKS.APPEARANCES) {
+    for (const mode of ["base", "hc"]) {
+      const sel = mode === "hc" ? `html[data-appearance="${a}"][data-contrast="on"] .boot` : `html[data-appearance="${a}"] .boot`;
+      const m = html.match(new RegExp(esc(sel) + "\\{background:([^}]+)\\}"));
+      assert.ok(m, `shell rule exists for ${a}/${mode}`);
+      assert.equal(m[1].toUpperCase(), TOKS.TOKENS[a][mode].bg.toUpperCase(), `${a}/${mode}: shell background equals the TOKENS bg`);
+    }
+  }
 });
 
 test("Design §7.1, tasks 5.3: the alias block is gone; every rule uses the C token names; the trade icons fill from the C tokens", async () => {
