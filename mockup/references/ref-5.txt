@@ -1,2 +1,0 @@
-Ref 5 — Dribbble, "Home Services & Handyman Mobile App UI" by Sheikh Raihan. Copy: dark home-services app, categories, pro detail, booking flow.
-Status: NOT CAPTURED. The Kiro sandbox for this session has no external network (mode INTEGRATIONS_ONLY); Playwright returned net::ERR_TUNNEL_CONNECTION_FAILED for https://dribbble.com/search/home-services-handyman-mobile-app on 2026-11-18. No screenshot was invented. To add it: save a 390px-wide screenshot as ref-5.png next to this file.

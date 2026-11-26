@@ -1,7 +1,16 @@
 # STATUS
 
-Last updated: 2026-11-22 (combined fix session 2, items A–J, branch `fix/combined-session-2`, draft PR, NOT merged; before it the palette + welcome face, branch `feat/palette-welcome-face`, PR open, not merged; before it the combined fix session for the owner decisions of 22 Nov 2026 and the audit findings, branch `fix/owner-decisions-audit-22nov`, draft PR, not merged; before it Direction C implementation "direction-c-implementation", all phases done, PR #34 finalised, not merged; before it design audit "design-audit"; before it P12 "p12-residuals"; before it P11 "flow-simplification"; before it checklist audit A1 "checklist-audit"; before it repair session R2 "repo-repair-r2" on P9 "leaderboard-escrow"; before it repair session R1 "steering-rebuild"; before it combined fix session "role-clarity"; before it P8 "completion-review"; before it P7 "booking-chat"; before it P6 "find-tukang"; before it P5 "work-class"; before it P4 "ahsp-estimate"; before it P3 "guided-posting" revised; before it "guided-posting" v1,
-session "midnight-violet" 1, P2 "two-roles-profile", P1 "otp-login", P0 "foundation")
+Last updated: 2026-11-26 (repo cleanup for the Kiroween submission)
+
+Current state: all pull requests through #37 are merged on main — main is
+the only branch. Live demo at https://mytukang.vercel.app serves service
+worker v43. On 2026-11-26 the history was rewritten so every commit carries
+a GitHub noreply address (no personal email in author/committer metadata);
+file contents are unchanged by that rewrite. The mockup/ exploration folder
+and the stale .kiro/skills/demo-motion/ copy were removed from the repo.
+Worker navigation is 3 tabs (Beranda / Pesanan / Chat) — see the "Combined
+fix session 2" entry below and .kiro/steering/design.md; that supersedes the
+Final's 4-tab worker nav.
 
 ## Done
 ### Combined fix session 2 (owner brief of 22 Nov 2026, items A–J; branch `fix/combined-session-2`, draft PR, NOT merged; the owner approves first)
