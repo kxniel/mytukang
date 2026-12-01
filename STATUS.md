@@ -1,16 +1,16 @@
 # STATUS
 
-Last updated: 2026-11-26 (repo cleanup for the Kiroween submission)
+Last updated: 2026-12-01 (earnings sample day-1 fix, sw v44)
 
 Current state: all pull requests through #37 are merged on main — main is
 the only branch. Live demo at https://mytukang.vercel.app serves service
-worker v43. On 2026-11-26 the history was rewritten so every commit carries
+worker v44. On 2026-11-26 the history was rewritten so every commit carries
 a GitHub noreply address (no personal email in author/committer metadata);
 file contents are unchanged by that rewrite. The mockup/ exploration folder
 and the stale .kiro/skills/demo-motion/ copy were removed from the repo.
 Worker navigation is 3 tabs (Beranda / Pesanan / Chat) — see the "Combined
 fix session 2" entry below and .kiro/steering/design.md; that supersedes the
-Final's 4-tab worker nav.
+Final's 4-tab worker nav. On 2026-12-01 the demo earnings sample was shifted so the current month always has income from day 1 (job e1 on days 1–3, the month's late penalty on day 1); the full-month total is unchanged (Rp2.734.520).
 
 ## Done
 ### Combined fix session 2 (owner brief of 22 Nov 2026, items A–J; branch `fix/combined-session-2`, draft PR, NOT merged; the owner approves first)
